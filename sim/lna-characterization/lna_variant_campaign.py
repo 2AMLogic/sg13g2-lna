@@ -276,7 +276,7 @@ def iip3_request(variant: str, amp: float, netlist_name: str, smoke: bool,
     job stays inside the fleet's whole-job ceiling (3 x 900 s + overhead)."""
     single_cell = smoke or nominal_only
     n_units = 1 if single_cell else len(LABELS) * len(TEMPS) * len(VDDS)
-    return _corner_request(
+    return corner_request(
         netlist_name, {"kind": iip3_control_kind(), "args": ""}, iip3_measurements(),
         nominal_only=single_cell, backend=backend, hosts=1 if n_units <= 3 else 15,
     )
@@ -467,12 +467,31 @@ def analysis_card(analysis: str, nf_npts: int = N_NF) -> dict:
     return {"kind": "noise", "args": f"v(nfout) vin lin {check_nf_npts(nf_npts)} {F_LO:g} {F_HI:g}"}
 
 
-def _corner_request(netlist_name: str, analysis: dict, measurements: list[dict], *,
-                    nominal_only: bool, backend: str | None, hosts: int | None = None) -> dict:
-    label, temp, vdd = NOMINAL
-    labels = [label] if nominal_only else LABELS
-    temps = [temp] if nominal_only else TEMPS
-    vdds = [vdd] if nominal_only else VDDS
+def corner_request(netlist_name: str, analysis: dict, measurements: list[dict], *,
+                   cells: list | None = None, nominal_only: bool = False,
+                   backend: str | None = None, hosts: int | None = None) -> dict:
+    """The one `klt sim` corner-request builder, shared by this campaign and
+    by the core-envelope campaign (which path-loads this module).
+
+    `cells=None` selects the nominal cell alone (`nominal_only`) or the full
+    LABELS x TEMPS x VDDS grid. `cells` names the exact (label, temp, vdd)
+    cells to simulate (norm_key triples); any cell of their process x supply
+    x temperature product that is not listed goes under `exclude`, so the
+    request never silently simulates extra cells."""
+    if cells is None:
+        label, temp, vdd = NOMINAL
+        labels = [label] if nominal_only else LABELS
+        temps = [temp] if nominal_only else TEMPS
+        vdds = [vdd] if nominal_only else VDDS
+        exclude = []
+    else:
+        labels = [l for l in LABELS if any(c[0] == l for c in cells)]
+        temps = sorted({int(c[1]) for c in cells})
+        vdds = sorted({c[2] for c in cells})
+        want = {(c[0], int(c[1]), round(c[2], 4)) for c in cells}
+        exclude = [{"process": lab, "supply_v": {"vdd": v}, "temperature_c": t}
+                   for lab in labels for v in vdds for t in temps
+                   if (lab, t, round(v, 4)) not in want]
     process = [
         {
             "name": lab,
@@ -499,6 +518,8 @@ def _corner_request(netlist_name: str, analysis: dict, measurements: list[dict],
             "ngspice_init": ["set numdgt=8"],
         },
     }
+    if exclude:
+        req["exclude"] = exclude
     if hosts is not None:
         req["remote"] = {"hosts": hosts}
     if backend:
@@ -508,7 +529,7 @@ def _corner_request(netlist_name: str, analysis: dict, measurements: list[dict],
 
 def request(variant: str, analysis: str, netlist_name: str, smoke: bool, backend: str | None,
             nf_npts: int = N_NF) -> dict:
-    return _corner_request(
+    return corner_request(
         netlist_name, analysis_card(analysis, nf_npts), measurements(analysis, nf_npts),
         nominal_only=smoke, backend=backend,
     )
