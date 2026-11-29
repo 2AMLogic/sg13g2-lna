@@ -419,6 +419,16 @@ class IdentityValidateTest(IdentityFixtureTest):
         self.assertEqual(len(problems), 1)
         self.assertIn("below min_klayout_version", problems[0])
 
+    def test_malformed_recorded_minimum_is_named_unparseable(self):
+        self.seed_pair()
+        side = self.sidecar()
+        side["min_klayout_version"] = "banana"
+        (self.cd / native_drc_identity.NAME).write_text(json.dumps(side))
+        problems = self.validate()
+        self.assertEqual(len(problems), 1)
+        self.assertIn("min_klayout_version 'banana' unparseable", problems[0])
+        self.assertNotIn("is below", problems[0])
+
     def test_report_status_changed_to_unknown_value(self):
         self.seed_pair()
         rep_path = self.cd / "native_drc_report.json"
