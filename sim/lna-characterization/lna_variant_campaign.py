@@ -148,9 +148,11 @@ ANALYSES = ["op", "sp_band", "sp_stab", "noise"]
 # Two-tone IIP3 (issue #337): the ratified tb_lna_iip3.spice.tmpl protocol,
 # expressed as a `klt sim` corner request so the 45-cell grid goes to the Spot
 # batch fleet instead of being hand-launched. The template file itself is NOT
-# changed (its bench definitions and .control sequence are reproduced verbatim
-# below); the FFT-parameter derivation is run_lna_sweep.sh's, single-sourced
-# here so the request, the record and the README cannot drift apart.
+# changed; its .control sequence is RENDERED from the template by
+# iip3_control_kind() (issue #513) rather than restated here, so a template
+# edit cannot leave the fleet measuring with the old sequence. The
+# FFT-parameter derivation is run_lna_sweep.sh's, single-sourced here so the
+# request, the record and the README cannot drift apart.
 # ---------------------------------------------------------------------------
 IIP3_TSTEP = 4e-12
 IIP3_NFFT = 65536
@@ -172,6 +174,13 @@ IIP3_TSTOP = IIP3_TSTART + IIP3_TWINDOW
 # AMPS_NOMINAL_ONLY, restated.
 IIP3_AMPS_GRID = (1e-3, 2e-3)
 IIP3_AMPS_NOMINAL_ONLY = (5e-4, 4e-3, 8e-3)
+# The fleet request carries the template's control block from this command
+# through this one, inclusive. The `pre_osdi` lines above the block are
+# emitted by klt sim itself from options.osdi_preload; the FFT bin reads below
+# it are the request's measurements[].expr (iip3_measurements).
+IIP3_TEMPLATE = HERE / "testbench" / "tb_lna_iip3.spice.tmpl"
+IIP3_CONTROL_START = "set specwindow = none"
+IIP3_CONTROL_END = "fft v(rfout) v(vin)"
 
 
 def iip3_amp_label(amp: float) -> str:
@@ -180,43 +189,58 @@ def iip3_amp_label(amp: float) -> str:
     return f"a{s}mv"
 
 
-def iip3_control_kind() -> str:
-    """The generated deck's analysis command sequence: the template's own
-    .control block, verbatim, minus its `pre_osdi` lines (klt sim emits those
-    itself from options.osdi_preload, hoisted ahead of the circuit parse) and
-    minus the DUT-independent `set specwindow` (kept here). ngspice executes a
+def iip3_control_kind(template: Path = IIP3_TEMPLATE) -> str:
+    """The generated deck's analysis command sequence, rendered from the
+    template's own .control block: every non-blank, non-comment line from
+    IIP3_CONTROL_START through IIP3_CONTROL_END inclusive, with the timing and
+    frequency placeholders substituted in this module's formatting. That is
+    the template's control block minus its `pre_osdi` lines (klt sim emits
+    those itself from options.osdi_preload, hoisted ahead of the circuit
+    parse); the DUT-independent `set specwindow` is kept. ngspice executes a
     deck's control lines in file order, and klt sim appends the request's
     measurements[].expr `let`/`print` pairs AFTER this sequence, so the exprs
     evaluate in the spectrum plot the template's `fft` command leaves current
     -- the same bin reads the template performs. `analysis.args` stays empty:
     the sequence rides in `kind` as one multi-line string, which the deck
-    writer emits as-is."""
-    return "\n".join([
-        "set specwindow = none",
-        "op",
-        "let ic1 = @q.xa.xq1.qnpn13g2[ic]",
-        "let ic2 = @q.xa.xq2.qnpn13g2[ic]",
-        "let vce1 = v(xa.casc) - v(xa.e1)",
-        "let vce2 = v(xa.outn) - v(xa.casc)",
-        "let idd = -i(vdd)",
-        'echo "OP ic1 $&ic1 ic2 $&ic2 vce1 $&vce1 vce2 $&vce2 idd $&idd"',
-        f"tran {IIP3_TSTEP:g} {IIP3_TSTOP:.11g} {IIP3_TSTART:g} {IIP3_TSTEP:g}",
-        "linearize v(rfout) v(vin)",
-        "let npts = length(v(rfout))",
-        'echo "NPTS $&npts"',
-        "let tv = time",
-        f"let w1 = 2*PI*{IIP3_F1!r}",
-        f"let w2 = 2*PI*{IIP3_F2!r}",
-        f"let w3 = 2*PI*{IIP3_FIM3L!r}",
-        f"let w4 = 2*PI*{IIP3_FIM3H!r}",
-        "let d1 = 2*sqrt(mean(v(rfout)*cos(w1*tv))^2 + mean(v(rfout)*sin(w1*tv))^2)",
-        "let d2 = 2*sqrt(mean(v(rfout)*cos(w2*tv))^2 + mean(v(rfout)*sin(w2*tv))^2)",
-        "let d3 = 2*sqrt(mean(v(rfout)*cos(w3*tv))^2 + mean(v(rfout)*sin(w3*tv))^2)",
-        "let d4 = 2*sqrt(mean(v(rfout)*cos(w4*tv))^2 + mean(v(rfout)*sin(w4*tv))^2)",
-        "let ds = 2*sqrt(mean(v(vin)*cos(w1*tv))^2 + mean(v(vin)*sin(w1*tv))^2)",
-        'echo "DFT tone1 $&d1 tone2 $&d2 im3l $&d3 im3h $&d4 src1 $&ds"',
-        "fft v(rfout) v(vin)",
-    ])
+    writer emits as-is.
+
+    Fails generation (SystemExit, naming the template) when the block cannot
+    be located -- a boundary missing or not unique -- or when it still carries
+    a placeholder after substitution, so an edited template can never reach
+    the fleet as a sequence nobody rendered."""
+    lines = template.read_text().splitlines()
+    starts = [i for i, ln in enumerate(lines) if ln.strip() == IIP3_CONTROL_START]
+    ends = [i for i, ln in enumerate(lines) if ln.strip() == IIP3_CONTROL_END]
+    if len(starts) != 1 or len(ends) != 1 or starts[0] > ends[0]:
+        raise SystemExit(
+            f"{template}: the IIP3 control block must run from exactly one "
+            f"'{IIP3_CONTROL_START}' line through exactly one '{IIP3_CONTROL_END}' line "
+            f"(found {len(starts)} and {len(ends)}); gen-iip3 renders the fleet request "
+            "from that block")
+    subs = {
+        "@@TSTEP@@": f"{IIP3_TSTEP:g}",
+        "@@TSTOP@@": f"{IIP3_TSTOP:.11g}",
+        "@@TSTART@@": f"{IIP3_TSTART:g}",
+        "@@F1@@": f"{IIP3_F1!r}",
+        "@@F2@@": f"{IIP3_F2!r}",
+        "@@FIM3L@@": f"{IIP3_FIM3L!r}",
+        "@@FIM3H@@": f"{IIP3_FIM3H!r}",
+    }
+    out = []
+    for ln in lines[starts[0]:ends[0] + 1]:
+        ln = ln.strip()
+        if not ln or ln.startswith("*"):
+            continue
+        for name, val in subs.items():
+            ln = ln.replace(name, val)
+        out.append(ln)
+    leftover = [ln for ln in out if "@@" in ln]
+    if leftover:
+        raise SystemExit(
+            f"{template}: the IIP3 control block carries placeholder(s) gen-iip3 does not "
+            f"resolve: {'; '.join(leftover)}; teach iip3_control_kind the substitution "
+            "(or move the placeholder out of the block)")
+    return "\n".join(out)
 
 
 def iip3_measurements() -> list[dict]:
@@ -276,7 +300,7 @@ def iip3_request(variant: str, amp: float, netlist_name: str, smoke: bool,
     job stays inside the fleet's whole-job ceiling (3 x 900 s + overhead)."""
     single_cell = smoke or nominal_only
     n_units = 1 if single_cell else len(LABELS) * len(TEMPS) * len(VDDS)
-    return _corner_request(
+    return corner_request(
         netlist_name, {"kind": iip3_control_kind(), "args": ""}, iip3_measurements(),
         nominal_only=single_cell, backend=backend, hosts=1 if n_units <= 3 else 15,
     )
@@ -467,12 +491,31 @@ def analysis_card(analysis: str, nf_npts: int = N_NF) -> dict:
     return {"kind": "noise", "args": f"v(nfout) vin lin {check_nf_npts(nf_npts)} {F_LO:g} {F_HI:g}"}
 
 
-def _corner_request(netlist_name: str, analysis: dict, measurements: list[dict], *,
-                    nominal_only: bool, backend: str | None, hosts: int | None = None) -> dict:
-    label, temp, vdd = NOMINAL
-    labels = [label] if nominal_only else LABELS
-    temps = [temp] if nominal_only else TEMPS
-    vdds = [vdd] if nominal_only else VDDS
+def corner_request(netlist_name: str, analysis: dict, measurements: list[dict], *,
+                   cells: list | None = None, nominal_only: bool = False,
+                   backend: str | None = None, hosts: int | None = None) -> dict:
+    """The one `klt sim` corner-request builder, shared by this campaign and
+    by the core-envelope campaign (which path-loads this module).
+
+    `cells=None` selects the nominal cell alone (`nominal_only`) or the full
+    LABELS x TEMPS x VDDS grid. `cells` names the exact (label, temp, vdd)
+    cells to simulate (norm_key triples); any cell of their process x supply
+    x temperature product that is not listed goes under `exclude`, so the
+    request never silently simulates extra cells."""
+    if cells is None:
+        label, temp, vdd = NOMINAL
+        labels = [label] if nominal_only else LABELS
+        temps = [temp] if nominal_only else TEMPS
+        vdds = [vdd] if nominal_only else VDDS
+        exclude = []
+    else:
+        labels = [l for l in LABELS if any(c[0] == l for c in cells)]
+        temps = sorted({int(c[1]) for c in cells})
+        vdds = sorted({c[2] for c in cells})
+        want = {(c[0], int(c[1]), round(c[2], 4)) for c in cells}
+        exclude = [{"process": lab, "supply_v": {"vdd": v}, "temperature_c": t}
+                   for lab in labels for v in vdds for t in temps
+                   if (lab, t, round(v, 4)) not in want]
     process = [
         {
             "name": lab,
@@ -499,6 +542,8 @@ def _corner_request(netlist_name: str, analysis: dict, measurements: list[dict],
             "ngspice_init": ["set numdgt=8"],
         },
     }
+    if exclude:
+        req["exclude"] = exclude
     if hosts is not None:
         req["remote"] = {"hosts": hosts}
     if backend:
@@ -508,7 +553,7 @@ def _corner_request(netlist_name: str, analysis: dict, measurements: list[dict],
 
 def request(variant: str, analysis: str, netlist_name: str, smoke: bool, backend: str | None,
             nf_npts: int = N_NF) -> dict:
-    return _corner_request(
+    return corner_request(
         netlist_name, analysis_card(analysis, nf_npts), measurements(analysis, nf_npts),
         nominal_only=smoke, backend=backend,
     )

@@ -71,7 +71,7 @@ _spec.loader.exec_module(LVC)
 
 DESIGN_NETLIST = LVC.DESIGN_NETLIST
 EM_MODEL = LVC.EM_MODEL
-LABELS, HBT, MOS = LVC.LABELS, LVC.HBT, LVC.MOS
+LABELS = LVC.LABELS
 TEMPS, VDDS = LVC.TEMPS, LVC.VDDS
 NOMINAL = LVC.NOMINAL
 RUN_SCRIPT = HERE / "run_core_envelope.sh"
@@ -324,56 +324,9 @@ def measurement_names(analysis: str):
     return [m["name"] for m in measurements(analysis)]
 
 
-def analysis_card(analysis: str) -> dict:
-    if analysis == "op":
-        return {"kind": "op", "args": ""}
-    return LVC.analysis_card(analysis)
-
-
-def _process_entry(lab):
-    return {"name": lab, "sections": [
-        {"lib": "libs.tech/ngspice/models/cornerHBT.lib", "section": HBT[lab]},
-        {"lib": "libs.tech/ngspice/models/cornerMOShv.lib", "section": MOS[lab]},
-    ]}
-
-
-def corners_block(cells):
-    """(corners dict, exclude list) reproducing exactly `cells` under klt's
-    process x supply x temperature product. A non-product cell set is expressed
-    with `exclude` entries, so the request never silently simulates extra cells."""
-    labels = [l for l in LABELS if any(c[0] == l for c in cells)]
-    temps = sorted({int(c[1]) for c in cells})
-    vdds = sorted({c[2] for c in cells})
-    want = {(c[0], int(c[1]), round(c[2], 4)) for c in cells}
-    exclude = []
-    for lab in labels:
-        for v in vdds:
-            for t in temps:
-                if (lab, t, round(v, 4)) not in want:
-                    exclude.append({"process": lab, "supply_v": {"vdd": v}, "temperature_c": t})
-    corners = {"process": [_process_entry(l) for l in labels],
-               "supply_v": {"vdd": vdds}, "temperature_c": temps}
-    return corners, exclude
-
-
 def request(case: dict, analysis: str, netlist_name: str, backend: str | None) -> dict:
-    corners, exclude = corners_block(case["cells"])
-    osdi = [f"$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/{f}" for f in
-            ("psp103.osdi", "psp103_nqs.osdi", "mosvar.osdi")]
-    req = {
-        "netlist": netlist_name,
-        "models": {"pdk": "ihp-sg13g2"},
-        "corners": corners,
-        "analysis": analysis_card(analysis),
-        "measurements": measurements(analysis),
-        "options": {"timeout_s": 900, "keep_artifacts": True, "osdi_preload": osdi,
-                    "stage_model_inputs": True, "ngspice_init": ["set numdgt=8"]},
-    }
-    if exclude:
-        req["exclude"] = exclude
-    if backend:
-        req["backend"] = backend
-    return req
+    return LVC.corner_request(netlist_name, LVC.analysis_card(analysis), measurements(analysis),
+                              cells=case["cells"], backend=backend)
 
 
 def expand_request_cells(req: dict):

@@ -1187,7 +1187,10 @@ so `I_C1` sits beside every number the record quotes),
 `matched_iip3_a0p5mv`/`_a4mv`/`_a8mv` (nominal cell only). Each IIP3 deck
 carries the template's sequence — op + OP echo, `tran 4e-12 1.26214e-06
 1e-06 4e-12`, `linearize v(rfout) v(vin)` + NPTS echo, the coherent-DFT
-projection + DFT echo, `fft` — carried through klt sim as the analysis
+projection + DFT echo, `fft` — rendered from the template's own `.control`
+block by `gen-iip3` (never restated in Python; a template edit therefore
+reaches the fleet request, and generation fails if the block's boundaries or
+a placeholder cannot be resolved) and carried through klt sim as the analysis
 command sequence, with the FFT bin magnitudes (`mag(v(rfout))[640]` and
 friends) as `measurements[].expr` read in the spectrum plot the template's
 own `fft` leaves current. The FFT (primary) and the DFT projection
