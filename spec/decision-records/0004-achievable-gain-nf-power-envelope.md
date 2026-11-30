@@ -547,7 +547,7 @@ change outside the disclosure cells of `spec/target-spec.md`.
 A **disclosure-cell refresh** in [`spec/target-spec.md`](../target-spec.md) —
 replacing, in one or more ratified rows' disclosure cells, the cited record,
 its quoted numbers, and the status stated with them, by those of a newer
-**committed** record — may be performed by the Builder **only when all four
+**committed** record — may be performed by the Builder **only when all five
 of these hold**:
 
 1. **No ratified threshold changes.** Every row's ratified value and binding
@@ -577,6 +577,19 @@ of these hold**:
    undifferentiated pass count. A cell may not read stronger than its
    record's bench supports; a refresh whose record does not state this
    provenance is not Builder work and stays an operator act.
+5. **The cited record characterizes the committed DUT.** Being committed is
+   a git property, not a circuit-identity property. Every record the
+   refreshed cell cites must list, in its own DUT field, a sha256 equal to
+   `sha256sum design/netlist/lna.spice` at the refresh commit, and must be
+   `present-dut` in the register at
+   [`sim/lna-characterization/README.md`](../../sim/lna-characterization/README.md)
+   §"Which DUT each record describes". A `historical-dut` or
+   `variant-exploration` record, or a record whose DUT sha256 matches no
+   committed netlist, is not citable under this amendment. Nor is a record
+   the register marks "quote nothing from it" (coverage incomplete or
+   failed reduction), even when its DUT sha256 matches. Stating the DUT
+   sha256 beside the record id is part of the cell. If no qualifying record
+   exists, the refresh stays an operator act.
 
 ### What stays an operator act
 
@@ -636,11 +649,20 @@ sets the following limits on what those measurements support.
   the shortfall to the device/bias floor plus **0.68 dB** of nominal finite-Q
   input-match loss. Any claim of competitive achieved NF needs separate
   evidence.
-- **Power (P_dc) is under 10 mW in the 30 matched cells measured by
-  `op`** at 27 °C and −40 °C (column `pdc`, worst **9.7611 mW**). The 15 hot
-  cells in the #27 grid lack matched `op`. The **9.7683 mW** hot-corner
-  value is pre-match. A full-box matched-DUT power verdict requires
-  committed matched measurements covering the hot slice.
+- **Power (P_dc) is under 10 mW across the full 45-cell box on the matched
+  DUT.** The #27 grid slices themselves lack matched `op` at 125 °C (its 27 °C
+  and −40 °C slices carry it: 30 cells, worst **9.7611 mW**), and the
+  **9.7683 mW** hot-corner value in the pre-match record
+  `20260926-122301-088c734` is pre-match. The record
+  [`20261117-040629-30d1235a`](../../sim/lna-characterization/records/20261117-040629-30d1235a.md),
+  which this amendment cites for IIP3, also ran `matched_op` on the committed
+  DUT (sha256 `151aec66ade8f052…`) over all 45 corners, including the 15 hot
+  ones: 45/45 pass, column `pdc` worst **9.7681 mW** (bcs/125 °C/1.98 V),
+  `ic1` **3.6573–4.1510 mA**, against the ratified **< 10 mW** and
+  `I_C ≤ 4.5 mA`. The margin is thin (0.23 mW). That `op` run is ngspice-47
+  with `models_lib_comparison` `not_comparable`
+  (`runner_hash_unavailable`), and mismatch and passive tolerance remain
+  unmeasured. A refreshed power cell cites this record with those limits.
 - **IIP3 stays DRAFT / unbound.** The three #27 slices have no two-tone
   result. The [subsequent #337 two-tone record](../../sim/lna-characterization/records/20261117-040629-30d1235a.md)
   reports the matched measurement under the ratified protocol. Binding a
