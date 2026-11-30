@@ -4,6 +4,24 @@
 
 - [2026-09](work_log/WORK_LOG_2026-09.md)
 
+## Entries
+
+### 2026-11-30
+
+- **PR #504**: chore: resync installed Loom surfaces
+
+### 2026-11-29
+
+- **PR #514**: refactor(sim): render the fleet IIP3 control sequence from the bench template
+- **PR #512**: refactor(sim): share the corner-request builder between the LNA campaigns
+- **PR #510**: test: cover validate() on an unparseable min_klayout_version
+- **Issue #513** (closed): Generate the fleet IIP3 control sequence from the local bench template
+- **Issue #509** (closed): Share the corner-request builder between lna_variant_campaign.py and core_envelope_campaign.py
+
+### 2026-11-28
+
+- **Issue #508** (closed): create-issue.sh exits 126 on this worker: defaults.json (208 KB) exceeds the 128 KB single-argv limit in config-resolver.sh
+
 ### 2026-11-26
 
 - **PR #498**: refactor(sim): share klt request execution and job bullets across LNA runners
