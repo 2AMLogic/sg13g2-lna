@@ -6,6 +6,7 @@ import io
 import json
 import math
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -1140,6 +1141,14 @@ def fft_values(tone=0.01023, im3=2.0e-9, im5=None):
     return v
 
 
+# Record 20261117-040629-30d1235a's five committed two-tone requests: the
+# exact control bytes the fleet ran for the ratified record. Read only, as
+# the acceptance oracle for issue #513 (the fleet generator renders its
+# control sequence from the template; the committed requests pin the bytes).
+COMMITTED_IIP3 = LNA / "netlist-snapshots" / "20261117-040629-30d1235a"
+COMMITTED_IIP3_LEVELS = ("a1mv", "a2mv", "a0p5mv", "a4mv", "a8mv")
+
+
 class Iip3Generation(unittest.TestCase):
     def test_amp_label(self):
         self.assertEqual(V.iip3_amp_label(2e-3), "a2mv")
@@ -1164,19 +1173,116 @@ class Iip3Generation(unittest.TestCase):
         self.assertEqual(V.IIP3_AMPS_NOMINAL_ONLY, (5e-4, 4e-3, 8e-3))
 
     def test_control_kind_reproduces_the_template_sequence(self):
+        # Issue #513: the sequence is RENDERED from the template's own
+        # .control block, never restated in Python. Every fleet command is a
+        # template command, in template order: the non-blank, non-comment
+        # lines from `set specwindow = none` through `fft v(rfout) v(vin)`,
+        # with only the timing/frequency placeholders substituted (their
+        # bytes are pinned against the committed requests below).
+        self.assertEqual(V.IIP3_TEMPLATE, LNA / "testbench" / "tb_lna_iip3.spice.tmpl")
+        tmpl = V.IIP3_TEMPLATE.read_text().splitlines()
+        s = tmpl.index(V.IIP3_CONTROL_START)
+        e = tmpl.index(V.IIP3_CONTROL_END)
+        block = [ln.strip() for ln in tmpl[s:e + 1]
+                 if ln.strip() and not ln.strip().startswith("*")]
         k = V.iip3_control_kind().split("\n")
-        self.assertEqual(k[0], "set specwindow = none")
-        self.assertIn("op", k)
-        self.assertIn(f"tran {V.IIP3_TSTEP:g} {V.IIP3_TSTOP:.11g} {V.IIP3_TSTART:g} {V.IIP3_TSTEP:g}", k)
-        self.assertIn("linearize v(rfout) v(vin)", k)
-        self.assertIn("fft v(rfout) v(vin)", k)
-        echoes = [ln for ln in k if ln.startswith("echo ")]
-        self.assertEqual(len(echoes), 3)  # OP, NPTS and DFT echoes
-        self.assertIn('echo "OP ic1 $&ic1 ic2 $&ic2 vce1 $&vce1 vce2 $&vce2 idd $&idd"', echoes)
-        self.assertIn('echo "DFT tone1 $&d1 tone2 $&d2 im3l $&d3 im3h $&d4 src1 $&ds"', echoes)
-        self.assertIn('echo "NPTS $&npts"', echoes)
-        # no newline issues: every line is non-empty
-        self.assertTrue(all(ln.strip() for ln in k))
+        self.assertEqual(len(block), 24)
+        self.assertEqual(len(k), len(block))
+        for t, r in zip(block, k):
+            if "@@" in t:
+                pattern = "".join(r"\S+" if p.startswith("@@") else re.escape(p)
+                                  for p in re.split(r"(@@\w+@@)", t))
+                self.assertRegex(r, "^" + pattern + "$")
+            else:
+                self.assertEqual(r, t)
+
+    def test_gen_iip3_control_matches_every_committed_request(self):
+        # Issue #513 acceptance: generate the requests offline (files only,
+        # no fleet job) and compare the FULL decoded control string with the
+        # committed one at every drive level -- a change to command order,
+        # numeric formatting or a DFT projection expression all land here.
+        with tempfile.TemporaryDirectory() as d:
+            a = argparse.Namespace(outdir=d, variants="matched", amps="0.001,0.002",
+                                   amps_nominal_only="0.0005,0.004,0.008", op=False,
+                                   smoke=False, backend="", temps="")
+            V.cmd_gen_iip3(a)
+            self.assertEqual(sorted(p.name for p in Path(d).glob("matched_iip3_*.request.json")),
+                             sorted(f"matched_iip3_{x}.request.json" for x in COMMITTED_IIP3_LEVELS))
+            for x in COMMITTED_IIP3_LEVELS:
+                gen = json.loads((Path(d) / f"matched_iip3_{x}.request.json").read_text())
+                committed = json.loads((COMMITTED_IIP3 / f"matched_iip3_{x}.request.json").read_text())
+                self.assertEqual(gen["analysis"], committed["analysis"], x)
+                self.assertEqual(len(gen["analysis"]["kind"].split("\n")), 24)
+
+    def test_control_kind_follows_the_template_not_a_copy(self):
+        # A projection edit in the template lands in the request at the same
+        # position and nowhere else; a command inserted into the block is
+        # carried in file order.
+        text = V.IIP3_TEMPLATE.read_text()
+        old = "let d3 = 2*sqrt(mean(v(rfout)*cos(w3*tv))^2 + mean(v(rfout)*sin(w3*tv))^2)"
+        anchor = "linearize v(rfout) v(vin)"
+        self.assertEqual(text.count(old), 1)
+        self.assertEqual(text.count(anchor), 1)
+        base = V.iip3_control_kind().split("\n")
+        with tempfile.TemporaryDirectory() as d:
+            edited = Path(d) / "tb_lna_iip3.spice.tmpl"
+            edited.write_text(text.replace(old, "let d3 = EDITED_PROJECTION"))
+            k = V.iip3_control_kind(edited).split("\n")
+            self.assertEqual(len(k), len(base))
+            self.assertEqual([(b, r) for b, r in zip(base, k) if b != r],
+                             [(old, "let d3 = EDITED_PROJECTION")])
+            edited.write_text(text.replace(anchor, anchor + "\nlet added = 1"))
+            k = V.iip3_control_kind(edited).split("\n")
+            self.assertEqual(len(k), len(base) + 1)
+            self.assertEqual(k[k.index(anchor) + 1], "let added = 1")
+            self.assertEqual(k[:k.index(anchor) + 1] + k[k.index(anchor) + 2:], base)
+
+    def test_control_kind_ignores_template_comment_and_blank_lines(self):
+        text = V.IIP3_TEMPLATE.read_text()
+        head = "* --- independent coherent-DFT extraction (done BEFORE fft, which"
+        self.assertEqual(text.count(head), 1)
+        with tempfile.TemporaryDirectory() as d:
+            edited = Path(d) / "tb.spice.tmpl"
+            edited.write_text(text.replace(head, "* --- COMMENT EDITED\n*\n   \n" + head))
+            self.assertEqual(V.iip3_control_kind(edited), V.iip3_control_kind())
+
+    def test_control_kind_fails_when_a_boundary_is_missing_or_duplicated(self):
+        text = V.IIP3_TEMPLATE.read_text()
+        cases = {
+            "end commented out": text.replace(V.IIP3_CONTROL_END, "* " + V.IIP3_CONTROL_END),
+            "start commented out": text.replace(V.IIP3_CONTROL_START, "* " + V.IIP3_CONTROL_START),
+            "end duplicated": text.replace(V.IIP3_CONTROL_END, V.IIP3_CONTROL_END + "\n" + V.IIP3_CONTROL_END),
+        }
+        with tempfile.TemporaryDirectory() as d:
+            edited = Path(d) / "tb.spice.tmpl"
+            for what, t in cases.items():
+                with self.subTest(what):
+                    self.assertNotEqual(t, text)
+                    edited.write_text(t)
+                    with self.assertRaises(SystemExit) as cm:
+                        V.iip3_control_kind(edited)
+                    msg = str(cm.exception)
+                    for needle in (V.IIP3_CONTROL_START, V.IIP3_CONTROL_END, str(edited)):
+                        self.assertIn(needle, msg)
+
+    def test_control_kind_fails_on_an_unresolved_placeholder(self):
+        # A placeholder inside the block that the generator does not resolve
+        # (here the header-only @@B1@@) fails generation naming the offending
+        # line instead of reaching ngspice as literal text -- and so does a
+        # malformed placeholder, which no @@NAME@@ token regex would catch.
+        text = V.IIP3_TEMPLATE.read_text()
+        anchor = "let tv = time"
+        self.assertEqual(text.count(anchor), 1)
+        with tempfile.TemporaryDirectory() as d:
+            edited = Path(d) / "tb.spice.tmpl"
+            for line in ("let b1 = @@B1@@ and @@NOPE@@", "let b1 = @@B1@"):
+                with self.subTest(line):
+                    edited.write_text(text.replace(anchor, anchor + "\n" + line))
+                    with self.assertRaises(SystemExit) as cm:
+                        V.iip3_control_kind(edited)
+                    msg = str(cm.exception)
+                    self.assertIn(line, msg)
+                    self.assertIn(str(edited), msg)
 
     def test_measurements_are_the_fft_bins(self):
         m = {x["name"]: x["expr"] for x in V.iip3_measurements()}
