@@ -1141,6 +1141,28 @@ def fft_values(tone=0.01023, im3=2.0e-9, im5=None):
     return v
 
 
+def iip3_corner(fft, label="typ", temp=27, vdd=1.8, status="pass", extra_meas=()):
+    """One IIP3 klt-report corner around a measurement dict (fft_values()
+    shape); the caller mutates `fft`/appends to extra_meas to build the
+    anomaly under test. artifacts.log is filled in by run_reports."""
+    c = {"corner_id": f"{label}/{vdd:.3f}V/{temp}C", "process": {"name": label},
+         "supply_v": {"vdd": vdd}, "temperature_c": temp, "status": status,
+         "measurements": [{"name": k, "value": v} for k, v in fft.items()],
+         "artifacts": {}}
+    c["measurements"].extend(extra_meas)
+    return c
+
+
+def op_corner(label="typ", temp=27, vdd=1.8, status="pass", **values):
+    """One op-report corner carrying every OP_MEASUREMENTS entry; keyword
+    arguments override individual values (None -> a null measurement)."""
+    return {"corner_id": f"{label}/{vdd:.3f}V/{temp}C", "process": {"name": label},
+            "supply_v": {"vdd": vdd}, "temperature_c": temp, "status": status,
+            "measurements": [{"name": n, "value": values.get(n, 0.00394)}
+                             for n, _e, _u in V.OP_MEASUREMENTS],
+            "artifacts": {}}
+
+
 # Record 20261117-040629-30d1235a's five committed two-tone requests: the
 # exact control bytes the fleet ran for the ratified record. Read only, as
 # the acceptance oracle for issue #513 (the fleet generator renders its
@@ -1432,6 +1454,53 @@ class Iip3Reduction(unittest.TestCase):
             srows = list(csv.DictReader(open(summ)))
             return rc, rows, srows, head.read_text()
 
+    def run_reports(self, reports, amps="0.001,0.002", extras="", op=None,
+                    grid=V.GRID_SMOKE):
+        """Drive cmd_summarize_iip3 over hand-built klt reports (issue #524:
+        the reducer's validation path through the shared validator).
+
+        reports: {"matched_iip3_<level>": [corner, ...]} written as klt
+        reports, every dict corner given a synthesized ngspice log; a str
+        value is written verbatim (an unreadable report). op: the
+        --op-report's corners (a list), its raw text (a str), or None for no
+        --op-report. Returns (rc, iip3 rows, summary rows, headlines, stderr);
+        the CSVs/headlines are read back only when they were written."""
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            for stem, corners in reports.items():
+                if isinstance(corners, str):
+                    (root / f"{stem}.report.json").write_text(corners)
+                    continue
+                for n, c in enumerate(corners):
+                    if isinstance(c, dict):
+                        log = root / "set" / stem / f"c{n}" / "ngspice.log"
+                        log.parent.mkdir(parents=True, exist_ok=True)
+                        synth_log(log)
+                        c.setdefault("artifacts", {})["log"] = str(log)
+                (root / f"{stem}.report.json").write_text(
+                    json.dumps({"corners": corners, "status": "pass"}) + "\n")
+            op_path = ""
+            if op is not None:
+                (root / "matched_op.report.json").write_text(
+                    op if isinstance(op, str) else json.dumps({"corners": op, "status": "pass"}))
+                op_path = str(root / "matched_op.report.json")
+            a = argparse.Namespace(corners_dir=d, iip3_csv=str(root / "o.csv"),
+                                   summary_csv=str(root / "s.csv"),
+                                   headlines_md=str(root / "h.md"),
+                                   variant="matched", amps=amps,
+                                   amps_nominal_only=extras, op_report=op_path,
+                                   s11_csv="", slope_tol=_sweep.IIP3_SLOPE_TOL,
+                                   grid=grid, temps="")
+            err = io.StringIO()
+            with redirect_stdout(io.StringIO()), redirect_stderr(err):
+                rc = V.cmd_summarize_iip3(a)
+            md = (root / "h.md").read_text() if (root / "h.md").exists() else ""
+            rows = (list(csv.DictReader(open(root / "o.csv")))
+                    if (root / "o.csv").exists() else [])
+            srows = (list(csv.DictReader(open(root / "s.csv")))
+                     if (root / "s.csv").exists() else [])
+            return rc, rows, srows, md, err.getvalue()
+
     def test_csv_header_is_the_committed_record_contract(self):
         rc, _rows, _srows, _md = self.run_reduce(
             {("typ", 27, 1.80): {"a1": (0.01023 / 2, 2.0e-9 / 8),
@@ -1595,7 +1664,209 @@ class Iip3Reduction(unittest.TestCase):
                                    grid=V.GRID_SMOKE, temps="")
             rc = V.cmd_summarize_iip3(a)
             self.assertEqual(rc, 2)
-            self.assertIn("non-finite or absent FFT bins", (root / "h.md").read_text())
+            self.assertIn("missing_measurement cell=typ/27C/1.80V amp=a2mv measurement=im3l", (root / "h.md").read_text())
+
+    # --- issue #524: summarize-iip3 validates through the shared
+    # validate_report_cells, so every anomaly collect_reports names is an
+    # issue here too, and no failing or duplicated cell reaches a CSV row.
+
+    def test_nan_fft_df_is_non_finite_not_silently_accepted(self):
+        # abs(nan - IIP3_DF) > 1.0 is False, so the old bare coherence check
+        # accepted a NaN fft_df and reduced the cell; the shared validator
+        # names it non_finite_value before any arithmetic runs.
+        tone, im3 = 0.01023, 2.0e-9
+        bad = fft_values(tone, im3)
+        bad["fft_df"] = float("nan")
+        rc, rows, _srows, md, err = self.run_reports({
+            "matched_iip3_a1mv": [iip3_corner(fft_values(tone / 2, im3 / 8))],
+            "matched_iip3_a2mv": [iip3_corner(bad)]})
+        self.assertEqual(rc, 2)
+        self.assertIn("non_finite_value cell=typ/27C/1.80V amp=a2mv measurement=fft_df value=nan", md)
+        self.assertNotIn("incoherent_fft_df", md)
+        self.assertIn("summarize-iip3: non_finite_value cell=typ/27C/1.80V amp=a2mv measurement=fft_df", err)
+        self.assertEqual([r["point_id"][-4:] for r in rows], ["a1mv"])
+
+    def test_absent_fft_df_is_missing_measurement_not_a_crash(self):
+        # The old check indexed vals["fft_df"] unchecked (KeyError); fft_df
+        # is one of the nine expected measurements the validator walks.
+        tone, im3 = 0.01023, 2.0e-9
+        bad = fft_values(tone, im3)
+        del bad["fft_df"]
+        rc, rows, _srows, md, _err = self.run_reports({
+            "matched_iip3_a1mv": [iip3_corner(fft_values(tone / 2, im3 / 8))],
+            "matched_iip3_a2mv": [iip3_corner(bad)]})
+        self.assertEqual(rc, 2)
+        self.assertIn("missing_measurement cell=typ/27C/1.80V amp=a2mv measurement=fft_df", md)
+        self.assertEqual([r["point_id"][-4:] for r in rows], ["a1mv"])
+
+    def test_non_finite_bin_is_named_per_measurement(self):
+        # One issue per offending measurement, named, instead of the old
+        # aggregated "non-finite or absent FFT bins" detail line.
+        tone, im3 = 0.01023, 2.0e-9
+        bad = fft_values(tone, im3)
+        bad["im3h"] = float("inf")
+        bad["src2"] = None
+        rc, rows, _srows, md, _err = self.run_reports({
+            "matched_iip3_a1mv": [iip3_corner(fft_values(tone / 2, im3 / 8))],
+            "matched_iip3_a2mv": [iip3_corner(bad)]})
+        self.assertEqual(rc, 2)
+        self.assertIn("non_finite_value cell=typ/27C/1.80V amp=a2mv measurement=im3h value=inf", md)
+        self.assertIn("missing_measurement cell=typ/27C/1.80V amp=a2mv measurement=src2 value is null", md)
+        self.assertNotIn("non-finite or absent", md)
+        self.assertEqual([r["point_id"][-4:] for r in rows], ["a1mv"])
+
+    def test_duplicate_cell_is_excluded_from_reduction(self):
+        # The duplicated a2mv cell is flagged AND excluded: only the healthy
+        # a1mv point reduces, where the old loader kept the first occurrence
+        # in the CSV beside its duplicate_cell issue.
+        tone, im3 = 0.01023, 2.0e-9
+        good = iip3_corner(fft_values(tone, im3))
+        rc, rows, srows, md, _err = self.run_reports({
+            "matched_iip3_a1mv": [iip3_corner(fft_values(tone / 2, im3 / 8))],
+            "matched_iip3_a2mv": [good, json.loads(json.dumps(good))]})
+        self.assertEqual(rc, 2)
+        self.assertIn("duplicate_cell cell=typ/27C/1.80V amp=a2mv cell appears more than once; excluded from reduction", md)
+        self.assertEqual([r["point_id"][-4:] for r in rows], ["a1mv"])
+        self.assertEqual(srows[0]["iip3_validity"], "unknown")
+
+    def test_malformed_cell_is_reported_not_a_crash(self):
+        # A measurement entry without "name" raised KeyError in the old
+        # loader (corner_values ran outside its try); the shared validator
+        # indexes it as malformed_cell and the cell then counts as missing.
+        tone, im3 = 0.01023, 2.0e-9
+        bad = iip3_corner(fft_values(tone, im3), extra_meas=[{"value": 1.0}])
+        rc, rows, _srows, md, _err = self.run_reports({
+            "matched_iip3_a1mv": [iip3_corner(fft_values(tone / 2, im3 / 8))],
+            "matched_iip3_a2mv": [bad]})
+        self.assertEqual(rc, 2)
+        self.assertIn("malformed_cell cell=corners[0] amp=a2mv", md)
+        self.assertIn("missing_cell cell=typ/27C/1.80V amp=a2mv", md)
+        self.assertEqual([r["point_id"][-4:] for r in rows], ["a1mv"])
+
+    def test_unindexable_corner_is_malformed_not_silently_dropped(self):
+        # temperature_c null: float(None) raises inside corner_key; the old
+        # loader swallowed it and the key showed up only as missing_cell.
+        tone, im3 = 0.01023, 2.0e-9
+        bad = iip3_corner(fft_values(tone, im3))
+        bad["temperature_c"] = None
+        rc, rows, _srows, md, _err = self.run_reports({
+            "matched_iip3_a1mv": [iip3_corner(fft_values(tone / 2, im3 / 8))],
+            "matched_iip3_a2mv": [bad]})
+        self.assertEqual(rc, 2)
+        self.assertIn("malformed_cell cell=corners[0] amp=a2mv", md)
+        self.assertIn("missing_cell cell=typ/27C/1.80V amp=a2mv", md)
+        self.assertEqual([r["point_id"][-4:] for r in rows], ["a1mv"])
+
+    def test_unexpected_cell_in_nominal_only_report_is_flagged(self):
+        # A nominal-only level's report carrying a hot cell too: the old
+        # loader indexed every corner and silently ignored the extra one.
+        tone, im3 = 0.01023, 2.0e-9
+        rc, rows, _srows, md, _err = self.run_reports({
+            "matched_iip3_a1mv": [iip3_corner(fft_values(tone / 2, im3 / 8))],
+            "matched_iip3_a2mv": [iip3_corner(fft_values(tone, im3))],
+            "matched_iip3_a4mv": [iip3_corner(fft_values(tone, im3)),
+                                  iip3_corner(fft_values(tone, im3), temp=85)]},
+            extras="0.004")
+        self.assertEqual(rc, 2)
+        self.assertIn("unexpected_cell cell=typ/85C/1.80V amp=a4mv", md)
+        self.assertEqual(len(rows), 3)
+
+    def test_duplicate_measurement_is_flagged_and_excluded(self):
+        # tone1 listed twice: the old loader's dict comprehension let the
+        # last entry silently overwrite the first; the cell is now an issue
+        # and reduces nothing.
+        tone, im3 = 0.01023, 2.0e-9
+        bad = iip3_corner(fft_values(tone, im3), extra_meas=[{"name": "tone1", "value": 0.0}])
+        rc, rows, _srows, md, _err = self.run_reports({
+            "matched_iip3_a1mv": [iip3_corner(fft_values(tone / 2, im3 / 8))],
+            "matched_iip3_a2mv": [bad]})
+        self.assertEqual(rc, 2)
+        self.assertIn("duplicate_measurement cell=typ/27C/1.80V amp=a2mv measurement=tone1", md)
+        self.assertEqual([r["point_id"][-4:] for r in rows], ["a1mv"])
+
+    def test_unreadable_report_is_an_issue_not_a_crash(self):
+        # collect_reports' unreadable_report, now for the IIP3 reports too.
+        tone, im3 = 0.01023, 2.0e-9
+        rc, rows, _srows, md, _err = self.run_reports({
+            "matched_iip3_a1mv": [iip3_corner(fft_values(tone / 2, im3 / 8))],
+            "matched_iip3_a2mv": "{not json"})
+        self.assertEqual(rc, 2)
+        self.assertIn("unreadable_report amp=a2mv matched_iip3_a2mv.report.json: ", md)
+        self.assertEqual([r["point_id"][-4:] for r in rows], ["a1mv"])
+
+    def test_non_list_corners_is_unreadable_report(self):
+        tone, im3 = 0.01023, 2.0e-9
+        rc, rows, _srows, md, _err = self.run_reports({
+            "matched_iip3_a1mv": [iip3_corner(fft_values(tone / 2, im3 / 8))],
+            "matched_iip3_a2mv": '{"corners": {"typ": []}}'})
+        self.assertEqual(rc, 2)
+        self.assertIn("unreadable_report amp=a2mv matched_iip3_a2mv.report.json: 'corners' is not a list", md)
+        self.assertEqual([r["point_id"][-4:] for r in rows], ["a1mv"])
+
+    def test_op_report_joins_only_valid_cells_and_tags_issues(self):
+        # --op-report rides the shared validator with the OP_MEASUREMENTS
+        # names: a null ic1 and a NaN idd are issues tagged amp=op (the old
+        # join blanked/fmt-printed them silently) and the invalid cell's
+        # bias columns stay empty.
+        tone, im3 = 0.01023, 2.0e-9
+        rc, _rows, srows, md, _err = self.run_reports(
+            {"matched_iip3_a1mv": [iip3_corner(fft_values(tone / 2, im3 / 8))],
+             "matched_iip3_a2mv": [iip3_corner(fft_values(tone, im3))]},
+            op=[op_corner(ic1=None, idd=float("nan"))])
+        self.assertEqual(rc, 2)
+        self.assertIn("missing_measurement cell=typ/27C/1.80V amp=op measurement=ic1 value is null", md)
+        self.assertIn("non_finite_value cell=typ/27C/1.80V amp=op measurement=idd value=nan", md)
+        for col in ("ic1", "idd", "pdc"):
+            self.assertEqual(srows[0][col], "")
+        # the IIP3 side is untouched by an op-report finding
+        self.assertEqual(srows[0]["iip3_validity"], "valid")
+
+    def test_op_report_duplicate_cell_is_tagged_and_skipped(self):
+        # Replaces the loader's private duplicate_op_cell kind: duplicate_cell
+        # with amp=op, and the join skips the duplicated key entirely.
+        tone, im3 = 0.01023, 2.0e-9
+        rc, _rows, srows, md, _err = self.run_reports(
+            {"matched_iip3_a1mv": [iip3_corner(fft_values(tone / 2, im3 / 8))],
+             "matched_iip3_a2mv": [iip3_corner(fft_values(tone, im3))]},
+            op=[op_corner(), op_corner()])
+        self.assertEqual(rc, 2)
+        self.assertIn("duplicate_cell cell=typ/27C/1.80V amp=op", md)
+        self.assertNotIn("duplicate_op_cell", md)
+        self.assertEqual(srows[0]["ic1"], "")
+
+    def test_op_report_unexpected_missing_failed_and_unreadable_are_issues(self):
+        tone, im3 = 0.01023, 2.0e-9
+        reports = {"matched_iip3_a1mv": [iip3_corner(fft_values(tone / 2, im3 / 8))],
+                   "matched_iip3_a2mv": [iip3_corner(fft_values(tone, im3))]}
+        rc, _rows, _srows, md, _err = self.run_reports(reports, op=[op_corner(temp=85)])
+        self.assertEqual(rc, 2)
+        self.assertIn("unexpected_cell cell=typ/85C/1.80V amp=op", md)
+        self.assertIn("missing_cell cell=typ/27C/1.80V amp=op", md)
+        rc, _rows, srows, md, _err = self.run_reports(reports, op=[])
+        self.assertEqual(rc, 2)
+        self.assertIn("missing_cell cell=typ/27C/1.80V amp=op", md)
+        self.assertEqual(srows[0]["ic1"], "")
+        rc, _rows, srows, md, _err = self.run_reports(reports, op=[op_corner(status="error")])
+        self.assertEqual(rc, 2)
+        self.assertIn("failed_cell cell=typ/27C/1.80V amp=op status='error'", md)
+        self.assertEqual(srows[0]["ic1"], "")
+        rc, _rows, srows, md, _err = self.run_reports(reports, op="{not json")
+        self.assertEqual(rc, 2)
+        self.assertIn("unreadable_report amp=op matched_op.report.json: ", md)
+        self.assertEqual(srows[0]["ic1"], "")
+
+    def test_missing_op_report_path_still_exits(self):
+        with tempfile.TemporaryDirectory() as d:
+            a = argparse.Namespace(corners_dir=d, iip3_csv=str(Path(d) / "o.csv"),
+                                   summary_csv=str(Path(d) / "s.csv"),
+                                   headlines_md=str(Path(d) / "h.md"),
+                                   variant="matched", amps="0.001,0.002",
+                                   amps_nominal_only="", op_report=str(Path(d) / "gone.json"),
+                                   s11_csv="", slope_tol=0.15,
+                                   grid=V.GRID_SMOKE, temps="")
+            with self.assertRaises(SystemExit) as cm:
+                V.cmd_summarize_iip3(a)
+            self.assertIn("--op-report: no such file", str(cm.exception))
 
     def test_incoherent_fft_df_fails_the_cell(self):
         tone, im3 = 0.01023, 2.0e-9
