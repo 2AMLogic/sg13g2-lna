@@ -48,31 +48,14 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SIM_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 STAGE="${DCREF_STAGE:-all}"
 case "${STAGE}" in gen|run|finish|all) ;; *) echo "run_dc_reference_study.sh: bad DCREF_STAGE=${STAGE}" >&2; exit 2;; esac
 
-if [[ -n "${MATCH_NGSPICE:-}" ]]; then
-  if [[ ! -x "${MATCH_NGSPICE}" ]]; then
-    echo "run_dc_reference_study.sh: MATCH_NGSPICE=${MATCH_NGSPICE} is not executable." >&2
-    exit 3
-  fi
-  PATH="$(cd "$(dirname "${MATCH_NGSPICE}")" && pwd):${PATH}"
-  export PATH
-fi
-
+# The shared matching-study preflight (issue #521): simulator override, PDK /
+# model checks and the provenance hashes, with the runner's name passed in.
 # shellcheck source-path=SCRIPTDIR
-# shellcheck source=../env.sh
-source "${SIM_DIR}/env.sh"
-
-sim_require_pdk run_dc_reference_study.sh --osdi
-command -v python3 >/dev/null 2>&1 || { echo "run_dc_reference_study.sh: python3 not on PATH." >&2; exit 3; }
-NGSPICE_MAJOR="$(printf '%s\n' "${NGSPICE_VERSION}" | sed -n 's/.*ngspice-\([0-9][0-9]*\).*/\1/p')"
-if [[ -z "${NGSPICE_MAJOR}" ]] || (( NGSPICE_MAJOR < 46 )); then
-  echo "run_dc_reference_study.sh: need ngspice >= 46 (found '${NGSPICE_VERSION}'); set MATCH_NGSPICE." >&2
-  exit 3
-fi
-"${SIM_DIR}/models/check_sources.sh" || { echo "run_dc_reference_study.sh: sim/models hash check failed." >&2; exit 3; }
+# shellcheck source=study_prelude.sh
+source "${SCRIPT_DIR}/study_prelude.sh" run_dc_reference_study.sh
 
 RDC="${DCREF_RDC:-1e9,1e11}"
 POINTS="${DCREF_POINTS:-lp_noise:q10,hp_power:q10,lp_noise:ideal,hp_power:ideal}"
@@ -142,8 +125,6 @@ if [[ "${STAGE}" == finish || "${STAGE}" == all ]]; then
       exit 5
     fi
   fi
-  DESIGN_NETLIST_SHA="$(sha256sum "${REPO_ROOT}/design/netlist/lna.spice" | awk '{print $1}')"
-  NGSPICE_SHA="$(sha256sum "$(command -v ngspice)" | awk '{print $1}')"
   {
     echo "# Record ${RECORD_ID}"
     echo

@@ -1781,7 +1781,8 @@
       ],
       "result_status": "published",
       "runners": [
-        "sim/lna-matching-feasibility/run_matching_study.sh"
+        "sim/lna-matching-feasibility/run_matching_study.sh",
+        "sim/lna-matching-feasibility/study_prelude.sh"
       ],
       "shared": [
         "runner-common",
@@ -1854,7 +1855,8 @@
       ],
       "result_status": "published",
       "runners": [
-        "sim/lna-matching-feasibility/run_dc_reference_study.sh"
+        "sim/lna-matching-feasibility/run_dc_reference_study.sh",
+        "sim/lna-matching-feasibility/study_prelude.sh"
       ],
       "shared": [
         "runner-common",
@@ -2676,7 +2678,7 @@
     "sim/lna-core-envelope/tests/test_envelope_rf.py": "sha256:803c84153a1d1f6ff6cfd4f14692a966ee20b8d43304bb347df0e2a2d7b56fcf",
     "sim/lna-core-envelope/tests/test_parse_core_envelope.py": "sha256:348f305b19a3c3e189268866fb904d9855977ac92513c744d6ca620c65a36985",
     "sim/lna-core-envelope/tests/test_reduce_core_envelope_campaign.py": "sha256:4b5f66eba1c5d10508373d9350c38f2047d514a0c74ca4356441d5408699bf52",
-    "sim/lna-matching-feasibility/README.md": "sha256:9e276f56429282ad349d3df6c7a22565474642cefe5030a10eb5aa40631e7ac8",
+    "sim/lna-matching-feasibility/README.md": "sha256:bc80cb0f72075a1e762e1f3429271c53af7e2ee29040e12772f01676df3a7a56",
     "sim/lna-matching-feasibility/feed-study-declaration.md": "sha256:26291c8f01e966d0b837fc97999a72df18d1d7c74c91d2e56434312c151591e2",
     "sim/lna-matching-feasibility/feed_study.py": "sha256:f5df05872a312bdf6fe23974a2e264ba12738c7b2b17ac544466f899accb8932",
     "sim/lna-matching-feasibility/le-study-declaration.md": "sha256:65582abe794ccc2ae1b953be77718655d539f7673f191f7776b09b130e22c2ea",
@@ -2720,13 +2722,13 @@
     "sim/lna-matching-feasibility/records/20261011-164702-455c67d.pdk-provenance.json": "sha256:cfc05055463206753923dbbf71de47879ec1c8469ec8bbfe0a8fe7a7551a5682",
     "sim/lna-matching-feasibility/records/20261011-182735-367e645-isolation.csv": "sha256:2ab7b9c470128774753db372ef1d1492cbe32745a009c5a8cf568e07db7e10a8",
     "sim/lna-matching-feasibility/records/20261011-182735-367e645.md": "sha256:3bb2e6f6f0b6ea18d13c98680640cf9317d5950de477bbaa2bfbb8f5eb54cb70",
-    "sim/lna-matching-feasibility/run_dc_reference_study.sh": "sha256:16955b2af9d3539440a3bf0d05b6c485fa98cc8d64744f051e9e052cd37155cb",
+    "sim/lna-matching-feasibility/run_dc_reference_study.sh": "sha256:38b9861a258b173a9aa8865780cbc8dd4e834f8c57dbc4a919957ec2a484e3e9",
     "sim/lna-matching-feasibility/run_feed_study.sh": "sha256:61cbc142603fcdafed54d5e0dd1ea048535db0b07ce2d8e00e0462f35b53e352",
     "sim/lna-matching-feasibility/run_le_study.sh": "sha256:0333b3be4cd688eaa51e976d747ba52fdc7eb07c700cc7e439261f34e3d7a92a",
-    "sim/lna-matching-feasibility/run_matching_study.sh": "sha256:75267b1d692c7cd50492764984243ff47cfc5fd81f5b157e20dac55ef2488546",
+    "sim/lna-matching-feasibility/run_matching_study.sh": "sha256:c4d7dbadb16bd506eb015ee016921780971e3a532c78a9341cb0bccd76d7280c",
     "sim/lna-matching-feasibility/run_q_study.sh": "sha256:7c688f3ccfce23392068028fbadb900d12efe82405abffd7f13e2962a58be363",
     "sim/lna-matching-feasibility/run_q_study_correction.sh": "sha256:d5d4145238a74fd810656c34a89b0a0a386f586afb0b6237e046fd7fddb1d3e8",
-    "sim/lna-matching-feasibility/study_prelude.sh": "sha256:1d9bc7ee0aacb00f2d659a28c7777bba4852c546a550a141dff03b18d6a833fa",
+    "sim/lna-matching-feasibility/study_prelude.sh": "sha256:6c7a036982e0bb63bdb92930367bb56c90427a218af3a971b1d1d33bbdde8cb9",
     "sim/lna-matching-feasibility/testbench/tb_feed_cmimprobe.spice.tmpl": "sha256:7a4f33f9045a5958b10bc8bd0eca596042c71b43abed5eee01bde35fd4a0ab91",
     "sim/lna-matching-feasibility/testbench/tb_feed_scan.spice.tmpl": "sha256:61044b3b06f5b232aa310b92e646f4c9c38a90c0ae82277f98af3f3fd4452c45",
     "sim/lna-matching-feasibility/testbench/tb_feed_tune.spice.tmpl": "sha256:2a187369aca6c70013fca69eedbf25453b093fec1fbe89920b8a1ffece87c30f",

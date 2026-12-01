@@ -725,8 +725,10 @@ python3 -I -m unittest discover -s sim/lna-matching-feasibility/tests -v
   `tests/test_le_study.py`: its unit tests, Le-targeting checks and record
   replay.
 - `study_prelude.sh`: the shared startup block (simulator override, PDK /
-  model checks, declaration freshness, provenance hashes) the feed, Le and
-  Q runners source with their study identity (#450); tested by
+  model checks, provenance hashes) that `run_matching_study.sh` and
+  `run_dc_reference_study.sh` source with their name alone and the feed, Le
+  and Q runners source with their study identity, which adds the cap-model and
+  declaration-freshness checks (#450, #521); tested by
   `../tests/test-study-prelude.sh`.
 - `netlist-snapshots/<id>/`, `corners/<id>/`, `records/<id>*`: append-only
   evidence, per `../README.md`.
