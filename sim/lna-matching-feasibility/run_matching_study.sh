@@ -40,36 +40,14 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SIM_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
-if [[ -n "${MATCH_NGSPICE:-}" ]]; then
-  if [[ ! -x "${MATCH_NGSPICE}" ]]; then
-    echo "run_matching_study.sh: MATCH_NGSPICE=${MATCH_NGSPICE} is not executable." >&2
-    exit 3
-  fi
-  PATH="$(cd "$(dirname "${MATCH_NGSPICE}")" && pwd):${PATH}"
-  export PATH
-fi
-
+# The shared matching-study preflight (issue #521): simulator override, PDK /
+# model checks and the provenance hashes, with the runner's name passed in.
 # shellcheck source-path=SCRIPTDIR
-# shellcheck source=../env.sh
-source "${SIM_DIR}/env.sh"
-
-sim_require_pdk run_matching_study.sh --osdi
-command -v python3 >/dev/null 2>&1 || { echo "run_matching_study.sh: python3 not on PATH." >&2; exit 3; }
-
-NGSPICE_MAJOR="$(printf '%s\n' "${NGSPICE_VERSION}" | sed -n 's/.*ngspice-\([0-9][0-9]*\).*/\1/p')"
-if [[ -z "${NGSPICE_MAJOR}" ]] || (( NGSPICE_MAJOR < 46 )); then
-  echo "run_matching_study.sh: need ngspice >= 46 (found '${NGSPICE_VERSION}'); set MATCH_NGSPICE." >&2
-  exit 3
-fi
-NGSPICE_BIN="$(command -v ngspice)"
-
-"${SIM_DIR}/models/check_sources.sh" || { echo "run_matching_study.sh: sim/models hash check failed." >&2; exit 3; }
+# shellcheck source=study_prelude.sh
+source "${SCRIPT_DIR}/study_prelude.sh" run_matching_study.sh
 
 NF_NPTS="${MATCH_NF_NPTS:-21}"
-DESIGN_NETLIST_SHA="$(sha256sum "${REPO_ROOT}/design/netlist/lna.spice" | awk '{print $1}')"
-EM_SHA="$(sha256sum "${SIM_DIR}/models/sg13g2_inductor_em.spice" | awk '{print $1}')"
 
 sim_record_paths
 SOLVER=(python3 -I "${SCRIPT_DIR}/matching_solver.py")
