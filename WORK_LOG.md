@@ -9,6 +9,7 @@
 ### 2026-11-30
 
 - **PR #504**: chore: resync installed Loom surfaces
+- **Issue #507** (closed): WORK_PLAN.md's _Generated: stamp went stale while its plan-body region changed (PR #506)
 
 ### 2026-11-29
 
@@ -17,6 +18,7 @@
 - **PR #510**: test: cover validate() on an unparseable min_klayout_version
 - **Issue #513** (closed): Generate the fleet IIP3 control sequence from the local bench template
 - **Issue #509** (closed): Share the corner-request builder between lna_variant_campaign.py and core_envelope_campaign.py
+- **Issue #269** (closed): Remove the inlined native-DRC validate copy in check-layout-freshness: call layout/native_drc_identity.py instead
 
 ### 2026-11-28
 
