@@ -8,6 +8,8 @@
 
 ### 2026-12-01
 
+- **PR #522**: refactor(sim): share the matching-study preflight with the matching and DC-reference runners
+- **Issue #521** (closed): Share study_prelude.sh with run_matching_study.sh and run_dc_reference_study.sh
 - **PR #515**: chore(loom): resync installed Loom to v0.20.59
 
 ### 2026-11-30
