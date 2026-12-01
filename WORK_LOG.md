@@ -6,6 +6,10 @@
 
 ## Entries
 
+### 2026-12-01
+
+- **PR #515**: chore(loom): resync installed Loom to v0.20.59
+
 ### 2026-11-30
 
 - **PR #504**: chore: resync installed Loom surfaces
