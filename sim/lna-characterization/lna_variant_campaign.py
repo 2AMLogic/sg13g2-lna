@@ -758,7 +758,7 @@ def validate_report_cells(corners, expected_keys, expected_measurements, emit, c
     `cell` is the normalized key tuple, or a "corners[N]" string for
     malformed_cell. Returns (cells, valid_count), where cells maps each
     expected key present in the report to its first occurrence
-    {values, status, ok, dup_meas[, valid]}.
+    {values, status, ok, dup_meas, artifacts[, valid]}.
     """
     keyset = set(expected_keys)
     cells, dups = {}, set()
@@ -777,7 +777,8 @@ def validate_report_cells(corners, expected_keys, expected_measurements, emit, c
             continue
         names = [m.get("name") for m in c.get("measurements", [])]
         cells[key] = {"values": values, "status": c.get("status"), "ok": cell_status_ok(c),
-                      "dup_meas": sorted({n for n in names if names.count(n) > 1})}
+                      "dup_meas": sorted({n for n in names if names.count(n) > 1}),
+                      "artifacts": c.get("artifacts") or {}}
     for key in expected_keys:
         if key in dups:
             emit("duplicate_cell", cell=key,
@@ -1232,38 +1233,28 @@ def cmd_summarize(a):
 # record's per-point CSV, per-cell summary CSV and headline text.
 # ---------------------------------------------------------------------------
 
-IIP3_BIN_KEYS = ("tone1", "tone2", "im3l", "im3h", "im5l", "im5h", "src1", "src2")
 IIP3_LOG_OP_KEYS = ("ic1", "idd")
 IIP3_LOG_DFT_KEYS = ("tone1", "tone2", "im3l", "im3h", "src1")
 VARIANTS_ORDER = {v: i for i, v in enumerate(VARIANTS)}
 
 
-def _iip3_issue(issues: list, kind: str, cell=None, amp=None, detail=""):
+def _iip3_issue(issues: list, kind: str, cell=None, amp=None, measurement=None, detail=""):
     issues.append({"kind": kind,
                    "cell": cell_text(cell) if isinstance(cell, tuple) else (cell or ""),
-                   "amp": amp or "", "detail": detail})
+                   "amp": amp or "", "measurement": measurement or "", "detail": detail})
 
 
-def _load_klt_cells(path: Path):
-    """(report_doc, {norm_key: {"values","status","ok","artifacts"}},
-    [duplicate keys]) for one `klt sim` report; first occurrence per cell
-    wins, duplicates are returned so the caller can fail loudly rather than
-    silently prefer one."""
-    data = json.loads(path.read_text())
-    cells: dict = {}
-    dup: list = []
-    for c in data.get("corners", []):
-        try:
-            key = norm_key(*corner_key(c))
-        except Exception:
-            continue
-        if key in cells:
-            dup.append(key)
-            continue
-        cells[key] = {"values": corner_values(c), "status": c.get("status"),
-                      "ok": cell_status_ok(c),
-                      "artifacts": c.get("artifacts") or {}}
-    return data, cells, dup
+def _iip3_issue_text(i) -> str:
+    parts = [i["kind"]]
+    if i.get("cell"):
+        parts.append(f"cell={i['cell']}")
+    if i.get("amp"):
+        parts.append(f"amp={i['amp']}")
+    if i.get("measurement"):
+        parts.append(f"measurement={i['measurement']}")
+    if i.get("detail"):
+        parts.append(i["detail"])
+    return " ".join(parts)
 
 
 def _read_slice_s11_csvs(spec: str) -> dict:
@@ -1334,6 +1325,36 @@ def cmd_summarize_iip3(a):
     issues: list = []
     rows: list = []
 
+    def emit_for(amp: str):
+        def emit(kind, cell=None, measurement=None, detail=""):
+            _iip3_issue(issues, kind, cell=cell, amp=amp, measurement=measurement, detail=detail)
+        return emit
+
+    def check_fft_df(key, values, emit_fn):
+        # the coherence witness, read only once the validator has confirmed
+        # all nine measurements present, finite and unduplicated
+        if abs(values["fft_df"] - IIP3_DF) > 1.0:
+            emit_fn("incoherent_fft_df", cell=key,
+                    detail=f"fft_df {values['fft_df']!r} != 1/(N*tstep) {IIP3_DF!r}")
+            return False
+        return True
+
+    def load_cells(path: Path, amp: str, expected_keys, expected_measurements, check_cell=None):
+        """One `klt sim` report through the shared validate_report_cells
+        (issue #480), its issues tagged `amp`; {} when the report is
+        unreadable (collect_reports' unreadable_report)."""
+        try:
+            data = load_report(path)
+            corners = data.get("corners", [])
+            if not isinstance(corners, list):
+                raise ValueError("'corners' is not a list")
+        except Exception as e:  # unreadable/malformed report
+            _iip3_issue(issues, "unreadable_report", amp=amp, detail=f"{path.name}: {e}")
+            return {}
+        cells, _valid = validate_report_cells(corners, expected_keys, expected_measurements,
+                                              emit_for(amp), check_cell=check_cell)
+        return cells
+
     # Per-cell DC bias from the variant's own op request -- the record carries
     # the bias point beside every IIP3 number.
     op_cells: dict = {}
@@ -1341,13 +1362,11 @@ def cmd_summarize_iip3(a):
         op_path = Path(a.op_report)
         if not op_path.is_file():
             raise SystemExit(f"summarize-iip3: --op-report: no such file: {a.op_report}")
-        _, opc, odup = _load_klt_cells(op_path)
-        for k in odup:
-            _iip3_issue(issues, "duplicate_op_cell", cell=k)
-        op_cells = opc
+        op_cells = load_cells(op_path, "op", grid_keys, [m[0] for m in OP_MEASUREMENTS])
 
     # Per-cell |S11| for the device-plane conversion.
     s11 = _read_slice_s11_csvs(a.s11_csv) if a.s11_csv else {}
+    iip3_names = [m["name"] for m in iip3_measurements()]
 
     for amp in grid_amps + extra_amps:
         label = iip3_amp_label(amp)
@@ -1356,28 +1375,13 @@ def cmd_summarize_iip3(a):
         if not path.is_file():
             _iip3_issue(issues, "missing_report", amp=label, detail=path.name)
             continue
-        _doc, cells, dup = _load_klt_cells(path)
-        for k in dup:
-            _iip3_issue(issues, "duplicate_cell", amp=label, cell=k)
+        cells = load_cells(path, label, expected_keys, iip3_names, check_cell=check_fft_df)
         for key in expected_keys:
-            if key not in cells:
-                _iip3_issue(issues, "missing_cell", amp=label, cell=key)
-                continue
-            cell = cells[key]
-            ok, okdetail = cell["ok"]
-            if not ok:
-                _iip3_issue(issues, "failed_cell", amp=label, cell=key, detail=okdetail)
+            # every invalid cell already carries its issue from the validator
+            cell = cells.get(key)
+            if cell is None or not cell.get("valid"):
                 continue
             vals = cell["values"]
-            bad = [n for n in IIP3_BIN_KEYS if not is_finite_number(vals.get(n))]
-            if bad:
-                _iip3_issue(issues, "missing_measurement", amp=label, cell=key,
-                            detail=f"non-finite or absent FFT bins: {','.join(bad)}")
-                continue
-            if abs(vals["fft_df"] - IIP3_DF) > 1.0:
-                _iip3_issue(issues, "incoherent_fft_df", amp=label, cell=key,
-                            detail=f"fft_df {vals['fft_df']!r} != 1/(N*tstep) {IIP3_DF!r}")
-                continue
             # The per-corner ngspice log keeps the template's OP/DFT echoes.
             # The report records it as an absolute path into the submitting
             # worktree; re-root onto --corners-dir when that path is gone.
@@ -1447,7 +1451,8 @@ def cmd_summarize_iip3(a):
         pts = sorted(by_cell[key], key=lambda r: float(r["amp_v_peak_per_tone"]))
         validity, reason = _sweep.classify_iip3_cell(pts, tol)
         row = {"variant": variant, "corner_label": key[0], "temp_c": key[1], "vdd_v": key[2]}
-        opv = (op_cells.get(norm_key(*key)) or {}).get("values") or {}
+        opc = op_cells.get(norm_key(*key))
+        opv = opc["values"] if opc and opc.get("valid") else {}
         for m in OP_MEASUREMENTS:
             v = opv.get(m[0])
             row[m[0]] = "" if v is None else f"{v:.6g}"
@@ -1582,28 +1587,14 @@ def cmd_summarize_iip3(a):
         lines.append("## Validation issues")
         lines.append("")
         for i in issues:
-            parts = [i["kind"]]
-            if i.get("cell"):
-                parts.append(f"cell={i['cell']}")
-            if i.get("amp"):
-                parts.append(f"amp={i['amp']}")
-            if i.get("detail"):
-                parts.append(i["detail"])
-            lines.append("- " + " ".join(parts))
+            lines.append("- " + _iip3_issue_text(i))
         lines.append("")
     open(a.headlines_md, "w").write("\n".join(lines) + "\n")
     print(f"summarize-iip3: wrote {a.headlines_md}")
     if issues:
         print(f"summarize-iip3: COVERAGE INCOMPLETE: {len(issues)} issue(s)", file=sys.stderr)
         for i in issues:
-            parts = [i["kind"]]
-            if i.get("cell"):
-                parts.append(f"cell={i['cell']}")
-            if i.get("amp"):
-                parts.append(f"amp={i['amp']}")
-            if i.get("detail"):
-                parts.append(i["detail"])
-            print("summarize-iip3: " + " ".join(parts), file=sys.stderr)
+            print("summarize-iip3: " + _iip3_issue_text(i), file=sys.stderr)
         return 2
     return 0
 
