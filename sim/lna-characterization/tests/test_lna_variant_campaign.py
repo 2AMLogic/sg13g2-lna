@@ -1339,6 +1339,87 @@ class Iip3Generation(unittest.TestCase):
                                      "matched_iip3_a2mv.request.json", "matched_iip3_a2mv.spice"])
 
 
+def request_axes(path):
+    """(cells, temperatures, process labels) of a generated corner request."""
+    c = json.loads(Path(path).read_text())["corners"]
+    return (len(c["process"]) * len(c["supply_v"]["vdd"]) * len(c["temperature_c"]),
+            [float(t) for t in c["temperature_c"]], [p["name"] for p in c["process"]])
+
+
+class ExpectedGridText(unittest.TestCase):
+    """Issue #557: the record's ONE grid description, derived from the
+    reducer's expected cells (expected_grid_text / `describe-grid`), so the
+    wrapper no longer claims 45 cells for every selection. Each selection is
+    checked against the request gen-iip3 actually generates."""
+
+    # (smoke, --temps) -> what the record must say
+    SELECTIONS = [
+        (False, "", 45, [-40.0, 27.0, 125.0], False, False),
+        (True, "", 1, [27.0], True, False),
+        (False, "125", 15, [125.0], False, True),
+        (True, "125", 1, [27.0], True, True),   # smoke ignores the slice (issue #329)
+    ]
+
+    def tearDown(self):
+        V.TEMPS = list(V.TEMPS_ALL)
+
+    def select(self, smoke, temps):
+        V.TEMPS = list(V.TEMPS_ALL)
+        V.apply_temps(temps)
+        return V.GRID_SMOKE if smoke else V.GRID_FULL
+
+    def test_text_spelling_per_selection(self):
+        full = V.expected_grid_text(self.select(False, ""))
+        self.assertEqual(full, "process (typ/bcs/wcs/sf/fs) x T (-40/27/125 C) "
+                               "x VDD (1.62/1.80/1.98 V) -- 45 expected cells, "
+                               "the full PVT box (the same box as the matched-DUT verdict)")
+        smoke = V.expected_grid_text(self.select(True, ""))
+        self.assertEqual(smoke, "the single nominal cell typ/27C/1.80V -- 1 expected cell "
+                                "(SMOKE grid: a plumbing check, NOT a PVT campaign, not a corner-box result)")
+        slice_ = V.expected_grid_text(self.select(False, "125"))
+        self.assertEqual(slice_, "process (typ/bcs/wcs/sf/fs) x T (125 C) x VDD (1.62/1.80/1.98 V)"
+                                 " -- 15 expected cells of the -40/27/125 C box: a TEMPERATURE SLICE,"
+                                 " partial grid, NOT the full corner box")
+        both = V.expected_grid_text(self.select(True, "125"))
+        self.assertEqual(both, smoke + "; the requested temperature slice 125 C was ignored"
+                                 " (smoke pins the nominal 27 C cell)")
+
+    def test_text_matches_the_generated_request(self):
+        # The ordinary (per-cell) drive levels are generated over exactly the
+        # cells the text names; the nominal-only extras keep their own
+        # single-nominal-cell grid under every selection.
+        for smoke, temps, n, grid_temps, _s, _sl in self.SELECTIONS:
+            with self.subTest(smoke=smoke, temps=temps), tempfile.TemporaryDirectory() as d:
+                grid = self.select(smoke, temps)
+                a = argparse.Namespace(outdir=d, variants="matched", amps="0.001,0.002",
+                                       amps_nominal_only="0.0005,0.004,0.008", op=True,
+                                       smoke=smoke, backend="", temps=temps)
+                V.cmd_gen_iip3(a)
+                for stem in ("matched_op", "matched_iip3_a1mv", "matched_iip3_a2mv"):
+                    self.assertEqual(request_axes(f"{d}/{stem}.request.json"),
+                                     (n, grid_temps, ["typ"] if smoke else V.LABELS), stem)
+                for stem in ("matched_iip3_a0p5mv", "matched_iip3_a4mv", "matched_iip3_a8mv"):
+                    self.assertEqual(request_axes(f"{d}/{stem}.request.json"),
+                                     (1, [27.0], ["typ"]), stem)
+                self.assertEqual(len(V.expected_grid(grid)), n)
+                self.assertEqual(sorted({k[1] for k in V.expected_grid(grid)}), grid_temps)
+                self.assertIn(f"{n} expected cell", V.expected_grid_text(grid))
+
+    def test_cli_describe_grid_prints_the_text_and_validates_temps(self):
+        base = [sys.executable, "-I", str(LNA / "lna_variant_campaign.py"), "describe-grid"]
+        for argv, smoke, temps in (([], False, ""), (["--grid", "smoke"], True, ""),
+                                   (["--temps", "125"], False, "125"),
+                                   (["--grid", "smoke", "--temps", "125"], True, "125")):
+            with self.subTest(argv=argv):
+                p = subprocess.run(base + argv, capture_output=True, text=True)
+                self.assertEqual(p.returncode, 0, p.stderr)
+                grid = self.select(smoke, temps)
+                self.assertEqual(p.stdout, V.expected_grid_text(grid) + "\n")
+        p = subprocess.run(base + ["--temps", "25"], capture_output=True, text=True)
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("--temps must be a comma list drawn from", p.stderr)
+
+
 # The per-point iip3.csv column contract, in order, copied verbatim from the
 # committed record header (records/20261117-040629-30d1235a-iip3.csv): five
 # identifier columns, the shared measurement block, dft_fft_iip3_agreement_db
@@ -1684,6 +1765,7 @@ class Iip3Reduction(unittest.TestCase):
         self.assertEqual(rc, 2)
         self.assertEqual(srows[0]["iip3_validity"], "unknown")
         self.assertIn("missing_report", md)  # the a1mv report never appeared
+        self.assertIn("a1mv 0/1, a2mv 1/1", md)
 
     def test_grid_incompleteness_fails_and_extra_report_is_flagged(self):
         cells = {("typ", 27, 1.80): {"a1": (0.01, 2e-9), "a2": (0.01023, 2.0e-9)}}
@@ -1692,6 +1774,8 @@ class Iip3Reduction(unittest.TestCase):
         self.assertEqual(rc, 2)
         self.assertIn("missing_cell", md)   # 44 cells of the box absent
         self.assertIn("unexpected_report", md)
+        self.assertIn("a1mv 1/45, a2mv 1/45", md)
+        self.assertIn("valid 0, invalid 1, unknown 44 of 45 selected grid cells", md)
 
     def test_nonfinite_bin_fails_the_cell(self):
         # a1mv healthy (so rows exist and CSVs are still written), a2mv's IM3L
