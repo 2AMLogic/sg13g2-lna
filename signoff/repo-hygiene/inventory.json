@@ -124,9 +124,9 @@
       "sha256": "sha256:02bd227d242c6b9287310ffbbfd5956c4f35ea9d4eadceef614f041f7e060fd1"
     },
     ".github/scripts/test-fixture-setup-failure.sh": {
-      "bytes": 2356,
+      "bytes": 2397,
       "role": "script of a declared CI command",
-      "sha256": "sha256:49ff5c655413ec3363d99cec730c7593345e1e775a03cffbe5955d4db137d758"
+      "sha256": "sha256:a6988ba7366c365b9d623c459d1ec11f89f752e709849725c0502ce7f8a8fa6c"
     },
     ".github/scripts/test-run-local-checks.sh": {
       "bytes": 14477,
