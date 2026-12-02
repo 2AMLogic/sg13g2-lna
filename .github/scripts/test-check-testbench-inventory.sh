@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Self-test for check-testbench-inventory.py (issue #195) -- a freshness check
-# that cannot fail is no check at all. Every case runs in a throwaway git
-# repository built from the tracked tree; the real tree is only read.
+# that cannot fail is no check at all. Cases 1–14 use a throwaway git
+# repository. Case 15 reads the checkout and its checked-in artifacts.
 #
 # The fixture keeps every tracked file except the bulky corners/ and
 # netlist-snapshots/ trees, which are replaced by one stub file per record id
@@ -320,8 +320,9 @@ fi
 
 # 15. single-pass tracked traversal, single-read file I/O, deduplicated
 #     evidence_files / norm_ws work, and byte-identical inventory and envelope
-#     output on a live build() against the pristine fixture (issue #567).
-if python3 -I - "$BASE" <<'PY'
+#     output. Use the checkout because build_base regenerates both expected
+#     artifacts in the fixture (issue #567).
+if python3 -I - "$ROOT" <<'PY'
 import collections, importlib.util, json, os, sys
 sys.dont_write_bytecode = True
 root = os.path.realpath(sys.argv[1])
@@ -401,7 +402,7 @@ assert ev_calls > 0 and ev_calls == len(ev_keys), (
     "expected 1 evidence_files call per unique (family, id), got %d calls for %d keys"
     % (ev_calls, len(ev_keys))
 )
-assert opens, "audit hook observed no file opens inside fixture root"
+assert opens, "audit hook observed no file opens inside checkout"
 dups = {p: c for p, c in opens.items() if c > 1}
 assert not dups, "files opened more than once in build(): %r" % (sorted(dups.items())[:10],)
 
@@ -415,14 +416,14 @@ assert norm_calls <= max_norm, (
 rendered_inv = sc.render(inv)
 with open(os.path.join(root, chk.INVENTORY), "rb") as fh:
     committed_inv = fh.read()
-assert rendered_inv == committed_inv, "recomputed inventory bytes differ from committed fixture"
+assert rendered_inv == committed_inv, "recomputed inventory bytes differ from checked-in inventory"
 
 rendered_env = (
     json.dumps(chk.envelope_for(sc.sha256_bytes(rendered_inv)), indent=2, sort_keys=True) + "\n"
 ).encode()
 with open(os.path.join(root, chk.ENVELOPE), "rb") as fh:
     committed_env = fh.read()
-assert rendered_env == committed_env, "recomputed envelope bytes differ from committed fixture"
+assert rendered_env == committed_env, "recomputed envelope bytes differ from checked-in envelope"
 PY
 then
   ok "single-pass tracked index, single-read I/O, and byte-identical output"
