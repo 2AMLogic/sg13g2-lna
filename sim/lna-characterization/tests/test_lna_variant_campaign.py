@@ -2135,33 +2135,43 @@ class Iip3Reduction(unittest.TestCase):
         self.assertTrue(s["iip3_device_plane_dbm_a2mv"])
 
 
-class RepeatedDriveLevelCLI(unittest.TestCase):
-    """issue #566: each standalone IIP3 command exits nonzero when EITHER
-    drive-level list repeats a numeric level (equivalent spellings are one
-    level), names the option and the value on stderr, and writes nothing."""
+class Iip3DriveLevelCLI(unittest.TestCase):
+    def run_command(self, sub, amps, extras, out):
+        argv = [sys.executable, "-I", LNA / "lna_variant_campaign.py", sub,
+                "--amps", amps, "--amps-nominal-only", extras]
+        if sub == "gen-iip3":
+            argv += ["--outdir", out]
+        else:
+            argv += ["--corners-dir", LNA / "corners" / COMMITTED_IIP3.name,
+                     "--iip3-csv", out / "points.csv", "--summary-csv", out / "summary.csv",
+                     "--headlines-md", out / "headlines.md"]
+        return subprocess.run(argv, capture_output=True, text=True)
 
-    # (subcommand, --amps, --amps-nominal-only, option named, value named)
-    CASES = (("gen-iip3", "0.001,1e-3,0.002", "0.0005,0.004,0.008", "--amps", "0.001"),
-             ("gen-iip3", "0.001,0.002", "0.004,0.008,0.008", "--amps-nominal-only", "0.008"),
-             ("summarize-iip3", "0.001,1e-3,0.002", "0.0005,0.004,0.008", "--amps", "0.001"),
-             ("summarize-iip3", "0.001,0.002", "0.004,0.008,0.008", "--amps-nominal-only", "0.008"))
+    def test_repeated_levels_fail_before_writing(self):
+        cases = (("0.001,1e-3,0.002", "0.0005,0.004,0.008", "--amps", "0.001"),
+                 ("0.001,0.002", "0.004,0.008,0.008", "--amps-nominal-only", "0.008"),
+                 ("0.001,0.002", "1e-3,0.0005,0.004,0.008", "both per-cell and nominal-only", "0.001"))
+        for sub in ("gen-iip3", "summarize-iip3"):
+            for amps, extras, what, value in cases:
+                with self.subTest(sub=sub, what=what), tempfile.TemporaryDirectory() as d:
+                    out = Path(d)
+                    r = self.run_command(sub, amps, extras, out)
+                    self.assertNotEqual(r.returncode, 0, r.stdout + r.stderr)
+                    self.assertIn(what, r.stderr)
+                    self.assertIn(value, r.stderr)
+                    self.assertEqual(list(out.iterdir()), [])
 
-    def test_both_commands_exit_nonzero_naming_the_option_and_value(self):
-        script = str(LNA / "lna_variant_campaign.py")
-        for sub, amps, extras, what, value in self.CASES:
-            with self.subTest(sub=sub, what=what), tempfile.TemporaryDirectory() as d:
-                out = Path(d) / "out"
-                argv = [sys.executable, "-I", script, sub, "--amps", amps, "--amps-nominal-only", extras]
-                if sub == "gen-iip3":
-                    argv += ["--outdir", str(out)]
-                else:
-                    argv += ["--corners-dir", d, "--iip3-csv", str(out / "o.csv"),
-                             "--summary-csv", str(out / "s.csv"), "--headlines-md", str(out / "h.md")]
-                r = subprocess.run(argv, capture_output=True, text=True)
-                self.assertNotEqual(r.returncode, 0, r.stdout + r.stderr)
-                self.assertIn(what, r.stderr)
-                self.assertIn(value, r.stderr)
-                self.assertEqual([f for f in Path(d).rglob("*") if f.is_file()], [])
+    def test_disjoint_levels_replay_each_committed_point_once(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            r = self.run_command("summarize-iip3", "0.001,0.002", "0.0005,0.004,0.008", out)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            with (out / "points.csv").open(newline="") as f:
+                ids = [row["point_id"] for row in csv.DictReader(f)]
+            self.assertEqual(len(ids), 93)
+            self.assertEqual(len(set(ids)), 93)
+            with (out / "summary.csv").open(newline="") as f:
+                self.assertEqual([row["iip3_validity"] for row in csv.DictReader(f)], ["valid"] * 45)
 
 
 class Iip3RunnerDriveLevels(unittest.TestCase):
