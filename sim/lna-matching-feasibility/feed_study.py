@@ -29,7 +29,6 @@ run PDK-free in CI.
 from __future__ import annotations
 
 import argparse
-import cmath
 import csv
 import json
 import math
@@ -172,12 +171,6 @@ def inductor_srf(freqs, ysers):
         if r["kind"] == "parallel":
             return r["f_hz"]
     return None
-
-
-def inductor_l_q(yser: complex, f: float):
-    """(L_eff [H], Q) of the series branch at f from its admittance."""
-    z = 1.0 / yser
-    return z.imag / (2 * math.pi * f), (z.imag / z.real if z.real > 0 else math.inf)
 
 
 # ---------------------------------------------------------------------------
@@ -385,7 +378,7 @@ def make_plan(tune: dict) -> dict:
     rows, c_tune, sides = {}, {}, {}
     for g in TUNE_GEOMS:
         ym = tune[g]["y_mid"]
-        l_eff, q = inductor_l_q(ym, ms.F_MID)
+        l_eff, q = ms.em_l_q(1.0 / ym, ms.F_MID)
         srf = inductor_srf(tune[g]["freqs"], tune[g]["y"])
         row = {"l_nh": l_eff * 1e9, "q": q, "srf_hz": srf,
                "rp_alone_ohm": q * 2 * math.pi * ms.F_MID * l_eff,
@@ -734,9 +727,7 @@ def declaration_text() -> str:
 # CLI
 # ---------------------------------------------------------------------------
 def add_pdk_args(p):
-    p.add_argument("--models-lib", required=True)
-    p.add_argument("--mos-lib", required=True)
-    p.add_argument("--osdi-dir", required=True)
+    ms.add_pdk_args(p)
     p.add_argument("--cap-lib", required=True, help="cornerCAP.lib (section cap_typ)")
 
 
@@ -876,18 +867,26 @@ def cmd_match_solve(a):
     best = summ["best_valid_feed"]
     plan = _load_plan(a.snapdir)
     names = ["committed", "ideal_choke"] + ([best] if best else [])
+    q_only = {SOURCE_Q_CASE: ms.CHAR_CASES[SOURCE_Q_CASE]}
     entries = []
     for n in names:
-        data = ms.load_char(Path(a.outdir) / "charset" / n, require_feed=False)
-        base, _ = ms.synthesize(data)
-        e = dict(next(x for x in base if x["candidate"] == MATCH_CANDIDATE and x["qcase"] == SOURCE_Q_CASE))
+        data = ms.load_char(Path(a.outdir) / "charset" / n, require_feed=False,
+                            char_cases=q_only, require_sweep=False)
+        base, _ = ms.synthesize(
+            data,
+            candidates={MATCH_CANDIDATE: ms.CANDIDATES[MATCH_CANDIDATE]},
+            qcases={SOURCE_Q_CASE: ms.QCASES[SOURCE_Q_CASE]},
+            char_cases=q_only,
+        )
+        e = dict(base[0])
         if e.get("infeasible"):
             raise SystemExit(f"match-solve: {n}: {MATCH_CANDIDATE}:{SOURCE_Q_CASE} infeasible ({e['infeasible']})")
         e["xout_rdc_ohm"] = XOUT_RDC
         e["feed_variant"] = n
         e["stem"] = f"match_{n}_{MATCH_CANDIDATE}_{SOURCE_Q_CASE}"
-        e["char_zin_mid"] = [data["cases"]["q10"][ms.MID]["zin"].real, data["cases"]["q10"][ms.MID]["zin"].imag]
-        e["char_nfmin290_mid_db"] = ms.nf_reref(data["cases"]["q10"][ms.MID]["nfmin_t_db"], ms.T_ANALYSIS)
+        mid = data["cases"][SOURCE_Q_CASE][ms.MID]
+        e["char_zin_mid"] = [mid["zin"].real, mid["zin"].imag]
+        e["char_nfmin290_mid_db"] = ms.nf_reref(mid["nfmin_t_db"], ms.T_ANALYSIS)
         text = apply_feed(ms.verify_deck(a, e, e["stem"]), n, plan, a.cap_lib)
         assert_feed_dc_path(text)
         _wr(Path(a.snapdir) / f"{e['stem']}.spice", text)
@@ -970,7 +969,6 @@ def match_markdown(doc, mets, summ, plan, rec, bound, problems) -> str:
     L.append(f"- Ideal-choke diagnostic bound (same gates, not a design): verdict {bound['verdict']}, failing {bound['failing'] or 'none'}"
              + (f", matched NF290 worst {bound['nf290_worst_db']:.3f} dB." if "nf290_worst_db" in bound else "."))
     if best:
-        a = VARIANTS[best]
         L.append(f"- Feed area (lower bound, bounding boxes only): {feed_area_um2(best, plan):.0f} um^2.")
     if problems:
         L += ["", "**Problems / flags:**", ""] + [f"- {p}" for p in problems]
