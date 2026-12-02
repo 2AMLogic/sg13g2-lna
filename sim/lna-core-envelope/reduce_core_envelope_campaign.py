@@ -119,8 +119,7 @@ def classify_bias(op: dict) -> dict:
                 "vce_box_flag": ""}
     c1 = classify_device(op["ic1"], op["vbe1"], op["vbc1"], op["vce1"])
     c2 = classify_device(op["ic2"], op["vbe2"], op["vbc2"], op["vce2"])
-    order = {c: i for i, c in enumerate(("forward_active", "marginal", "saturated", "cutoff",
-                                          "reverse", "nonfinite", "missing"))}
+    order = {c: i for i, c in enumerate(BIAS_CLASSES)}
     worst = max((c1, c2), key=lambda c: order[c])
     box = [f"vce{i}" for i, k in ((1, "vce1"), (2, "vce2"))
            if finite(op[k]) and not (VCE_BOX_MIN_V <= op[k] <= VCE_BOX_MAX_V)]
@@ -149,30 +148,30 @@ def read_requests(snapshot_dir: Path, corners_dir: Path, client_version: str | N
     for r in man["requests"]:
         expected = [LVC.norm_key(*c) for c in r["expected_cells"]]
         rep = corners_dir / f"{r['stem']}.report.json"
-        if not rep.is_file():
-            issue("missing_report", r, detail=f"no {rep.name}")
+        env = CAMP.load_report_envelope(rep)
+        if env["error"]:
+            if env["error"] == "no_report":
+                issue("missing_report", r, detail=f"no {rep.name}")
+            else:
+                issue("unreadable_report", r, detail=f"{rep.name}: {env['detail']}")
             continue
-        try:
-            doc = json.loads(rep.read_text())
-            corners = doc.get("corners")
-            if not isinstance(corners, list):
-                raise ValueError("'corners' is not a list")
-        except Exception as e:  # noqa: BLE001
-            issue("unreadable_report", r, detail=f"{rep.name}: {e}")
+        if env["corners"] is None:
+            issue("unreadable_report", r, detail=f"{rep.name}: 'corners' is not a list")
             continue
-        synthetic = synthetic or bool(doc.get("synthetic_fixture"))
-        remote = (doc.get("environment") or {}).get("remote") or {}
+        synthetic = synthetic or env["synthetic"]
+        if env["malformed"]:
+            issue("unreadable_report", r, detail=f"{rep.name}: {env['malformed']!r} is not a dict")
+        remote = env["remote"]
         if remote:
-            jobs[r["stem"]] = {k: remote.get(k) for k in
-                               ("job_id", "instance_type", "runner_klt_version", "state")}
+            jobs[r["stem"]] = env["job"]
             rv = remote.get("runner_klt_version")
-            if client_version and rv and CAMP._semver(rv) != CAMP._semver(client_version):
+            if client_version and rv and not CAMP.versions_match(rv, client_version):
                 issue("version_mismatch", r, detail=f"runner klt {rv} != client klt {client_version}")
 
         def emit(kind, cell=None, measurement=None, detail=""):
             issue(kind, r, cell=cell, measurement=measurement, detail=detail)
 
-        cmap, _ = LVC.validate_report_cells(corners, expected, r["expected_measurements"], emit)
+        cmap, _ = LVC.validate_report_cells(env["corners"], expected, r["expected_measurements"], emit)
         data[r["stem"]] = {k: {"values": cmap[k]["values"], "valid": cmap[k]["valid"]}
                            for k in expected if k in cmap}
     return man, data, issues, synthetic, jobs

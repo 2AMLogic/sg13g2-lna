@@ -320,6 +320,45 @@ class Rejections(Base):
         self.assertEqual(self.reduce(client_version="klt 0.7.0"), 2)
         self.assertIn("version_mismatch", {i["kind"] for i in self.summary()["issues"]})
 
+    def envelope_defect(self, mutate):
+        self.build()
+        p = self.cd / "grid__s_ctrl_a8__ideal__op.report.json"
+        d = json.loads(p.read_text())
+        mutate(d)
+        p.write_text(json.dumps(d))
+        self.assertEqual(self.reduce(client_version="klt 0.7.0"), 2, self.err)
+        return {(i["kind"], i["detail"]) for i in self.summary()["issues"]}
+
+    def test_malformed_environment_is_an_issue_not_a_crash(self):
+        k = self.envelope_defect(lambda d: d.update(environment="not-a-dict"))
+        self.assertIn(("unreadable_report", "grid__s_ctrl_a8__ideal__op.report.json: 'environment' is not a dict"), k)
+
+    def test_malformed_remote_is_an_issue_not_a_crash(self):
+        k = self.envelope_defect(lambda d: d["environment"].update(remote="not-a-dict"))
+        self.assertIn(("unreadable_report", "grid__s_ctrl_a8__ideal__op.report.json: 'remote' is not a dict"), k)
+
+    def test_non_string_runner_version_is_a_mismatch_not_a_crash(self):
+        k = self.envelope_defect(lambda d: d["environment"]["remote"].update(runner_klt_version=123))
+        self.assertIn(("version_mismatch", "runner klt 123 != client klt klt 0.7.0"), k)
+
+    def test_synthetic_flag_is_classified_identically_by_both_readers(self):
+        gate = C.generate("g", "gate", self.root)
+        cd = self.root / "gate-corners"
+        syn.write_reports(gate, cd)
+        for flag, synthetic in ((None, False), (False, False), (0, False), (True, True),
+                                ("", True), ([], True), ({}, True), ("yes", True)):
+            with self.subTest(synthetic_fixture=flag):
+                for rep in cd.glob("*.report.json"):
+                    d = json.loads(rep.read_text())
+                    if flag is None:
+                        d.pop("synthetic_fixture")
+                    else:
+                        d["synthetic_fixture"] = flag
+                    rep.write_text(json.dumps(d))
+                self.assertEqual(R.read_requests(gate, cd, None)[3], synthetic)
+                self.assertEqual(C.verify_gate(gate, cd, "klt 0.7.0")["provenance"],
+                                 "synthetic" if synthetic else "live")
+
     def test_unreadable_report(self):
         self.build()
         (self.cd / "grid__s_ctrl_a8__ideal__op.report.json").write_text("{not json")
