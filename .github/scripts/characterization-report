@@ -70,37 +70,71 @@ def digest_eq(a, b):
     """Compare two sha256 digests regardless of the `sha256:` prefix: the
     klt envelopes carry the prefix in `provenance.input.content_hash` but
     bare hex in `environment.netlist_sha256` / `netlist_closure[].sha256`."""
-    strip = lambda d: d[7:] if isinstance(d, str) and d.startswith("sha256:") else d
-    return a is not None and b is not None and strip(a) == strip(b)
+    def strip(digest):
+        return digest[7:] if digest.startswith("sha256:") else digest
 
-
-def read_bytes(root, rel):
-    try:
-        with open(os.path.join(root, rel), "rb") as fh:
-            return fh.read()
-    except OSError as exc:
-        raise Fail("%s is missing or unreadable (%s)" % (rel, exc))
+    return isinstance(a, str) and isinstance(b, str) and strip(a) == strip(b)
 
 
 def sha256_bytes(data):
     return "sha256:" + hashlib.sha256(data).hexdigest()
 
 
-def load_json(root, rel):
-    try:
-        return json.loads(read_bytes(root, rel).decode("utf-8"))
-    except ValueError as exc:
-        raise Fail("%s is not valid JSON (%s)" % (rel, exc))
+def require_object(value, location):
+    if not isinstance(value, dict):
+        raise Fail(f"{location} must be a JSON object")
+    return value
 
 
-def load_reducer(root):
-    """Path-load the bench reducer: the one measurement->row mapping."""
-    path = os.path.join(root, REDUCER)
+def object_entries(values, location):
+    if not isinstance(values, list):
+        raise Fail(f"{location} must be a list")
+    for i, value in enumerate(values):
+        yield require_object(value, f"{location}[{i}]")
+
+
+class Inputs:
+    """Files, their parsed objects and digests for one generation/check."""
+
+    def __init__(self, root):
+        self.root = root
+        self.raw = {}
+        self.documents = {}
+        self.digests = {}
+
+    def read(self, rel):
+        if rel not in self.raw:
+            try:
+                with open(os.path.join(self.root, rel), "rb") as fh:
+                    self.raw[rel] = fh.read()
+            except (OSError, ValueError) as exc:
+                raise Fail("%s is missing or unreadable (%s)" % (rel, exc))
+        return self.raw[rel]
+
+    def digest(self, rel):
+        if not isinstance(rel, str) or not rel:
+            raise Fail(f"invalid input path {rel!r}")
+        if rel not in self.digests:
+            self.digests[rel] = sha256_bytes(self.read(rel))
+        return self.digests[rel]
+
+    def document(self, rel):
+        if rel not in self.documents:
+            try:
+                self.documents[rel] = json.loads(self.read(rel).decode("utf-8"))
+            except ValueError as exc:
+                raise Fail("%s is not valid JSON (%s)" % (rel, exc))
+        return require_object(self.documents[rel], rel)
+
+
+def load_reducer(inputs):
+    """Run exactly the reducer source whose digest is recorded in the report."""
+    path = os.path.join(inputs.root, REDUCER)
     if not os.path.isfile(path):
         raise Fail("%s is missing (the reducer is the bench's row mapping)" % REDUCER)
     spec = importlib.util.spec_from_file_location("reduce_spec_envelopes", path)
     mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
+    exec(compile(inputs.read(REDUCER), path, "exec"), mod.__dict__)
     return mod
 
 
@@ -110,59 +144,74 @@ def render_target(entry):
     return entry["template"].format(**fmt)
 
 
-def load_ratified(root):
+def load_ratified(inputs):
     """The ratified row list, lightly validated. The deep validation against
     the spec table is render_results.py's job (its own CI job); this checker
     needs only the row list, statuses and target strings."""
-    doc = load_json(root, RATIFIED)
+    doc = inputs.document(RATIFIED)
     entries = doc.get("rows")
     if not isinstance(entries, list) or not entries:
         raise Fail("%s: no rows" % RATIFIED)
     out = []
     seen = set()
-    for e in entries:
+    for e in object_entries(entries, RATIFIED + ": rows"):
         for key in ("id", "selector", "status", "comparator", "limit", "unit",
                     "template", "classification"):
             if key not in e:
                 raise Fail("%s: entry %r missing %r" % (RATIFIED, e.get("id"), key))
+        if not isinstance(e["id"], str):
+            raise Fail(f"{RATIFIED}: invalid row id {e['id']!r}")
         if e["id"] in seen:
             raise Fail("%s: duplicate id %r" % (RATIFIED, e["id"]))
         seen.add(e["id"])
         row = dict(e)
-        row["target"] = render_target(e)
+        try:
+            row["target"] = render_target(e)
+        except (AttributeError, IndexError, KeyError, TypeError, ValueError) as exc:
+            raise Fail(f"{RATIFIED}: invalid target for {e['id']} ({exc})")
         out.append(row)
     return out
 
 
-def item5_citations(manifest):
-    ev = manifest.get("evidence", {}).get("5")
+def item5_citations(evidence):
+    ev = evidence.get("5")
     if not isinstance(ev, list) or not ev:
         raise Fail("%s: evidence.\"5\" is missing or empty; the report is generated "
                    "from the cited item-5 envelopes" % MANIFEST)
-    for c in ev:
+    for c in object_entries(ev, MANIFEST + ": evidence.5"):
         for key in ("file", "content_hash", "rows"):
             if key not in c:
                 raise Fail("%s: an evidence.\"5\" entry lacks %r" % (MANIFEST, key))
         if not isinstance(c["rows"], list) or not c["rows"]:
             raise Fail("%s: an evidence.\"5\" entry for %s declares no rows"
                        % (MANIFEST, c["file"]))
+        if not all(isinstance(row, str) for row in c["rows"]):
+            raise Fail(f"{MANIFEST}: invalid row ID in citation for {c['file']}")
     return ev
 
 
 def declared_gaps(manifest):
     """Row-id -> gap text from the manifest's item-5 spec_rows declaration."""
     out = {}
-    for entry in (manifest.get("spec_rows", {}).get("5") or []):
+    spec_rows = require_object(manifest.get("spec_rows", {}), MANIFEST + ": spec_rows")
+    for entry in object_entries(spec_rows.get("5", []), MANIFEST + ": spec_rows.5"):
         if "gap" in entry:
+            if not isinstance(entry.get("id"), str):
+                raise Fail(f"{MANIFEST}: a gap must name a row id")
             out[entry["id"]] = entry["gap"]
     return out
 
 
-def check_superseded(root, rec_id):
+def check_superseded(inputs, rec_id):
     """Refuse a record the coverage index does not index as current DUT work."""
-    index = load_json(root, COVERAGE)
-    hits = [c for c in index.get("claims", [])
-            if rec_id in c.get("id", "")]
+    index = inputs.document(COVERAGE)
+    hits = []
+    for claim in object_entries(index.get("claims", []), COVERAGE + ": claims"):
+        claim_id = claim.get("id", "")
+        if not isinstance(claim_id, str):
+            raise Fail(f"{COVERAGE}: invalid claim id {claim_id!r}")
+        if rec_id in claim_id:
+            hits.append(claim)
     if not hits:
         raise Fail("record %s is not indexed in %s; unindexed evidence cannot "
                    "back the characterization report" % (rec_id, COVERAGE))
@@ -179,7 +228,7 @@ def check_superseded(root, rec_id):
                    % (rec_id, claim["id"]))
 
 
-def verify_envelope_input(root, rel, pin):
+def verify_envelope_input(inputs, rel, pin):
     """The grader's freshness rule for a cited `klt` envelope: the manifest
     pin must equal the envelope's own `provenance.input.content_hash`, and
     the input artifact the envelope names must still re-hash to it. A
@@ -190,42 +239,44 @@ def verify_envelope_input(root, rel, pin):
     form, where `provenance.input` names the netlist by hash only and
     `environment.netlist_closure` carries it by path and sha256.
     """
-    env = load_json(root, rel)
-    inp = (env.get("provenance") or {}).get("input") or {}
+    env = inputs.document(rel)
+    prov = require_object(env.get("provenance", {}), rel + ": provenance")
+    inp = require_object(prov.get("input", {}), rel + ": provenance.input")
+    environment = require_object(env.get("environment", {}), rel + ": environment")
     if not digest_eq(inp.get("content_hash"), pin):
         raise Fail("%s: envelope records input %s but the manifest pins %s"
                    % (rel, inp.get("content_hash"), pin))
     path = inp.get("path")
     if path:
-        actual = sha256_bytes(read_bytes(root, path))
+        actual = inputs.digest(path)
         if not digest_eq(actual, pin):
             raise Fail("%s: input artifact %s no longer hashes to the pinned %s"
                        % (rel, path, pin))
         return env
-    closure = (env.get("environment") or {}).get("netlist_closure") or []
+    closure = environment.get("netlist_closure")
     if not closure:
         raise Fail("%s: provenance.input names no path and carries no "
                    "netlist_closure to re-hash" % rel)
-    for entry in closure:
+    for entry in object_entries(closure, rel + ": netlist_closure"):
         if not (entry.get("path") and entry.get("sha256")):
             continue
-        actual = sha256_bytes(read_bytes(root, entry["path"]))
+        actual = inputs.digest(entry["path"])
         if not digest_eq(actual, entry["sha256"]):
             raise Fail("%s: netlist-closure input %s no longer hashes to its "
                        "recorded %s" % (rel, entry["path"], entry["sha256"]))
-    netlist_hash = (env.get("environment") or {}).get("netlist_sha256")
+    netlist_hash = environment.get("netlist_sha256")
     if netlist_hash and not digest_eq(netlist_hash, pin):
         raise Fail("%s: envelope netlist hash %s disagrees with the manifest "
                    "pin %s" % (rel, netlist_hash, pin))
     return env
 
 
-def load_citations(root, citations, reducer):
+def load_citations(inputs, citations, reducer):
     """Hash-verify each citation, group by snapshot, reduce, cross-check."""
     rec_ids = set()
     stems = {}
     for c in citations:
-        m = CITATION_RE.match(c["file"])
+        m = CITATION_RE.fullmatch(c["file"]) if isinstance(c["file"], str) else None
         if not m:
             raise Fail("%s: citation %s does not point at a "
                        "netlist-snapshots/<record>/reports/<stem>.report.json envelope"
@@ -245,13 +296,20 @@ def load_citations(root, citations, reducer):
                    "envelope set (missing: %s; unknown: %s)"
                    % (", ".join(missing) or "none", ", ".join(extra) or "none"))
 
+    snap = os.path.join(inputs.root, "sim/lna-characterization/netlist-snapshots", rec_id)
+    try:
+        _, reports, summary, rollups, _ = reducer.reduce_snapshot(snap)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        # Preserve the citation-specific diagnostics for missing, corrupt or stale inputs.
+        for c in citations:
+            verify_envelope_input(inputs, c["file"], c["content_hash"])
+        raise Fail(f"cannot reduce snapshot {rec_id} ({exc})")
+
+    for stem, c in stems.items():
+        inputs.documents[c["file"]] = reports[stem]
     for c in citations:
-        verify_envelope_input(root, c["file"], c["content_hash"])
-
-    check_superseded(root, rec_id)
-
-    snap = os.path.join(root, "sim/lna-characterization/netlist-snapshots", rec_id)
-    _, reports, summary, rollups, _ = reducer.reduce_snapshot(snap)
+        verify_envelope_input(inputs, c["file"], c["content_hash"])
+    check_superseded(inputs, rec_id)
 
     by_stem_rows = {}
     for r in rollups:
@@ -263,19 +321,19 @@ def load_citations(root, citations, reducer):
             raise Fail("%s: declared rows %s but the reducer grades %s for "
                        "envelope %s" % (MANIFEST, sorted(declared) or "{}",
                                         sorted(reduced) or "{}", stem))
-    return rec_id, stems, reports, summary, rollups
+    return rec_id, stems, summary, rollups
 
 
-def build_report(root):
-    reducer = load_reducer(root)
-    manifest = load_json(root, MANIFEST)
-    ratified = load_ratified(root)
+def build_report(inputs):
+    reducer = load_reducer(inputs)
+    manifest = inputs.document(MANIFEST)
+    evidence = require_object(manifest.get("evidence", {}), MANIFEST + ": evidence")
+    ratified = load_ratified(inputs)
     ratified_ids = [r["id"] for r in ratified]
-    by_id = {r["id"]: r for r in ratified}
     gaps = declared_gaps(manifest)
 
-    rec_id, stems, reports, summary, rollups = load_citations(
-        root, item5_citations(manifest), reducer)
+    rec_id, stems, summary, rollups = load_citations(
+        inputs, item5_citations(evidence), reducer)
 
     # The min/max rollup extreme per (stem, measurement), taken from the
     # reducer's own GRADED mapping so the report cannot drift from it.
@@ -352,15 +410,17 @@ def build_report(root):
 
     other = {}
     for item in ("6", "7"):
-        ev = manifest.get("evidence", {}).get(item)
-        if not ev:
+        ev = evidence.get(item)
+        if ev is None or ev == []:
             continue
         entries = []
-        for c in (ev if isinstance(ev, list) else [ev]):
+        citations = ev if isinstance(ev, list) else [ev]
+        for c in object_entries(citations, f"{MANIFEST}: evidence.{item}"):
+            if not isinstance(c.get("file"), str) or "content_hash" not in c:
+                raise Fail(f"{MANIFEST}: evidence.{item} requires file and content_hash")
             entry = {"file": c["file"], "content_hash": c["content_hash"]}
-            verify_envelope_input(root, c["file"], c["content_hash"])
-            doc = load_json(root, c["file"])
-            if isinstance(doc, dict) and "status" in doc:
+            doc = verify_envelope_input(inputs, c["file"], c["content_hash"])
+            if "status" in doc:
                 entry["envelope_status"] = doc["status"]
             entries.append(entry)
         other[item] = entries
@@ -388,14 +448,14 @@ def build_report(root):
         # mode, which re-derives the report from the live manifest and
         # byte-compares.
         "inputs": {
-            "ratified_rows": {"path": RATIFIED, "sha256": sha256_bytes(read_bytes(root, RATIFIED))},
-            "coverage_index": {"path": COVERAGE, "sha256": sha256_bytes(read_bytes(root, COVERAGE))},
-            "reducer": {"path": REDUCER, "sha256": sha256_bytes(read_bytes(root, REDUCER))},
+            "ratified_rows": {"path": RATIFIED, "sha256": inputs.digest(RATIFIED)},
+            "coverage_index": {"path": COVERAGE, "sha256": inputs.digest(COVERAGE)},
+            "reducer": {"path": REDUCER, "sha256": inputs.digest(REDUCER)},
         },
     }
     if other:
         report["other_cited_evidence"] = other
-    return report
+    return report, evidence
 
 
 def envelope_for(report_hash, report):
@@ -425,11 +485,11 @@ def render(obj):
     return (json.dumps(obj, indent=2, sort_keys=True) + "\n").encode("utf-8")
 
 
-def check_manifest_citation(audit, root, report_hash):
+def check_manifest_citation(audit, evidence, report_hash):
     """When item 8 is cited, the citation must bind this envelope to this
     report. An absent citation is a deliberate act (the grader then renders
     no_evidence); the checker warns, not fails, so unciting stays possible."""
-    ev = load_json(root, MANIFEST).get("evidence", {}).get(str(ENVELOPE_ITEM))
+    ev = evidence.get(str(ENVELOPE_ITEM))
     if not ev:
         audit.append("note: item %d is not cited in %s; the grader renders it "
                      "no_evidence" % (ENVELOPE_ITEM, MANIFEST))
@@ -457,8 +517,9 @@ def main(argv=None):
     args = ap.parse_args(argv)
     root = os.path.abspath(args.root)
 
+    inputs = Inputs(root)
     try:
-        report = build_report(root)
+        report, evidence = build_report(inputs)
     except Fail as exc:
         print("FAIL: %s" % exc, file=sys.stderr)
         return 1
@@ -483,7 +544,7 @@ def main(argv=None):
     audit = []
     for rel, data in ((REPORT, report_bytes), (ENVELOPE, envelope_bytes)):
         try:
-            committed = read_bytes(root, rel)
+            committed = inputs.read(rel)
         except Fail as exc:
             print("FAIL: %s" % exc, file=sys.stderr)
             return 1
@@ -491,7 +552,7 @@ def main(argv=None):
             print("FAIL: %s does not match a fresh generation (regenerate with "
                   "--write)" % rel, file=sys.stderr)
             audit.append("stale: %s" % rel)
-    check_manifest_citation(audit, root, report_hash)
+    check_manifest_citation(audit, evidence, report_hash)
     for line in audit:
         print(line, file=sys.stderr)
     if any(line.startswith("FAIL") or line.startswith("stale") for line in audit):
