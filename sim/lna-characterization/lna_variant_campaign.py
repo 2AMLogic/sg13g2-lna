@@ -75,6 +75,7 @@ import os
 import re
 import shutil
 import sys
+from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -807,13 +808,17 @@ def validate_report_cells(corners, expected_keys, expected_measurements, emit, c
     `cell` is the normalized key tuple, or a "corners[N]" string for
     malformed_cell. Returns (cells, valid_count), where cells maps each
     expected key present in the report to its first occurrence
-    {values, status, ok, dup_meas, artifacts[, valid]}.
+    {values, status, ok, duplicate, dup_meas, artifacts[, valid]}.
     """
     keyset = set(expected_keys)
-    cells, dups = {}, set()
+    occurrences = Counter()
+    cells = {}
     for idx, c in enumerate(corners):
         try:
             key = norm_key(*corner_key(c))
+            # A second identifiable cell makes the key ambiguous even if its measurements are malformed.
+            if key in keyset:
+                occurrences[key] += 1
             values = corner_values(c)
         except Exception as e:  # noqa: BLE001
             emit("malformed_cell", cell=f"corners[{idx}]", detail=str(e))
@@ -822,14 +827,16 @@ def validate_report_cells(corners, expected_keys, expected_measurements, emit, c
             emit("unexpected_cell", cell=key)
             continue
         if key in cells:
-            dups.add(key)
             continue
         names = [m.get("name") for m in c.get("measurements", [])]
         cells[key] = {"values": values, "status": c.get("status"), "ok": cell_status_ok(c),
                       "dup_meas": sorted({n for n in names if names.count(n) > 1}),
                       "artifacts": c.get("artifacts") or {}}
     for key in expected_keys:
-        if key in dups:
+        if key not in cells:
+            continue
+        cells[key]["duplicate"] = occurrences[key] > 1
+        if cells[key]["duplicate"]:
             emit("duplicate_cell", cell=key,
                  detail="cell appears more than once; excluded from reduction")
     valid_count = 0
@@ -862,7 +869,7 @@ def validate_report_cells(corners, expected_keys, expected_measurements, emit, c
             good = False
         if good and check_cell is not None and not check_cell(key, cell["values"], emit):
             good = False
-        if key in dups:
+        if cell["duplicate"]:
             good = False
         cell["valid"] = good
         valid_count += good
@@ -1116,25 +1123,27 @@ def cmd_summarize(a):
             w.writerow([key[0], key[1], int(key[2]), f"{key[3]:.2f}"] + [r.get(c, "") for c in allcols] + [st])
     print(f"summarize: wrote {a.summary_csv} ({len(rows)} rows)")
 
-    # I_C1 shift vs `ideal` in percent, UNROUNDED and computed once per paired
-    # cell: the compare CSV formats it (`ic1_pct`) and the bias-attribution
-    # headline compares it against IC1_ATTRIB_PCT, so the two cannot disagree.
-    # A cell is absent here -- NOT comparable -- when either side lacks a
-    # finite ic1, the `ideal` value is zero (no denominator), or the computed
-    # percentage is non-finite; the headline counts those against the selected
-    # grid instead of silently dropping them (issue #563).
+    def op_currents(variant):
+        """Unique finite I_C1 readings from successful operating-point cells.
+        Attribution includes reports outside the requested coverage set."""
+        return {key: cell["values"]["ic1"]
+                for key, cell in cells.get((variant, "op"), {}).items()
+                if cell["ok"][0] and not cell["duplicate"] and "ic1" not in cell["dup_meas"]
+                and is_finite_number(cell["values"].get("ic1"))}
+
+    # Keep the unrounded shift for both the CSV and the headline threshold.
+    base_ic1 = op_currents("ideal")
     ic1_shift = {}
-    for key in rows:
-        if key[0] == "ideal":
+    for v in variants:
+        if v == "ideal":
             continue
-        base = rows.get(("ideal",) + key[1:], {})
-        x, y = rows[key].get("ic1"), base.get("ic1")
-        if not (is_finite_number(x) and is_finite_number(y) and y):
-            continue
-        p = 100.0 * (x - y) / y
-        if not is_finite_number(p):
-            continue
-        ic1_shift[key] = p
+        for key, current in op_currents(v).items():
+            baseline = base_ic1.get(key)
+            if baseline is None or baseline == 0:
+                continue
+            pct = 100.0 * (current - baseline) / baseline
+            if is_finite_number(pct):
+                ic1_shift[(v,) + key] = pct
 
     # ideal-vs-variant comparison, one row per (variant != ideal, cell)
     cmp_cols = [("s21_db_mid", "d_s21_db"), ("nf290_db_mid", "d_nf290_db"),
@@ -1221,41 +1230,34 @@ def cmd_summarize(a):
         if agg(v, "ic1"):
             lines.append(f"- I_C1 [mA]: {span_scaled(v, 'ic1', 1e3, 4)}")
             lines.append(f"- DC emitter lift v(e1) [mV]: {span_scaled(v, 've1', 1e3, 3)}")
-            if v != "ideal":
-                base_ic1 = [r["ic1"] for k, r in rows.items()
-                            if k[0] == "ideal" and r.get("ic1") is not None]
-                pcts = [(p, k) for k, p in ic1_shift.items() if k[0] == v]
-                if pcts:
-                    worst = max(pcts, key=lambda t: abs(t[0]))
-                    n_grid = len(expected_grid(grid))
-                    if abs(worst[0]) >= IC1_ATTRIB_PCT:
-                        lines.append(
-                            f"- Bias attribution: **I_C1 shifts up to {worst[0]:+.2f} % vs `ideal`** "
-                            f"(worst {worst[1][1]}/{worst[1][2]:g}C/{worst[1][3]:.2f}V). The RF deltas "
-                            "above are NOT inductor loss alone -- this variant's loss resistor is in "
-                            "series with Le and carries Q1's DC emitter current, adding real emitter "
-                            "degeneration. See README 'Bias confound'.")
-                    elif len(pcts) < n_grid:
-                        # Every comparable cell is within the bound, but the
-                        # rule is an all-cell rule: any cell without a finite
-                        # variant/`ideal` I_C1 pair (missing/non-finite value,
-                        # zero `ideal` denominator, or non-finite shift) cannot
-                        # be counted as within it, so no loss claim is made
-                        # across the grid (issue #563).
-                        lines.append(
-                            f"- Bias attribution: {len(pcts)} of {n_grid} cells comparable -- I_C1 within "
-                            f"+/-{IC1_ATTRIB_PCT} % of `ideal` at all {len(pcts)}; {n_grid - len(pcts)} "
-                            "cell(s) have no comparable I_C1 pair (missing or non-finite I_C1/shift, or "
-                            "zero `ideal` I_C1). Full-grid bias attribution unavailable: the deltas above "
-                            "are not attributable to inductor loss alone.")
-                    else:
-                        lines.append(f"- Bias attribution: I_C1 within +/-{IC1_ATTRIB_PCT} % of `ideal` at every cell "
-                                     "-- the deltas above are inductor loss, not a bias shift.")
-                elif base_ic1:
-                    lines.append("- Bias attribution: no per-cell `ideal` I_C1 to compare against.")
+        if v != "ideal":
+            pcts = [(p, k) for k, p in ic1_shift.items() if k[0] == v]
+            n_grid = len(expected_grid(grid))
+            if pcts:
+                worst = max(pcts, key=lambda t: abs(t[0]))
+                if abs(worst[0]) >= IC1_ATTRIB_PCT:
+                    lines.append(
+                        f"- Bias attribution: **I_C1 shifts up to {worst[0]:+.2f} % vs `ideal`** "
+                        f"(worst {worst[1][1]}/{worst[1][2]:g}C/{worst[1][3]:.2f}V). The RF deltas "
+                        "above are NOT inductor loss alone -- this variant's loss resistor is in "
+                        "series with Le and carries Q1's DC emitter current, adding real emitter "
+                        "degeneration. See README 'Bias confound'.")
+                elif len(pcts) < n_grid:
+                    lines.append(
+                        f"- Bias attribution: {len(pcts)} of {n_grid} cells comparable -- I_C1 within "
+                        f"+/-{IC1_ATTRIB_PCT} % of `ideal` at all {len(pcts)}; {n_grid - len(pcts)} "
+                        "cell(s) have no comparable I_C1 pair. Full-grid bias attribution unavailable.")
                 else:
-                    lines.append("- Bias attribution: I_C1 not computed -- no `ideal` `op` I_C1 "
-                                 "to attribute against; the RF deltas above are unattributed.")
+                    lines.append(f"- Bias attribution: I_C1 within +/-{IC1_ATTRIB_PCT} % of `ideal` at every cell "
+                                 "-- the deltas above are inductor loss, not a bias shift.")
+            elif any(base_ic1.values()):
+                lines.append(f"- Bias attribution: 0 of {n_grid} cells comparable -- no comparable I_C1 pair. "
+                             "Full-grid bias attribution unavailable.")
+            elif base_ic1:
+                lines.append("- Bias attribution: no per-cell `ideal` I_C1 to compare against.")
+            else:
+                lines.append("- Bias attribution: I_C1 not computed -- no usable `ideal` `op` I_C1 "
+                             "to attribute against; the RF deltas above are unattributed.")
         lines.append("")
     complete = not issues
     banner = []

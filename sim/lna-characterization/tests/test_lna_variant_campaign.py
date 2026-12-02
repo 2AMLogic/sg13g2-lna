@@ -1171,6 +1171,66 @@ class BiasAttribution(unittest.TestCase):
         self.assertNotIn("no comparable `ideal` I_C1", attr)
         self.assertNotIn("at every cell", attr)
 
+    def test_failed_or_ambiguous_op_cells_on_either_side_are_incomparable(self):
+        def mut(v, a, corners):
+            if a == "op":
+                i = 0 if v == "ideal" else 4
+                corners[i]["status"] = "error"
+                corners[i + 1]["error"] = "operating point failed"
+                corners[i + 2]["measurements"].insert(0, {"name": "ic1", "value": 1.1})
+                corners.append(corners[i + 3])
+
+        for required in ("ideal,le_q10", "ideal", "le_q10"):
+            with self.subTest(required=required):
+                rc, cov, md, rows = self.run_case(mutate=mut, req_variants=required)
+                self.assertNotEqual(rc, 0)
+                self.assertEqual(kinds(cov), ["duplicate_cell", "duplicate_measurement", "failed_cell"])
+                j = rows[0].index("ic1_pct")
+                self.assertEqual([r[j] for r in rows[1:]], [""] * 8 + ["+0.00"] * 37)
+                attr = self.attribution(md, "le_q10")
+                self.assertIn("37 of 45 cells comparable", attr)
+                self.assertIn("Full-grid bias attribution unavailable", attr)
+                self.assertNotIn("at every cell", attr)
+
+    def test_malformed_duplicate_op_cell_still_makes_the_pair_ambiguous(self):
+        def mut(v, a, corners):
+            if v == "le_q10" and a == "op":
+                corners.insert(position, {**corners[0], "measurements": None})
+
+        for position in (0, 1):
+            with self.subTest(position=position):
+                _, cov, md, rows = self.run_case(mutate=mut, grid=V.GRID_SMOKE)
+                self.assertIn("malformed_cell", kinds(cov))
+                self.assertIn("duplicate_cell", kinds(cov))
+                self.assertEqual(rows[1][rows[0].index("ic1_pct")], "")
+                self.assertIn("0 of 1 cells comparable", self.attribution(md, "le_q10"))
+
+    def test_zero_comparable_pairs_with_a_usable_ideal_current(self):
+        def mut(v, a, corners):
+            if v == "le_q10" and a == "op":
+                cell = corners[0]
+                if fault == "failed":
+                    cell["status"] = "error"
+                elif fault == "duplicate":
+                    cell["measurements"].insert(0, {"name": "ic1", "value": 1.1})
+                elif fault == "missing":
+                    cell["measurements"] = [m for m in cell["measurements"] if m["name"] != "ic1"]
+                else:
+                    m = next(m for m in cell["measurements"] if m["name"] == "ic1")
+                    m["value"] = float("nan") if fault == "nan" else 1e308
+
+        for fault in ("failed", "duplicate", "missing", "nan", "overflow"):
+            with self.subTest(fault=fault):
+                rc, cov, md, rows = self.run_case(mutate=mut, grid=V.GRID_SMOKE, req_variants="ideal")
+                self.assertEqual(rc, 0)
+                self.assertEqual(cov["issues"], [])
+                self.assertEqual(rows[1][rows[0].index("ic1_pct")], "")
+                attr = self.attribution(md, "le_q10")
+                self.assertIn("0 of 1 cells comparable", attr)
+                self.assertIn("no comparable I_C1 pair", attr)
+                self.assertNotIn("no per-cell `ideal`", attr)
+                self.assertNotIn("at every cell", attr)
+
     def test_partial_comparability_still_reports_a_measured_shift_above_threshold(self):
         # One cell without a comparable `ideal` baseline AND one comparable
         # cell crossing the bound: a measured shift above the bound refuses
