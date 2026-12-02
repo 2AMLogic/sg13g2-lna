@@ -8,6 +8,8 @@
 
 ### 2026-12-02
 
+- **PR #544**: refactor(sim): narrow feed_study match-solve, reuse solver helpers
+- **Issue #538** (closed): Scope feed_study.py match-solve to lp_noise:q10 and reuse matching_solver helpers
 - **PR #536**: refactor(sim): validate fleet IIP3 logs via validate_iip3_log
 - **Issue #535** (closed): Reuse validate_iip3_log in summarize-iip3 and retire parse_iip3_log
 - **PR #534**: refactor(sim): delegate q_study control decks, synthesis and verify rows to le_study
