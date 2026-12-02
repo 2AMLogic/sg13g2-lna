@@ -28,8 +28,6 @@ ROOT="$(cd "$HERE/../.." && pwd)"
 
 pass=0
 fail=0
-BASE=""
-trap '[ -n "$BASE" ] && rm -rf "$BASE" "$BASE".case.*' EXIT
 
 ok()  { echo "PASS: $1"; pass=$((pass + 1)); }
 bad() { echo "FAIL: $1" >&2; fail=$((fail + 1)); }
@@ -54,29 +52,23 @@ expect() {
   fi
 }
 
-# case_tree <label> -> prints a fresh copy of the committed fixture
-# (called in $(...), so a counter would not survive: take a unique name from mktemp)
+# Set T in the calling shell so a failed setup stops the suite.
 case_tree() {
-  local d
-  d="$(mktemp -d "$BASE.case.XXXXXX")"
-  cp -a "$BASE/." "$d/"
-  printf '%s' "$d"
+  T="$(mktemp -d "$BASE.case.XXXXXX" 2>/dev/null)" || {
+    echo "FAIL: cannot create fixture case in ${TMPDIR:-/tmp}" >&2
+    exit 1
+  }
+  cp -a "$BASE/." "$T/" || { echo "FAIL: cannot copy fixture case" >&2; exit 1; }
 }
 
 commit_all() { (cd "$1" && git add -A && git -c user.email=t@t -c user.name=t commit -q -m fixture --allow-empty); }
 
 build_base() {
-  BASE="$(mktemp -d)"
-  local f
+  local f files
   # Every tracked file the checker reads or hashes: the hygiene files (which
   # include the shared helper module), every declared-command script, and the
   # inventory plus its envelope.
-  while IFS= read -r f; do
-    [ -n "$f" ] || continue
-    mkdir -p "$BASE/$(dirname "$f")"
-    cp -p "$ROOT/$f" "$BASE/$f"
-  done < <(
-    python3 -I - "$ROOT" <<'PY'
+  files="$(python3 -I - "$ROOT" <<'PY'
 import importlib.util, sys
 spec = importlib.util.spec_from_file_location("h", sys.argv[1] + "/.github/scripts/check-repo-hygiene.py")
 h = importlib.util.module_from_spec(spec)
@@ -86,7 +78,12 @@ for _, cmd, _ in h.DECLARED_COMMANDS:
     paths.update(t for t in cmd.split() if t.startswith((".github/", "sim/")))
 print("\n".join(sorted(paths)))
 PY
-  )
+  )" || return 1
+  while IFS= read -r f; do
+    [ -n "$f" ] || continue
+    mkdir -p "$BASE/$(dirname "$f")" || return 1
+    cp -p "$ROOT/$f" "$BASE/$f" || return 1
+  done <<< "$files"
   (cd "$BASE" && git init -q && git add -A && git -c user.email=t@t -c user.name=t commit -q -m base)
 }
 
@@ -107,13 +104,18 @@ PY
   commit_all "$1"
 }
 
-build_base
+BASE="$(mktemp -d 2>/dev/null)" || {
+  echo "FAIL: cannot create fixture base in ${TMPDIR:-/tmp}" >&2
+  exit 1
+}
+trap 'rm -rf -- "$BASE" "$BASE".case.*' EXIT
+build_base || { echo "FAIL: could not build the fixture" >&2; exit 1; }
 
 # 1. pristine
 expect "pristine fixture passes" 0 "$BASE" "OK: repo-hygiene inventory is fresh"
 
 # 2. check mode writes nothing
-T="$(case_tree)"
+case_tree
 before="$(cd "$T" && find . -path ./.git -prune -o -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum)"
 run_check "$T"
 after="$(cd "$T" && find . -path ./.git -prune -o -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum)"
@@ -122,46 +124,46 @@ if [ "$before" = "$after" ] && [ "$RC" -eq 0 ]; then ok "check mode leaves the t
 # 3. missing / untracked hygiene files
 for f in README.md LICENSE spec/target-spec.md .github/workflows/signoff.yml \
          .github/scripts/check-signoff.sh sim/models/check_sources.sh; do
-  T="$(case_tree)"; (cd "$T" && git rm -q "$f" && git -c user.email=t@t -c user.name=t commit -q -m rm)
+  case_tree; (cd "$T" && git rm -q "$f" && git -c user.email=t@t -c user.name=t commit -q -m rm)
   expect "missing $f fails" 1 "$T" "AUDIT:.*$f"
-  T="$(case_tree)"; (cd "$T" && git rm -q --cached "$f" && git -c user.email=t@t -c user.name=t commit -q -m untrack)
+  case_tree; (cd "$T" && git rm -q --cached "$f" && git -c user.email=t@t -c user.name=t commit -q -m untrack)
   expect "untracked $f fails" 1 "$T" "AUDIT:.*$f.*not tracked"
 done
 
 # 4. content structure defects
-T="$(case_tree)"; edit "$T" README.md 's.replace("## Target specification", "## Specs")'
+case_tree; edit "$T" README.md 's.replace("## Target specification", "## Specs")'
 expect "README without spec section fails" 1 "$T" "Target specification"
 run_check "$T" --write
 [ "$RC" -eq 1 ] && ok "--write refuses README without spec section" || bad "--write accepted README without spec section"
 
-T="$(case_tree)"; edit "$T" README.md 's.replace("## Reproducing the results", "## Other")'
+case_tree; edit "$T" README.md 's.replace("## Reproducing the results", "## Other")'
 expect "README without reproduction index fails" 1 "$T" "Reproducing the results"
 
-T="$(case_tree)"; edit "$T" README.md 's.replace("# sg13g2-lna", "# something-else", 1)'
+case_tree; edit "$T" README.md 's.replace("# sg13g2-lna", "# something-else", 1)'
 expect "README not naming the block fails" 1 "$T" "does not name the block"
 
-T="$(case_tree)"; edit "$T" spec/target-spec.md 's.replace("|", "/")'
+case_tree; edit "$T" spec/target-spec.md 's.replace("|", "/")'
 expect "spec without a table fails" 1 "$T" "contains no markdown table"
 
-T="$(case_tree)"; edit "$T" LICENSE '""'
+case_tree; edit "$T" LICENSE '""'
 expect "empty LICENSE fails" 1 "$T" "LICENSE is empty"
 
 # 5. declared command not run by CI. Issue #446 moved the checker into an
 # event-selected run block; the declared command is the bare no-base body
 # line (the push-to-main branch), so the mutation drops that line.
-T="$(case_tree)"; edit "$T" .github/workflows/signoff.yml 's.replace("\n            .github/scripts/check-signoff.sh\n", "\n            true\n")'
+case_tree; edit "$T" .github/workflows/signoff.yml 's.replace("\n            .github/scripts/check-signoff.sh\n", "\n            true\n")'
 expect "declared command dropped from CI fails" 1 "$T" "not run by CI job 'signoff'"
 run_check "$T" --write
 [ "$RC" -eq 1 ] && ok "--write refuses a declared command CI does not run" || bad "--write accepted a dropped CI command"
 
-T="$(case_tree)"; edit "$T" .github/workflows/signoff.yml 's.replace("run: sim/models/check_sources.sh", "run: sim/models/check_sources.sh --skip")'
+case_tree; edit "$T" .github/workflows/signoff.yml 's.replace("run: sim/models/check_sources.sh", "run: sim/models/check_sources.sh --skip")'
 expect "declared command altered in CI fails" 1 "$T" "not run by CI job 'model-provenance'"
 
 # 5a. a blank line inside a block-scalar run: body does not end the block
 # (issue #395): the declared sim-append-only command, preceded in its run:
 # body by an empty line and a whitespace-only line, is still collected --
 # --write rebinds the workflow hash and check mode then passes.
-T="$(case_tree)"
+case_tree
 edit "$T" .github/workflows/signoff.yml 's.replace("\n          .github/scripts/check-sim-append-only", "\n\n          \n          .github/scripts/check-sim-append-only")'
 run_check "$T" --write
 [ "$RC" -eq 0 ] && ok "--write accepts blank lines inside a run: block" || bad "--write refused after blank lines inside a run: block (rc=$RC)"
@@ -171,31 +173,31 @@ run_check "$T"
 # 5b. a real dedent still ends the block even right after a blank line
 # (issue #395): skipping blank lines must not make them transparent to
 # the dedent rule.
-T="$(case_tree)"
+case_tree
 edit "$T" .github/workflows/signoff.yml 's.replace("\n          if [ \"$EVENT\"", "\n\n      if [ \"$EVENT\"")'
 expect "dedent after a blank line still ends the run: block" 1 "$T" "not run by CI job 'sim-append-only'"
 
 # 6. stale hash: any inventoried file or command script changed
 for f in README.md LICENSE spec/target-spec.md .github/scripts/check-signoff.sh sim/models/check_sources.sh; do
-  T="$(case_tree)"; edit "$T" "$f" 's + "\n# touched\n"'
+  case_tree; edit "$T" "$f" 's + "\n# touched\n"'
   expect "changed $f without refresh is stale" 1 "$T" "STALE: $f" "is stale"
 done
-T="$(case_tree)"; edit "$T" .github/workflows/signoff.yml 's + "\n# touched\n"'
+case_tree; edit "$T" .github/workflows/signoff.yml 's + "\n# touched\n"'
 expect "changed workflow without refresh is stale" 1 "$T" "STALE: .github/workflows/signoff.yml"
 
 # 7. outer bindings
-T="$(case_tree)"; edit "$T" signoff/repo-hygiene/envelope.json 's.replace("\"pass\"", "\"fail\"")'
+case_tree; edit "$T" signoff/repo-hygiene/envelope.json 's.replace("\"pass\"", "\"fail\"")'
 expect "stale envelope fails" 1 "$T" "stale envelope: field 'status' differs"
 
-T="$(case_tree)"; (cd "$T" && git rm -q signoff/repo-hygiene/envelope.json \
+case_tree; (cd "$T" && git rm -q signoff/repo-hygiene/envelope.json \
   && git -c user.email=t@t -c user.name=t commit -q -m rm)
 expect "missing envelope fails" 1 "$T" "envelope .* is missing"
 
-T="$(case_tree)"; edit "$T" signoff/repo-hygiene/envelope.json '"{nope"'
+case_tree; edit "$T" signoff/repo-hygiene/envelope.json '"{nope"'
 expect "unparsable envelope fails" 1 "$T" "is not valid JSON"
 
 # 8. --write rebinds after a legitimate change
-T="$(case_tree)"; edit "$T" README.md 's + "\n"'
+case_tree; edit "$T" README.md 's + "\n"'
 run_check "$T" --write
 if [ "$RC" -eq 0 ]; then ok "--write regenerates after a change"; else bad "--write failed (rc=$RC)"; fi
 run_check "$T"
@@ -203,7 +205,7 @@ if [ "$RC" -eq 0 ]; then ok "after --write the check passes"; else bad "check fa
 
 # 9. the shared helper module is hashed like any other hygiene file (issue #274):
 #    if it ever leaves HYGIENE_FILES, logic moves out of the self-hashed set.
-T="$(case_tree)"; edit "$T" .github/scripts/signoff_common.py 's + "\n# touched\n"'
+case_tree; edit "$T" .github/scripts/signoff_common.py 's + "\n# touched\n"'
 expect "changed shared helper module without refresh is stale" 1 "$T" \
   "STALE: .github/scripts/signoff_common.py" "is stale"
 echo

@@ -404,6 +404,9 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Inventory and hygiene self-tests stop on fixture allocation failure
+        run: .github/scripts/test-fixture-setup-failure.sh
+
       - name: Repo-hygiene checker self-test
         run: .github/scripts/test-check-repo-hygiene.sh
 
