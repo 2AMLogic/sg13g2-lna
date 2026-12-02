@@ -7,6 +7,9 @@ reducers validate numbers differently and each keeps its own. `require` takes
 that validator injected as its last argument, so each reducer passes its own
 `finite` and the two grammars stay separate. The startup verdict rule and its
 two thresholds (issue #280) grade a spec row, so they are defined here once.
+The directory-inventory check (issue #560) is shared the same way: the caller
+passes its expected log names and its own compiled extra-log pattern, so the
+two inventory grammars stay separate while the check itself is written once.
 """
 import os
 
@@ -47,6 +50,24 @@ def write_exclusive(path, text):
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o666)
     with os.fdopen(fd, "w", encoding="utf-8", newline="") as fh:
         fh.write(text)
+
+
+def check_inventory(corners_dir, want, log_re):
+    """Check corners_dir holds exactly the `want` log names (a set): none
+    missing, no other file matching the injected `log_re`. Files outside
+    the pattern (waveforms, netlists) are ignored."""
+    try:
+        names = set(os.listdir(corners_dir))
+    except OSError as exc:
+        raise ReductionError("%s: cannot list corners dir (%s)"
+                             % (corners_dir, exc)) from None
+    missing = sorted(want - names)
+    if missing:
+        raise ReductionError("missing log(s): " + ", ".join(missing))
+    extra = sorted(n for n in names - want if log_re.match(n))
+    if extra:
+        raise ReductionError("unexpected log(s) outside the expected "
+                             "inventory: " + ", ".join(extra))
 
 
 def startup_id(cell):

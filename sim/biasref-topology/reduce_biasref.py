@@ -71,6 +71,7 @@ _spec.loader.exec_module(_rc)
  require, startup_id, startup_verdict) = (
     _rc.ReductionError, _rc.parse_kv_line, _rc.read_text, _rc.write_exclusive,
     _rc.require, _rc.startup_id, _rc.startup_verdict)
+_check_inventory = _rc.check_inventory
 
 CORNER_LABELS = ("typ", "bcs", "wcs")
 # Checked mirror of sim/env.sh's SIM_MOS_SECTION_OF restricted to these three
@@ -173,19 +174,8 @@ def expected_ids(phases, smoke):
 
 
 def check_inventory(corners_dir, phases, smoke):
-    try:
-        names = set(os.listdir(corners_dir))
-    except OSError as exc:
-        raise ReductionError("%s: cannot list corners dir (%s)"
-                             % (corners_dir, exc)) from None
     want = {i + ".log" for i in expected_ids(phases, smoke)}
-    missing = sorted(want - names)
-    if missing:
-        raise ReductionError("missing log(s): " + ", ".join(missing))
-    extra = sorted(n for n in names - want if LOG_RE.match(n))
-    if extra:
-        raise ReductionError("unexpected log(s) outside the expected "
-                             "inventory: " + ", ".join(extra))
+    _check_inventory(corners_dir, want, LOG_RE)
 
 
 def startup_rows(corners_dir, su_cells, sid, op_rows, op_idf, op_name):
