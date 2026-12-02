@@ -41,15 +41,24 @@ ARGS = SimpleNamespace(models_lib="/m/cornerHBT.lib", mos_lib="/m/cornerMOShv.li
                        relative_em=False)
 
 
-def without_env_paths(deck: str) -> str:
-    """A deck with its environment-dependent roots (repo checkout, PDK install,
-    output directory) replaced by tokens, so a replay rendered elsewhere can be
-    compared with a committed deck byte for byte."""
-    for pat, rep in ((r'(^\.include )"\S+(/sim/models/sg13g2_inductor_em\.spice)"', r'\1"<REPO>\2"'),
-                     (r'(^\.lib )"\S+/(corner\w+\.lib)"', r'\1"<PDK>/\2"'),
-                     (r'(^pre_osdi )\S+/', r'\1<OSDI>/'),
-                     (r'(^wrdata )\S+/(?=match_)', r'\1<OUTDIR>/')):
-        deck = re.sub(pat, rep, deck, flags=re.M)
+def rebase_recorded_deck(deck: str, *, stem: str, models_lib: str, mos_lib: str, osdi_dir: str,
+                         outdir: str, em_model: str, cap_lib: str | None = None) -> str:
+    """Rebase a committed deck's recorded environment paths onto the exact
+    paths supplied to a replay, so the generated deck can be compared byte for
+    byte without normalizing away the generated output."""
+    def sub(pat: str, rep: str, text: str, *, required: bool = True) -> str:
+        out, n = re.subn(pat, lambda m: f"{m.group(1)}{rep}{m.group(2)}", text, flags=re.MULTILINE)
+        if required and n == 0:
+            raise AssertionError(f"recorded deck missing expected directive: {pat}")
+        return out
+
+    deck = sub(r'(^\.lib ")[^"]+(" hbt_typ$)', models_lib, deck)
+    deck = sub(r'(^\.lib ")[^"]+(" mos_tt$)', mos_lib, deck)
+    if cap_lib is not None:
+        deck = sub(r'(^\.lib ")[^"]+(" cap_typ$)', cap_lib, deck, required=False)
+    deck = sub(r'(^\.include ")[^"]+/sg13g2_inductor_em\.spice(")$', em_model, deck, required=False)
+    deck = sub(r'(^pre_osdi ).+(/[^/\n]+\.osdi$)', osdi_dir, deck)
+    deck = sub(rf'(^wrdata ).+(/{re.escape(stem)}\.[^/\s]+\.dat )', outdir, deck)
     return deck
 
 
@@ -370,8 +379,17 @@ class ReplayAndRejection(unittest.TestCase):
             self.assertEqual((snap / "match_plan.json").read_bytes(), (committed / "match_plan.json").read_bytes())
             self.assertEqual(decks, sorted(f"match_{n}_{fs.MATCH_CANDIDATE}_{fs.SOURCE_Q_CASE}.spice" for n in feeds))
             for name in decks:
-                self.assertEqual(without_env_paths((snap / name).read_text()),
-                                 without_env_paths((committed / name).read_text()), name)
+                expected = rebase_recorded_deck(
+                    (committed / name).read_bytes().decode("utf-8"),
+                    stem=Path(name).stem,
+                    models_lib=ARGS.models_lib,
+                    mos_lib=ARGS.mos_lib,
+                    osdi_dir=ARGS.osdi_dir,
+                    cap_lib=ARGS.cap_lib,
+                    outdir=str(corn),
+                    em_model=str(ms.EM_MODEL),
+                ).encode("utf-8")
+                self.assertEqual((snap / name).read_bytes(), expected, name)
         self.assertEqual([s[0] for s in synth], [[(fs.MATCH_CANDIDATE, fs.SOURCE_Q_CASE)]] * len(feeds))
         for _, cands, qcases, char_cases in synth:
             self.assertEqual((cands, qcases, char_cases),
