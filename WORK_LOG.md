@@ -8,6 +8,10 @@
 
 ### 2026-12-02
 
+- **PR #582**: fix: stop inventory and hygiene self-tests when fixture setup fails
+- **PR #570**: fix(sim): reject a repeated drive level within one IIP3 amplitude list
+- **Issue #577** (closed): Stop inventory and hygiene self-tests when temporary fixture creation fails
+- **Issue #566** (closed): Handle repeated drive levels in standalone IIP3 generation and replay
 - **PR #564**: refactor(sim): share check_inventory in reducer_common, validate biasop logs once
 - **Issue #560** (closed): Share check_inventory in reducer_common and drop duplicate log reads in reduce_biasop
 - **PR #559**: fix: derive the IIP3 record's PVT-grid line from the reducer's expected cells
