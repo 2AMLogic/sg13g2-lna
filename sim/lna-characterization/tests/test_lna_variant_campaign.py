@@ -1504,6 +1504,40 @@ class Iip3Generation(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 V.cmd_gen_iip3(a)
 
+    def test_gen_iip3_rejects_a_level_repeated_within_one_list(self):
+        # issue #566: the same numeric level twice inside ONE list used to be
+        # accepted -- the generator reported eight pairs but wrote six (the
+        # repeated label overwrote its twin). Equivalent spellings are one
+        # level, and the rejection precedes every write.
+        for amps, extras, what, value in (("0.001,1e-3,0.002", "0.0005,0.004,0.008", "--amps", "0.001"),
+                                          ("0.001,0.002", "0.004,0.008,0.008", "--amps-nominal-only", "0.008")):
+            with self.subTest(what=what):
+                with tempfile.TemporaryDirectory() as d:
+                    a = argparse.Namespace(outdir=d, variants="matched", amps=amps,
+                                           amps_nominal_only=extras, op=True,
+                                           smoke=False, backend="", temps="")
+                    with self.assertRaises(SystemExit) as cm:
+                        V.cmd_gen_iip3(a)
+                    self.assertIn(what, str(cm.exception))
+                    self.assertIn(value, str(cm.exception))
+                    self.assertEqual(list(Path(d).iterdir()), [])
+
+    def test_gen_iip3_keeps_distinct_levels_in_input_order(self):
+        # Distinct levels stay accepted, once each, in the order given: the op
+        # pair plus five two-tone pairs are exactly twelve files, and the
+        # diagnostic lists the per-cell levels as typed.
+        self.assertEqual(V._parse_amps("0.002,0.001,0.004", "--amps"), [0.002, 0.001, 0.004])
+        with tempfile.TemporaryDirectory() as d:
+            a = argparse.Namespace(outdir=d, variants="matched", amps="0.002,0.001",
+                                   amps_nominal_only="0.0005,0.004,0.008", op=True,
+                                   smoke=False, backend="", temps="")
+            out = io.StringIO()
+            with redirect_stdout(out):
+                V.cmd_gen_iip3(a)
+            self.assertEqual(len(list(Path(d).iterdir())), 12)
+            self.assertIn("wrote 6 request/netlist pairs", out.getvalue())
+            self.assertIn("per-cell levels ['a2mv', 'a1mv']", out.getvalue())
+
     def test_gen_iip3_without_extras(self):
         with tempfile.TemporaryDirectory() as d:
             a = argparse.Namespace(outdir=d, variants="matched", amps="0.001,0.002",
@@ -1723,6 +1757,31 @@ class Iip3Reduction(unittest.TestCase):
             srows = (list(csv.DictReader(open(root / "s.csv")))
                      if (root / "s.csv").exists() else [])
             return rc, rows, srows, md, err.getvalue()
+
+    def test_summarize_iip3_rejects_a_level_repeated_within_one_list(self):
+        # issue #566: a repeated level inside one list made the replay count
+        # the same report twice (139 points over 45 cells, "COMPLETE") where
+        # only 93 exist. Either list alone is rejected before any CSV or
+        # headline is written, naming the option and the value.
+        for amps, extras, what, value in (("0.001,1e-3,0.002", "0.0005,0.004,0.008", "--amps", "0.001"),
+                                          ("0.001,0.002", "0.004,0.008,0.008", "--amps-nominal-only", "0.008")):
+            with self.subTest(what=what):
+                with tempfile.TemporaryDirectory() as d:
+                    root = Path(d)
+                    a = argparse.Namespace(corners_dir=d, iip3_csv=str(root / "o.csv"),
+                                           summary_csv=str(root / "s.csv"),
+                                           headlines_md=str(root / "h.md"),
+                                           variant="matched", amps=amps,
+                                           amps_nominal_only=extras, op_report="",
+                                           s11_csv="", slope_tol=_sweep.IIP3_SLOPE_TOL,
+                                           grid=V.GRID_FULL, temps="")
+                    err = io.StringIO()
+                    with redirect_stdout(io.StringIO()), redirect_stderr(err):
+                        with self.assertRaises(SystemExit) as cm:
+                            V.cmd_summarize_iip3(a)
+                    self.assertIn(what, str(cm.exception))
+                    self.assertIn(value, str(cm.exception))
+                    self.assertEqual(list(root.iterdir()), [])
 
     def test_csv_header_is_the_committed_record_contract(self):
         rc, _rows, _srows, _md = self.run_reduce(
@@ -2250,6 +2309,35 @@ class Iip3Reduction(unittest.TestCase):
         self.assertEqual(s["ic1"], "0.00394")
         self.assertEqual(s["pdc"], "0.00394")
         self.assertTrue(s["iip3_device_plane_dbm_a2mv"])
+
+
+class RepeatedDriveLevelCLI(unittest.TestCase):
+    """issue #566: each standalone IIP3 command exits nonzero when EITHER
+    drive-level list repeats a numeric level (equivalent spellings are one
+    level), names the option and the value on stderr, and writes nothing."""
+
+    # (subcommand, --amps, --amps-nominal-only, option named, value named)
+    CASES = (("gen-iip3", "0.001,1e-3,0.002", "0.0005,0.004,0.008", "--amps", "0.001"),
+             ("gen-iip3", "0.001,0.002", "0.004,0.008,0.008", "--amps-nominal-only", "0.008"),
+             ("summarize-iip3", "0.001,1e-3,0.002", "0.0005,0.004,0.008", "--amps", "0.001"),
+             ("summarize-iip3", "0.001,0.002", "0.004,0.008,0.008", "--amps-nominal-only", "0.008"))
+
+    def test_both_commands_exit_nonzero_naming_the_option_and_value(self):
+        script = str(LNA / "lna_variant_campaign.py")
+        for sub, amps, extras, what, value in self.CASES:
+            with self.subTest(sub=sub, what=what), tempfile.TemporaryDirectory() as d:
+                out = Path(d) / "out"
+                argv = [sys.executable, "-I", script, sub, "--amps", amps, "--amps-nominal-only", extras]
+                if sub == "gen-iip3":
+                    argv += ["--outdir", str(out)]
+                else:
+                    argv += ["--corners-dir", d, "--iip3-csv", str(out / "o.csv"),
+                             "--summary-csv", str(out / "s.csv"), "--headlines-md", str(out / "h.md")]
+                r = subprocess.run(argv, capture_output=True, text=True)
+                self.assertNotEqual(r.returncode, 0, r.stdout + r.stderr)
+                self.assertIn(what, r.stderr)
+                self.assertIn(value, r.stderr)
+                self.assertEqual([f for f in Path(d).rglob("*") if f.is_file()], [])
 
 
 class Iip3RunnerDriveLevels(unittest.TestCase):
