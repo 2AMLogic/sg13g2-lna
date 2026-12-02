@@ -1,7 +1,7 @@
 # Work Plan
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-02T12:51:34Z (snapshot; compare against live labels)_
+_Generated: 2026-12-02T16:19:18Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -9,6 +9,7 @@ Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human 
 - **#381**: docs(spec): propose DR-0004 amendment making narrow disclosure-cell refreshes Builder work *(held: champion ratification hold)*
 - **#530**: chore(loom): resync installed Loom to v0.20.70 *(held: champion merge-risk hold)*
 - **#542**: refactor(sim): share one report-envelope reader between the core-envelope gate and reducer *(held: champion merge-risk hold)*
+- **#551**: chore(loom): resync installed Loom to v0.20.69 *(held: champion merge-risk hold)*
 
 ## Very Important
 
@@ -26,7 +27,7 @@ _None._
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-_None._
+- **#555**: Derive the bias Monte Carlo DUT label from the selected netlist
 
 ## Issues with Open PRs (Not Dispatchable)
 
@@ -39,15 +40,15 @@ _None._
 Issues currently being built (`loom:building`).
 
 - **#336**: operator: refresh spec/target-spec.md disclosure cells (Gain/NF/S11/S22/Stability rows + open-work list) once #27 closes
-- **#538**: Scope feed_study.py match-solve to lp_noise:q10 and reuse matching_solver helpers
 - **#539**: Share report-envelope parsing between core_envelope_campaign and reduce_core_envelope_campaign and drop dead helpers
-- **#540**: Share marker validation so the results-table check rejects duplicate tables
+- **#553**: Drop newline normalization from the core-envelope replay comparison
+- **#557**: Remove the hard-coded 45-cell grid claim from IIP3 campaign records
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
-- **#544**: refactor(sim): narrow feed_study match-solve, reuse solver helpers
+- **#554**: fix: compare raw bytes in the core-envelope replay checker
 
 ## Approved (Awaiting Merge)
 
@@ -56,6 +57,7 @@ PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-me
 - **#381**: docs(spec): propose DR-0004 amendment making narrow disclosure-cell refreshes Builder work — closes #336 *(held: champion ratification hold)*
 - **#530**: chore(loom): resync installed Loom to v0.20.70 *(held: champion merge-risk hold)*
 - **#542**: refactor(sim): share one report-envelope reader between the core-envelope gate and reducer — closes #539 *(held: champion merge-risk hold)*
+- **#551**: chore(loom): resync installed Loom to v0.20.69 *(held: champion merge-risk hold)*
 
 ## Proposed
 
@@ -71,7 +73,6 @@ Issues carrying `loom:curated`.
 
 - **#68**: sim: Monte Carlo on the DR-0003 bias core and an explicit statistical-row classification (T1 item 6) *(architect)* *(held)*
 - **#495**: Remove the local ngspice requirement from the fleet Monte Carlo runner *(hermit)* *(held)*
-- **#543**: Reuse validate_sp_log in parse_core_envelope and drop duplicate regex log parser *(hermit)*
 
 ## Epics
 
@@ -81,15 +82,15 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 3 |
+| Operator merge-risk holds | 4 |
 | Very important | 0 |
 | Important | 0 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 1 |
 | In Progress (`loom:building`) | 4 |
 | Held, no other bucket | 7 |
 | PRs awaiting review | 1 |
-| Approved PRs awaiting merge | 3 |
+| Approved PRs awaiting merge | 4 |
 | Curated | 5 |
-| Architect / Hermit proposals | 3 |
+| Architect / Hermit proposals | 2 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
