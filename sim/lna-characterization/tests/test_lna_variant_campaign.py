@@ -945,10 +945,10 @@ class BiasAttribution(unittest.TestCase):
                          if l.startswith("- Bias attribution:"))
 
     def run_case(self, factors=None, bumps=None, variants=("ideal", "le_q10"), mutate=None,
-                 grid=V.GRID_FULL):
+                 grid=V.GRID_FULL, req_variants=""):
         with tempfile.TemporaryDirectory() as d:
             write_reports(d, variants=variants, grid=grid, mutate=mutate or self.ic1_hook(factors, bumps))
-            rc, cov, _ = run_summ(d, grid=grid)
+            rc, cov, _ = run_summ(d, grid=grid, variants=req_variants)
             md = (Path(d) / "h.md").read_text()
             with open(Path(d) / "c.csv") as f:
                 rows = list(csv.reader(f))
@@ -1078,10 +1078,98 @@ class BiasAttribution(unittest.TestCase):
         attr = self.attribution(md, "le_q10")
         self.assertEqual(attr.count("\n"), 0)  # exactly one attribution line
         self.assertIn(f"44 of 45 cells comparable -- I_C1 within +/-{V.IC1_ATTRIB_PCT} % of `ideal` "
-                      "at all 44; 1 cell(s) have no comparable `ideal` I_C1", attr)
+                      "at all 44; 1 cell(s) have no comparable I_C1 pair", attr)
         self.assertIn("Full-grid bias attribution unavailable", attr)
         self.assertNotIn("at every cell", attr)
         self.assertNotIn("inductor loss, not a bias shift", attr)
+
+    def test_nan_ic1_leaves_csv_blank_and_does_not_hide_measured_shift(self):
+        # PR #569 review finding 1: a NaN variant ic1 at the first cell must
+        # not survive into ic1_shift, poison max(), and hide a real +0.06 %
+        # shift at another cell (even under --variants ideal where le_q10 is
+        # not coverage-validated and summarize exits 0).
+        def mut(v, a, corners):
+            if v == "le_q10" and a == "op":
+                for m in corners[0]["measurements"]:
+                    if m["name"] == "ic1":
+                        m["value"] = float("nan")
+                for m in corners[10]["measurements"]:
+                    if m["name"] == "ic1":
+                        m["value"] = 1.0006
+        rc, cov, md, rows = self.run_case(mutate=mut, req_variants="ideal")
+        self.assertEqual(rc, 0)
+        self.assertEqual(cov["issues"], [])
+        head, data = rows[0], rows[1:]
+        j = head.index("ic1_pct")
+        self.assertEqual(data[0][:4], ["le_q10", "typ", "-40", "1.62"])
+        self.assertEqual(data[0][j], "")  # non-finite current -> blank, never +nan
+        self.assertEqual(data[10][:4], ["le_q10", "bcs", "-40", "1.80"])
+        self.assertEqual(data[10][j], "+0.06")
+        self.assertEqual(sum(1 for r in data if r[j] != ""), 44)
+        self.assertEqual(sum(1 for r in data if r[j] == ""), 1)
+        attr = self.attribution(md, "le_q10")
+        self.assertIn("**I_C1 shifts up to +0.06 % vs `ideal`**", attr)
+        self.assertIn("worst bcs/-40C/1.80V", attr)
+        self.assertIn("NOT inductor loss alone", attr)
+        self.assertNotIn("at every cell", attr)
+        self.assertNotIn("nan", attr.lower())
+
+    def test_nonfinite_ic1_or_shift_counts_as_incomparable_and_withholds_all_cell_claim(self):
+        # Non-finite variant ic1, non-finite ideal ic1, and finite inputs whose
+        # computed percentage overflows to inf are all excluded from ic1_shift:
+        # blank in the CSV and counted against the selected grid.
+        def mut(v, a, corners):
+            if a != "op":
+                return
+            if v == "le_q10":
+                for m in corners[0]["measurements"]:
+                    if m["name"] == "ic1":
+                        m["value"] = float("nan")
+                for m in corners[2]["measurements"]:
+                    if m["name"] == "ic1":
+                        m["value"] = 1e308
+            elif v == "ideal":
+                for m in corners[1]["measurements"]:
+                    if m["name"] == "ic1":
+                        m["value"] = float("inf")
+                for m in corners[2]["measurements"]:
+                    if m["name"] == "ic1":
+                        m["value"] = 1e-308
+        rc, cov, md, rows = self.run_case(mutate=mut)
+        self.assertNotEqual(rc, 0)
+        self.assertIn("non_finite_value", kinds(cov))
+        head, data = rows[0], rows[1:]
+        j = head.index("ic1_pct")
+        for idx in (0, 1, 2):
+            self.assertEqual(data[idx][j], "")
+        self.assertEqual(sum(1 for r in data if r[j] != ""), 42)
+        self.assertEqual(sum(1 for r in data if r[j] == ""), 3)
+        attr = self.attribution(md, "le_q10")
+        self.assertIn("42 of 45 cells comparable -- I_C1 within", attr)
+        self.assertIn("3 cell(s) have no comparable I_C1 pair", attr)
+        self.assertIn("Full-grid bias attribution unavailable", attr)
+        self.assertNotIn("at every cell", attr)
+
+    def test_missing_variant_ic1_does_not_misattribute_failure_to_ideal(self):
+        # PR #569 review finding 2: removing only the variant's ic1 at one cell
+        # leaves all 45 ideal currents equal to 1.0. The partial-grid message
+        # must describe the unavailable pair rather than blaming `ideal`.
+        def mut(v, a, corners):
+            if v == "le_q10" and a == "op":
+                corners[0]["measurements"] = [m for m in corners[0]["measurements"] if m["name"] != "ic1"]
+        rc, cov, md, rows = self.run_case(mutate=mut)
+        self.assertNotEqual(rc, 0)
+        self.assertIn("missing_measurement", kinds(cov))
+        head, data = rows[0], rows[1:]
+        j = head.index("ic1_pct")
+        self.assertEqual(data[0][j], "")
+        self.assertEqual(sum(1 for r in data if r[j] != ""), 44)
+        attr = self.attribution(md, "le_q10")
+        self.assertIn("44 of 45 cells comparable -- I_C1 within", attr)
+        self.assertIn("1 cell(s) have no comparable I_C1 pair", attr)
+        self.assertIn("Full-grid bias attribution unavailable", attr)
+        self.assertNotIn("no comparable `ideal` I_C1", attr)
+        self.assertNotIn("at every cell", attr)
 
     def test_partial_comparability_still_reports_a_measured_shift_above_threshold(self):
         # One cell without a comparable `ideal` baseline AND one comparable

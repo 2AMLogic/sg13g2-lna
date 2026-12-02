@@ -984,12 +984,14 @@ beside the RF deltas, and the generated headlines print an explicit **bias
 attribution** line per variant: either "I_C1 within +/-0.05 % of `ideal` at
 every cell -- the deltas above are inductor loss" or "I_C1 shifts up to X % vs
 `ideal` ... the RF deltas above are NOT inductor loss alone". The `ic1_pct`
-column and that line come from one per-cell computation; a cell whose `ideal`
-I_C1 is missing or zero has no denominator, is left blank in `ic1_pct`, and is
-counted against the selected grid -- so when only part of the grid is
-comparable the line reads "N of M cells comparable ... full-grid bias
-attribution unavailable" rather than claiming the loss attribution at every
-cell (issue #563).
+column and that line come from one per-cell computation; a cell without a
+comparable pair (either side's I_C1 missing or non-finite, zero `ideal` I_C1,
+or a non-finite shift) is left blank in `ic1_pct` and counted against the
+selected grid -- so when only part of the grid is comparable, any comparable
+cell crossing +/-0.05 % still emits the measured-shift warning, while if all
+comparable cells stay within the bound the line reads "N of M cells comparable
+... Full-grid bias attribution unavailable" rather than claiming the loss
+attribution at every cell (issue #563).
 
 **Consequence for reading this record**: `lc_em` changes `Lc`, which sits in the
 collector branch, and its loss resistance costs collector-branch DC headroom

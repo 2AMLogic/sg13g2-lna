@@ -1112,18 +1112,22 @@ def cmd_summarize(a):
     # I_C1 shift vs `ideal` in percent, UNROUNDED and computed once per paired
     # cell: the compare CSV formats it (`ic1_pct`) and the bias-attribution
     # headline compares it against IC1_ATTRIB_PCT, so the two cannot disagree.
-    # A cell is absent here -- NOT comparable -- when either side lacks ic1 or
-    # the `ideal` value is zero (no denominator); the headline counts those
-    # against the selected grid instead of silently dropping them (issue #563).
+    # A cell is absent here -- NOT comparable -- when either side lacks a
+    # finite ic1, the `ideal` value is zero (no denominator), or the computed
+    # percentage is non-finite; the headline counts those against the selected
+    # grid instead of silently dropping them (issue #563).
     ic1_shift = {}
     for key in rows:
         if key[0] == "ideal":
             continue
         base = rows.get(("ideal",) + key[1:], {})
         x, y = rows[key].get("ic1"), base.get("ic1")
-        if x is None or y is None or not y:
+        if not (is_finite_number(x) and is_finite_number(y) and y):
             continue
-        ic1_shift[key] = 100.0 * (x - y) / y
+        p = 100.0 * (x - y) / y
+        if not is_finite_number(p):
+            continue
+        ic1_shift[key] = p
 
     # ideal-vs-variant comparison, one row per (variant != ideal, cell)
     cmp_cols = [("s21_db_mid", "d_s21_db"), ("nf290_db_mid", "d_nf290_db"),
@@ -1226,15 +1230,17 @@ def cmd_summarize(a):
                             "degeneration. See README 'Bias confound'.")
                     elif len(pcts) < n_grid:
                         # Every comparable cell is within the bound, but the
-                        # rule is an all-cell rule: a cell without a usable
-                        # `ideal` baseline cannot be counted as within it, so
-                        # no loss claim is made across the grid (issue #563).
+                        # rule is an all-cell rule: any cell without a finite
+                        # variant/`ideal` I_C1 pair (missing/non-finite value,
+                        # zero `ideal` denominator, or non-finite shift) cannot
+                        # be counted as within it, so no loss claim is made
+                        # across the grid (issue #563).
                         lines.append(
                             f"- Bias attribution: {len(pcts)} of {n_grid} cells comparable -- I_C1 within "
                             f"+/-{IC1_ATTRIB_PCT} % of `ideal` at all {len(pcts)}; {n_grid - len(pcts)} "
-                            "cell(s) have no comparable `ideal` I_C1 (missing or zero). Full-grid bias "
-                            "attribution unavailable: the deltas above are not attributable to inductor "
-                            "loss alone.")
+                            "cell(s) have no comparable I_C1 pair (missing or non-finite I_C1/shift, or "
+                            "zero `ideal` I_C1). Full-grid bias attribution unavailable: the deltas above "
+                            "are not attributable to inductor loss alone.")
                     else:
                         lines.append(f"- Bias attribution: I_C1 within +/-{IC1_ATTRIB_PCT} % of `ideal` at every cell "
                                      "-- the deltas above are inductor loss, not a bias shift.")
