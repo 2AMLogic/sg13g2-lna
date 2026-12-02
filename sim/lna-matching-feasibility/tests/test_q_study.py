@@ -189,6 +189,22 @@ class PredictionSemantics(unittest.TestCase):
 
 
 class SearchFailureVsInfeasible(unittest.TestCase):
+    def test_unsolved_boundaries_keep_the_map_reason_and_skip_rendering(self):
+        failure = {"status": "search_failed", "reason": "no admissible grid point"}
+        with tempfile.TemporaryDirectory() as td:
+            args = SimpleNamespace(**{**vars(ARGS_NF), "snapdir": td})
+            with mock.patch.object(qs, "synth_input", return_value=failure), \
+                    mock.patch.object(qs, "retained_plan") as deck_plan:
+                self.assertEqual(qs.cmd_qmap(args), 0)
+                deck_plan.assert_not_called()
+            entries = json.loads(Path(td, "qreq_map.json").read_text())["boundary"]
+            self.assertEqual([e["tag"] for e in entries], ["cmim_lossless", "choke_lossless"])
+            for e in entries:
+                self.assertEqual(e["status"], "not_renderable")
+                self.assertEqual(e["reason"], f"boundary point {e['arm']} Q=None: search_failed "
+                                              "(no admissible grid point)")
+                self.assertFalse(Path(td, e["stem"] + ".spice").exists())
+
     def test_classification(self):
         rows = qs.retained_char("em5_cmim")["cases"]["q10"]
         self.assertEqual(qs.synth_input(rows, 10.0)["status"], "solved")
