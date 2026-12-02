@@ -330,7 +330,28 @@ def _single_corner_value(axis: str, values: list):
     return values[0]
 
 
-def _identity_from_request(req: dict) -> dict:
+def _check_corner_exclusions(rules: list, process: str, supply_v: dict, temp_c: float) -> None:
+    """Apply KLT's exclusion selectors to this campaign's single candidate corner."""
+    if not isinstance(rules, list):
+        raise ValueError("exclude must be a list of selectors")
+    # This campaign declares no variant, parameter or option axes.
+    fields = {"process": process, "temperature_c": temp_c, "variant": None,
+              "params": {}, "options": {}}
+    for rule in rules:
+        if not isinstance(rule, dict):
+            raise ValueError("exclude entries must be objects")
+        if any(rule.get(axis, {}) != {} for axis in ("params", "options")):
+            raise ValueError("exclude selects undeclared parameters or options")
+        rails = rule.get("supply_v", {})
+        if not isinstance(rails, dict):
+            raise ValueError("exclude supply_v must be an object")
+        matches_fields = all(key in fields and fields[key] == value
+                             for key, value in rule.items() if key != "supply_v")
+        if matches_fields and all(supply_v.get(rail) == voltage for rail, voltage in rails.items()):
+            raise ValueError("expected exactly one corner, got 0 after applying exclude")
+
+
+def _identity_from_request(req: dict, manifest_request: dict | None = None) -> dict:
     if not isinstance(req, dict):
         raise TypeError("request is not an object")
     corners = req["corners"]
@@ -341,14 +362,23 @@ def _identity_from_request(req: dict) -> dict:
     supply_v = {rail: _single_corner_value(f"supply_v.{rail}", values)
                 for rail, values in corners["supply_v"].items()}
     temp_c = _single_corner_value("temperature_c", corners["temperature_c"])
-    libs = sorted(Path(s["lib"]).name for s in proc["sections"])
+    sections = [(Path(s["lib"]).name, s.get("section")) for s in proc["sections"]]
+    if not sections or any(not isinstance(name, str) or not name for _, name in sections):
+        raise ValueError("each process section needs a non-empty section name")
+    if manifest_request is not None:
+        expected = [(Path(HBT_LIB).name, manifest_request["hbt_section"]),
+                    (Path(MOS_LIB).name, manifest_request["mos_section"])]
+        if sections != expected:
+            raise ValueError(f"process sections {sections} != manifest {expected}")
     if (not isinstance(proc["name"], str)
             or isinstance(temp_c, bool) or not isinstance(temp_c, (int, float))
             or any(isinstance(v, bool) or not isinstance(v, (int, float))
                    for v in supply_v.values())):
         raise TypeError("malformed corner identity fields")
+    if req.get("exclude") is not None:
+        _check_corner_exclusions(req["exclude"], proc["name"], supply_v, temp_c)
     return {"process": proc["name"], "supply_v": supply_v,
-            "temperature_c": temp_c, "libs": libs}
+            "temperature_c": temp_c, "libs": sorted(lib for lib, _ in sections)}
 
 
 def _inspect_snapshot(
@@ -380,7 +410,7 @@ def _inspect_snapshot(
             problems.append(f"{stem}: unreadable request JSON: {exc}")
             continue
         try:
-            identities[stem] = _identity_from_request(req)
+            identities[stem] = _identity_from_request(req, r)
         except ValueError as exc:
             problems.append(f"{stem}: malformed request corners: {exc}")
         except (KeyError, IndexError, TypeError, AttributeError):

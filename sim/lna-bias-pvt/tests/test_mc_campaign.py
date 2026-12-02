@@ -3,9 +3,8 @@ fleet-report reducer.
 
 Stdlib only, headless, no ngspice, no PDK, no klt, no network. Reports are
 synthesized inline (they are fixtures, never evidence) and written to temp
-dirs; nothing writes under sim/. One test replays the committed record
-20261105-080636-5383b49 read-only, to check that a snapshot generated before
-the DUT label was derived from the input still reduces from its own evidence.
+dirs; nothing writes under sim/. Historical replay tests use the archived
+reports and validation record for 20261105-080636-5383b49.
 
 Run from the repo root:
 
@@ -680,7 +679,7 @@ class TestHistoricalSnapshot(unittest.TestCase):
 
     RECORD = "20261105-080636-5383b49"
 
-    def test_committed_record_reduces_from_its_own_evidence(self):
+    def setUp(self):
         tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, tmp, True)
         corners = tmp / "corners"
@@ -688,14 +687,20 @@ class TestHistoricalSnapshot(unittest.TestCase):
         for run in mc.RUNS:
             src = BIAS / "corners" / self.RECORD / f"{run}.report.redacted.json.gz"
             (corners / f"{run}.report.json").write_bytes(gzip.decompress(src.read_bytes()))
-        snap = BIAS / "netlist-snapshots" / self.RECORD
+        self.corners = corners
+        self.archive = BIAS / "netlist-snapshots" / self.RECORD
+        self.snap = tmp / "snapshot"
+        self.out = tmp / "out"
+
+    def test_committed_record_reduces_from_its_own_evidence(self):
+        snap = self.archive
         m = mc.load_manifest(snap)
         self.assertEqual(mc.verify_snapshot(snap), [])
         self.assertEqual(m["design_netlist"], "design/netlist/lna.spice")
         self.assertEqual(m["design_netlist_sha256"], mc.sha256_file(mc.DESIGN_NETLIST))
 
-        out = tmp / "out"
-        rc = mc.reduce(snap, corners, out, self.RECORD)
+        out = self.out
+        rc = mc.reduce(snap, self.corners, out, self.RECORD)
         self.assertEqual(rc, 0)
         s = json.loads((out / f"{self.RECORD}-mc-summary.json").read_text())
         self.assertTrue(s["complete"], s["problems"])
@@ -714,6 +719,57 @@ class TestHistoricalSnapshot(unittest.TestCase):
         self.assertEqual(md, (rec / f"{self.RECORD}-mc-summary.md").read_text())
         self.assertEqual((out / f"{self.RECORD}-mc-samples.csv").read_bytes(),
                          (rec / f"{self.RECORD}-mc-samples.csv").read_bytes())
+
+    def check_request_replay(self, stem, req, problem=None):
+        """Rebind only the request hash, keeping the archived reports and validation."""
+        shutil.copytree(self.archive, self.snap, dirs_exist_ok=True)
+        manifest = mc.load_manifest(self.snap)
+        entry = manifest["requests"][stem]
+        path = self.snap / entry["request"]
+        path.write_text(json.dumps(req))
+        entry["request_sha256"] = mc.sha256_file(path)
+        (self.snap / "campaign-manifest.json").write_text(json.dumps(manifest))
+
+        problems = mc.verify_snapshot(self.snap)
+        rc = mc.reduce(self.snap, self.corners, self.out, self.RECORD)
+        summary = json.loads((self.out / f"{self.RECORD}-mc-summary.json").read_text())
+        self.assertEqual(rc, 2 if problem else 0)
+        self.assertEqual(summary["complete"], problem is None)
+        self.assertEqual(summary["controls_pass"], problem is None)
+        self.assertEqual(summary["problems"], problems)
+        if problem:
+            self.assertTrue(any(p.startswith(f"{stem}:") and problem in p for p in problems),
+                            problems)
+        else:
+            self.assertEqual(problems, [])
+
+    def test_process_sections_must_match_archived_manifest(self):
+        requests = mc.load_manifest(self.archive)["requests"]
+        for stem, other in (("mc_mismatch", "negctl_nominal"), ("negctl_nominal", "mc_mismatch")):
+            original = (self.archive / requests[stem]["request"]).read_bytes()
+            for index, replacement in ((0, None), (0, requests[other]["hbt_section"]),
+                                       (1, requests[other]["mos_section"])):
+                with self.subTest(stem=stem, index=index, replacement=replacement):
+                    req = json.loads(original)
+                    section = req["corners"]["process"][0]["sections"][index]
+                    if replacement is None:
+                        del section["section"]
+                    else:
+                        section["section"] = replacement
+                    self.check_request_replay(stem, req, "section")
+
+    def test_only_surviving_corner_can_complete_archived_reports(self):
+        req = json.loads((self.archive / "mc_mismatch.request.json").read_text())
+        for rules, excluded in (
+                ([{"process": "typ_mismatch"}], True),
+                ([{"temperature_c": 27}], True),
+                ([{"supply_v": {"vdd": 1.8}}], True),
+                ([{"process": "typ"}, {"supply_v": {"vdd": 1.8}, "temperature_c": 27}], True),
+                ([{}], True),
+                ([{"process": "typ"}, {"supply_v": {"vdd": 1.8}, "temperature_c": 85}], False)):
+            with self.subTest(rules=rules):
+                req["exclude"] = rules
+                self.check_request_replay("mc_mismatch", req, "0 after applying exclude" if excluded else None)
 
 
 class TestStats(unittest.TestCase):
