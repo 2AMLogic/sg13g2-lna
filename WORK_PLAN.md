@@ -1,7 +1,7 @@
 # Work Plan
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-02T19:21:33Z (snapshot; compare against live labels)_
+_Generated: 2026-12-02T22:42:37Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -26,7 +26,7 @@ _None._
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-- **#565**: Reuse log reads, sensitivity baselines, and qmap rows in lna-matching-feasibility
+- **#583**: Share IIP3 drive-level validation so replay rejects overlapping lists
 
 ## Issues with Open PRs (Not Dispatchable)
 
@@ -40,16 +40,24 @@ Issues currently being built (`loom:building`).
 
 - **#336**: operator: refresh spec/target-spec.md disclosure cells (Gain/NF/S11/S22/Stability rows + open-work list) once #27 closes
 - **#539**: Share report-envelope parsing between core_envelope_campaign and reduce_core_envelope_campaign and drop dead helpers
-- **#560**: Share check_inventory in reducer_common and drop duplicate log reads in reduce_biasop
 - **#562**: Reuse validated tables and logs in parse_lna_sweep and render_results, and drop unused CLI flags
 - **#563**: Compute bias shift once so the campaign headline counts comparable cells
-- **#566**: Handle repeated drive levels in standalone IIP3 generation and replay
+- **#565**: Reuse log reads, sensitivity baselines, and qmap rows in lna-matching-feasibility
+- **#567**: Index tracked paths once and reuse file reads and evidence lookups in check-testbench-inventory.py
+- **#572**: Read snapshot files once and deduplicate value tallies in mc_campaign.py
+- **#573**: Cache layout-freshness inputs and fixtures and fix malformed-JSON diagnostics
+- **#575**: Read characterization-report inputs once, drop dead bindings, and guard malformed JSON
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
-- **#564**: refactor(sim): share check_inventory in reducer_common, validate biasop logs once
+- **#569**: fix: gate the all-cell bias-attribution claim on comparable-cell count
+- **#574**: refactor: index tracked paths once and cache reads in item-9 checker
+- **#578**: refactor(sim): reuse matching-study logs, baselines and solved Q-map cells
+- **#579**: refactor(sim): single-pass snapshot reads and tallies in mc_campaign
+- **#580**: perf(layout): cache freshness inputs and fixtures and fix malformed-JSON handling
+- **#584**: fix: read characterization inputs once and report malformed evidence
 
 ## Approved (Awaiting Merge)
 
@@ -68,7 +76,6 @@ Issues carrying `loom:curated`.
 - **#201**: Worker capability request: compatible standalone KLayout for native PDK evidence *(curated)* *(held)*
 - **#227**: Live verification: klt artifact verify against the real broker with SIM_ARTIFACT_STORE=1 (follow-up to PR #223) *(curated)* *(held)*
 - **#336**: operator: refresh spec/target-spec.md disclosure cells (Gain/NF/S11/S22/Stability rows + open-work list) once #27 closes *(curated)*
-- **#566**: Handle repeated drive levels in standalone IIP3 generation and replay *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -87,11 +94,11 @@ _None._
 | Very important | 0 |
 | Important | 0 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 1 |
-| In Progress (`loom:building`) | 6 |
+| In Progress (`loom:building`) | 9 |
 | Held, no other bucket | 7 |
-| PRs awaiting review | 1 |
+| PRs awaiting review | 6 |
 | Approved PRs awaiting merge | 3 |
-| Curated | 6 |
+| Curated | 5 |
 | Architect / Hermit proposals | 2 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->

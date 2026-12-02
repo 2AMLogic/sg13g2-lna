@@ -642,18 +642,23 @@ def _parse_amps(spec: str, what: str) -> list[float]:
     return amps
 
 
+def _parse_iip3_levels(amps: str, amps_nominal_only: str) -> tuple[list[float], list[float]]:
+    grid_amps = _parse_amps(amps, "--amps")
+    extra_amps = _parse_amps(amps_nominal_only, "--amps-nominal-only") if amps_nominal_only else []
+    clash = sorted(set(grid_amps) & set(extra_amps))
+    if clash:
+        raise SystemExit(f"--amps and --amps-nominal-only: level(s) {clash} declared both per-cell and nominal-only")
+    return grid_amps, extra_amps
+
+
 def cmd_gen_iip3(a):
-    out = Path(a.outdir)
-    out.mkdir(parents=True, exist_ok=True)
     names = a.variants.split(",") if a.variants else ["matched"]
     for v in names:
         if v not in VARIANTS:
             raise SystemExit(f"unknown variant {v}")
-    grid_amps = _parse_amps(a.amps, "--amps")
-    extra_amps = _parse_amps(a.amps_nominal_only, "--amps-nominal-only") if a.amps_nominal_only else []
-    clash = sorted(set(grid_amps) & set(extra_amps))
-    if clash:
-        raise SystemExit(f"gen-iip3: level(s) {clash} declared both per-cell and nominal-only")
+    grid_amps, extra_amps = _parse_iip3_levels(a.amps, a.amps_nominal_only)
+    out = Path(a.outdir)
+    out.mkdir(parents=True, exist_ok=True)
     n = 0
     for v in names:
         if a.op:
@@ -1382,9 +1387,7 @@ def _resolve_iip3_log(recorded, corners_dir):
 def cmd_summarize_iip3(a):
     cdir = Path(a.corners_dir)
     variant = a.variant
-    grid_amps = _parse_amps(a.amps, "--amps")
-    extra_amps = (_parse_amps(a.amps_nominal_only, "--amps-nominal-only")
-                  if a.amps_nominal_only else [])
+    grid_amps, extra_amps = _parse_iip3_levels(a.amps, a.amps_nominal_only)
     grid = getattr(a, "grid", GRID_FULL)
     grid_keys = expected_grid(grid)
     issues: list = []
