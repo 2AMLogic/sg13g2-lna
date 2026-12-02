@@ -20,9 +20,11 @@ import json
 import math
 import random
 import shutil
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 HERE = Path(__file__).resolve().parent
@@ -161,6 +163,16 @@ class TestGen(Base):
         self.assertIn(f"* DUT: {m['design_netlist']} sha256 {m['design_netlist_sha256']}, inlined\n",
                       (self.snap / m["bench"]).read_text())
 
+    def test_bench_hashes_the_supplied_dut_text(self):
+        text = mc.DESIGN_NETLIST.read_text() + "* cached DUT revision\n"
+        with trace_read_opens() as reads:
+            bench = mc.bench_netlist(mc.DESIGN_NETLIST, text=text)
+        self.assertIn("* cached DUT revision\n", bench)
+        self.assertIn(f" sha256 {mc.sha256_bytes(text.encode())}, inlined\n", bench)
+        self.assertEqual(reads, [])
+        with self.assertRaisesRegex(ValueError, "netlist_sha"):
+            mc.bench_netlist(text=text, netlist_sha=mc.sha256_file(mc.DESIGN_NETLIST))
+
     def test_labels_follow_the_selected_netlist(self):
         # A different input (outside the repo, so named by absolute path) gets
         # its own label and digest in both the manifest and the bench header.
@@ -198,6 +210,56 @@ class TestGen(Base):
         }
         self.assertEqual(len(reads), 3, reads)
         self.assertEqual(set(reads), expected)
+
+
+class TestValidate(Base):
+    def setUp(self):
+        super().setUp()
+        # Stand in for KLT's validators and seed expansion in the stdlib suite.
+        self.ksim = mock.Mock()
+        self.ksim.SimError = RuntimeError
+        self.ksim.load_request.side_effect = lambda path: json.loads(Path(path).read_text())
+        self.ksim._validate_monte_carlo_spec.side_effect = (
+            lambda spec: (spec["n"], spec["seed"], spec["vary"]))
+        self.ksim._expand_corners.side_effect = lambda corners, exclude: [SimpleNamespace(
+            process_sections=[s["section"] for s in corners["process"][0]["sections"]])]
+        self.ksim._expand_monte_carlo.side_effect = lambda points, spec: (
+            [SimpleNamespace(mc_seed={"rndseed": i}) for i in range(spec["n"])], {})
+        modules = mock.patch.dict(sys.modules, {
+            "klayout_tools": SimpleNamespace(sim=self.ksim, __version__="fixture")})
+        modules.start()
+        self.addCleanup(modules.stop)
+
+    def test_validate_reads_each_snapshot_file_once(self):
+        with trace_read_opens() as reads:
+            result = mc.validate(self.snap)
+        self.assertEqual(result["problems"], [])
+        self.assertEqual(set(result["requests"]), set(mc.REQUESTS))
+        self.assertCountEqual(reads, [self.snap / name for name in (
+            "campaign-manifest.json", "bench_mc.spice",
+            "mc_mismatch.request.json", "negctl_nominal.request.json")])
+
+    def test_validate_cli_records_bad_request_and_checks_its_sibling(self):
+        path = self.snap / "mc_mismatch.request.json"
+        path.unlink()
+        for data, problem in ((None, "missing request"), (b"{", "unreadable request JSON"),
+                              (b"\xff", "unreadable request JSON")):
+            with self.subTest(problem=problem, data=data):
+                if data is not None:
+                    path.write_bytes(data)
+                output = self.tmp / "validation.json"
+                with contextlib.redirect_stderr(io.StringIO()):
+                    rc = mc.main(["validate", "--snapshot-dir", str(self.snap), "--out", str(output)])
+                result = json.loads(output.read_text())
+                self.assertEqual(rc, 2)
+                self.assertTrue(any(f"mc_mismatch: {problem}" in p for p in result["problems"]))
+                self.assertEqual(set(result["requests"]), {"negctl_nominal"})
+
+    def test_klt_validation_error_is_a_per_request_problem(self):
+        self.ksim._validate_measurement_forms.side_effect = [self.ksim.SimError("bad measurement"), None]
+        result = mc.validate(self.snap)
+        self.assertIn("mc_mismatch: bad measurement", result["problems"])
+        self.assertEqual(set(result["requests"]), {"negctl_nominal"})
 
 
 class TestReduce(Base):
@@ -579,6 +641,34 @@ class TestReduce(Base):
                         s["problems"])
         self.assertTrue((self.out / "t-mc-summary.json").is_file())
         self.assertTrue((self.out / "t-mc-summary.md").is_file())
+
+    def test_multi_corner_request_cannot_complete_single_corner_reports(self):
+        self.write_all()
+        path = self.snap / "mc_mismatch.request.json"
+        original = path.read_bytes()
+        manifest = mc.load_manifest(self.snap)
+        for axis in ("process", "supply_v", "temperature_c", "params"):
+            with self.subTest(axis=axis):
+                req = json.loads(original)
+                corners = req["corners"]
+                if axis == "process":
+                    corners[axis].append(dict(corners[axis][0], name="second"))
+                elif axis == "supply_v":
+                    corners[axis]["vdd"].append(1.6)
+                elif axis == "temperature_c":
+                    corners[axis].append(85)
+                else:
+                    corners[axis] = {"load": [1, 2]}
+                path.write_text(json.dumps(req))
+                manifest["requests"]["mc_mismatch"]["request_sha256"] = mc.sha256_file(path)
+                (self.snap / "campaign-manifest.json").write_text(json.dumps(manifest))
+                problems = mc.verify_snapshot(self.snap)
+                self.assertTrue(any("mc_mismatch:" in p and "corner" in p for p in problems), problems)
+                rc, summary = self.reduce()
+                self.assertEqual(rc, 2)
+                self.assertFalse(summary["complete"])
+                self.assertEqual(summary["problems"], problems)
+                self.assertTrue((self.out / "t-mc-summary.md").is_file())
 
 
 class TestHistoricalSnapshot(unittest.TestCase):

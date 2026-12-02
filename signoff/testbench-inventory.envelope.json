@@ -2,7 +2,7 @@
   "kind": "generic",
   "provenance": {
     "input": {
-      "content_hash": "sha256:ed8547a9b87777aa86a6e25163aa2b15a1119e62fdccfe3ac38d2c170a3cba7a",
+      "content_hash": "sha256:b324b07df132d7b0579441fc7e4931d82db9854acac521ea05a6d39c9155cb3d",
       "path": "signoff/testbench-inventory.json"
     }
   },
