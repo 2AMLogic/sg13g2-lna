@@ -1775,7 +1775,20 @@ class SinglePassReuse(unittest.TestCase):
                             ids = [r["point_id"] for r in csv.DictReader(fh)]
                         self.assertEqual(ids, [A2])
 
-    def test_missing_required_nf_table_prints_artifact_diagnostic(self):
+    def test_manifest_rejects_point_declared_as_both_sp_and_iip3(self):
+        with tempfile.TemporaryDirectory() as td:
+            manifest = Path(td) / "expected.txt"
+            for pid, first, second in ((SP, "sp", "iip3"), (A1, "iip3", "sp")):
+                with self.subTest(point=pid):
+                    manifest.write_text(f"{first} {pid}\n{second} {pid}\n")
+                    with self.assertRaises(SystemExit) as error:
+                        P.read_manifest(str(manifest))
+                    self.assertIn(f"{pid} declared as both sp and iip3", str(error.exception))
+
+    def test_missing_required_nf_table_reports_first_reduction_error(self):
+        import json
+        from unittest.mock import patch
+
         src = LNA / "corners" / self.SMOKE
         manifest = LNA / "records" / f"{self.SMOKE}-expected-points.txt"
         with tempfile.TemporaryDirectory() as td:
@@ -1784,9 +1797,8 @@ class SinglePassReuse(unittest.TestCase):
             shutil.copytree(src, cd)
             nf_path = cd / f"{SP}.nf290.dat"
             nf_path.unlink()
-            err = io.StringIO()
-            old_argv = sys.argv
-            sys.argv = [
+            sp_log = cd / f"{SP}.log"
+            argv = [
                 "parse_lna_sweep.py",
                 "--corners-dir", str(cd),
                 "--sparam-csv", str(td / "sparam.csv"),
@@ -1798,16 +1810,29 @@ class SinglePassReuse(unittest.TestCase):
                 "--nfmin290",
                 "--strict",
             ]
-            try:
-                with contextlib.redirect_stderr(err):
-                    rc = P.main()
-            finally:
-                sys.argv = old_argv
+            for malformed in (False, True):
+                with self.subTest(malformed_log=malformed):
+                    if malformed:
+                        lines = sp_log.read_text().splitlines(keepends=True)
+                        sp_log.write_text("".join(line for line in lines
+                                                  if not line.startswith("NF mid ")))
+                    err = io.StringIO()
+                    with patch.object(sys, "argv", argv), contextlib.redirect_stderr(err):
+                        with patch.object(P, "validate_sp_log", wraps=P.validate_sp_log) as validate:
+                            rc = P.main()
 
-            self.assertEqual(rc, P.STRICT_EXIT_BASE + P.EXIT_FAILED)
-            stderr = err.getvalue()
-            self.assertIn("invalid 290 K NF grid: unreadable", stderr)
-            self.assertIn(f"{SP}.nf290.dat", stderr)
+                    self.assertEqual(rc, P.STRICT_EXIT_BASE + P.EXIT_FAILED)
+                    coverage = json.loads((td / "coverage.json").read_text())
+                    self.assertEqual(coverage["failed"], [SP])
+                    self.assertEqual(coverage["invalid_logs"], [])
+                    stderr = err.getvalue()
+                    if malformed:
+                        self.assertIn(f"{SP}: invalid sp log: NF: missing key mid", stderr)
+                        self.assertNotIn("invalid 290 K NF grid", stderr)
+                    else:
+                        self.assertIn("invalid 290 K NF grid: unreadable", stderr)
+                        self.assertIn(nf_path.name, stderr)
+                    validate.assert_called_once_with(str(sp_log))
 
     def test_manifest_free_malformed_nf_table_preserves_count_and_parse_reasons(self):
         with tempfile.TemporaryDirectory() as td:

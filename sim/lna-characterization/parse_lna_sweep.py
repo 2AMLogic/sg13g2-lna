@@ -487,7 +487,7 @@ def build_sparam_rows(
             st = cache["states"][point_id]
             if st != "completed":
                 skipped.append(point_id)
-                if st == "invalid" and point_id in cache["log_errors"]:
+                if point_id in cache["log_errors"]:
                     print(f"parse_lna_sweep.py: {point_id}: invalid sp log: "
                           + "; ".join(cache["log_errors"][point_id]), file=sys.stderr)
                 elif st == "failed" and point_id in cache.get("failed_reasons", {}):
@@ -1084,10 +1084,13 @@ def read_manifest(path: str) -> dict:
     if ng and (ng["mode"] != "lin" or ng["n"] < NF_MIN_POINTS or ng["n"] % 2 == 0):
         raise SystemExit(f"{path}: nf290 grid must be lin with an odd point count"
                          f" >= {NF_MIN_POINTS}")
-    known = set(man["iip3"])
+    iip3_points = set(man["iip3"])
+    for pid in man["sp"]:
+        if pid in iip3_points:
+            raise SystemExit(f"{path}: point {pid} declared as both sp and iip3")
     for pair in man["pairs"]:
         for pid in pair:
-            if pid not in known:
+            if pid not in iip3_points:
                 raise SystemExit(f"{path}: pair member {pid} is not a listed iip3 point")
     return man
 
@@ -1117,23 +1120,29 @@ def _compute_coverage(corners_dir: str, man: dict) -> tuple[dict, dict]:
             d for d in dats
             if not os.path.isfile(os.path.join(corners_dir, point_id + d))
         ]
-        if missing_dats:
-            if missing_dats == [".nf290.dat"]:
-                nf_path = os.path.join(corners_dir, point_id + ".nf290.dat")
-                detail = ("not a regular file" if os.path.exists(nf_path)
-                          else "No such file or directory")
-                failed_reasons[point_id] = [
-                    f"invalid 290 K NF grid: unreadable: {detail}: {nf_path}"
-                ]
+        missing_nf_only = missing_dats == [".nf290.dat"]
+        if missing_dats and not missing_nf_only:
             return "failed", None
         check = validate_sp_log if point_id in sp_set else validate_iip3_log
         parsed, reasons = check(log)
         if reasons:
             log_errors[point_id] = reasons
+            if missing_nf_only:
+                # Reduction reports the log error first. The missing table still
+                # classifies the point as failed for coverage and strict mode.
+                return "failed", None
             for reason in reasons:
                 invalid_logs.append({"point": point_id, "artifact": point_id + ".log",
                                      "reason": reason})
             return "invalid", None
+        if missing_nf_only:
+            nf_path = os.path.join(corners_dir, point_id + ".nf290.dat")
+            detail = ("not a regular file" if os.path.exists(nf_path)
+                      else "No such file or directory")
+            failed_reasons[point_id] = [
+                f"invalid 290 K NF grid: unreadable: {detail}: {nf_path}"
+            ]
+            return "failed", None
         return "completed", parsed
 
     states: dict[str, str] = {}
