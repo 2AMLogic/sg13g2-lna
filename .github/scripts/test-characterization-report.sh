@@ -1,9 +1,7 @@
 #!/usr/bin/env bash
 # Self-test for characterization-report (issue #233) — a freshness check
-# that cannot fail is no check at all. Every case runs in a throwaway
-# fixture tree synthesized from minimal inputs; the real tree is only read
-# (spec/ratified-rows.json and the bench reducer module are copied in as
-# the row source and the one measurement->row mapping).
+# that cannot fail is no check at all. Mutations run in throwaway fixture
+# trees. The single-open audit also runs the checker on the committed inputs.
 #
 # The fixture mirrors the real generator inputs: a manifest whose item-5
 # citations point at synthesized `klt sim` report envelopes (each binding a
@@ -25,6 +23,8 @@
 #   7. uncovered row, no gap       -> FAILS, --write refuses
 #   8. citation rows vs the bench  -> FAILS, --write refuses
 #   9. item 8 uncited              -> note, check passes (unciting is legal)
+#  10. committed and fixture trees -> one open per file, including shared inputs
+#  11. malformed JSON shapes       -> FAIL diagnostic and exit 1
 
 set -u
 
@@ -34,7 +34,7 @@ ROOT="$(cd "$HERE/../.." && pwd)"
 pass=0
 fail=0
 BASE=""
-trap '[ -n "$BASE" ] && rm -rf "$BASE" "$BASE".case.*' EXIT
+trap '[ -n "$BASE" ] && rm -rf "$BASE"' EXIT
 
 ok()  { echo "PASS: $1"; pass=$((pass + 1)); }
 bad() { echo "FAIL: $1" >&2; fail=$((fail + 1)); }
@@ -74,7 +74,6 @@ cite_item8() { # cite_item8 <tree>: pin evidence."8" to the generated report
   python3 -I - "$1" <<'PY'
 import json, sys
 root = sys.argv[1]
-report = json.load(open(root + "/measurements/characterization-report.json"))
 h = json.load(open(root + "/signoff/characterization.envelope.json"))["provenance"]["input"]["content_hash"]
 p = root + "/signoff/manifest.json"
 m = json.load(open(p))
@@ -119,11 +118,29 @@ spec = importlib.util.spec_from_file_location(
 mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
 
+# Every simulated envelope also cites an include shared by all four netlists,
+# under equivalent relative spellings to exercise input cache normalization.
+shared_path = "sim/shared.inc"
+shared_hash = write(shared_path, b"* shared fixture include\n")
+shared_spellings = {
+    "matched_op": shared_path,
+    "matched_sp_band": "./" + shared_path,
+    "matched_sp_stab": "sim/./shared.inc",
+    "matched_noise": "sim/lna-characterization/../shared.inc",
+}
+op_closure_entry = None
 citations = []
 for stem in mod.STEMS:
     graded = [(m, r, e) for (m, r, e) in mod.GRADED[stem]]
     netlist_rel = "sim/lna-characterization/netlist-snapshots/%s/%s.spice" % (REC, stem)
     netlist_hash = write(netlist_rel, ("* %s synthesized netlist stub\n.end\n" % stem).encode())
+    if stem == "matched_op":
+        op_closure_entry = {"path": "./" + netlist_rel, "scope": "repo",
+                            "sha256": netlist_hash}
+    closure = [{"path": netlist_rel, "scope": "repo", "sha256": netlist_hash},
+               {"path": shared_spellings[stem], "sha256": shared_hash}]
+    if stem == "matched_noise":
+        closure.append(op_closure_entry)
     meas, corner_meas = [], []
     for name, row, extreme in graded:
         status = nf_status if row == "nf" else "pass"
@@ -154,8 +171,7 @@ for stem in mod.STEMS:
         "corners": [{"corner_id": "typ/1.800V/27C", "measurements": corner_meas,
                      "status": "pass"}],
         "environment": {"netlist_sha256": netlist_hash,
-                        "netlist_closure": [{"path": netlist_rel, "scope": "repo",
-                                             "sha256": netlist_hash}]},
+                        "netlist_closure": closure},
         "provenance": {"input": {"content_hash": netlist_hash, "role": "netlist"}},
     }
     rel = "sim/lna-characterization/netlist-snapshots/%s/reports/%s.report.json" % (REC, stem)
@@ -169,9 +185,14 @@ spec_rows += [
     {"id": "iip3", "gap": "numeric target NOT ratified (fixture gap text)"},
     {"id": "supply", "gap": "context row realized by the ratified corner axis (fixture gap text)"},
 ]
+other_file = "signoff/other.envelope.json"
+other = {"status": "fail", "provenance": {"input": {"path": shared_path,
+                                                   "content_hash": shared_hash}}}
+write(other_file, json.dumps(other).encode())
+other_cite = {"file": other_file, "content_hash": shared_hash}
 manifest = {
     "block": "fixture-lna", "kind": "analog",
-    "evidence": {"5": citations},
+    "evidence": {"5": citations, "6": other_cite, "7": [other_cite]},
     "spec_rows": {"5": spec_rows},
 }
 write("signoff/manifest.json", (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode())
@@ -186,17 +207,18 @@ PY
   cite_item8 "$1"
 }
 
-new_case() { # new_case <nf-status> -> prints a fresh fixture tree
-  local c nf="$1"
-  c="$(mktemp -d "$BASE.case.XXXXXX")"
-  build_fixture "$c" "$nf" || { echo "fixture build failed" >&2; exit 1; }
+new_case() { # independent copy of the pristine nf-fail fixture
+  local c
+  c="$(mktemp -d "$BASE/case.XXXXXX")" && cp -a "$BASE/fail/." "$c/" || return 1
   echo "$c"
 }
 
-BASE="$(mktemp -d)"
+BASE="$(mktemp -d)" || exit 1
+build_fixture "$BASE/fail" fail || exit 1
 
 # --- case 1: all-pass fixture; mechanical derivation, byte identity
-C1="$(new_case pass)" || exit 1
+C1="$BASE/pass"
+build_fixture "$C1" pass || exit 1
 if [ "$(envelope_status "$C1")" = "pass" ]; then
   ok "all-pass fixture derives envelope status pass"
 else
@@ -204,16 +226,16 @@ else
 fi
 expect "all-pass fixture check passes" 0 "" "$C1" "OK:"
 sha256sum "$C1/measurements/characterization-report.json" \
-          "$C1/signoff/characterization.envelope.json" > "$BASE.sums"
+          "$C1/signoff/characterization.envelope.json" > "$BASE/sums"
 run --write "$C1"
-if sha256sum -c "$BASE.sums" >/dev/null 2>&1; then
+if sha256sum -c "$BASE/sums" >/dev/null 2>&1; then
   ok "--write is byte-identical across runs"
 else
   bad "--write is byte-identical across runs"
 fi
 
 # --- case 2: nf-fail fixture; the honest fail verdict
-C2="$(new_case fail)" || exit 1
+C2="$(new_case)" || exit 1
 if [ "$(envelope_status "$C2")" = "fail" ]; then
   ok "nf-fail fixture derives envelope status fail"
 else
@@ -222,7 +244,7 @@ fi
 expect "nf-fail fixture check passes (fail is a correct verdict)" 0 "" "$C2" "OK:" "envelope status fail"
 
 # --- case 3: hand-edited report -> stale
-C3="$(new_case fail)" || exit 1
+C3="$(new_case)" || exit 1
 python3 - "$C3" <<'PY'
 import json, sys
 p = sys.argv[1] + "/measurements/characterization-report.json"
@@ -236,7 +258,7 @@ PY
 expect "hand-edited report fails check" 1 "" "$C3" "does not match a fresh generation"
 
 # --- case 4: hand-set envelope status over a failing row -> stale
-C4="$(new_case fail)" || exit 1
+C4="$(new_case)" || exit 1
 python3 - "$C4" <<'PY'
 import json, sys
 p = sys.argv[1] + "/signoff/characterization.envelope.json"
@@ -249,7 +271,7 @@ expect "hand-set envelope status fails check" 1 "" "$C4" \
   "signoff/characterization.envelope.json does not match a fresh generation"
 
 # --- case 5: stale item-8 pin -> FAIL
-C5="$(new_case fail)" || exit 1
+C5="$(new_case)" || exit 1
 python3 - "$C5" <<'PY'
 import json, sys
 p = sys.argv[1] + "/signoff/manifest.json"
@@ -261,7 +283,7 @@ PY
 expect "stale item-8 manifest pin fails check" 1 "" "$C5" "pins sha256:"
 
 # --- case 6: superseded record cited -> refuse everywhere
-C6="$(new_case fail)" || exit 1
+C6="$(new_case)" || exit 1
 python3 - "$C6" <<'PY'
 import json, sys
 p = sys.argv[1] + "/signoff/testbench-coverage.json"
@@ -274,7 +296,7 @@ expect "superseded record refuses --write" 1 "--write" "$C6" "superseded DUT"
 expect "superseded record refuses check" 1 "" "$C6" "superseded DUT"
 
 # --- case 7: uncovered row with no declared gap -> refuse
-C7="$(new_case fail)" || exit 1
+C7="$(new_case)" || exit 1
 python3 - "$C7" <<'PY'
 import json, sys
 p = sys.argv[1] + "/signoff/manifest.json"
@@ -287,7 +309,7 @@ expect "uncovered row without a gap refuses --write" 1 "--write" "$C7" \
   "neither a covering envelope nor a declared gap"
 
 # --- case 8: citation rows disagreeing with the bench mapping -> refuse
-C8="$(new_case fail)" || exit 1
+C8="$(new_case)" || exit 1
 python3 - "$C8" <<'PY'
 import json, sys
 p = sys.argv[1] + "/signoff/manifest.json"
@@ -302,7 +324,7 @@ expect "citation rows disagreeing with the reducer refuse --write" 1 "--write" "
   "declared rows"
 
 # --- case 9: item 8 uncited -> note, check still passes
-C9="$(new_case fail)" || exit 1
+C9="$(new_case)" || exit 1
 python3 - "$C9" <<'PY'
 import json, sys
 p = sys.argv[1] + "/signoff/manifest.json"
@@ -312,6 +334,161 @@ with open(p, "w") as fh:
     json.dump(m, fh, indent=2, sort_keys=True); fh.write("\n")
 PY
 expect "uncited item 8 passes check with a note" 0 "" "$C9" "OK:" "not cited"
+
+# Audit both committed data and the fixture with shared inputs and item-6/7 citations.
+if python3 -I - "$ROOT" "$C2" "$C9" <<'PY'
+import collections, hashlib, json, os, runpy, sys
+from pathlib import Path
+
+main = runpy.run_path(sys.argv[1] + "/.github/scripts/characterization-report")["main"]
+opens = collections.Counter()
+
+def audit(event, args):
+    if event == "open" and isinstance(args[0], str):
+        path = Path(os.path.abspath(args[0]))
+        if root in path.parents and "__pycache__" not in path.parts:
+            opens[path.relative_to(root)] += 1
+
+sys.addaudithook(audit)
+for tree in sys.argv[1:3]:
+    root = Path(tree)
+    opens.clear()
+    assert main(["--root", tree]) == 0
+    assert opens[Path("signoff/manifest.json")], opens
+    duplicates = {str(p): n for p, n in opens.items() if n > 1}
+    assert not duplicates, duplicates
+    print(f"{tree}: {len(opens)} files opened once each")
+assert opens[Path("sim/shared.inc")] == 1, opens
+assert opens[Path("sim/lna-characterization/netlist-snapshots/20260101-000000-abcdef0/matched_op.spice")] == 1, opens
+assert opens[Path("signoff/other.envelope.json")] == 1, opens
+
+# Cite each graded report's exact bytes as provenance for another envelope.
+# Keep the shared envelope under both spellings to exercise the document cache.
+c9 = Path(sys.argv[3])
+m_path = c9 / "signoff/manifest.json"
+m_doc = json.loads(m_path.read_text())
+m_doc["evidence"]["7"][0]["file"] = "./signoff/other.envelope.json"
+for citation in m_doc["evidence"]["5"]:
+    rel = citation["file"]
+    pin = "sha256:" + hashlib.sha256((c9 / rel).read_bytes()).hexdigest()
+    other = "signoff/" + Path(rel).name
+    provenance = {"input": {"path": rel, "content_hash": pin}}
+    (c9 / other).write_text(json.dumps({"provenance": provenance}))
+    m_doc["evidence"]["7"].append({"file": other, "content_hash": pin})
+m_path.write_text(json.dumps(m_doc))
+assert main(["--root", str(c9), "--write"]) == 0
+root = c9
+opens.clear()
+assert main(["--root", str(c9)]) == 0
+duplicates = {str(p): n for p, n in opens.items() if n > 1}
+assert not duplicates, duplicates
+assert opens[Path("signoff/other.envelope.json")] == 1, opens
+assert all(opens[Path(c["file"])] == 1 for c in m_doc["evidence"]["5"]), opens
+print(f"{c9}: {len(opens)} files opened once each, including all four graded provenance inputs")
+PY
+then ok "each input opens once, including shared closure and item-6/7 evidence"
+else bad "single-open audit"; fi
+
+if python3 -I - "$C2" <<'PY'
+import contextlib, io, json, runpy, sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+main = runpy.run_path(str(root / ".github/scripts/characterization-report"))["main"]
+manifest = root / "signoff/manifest.json"
+coverage = root / "signoff/testbench-coverage.json"
+ratified = root / "spec/ratified-rows.json"
+other_env = root / "signoff/other.envelope.json"
+evidence = json.loads(manifest.read_text())["evidence"]
+envelope_rel = evidence["5"][0]["file"]
+envelope = root / envelope_rel
+netlist = json.loads(envelope.read_text())["environment"]["netlist_closure"][0]["path"]
+report = json.loads((root / "measurements/characterization-report.json").read_text())
+expected = dict(evidence["6"], envelope_status="fail")
+assert report["other_cited_evidence"] == {"6": [expected], "7": [expected]}
+
+# Mutate one input at a time. Every invocation must see the current file.
+missing = object()
+for path, keys, value in [
+    (manifest, (), []), (ratified, (), []), (coverage, (), []), (envelope, (), []),
+    (manifest, ("evidence",), None), (manifest, ("spec_rows",), None),
+    (manifest, ("evidence", "5", 0), None), (manifest, ("evidence", "7", 0), "bad"),
+    (manifest, ("evidence", "7", 0, "content_hash"), "stale"),
+    (manifest, ("spec_rows", "5", 0), []), (ratified, ("rows", 0), None),
+    (coverage, ("claims", 0), None), (envelope, ("provenance",), "bad"),
+    (envelope, ("provenance", "input"), []), (envelope, ("environment",), []),
+    (envelope, ("provenance", "input", "path"), ""),
+    (other_env, ("provenance", "input", "path"), "../escape"),
+    (envelope, ("environment", "netlist_closure", 0), None),
+    (envelope, ("environment", "netlist_closure", 0, "path"), missing),
+    (envelope, ("environment", "netlist_closure", 0, "sha256"), missing),
+    (envelope, ("environment", "netlist_closure", 0, "path"), ""),
+    (envelope, ("environment", "netlist_closure", 0, "path"), "../escape.spice"),
+    (envelope, ("environment", "netlist_closure", 0, "path"), "/abs.spice"),
+    (envelope, ("environment", "netlist_closure", 0, "path"), ["bad"]),
+    (envelope, ("environment", "netlist_closure", 0, "path"), netlist + "/."),
+    (envelope, ("environment", "netlist_closure", 0, "path"), "absent/../" + netlist),
+    (other_env, ("provenance", "input", "path"), "sim/shared.inc/."),
+    (other_env, ("provenance", "input", "path"), "sim/absent/../shared.inc"),
+    (manifest, ("evidence", "7", 0, "file"), "signoff/other.envelope.json/."),
+    (manifest, ("evidence", "7", 0, "file"), "absent/../signoff/other.envelope.json"),
+    (envelope, ("environment", "netlist_closure", 0, "sha256"), None),
+    (envelope, ("environment", "netlist_closure", 0, "scope"), "bogus"),
+    (envelope, ("environment", "netlist_closure", 1, "path"), missing),
+    (envelope, ("environment", "netlist_closure", 1, "sha256"), missing),
+    (envelope, ("environment", "netlist_closure", 1, "sha256"), "stale"),
+    (envelope, ("measurements",), missing), (envelope, ("corners",), missing),
+]:
+    original = path.read_bytes()
+    doc = json.loads(original)
+    parent = doc
+    for key in keys[:-1]:
+        parent = parent[key]
+    if not keys:
+        doc = value
+    elif value is missing:
+        del parent[keys[-1]]
+    else:
+        parent[keys[-1]] = value
+    path.write_text(json.dumps(doc))
+    errors = io.StringIO()
+    try:
+        with contextlib.redirect_stderr(errors):
+            rc = main(["--root", str(root), "--write"])
+        message = errors.getvalue()
+        assert rc == 1 and message.startswith("FAIL:") and "Traceback" not in message, (
+            path, keys, rc, message)
+        if path == envelope and keys[:3] == ("environment", "netlist_closure", 0) and value is missing:
+            assert envelope_rel in message and "netlist_closure[0]" in message, message
+    finally:
+        path.write_bytes(original)
+
+# A deleted netlist with an incomplete repo closure entry must also fail check mode
+# and name both the envelope and the offending closure entry.
+env_orig = envelope.read_bytes()
+env_doc = json.loads(env_orig)
+netlist_path = root / env_doc["environment"]["netlist_closure"][0]["path"]
+netlist_orig = netlist_path.read_bytes()
+try:
+    netlist_path.unlink()
+    for field in ("path", "sha256"):
+        mutated = json.loads(env_orig)
+        del mutated["environment"]["netlist_closure"][0][field]
+        envelope.write_text(json.dumps(mutated))
+        errors = io.StringIO()
+        with contextlib.redirect_stderr(errors):
+            rc = main(["--root", str(root)])
+        message = errors.getvalue()
+        assert rc == 1 and message.startswith("FAIL:") and "Traceback" not in message, (
+            field, rc, message)
+        assert envelope_rel in message and "netlist_closure[0]" in message, (
+            field, message)
+finally:
+    netlist_path.write_bytes(netlist_orig)
+    envelope.write_bytes(env_orig)
+PY
+then ok "other evidence reports its status and malformed inputs produce FAIL diagnostics"
+else bad "other evidence or malformed input handling"; fi
 
 echo ""
 echo "passed: $pass  failed: $fail"
