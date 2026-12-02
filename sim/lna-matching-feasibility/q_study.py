@@ -102,10 +102,10 @@ THRESH_PLAN_DB = ms.ROW_NF_DB - fs.PVT_NF_MARGIN_DB  # 1.2 dB planning limit
 XOUT_RDC = fs.XOUT_RDC
 BUDGET_CHAR = 8
 BUDGET_VERIFY = 8
-CONTROL_TOL_DB = 1e-3        # NF290 / S-param dB quantities vs the retained record
-CONTROL_TOL_MU = 1e-9        # broadband mu minimum
-CONTROL_TOL_IC1_REL = 1e-5   # OP currents
-CONTROL_TOL_VAL_REL = 1e-6   # synthesized Lb / Cp, char S-params / impedances
+CONTROL_TOL_DB = ls.CONTROL_TOL_DB            # NF290 / S-param dB quantities vs the retained record
+CONTROL_TOL_MU = ls.CONTROL_TOL_MU            # broadband mu minimum
+CONTROL_TOL_IC1_REL = ls.CONTROL_TOL_IC1_REL  # OP currents
+CONTROL_TOL_VAL_REL = ls.CONTROL_TOL_VAL_REL  # synthesized Lb / Cp, char S-params / impedances
 CONTROL_TOL_Z_REL = 0.01     # probe control arm vs the retained-derived tank |Z|
 REPLAY_TOL_REL = 1e-9        # Q = 10 replay of the retained synthesis / predictions
 
@@ -392,13 +392,6 @@ def check_bracket_deck(text: str, r: float) -> None:
     ls.check_le_deck(text, LE_STUDY_NH, "char")
 
 
-def check_ctl_char_deck(text: str, feed: str) -> None:
-    """The control char deck must be the RETAINED deck byte for byte (checked
-    by the caller); this check pins the structure independently."""
-    ls.check_le_deck(text, LE_STUDY_NH, "char")
-    fs.assert_feed_dc_path(text)
-
-
 def q_case_note_line() -> str:
     return f"* Q case: {ms.QCASES[SOURCE_Q_CASE]['desc']}"
 
@@ -659,18 +652,10 @@ def _ns(a, outdir: str):
                            nf_npts=getattr(a, "nf_npts", retained_nf_npts()))
 
 
-def _feed_plan():
-    return retained_plan()
-
-
 def render_ctl_char(a, feed: str) -> str:
     """The char control deck, path-normalized-checked against the retained file."""
     p = {"id": point_id(feed), "feed": feed, "le_nh": LE_STUDY_NH}
-    sub = str(Path(a.outdir) / "charset" / p["id"])
-    text = ms.char_deck(_ns(a, sub), le_nh=LE_STUDY_NH, char_cases=CHAR_CASES_LE, le_sweep=False)
-    text = fs.apply_feed(text, feed, _feed_plan(), a.cap_lib)
-    fs.assert_feed_dc_path(text)
-    check_ctl_char_deck(text, feed)
+    text = ls.render_char(a, p, retained_plan())
     want = (RETAINED_SNAP / f"char_{p['id']}.spice").read_text()
     if normalize_deck_paths(text) != normalize_deck_paths(want):
         raise ValueError(f"control char deck for {feed} is not identical (modulo checkout paths) to "
@@ -680,12 +665,9 @@ def render_ctl_char(a, feed: str) -> str:
 
 def render_bracket_char(a, r: float) -> str:
     p = {"id": f"bracket_{rpar_tag(r)}", "feed": "em5_cmim", "le_nh": LE_STUDY_NH}
-    sub = str(Path(a.outdir) / "charset" / p["id"])
-    text = ms.char_deck(_ns(a, sub), le_nh=LE_STUDY_NH, char_cases=CHAR_CASES_LE, le_sweep=False)
-    text = fs.apply_feed(text, "em5_cmim", _feed_plan(), a.cap_lib)
+    text = ls.render_char(a, p, retained_plan())
     cap_line = next(ln for ln in text.splitlines() if ln.startswith("XCfeed b1f b1 cap_cmim"))
     text = text.replace(cap_line, cap_line + f"\nRqbr b1f b1 {r:g}")
-    fs.assert_feed_dc_path(text)
     check_bracket_deck(text, r)
     return text
 
@@ -698,7 +680,7 @@ PROBE_V_AC = 1.0
 
 
 def render_probe(a) -> str:
-    plan = _feed_plan()
+    plan = retained_plan()
     s = plan["cmim_side_um"][TANK_GEOM]
     tag_r = {t: r for r, t in RPAR_TAG.items()}
     ports, vecs = [], []
@@ -774,7 +756,7 @@ def entry_for(feed: str, q_in, stem: str) -> dict:
 def render_verify(a, e: dict) -> str:
     """Verification deck for a control or boundary entry, with the boundary
     note replacing the retained Q-case line when the input Q is a study input."""
-    plan = _feed_plan()
+    plan = retained_plan()
     text = fs.apply_feed(ms.verify_deck(_ns(a, a.outdir), e, e["stem"]), e["feed_variant"],
                          plan, a.cap_lib)
     fs.assert_feed_dc_path(text)
@@ -877,7 +859,7 @@ def char_compare(fresh_dir: Path, ret_dir: Path) -> list:
 
 
 def cmd_control_check(a):
-    rows, problems = [], []
+    rows = []
     for feed in ARMS:
         pid = point_id(feed)
         rows += [(feed,) + r for r in char_compare(Path(a.corners) / "charset" / pid,
@@ -914,19 +896,8 @@ def ctl_verify_entries(a) -> list:
     for feed in ARMS:
         pid = point_id(feed)
         cdir = Path(a.corners) / "charset" / pid
-        data = load_char_dir(cdir)
-        cs = ls.char_summary(data)
-        entries, _ = ms.synthesize(data, le_nh=LE_STUDY_NH,
-                                   candidates={MATCH_CANDIDATE: ms.CANDIDATES[MATCH_CANDIDATE]},
-                                   qcases={SOURCE_Q_CASE: ms.QCASES[SOURCE_Q_CASE]},
-                                   char_cases=CHAR_CASES_LE)
-        e = dict(entries[0])
-        if e.get("infeasible"):
-            raise ValueError(f"control {feed}: {MATCH_CANDIDATE}:{SOURCE_Q_CASE} infeasible "
-                             f"({e['infeasible']})")
-        e.update({"le_nh": LE_STUDY_NH, "feed_variant": feed, "point": pid,
-                  "xout_rdc_ohm": XOUT_RDC, "stem": f"verify_ctl_{pid}",
-                  "char": cs, "char_op": data["op"], "control": True, "role": "control",
+        e, _ = ls.solve_point(cdir, {"id": pid, "feed": feed, "le_nh": LE_STUDY_NH})
+        e.update({"stem": f"verify_ctl_{pid}", "control": True, "role": "control",
                   "q_in": Q_LE_FIXED})
         out.append(e)
     return out
@@ -934,7 +905,6 @@ def ctl_verify_entries(a) -> list:
 
 def cmd_ctl_verify_gen(a):
     entries = ctl_verify_entries(a)
-    plan = _feed_plan()
     for e in entries:
         _wr(Path(a.snapdir) / f"{e['stem']}.spice", render_verify(a, e))
     _wr(Path(a.snapdir) / "qreq_ctl_verify.json", json.dumps(
@@ -965,20 +935,16 @@ def cmd_ctl_verify_check(a):
             missing.append(f"{stem}: {ex}")
             continue
         new = _reduced(a, e["stem"])["metrics"]
-        for k in ("nf290_db_worst", "nf290_db_mid", "s11_db_worst", "s22_db_worst", "s21_db_min"):
-            d = abs(new[k] - prior[k])
-            rows.append((feed, k, new[k], prior[k], d, CONTROL_TOL_DB, d <= CONTROL_TOL_DB))
-        d = abs(new["mu_bb_min"] - prior["mu_bb_min"])
-        rows.append((feed, "mu_bb_min", new["mu_bb_min"], prior["mu_bb_min"], d,
-                     CONTROL_TOL_MU, d <= CONTROL_TOL_MU))
-        d = abs(new["ic1"] / prior["ic1"] - 1.0)
-        rows.append((feed, "ic1_rel", new["ic1"], prior["ic1"], d, CONTROL_TOL_IC1_REL,
-                     d <= CONTROL_TOL_IC1_REL))
-        rent = retained_entry(feed)
-        for name, x, y in (("input_series", e["input_values"][0], rent["input_values"][0]),
-                           ("input_shunt", e["input_values"][1], rent["input_values"][1])):
-            d = abs(x / y - 1.0)
-            rows.append((feed, name + "_rel", x, y, d, CONTROL_TOL_VAL_REL, d <= CONTROL_TOL_VAL_REL))
+        # control_rows zips the two input lists and would silently drop a comparison for a
+        # missing value, so require both (series and shunt) from each side here.
+        new_vals, prior_vals = e["input_values"], retained_entry(feed)["input_values"]
+        short = [side for side, vals in (("this study", new_vals), ("retained", prior_vals))
+                 if len(vals) < 2]
+        if short:
+            missing.append(f"{stem}: {feed}: {' and '.join(short)} input_values lack the "
+                           "required series and shunt values")
+            continue
+        rows += ls.control_rows(feed, new, prior, new_vals, prior_vals)
     bad = [r for r in rows if not r[-1]]
     for r in bad:
         print(f"ctl-verify-check: {r[0]} {r[1]} {r[2]:.10g} vs retained {r[3]:.10g} "
@@ -1066,8 +1032,7 @@ def cmd_reduce(a):
     derived = derived_ytank(ms.band_freqs())
 
     ctl_audit = fs.parse_dc_audit(corners / "charset" / point_id("em5_cmim") / "char.log")
-    ctl_data = load_char_dir(corners / "charset" / point_id("em5_cmim"))
-    iso_rows, iso_tables = [], {}
+    iso_rows = []
     for feed in ARMS:
         pid = point_id(feed)
         data = load_char_dir(corners / "charset" / pid)

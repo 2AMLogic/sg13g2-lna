@@ -13,6 +13,8 @@ Never writes under sim/.
 """
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import math
 import re
@@ -22,6 +24,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 EXP = HERE.parent
@@ -530,6 +533,28 @@ class CommittedRecord(unittest.TestCase):
                                  (corn / "recommendation.json").read_bytes())
         self.assertIn((corn / "qreq_headlines.md").read_text(), (rec / f"{rid}.md").read_text())
 
+    def test_ctl_verify_check_rejects_incomplete_input_values(self):
+        rid = q_record()
+        if not rid:
+            self.skipTest("the #200 record has not been generated yet")
+        snap = EXP / "netlist-snapshots" / rid
+        corn = EXP / "corners" / rid
+        for keep in ([0], []):          # series only; neither
+            with tempfile.TemporaryDirectory() as td:
+                s2, c2 = Path(td, "snap"), Path(td, "corn")
+                shutil.copytree(snap, s2)
+                shutil.copytree(corn, c2)
+                doc = json.loads((s2 / "qreq_ctl_verify.json").read_text())
+                cand = next(e for e in doc["candidates"] if e["feed_variant"] == "em5_cmim")
+                cand["input_values"] = [cand["input_values"][i] for i in keep]
+                (s2 / "qreq_ctl_verify.json").write_text(json.dumps(doc))
+                err = io.StringIO()
+                with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+                    rc = qs.main(["ctl-verify-check", "--snapdir", str(s2), "--corners", str(c2),
+                                  "--csv", f"{td}/c.csv"])
+                self.assertEqual(rc, 1)
+                self.assertIn("em5_cmim", err.getvalue())
+
     def test_evidence_honors_the_declared_rules(self):
         rid = q_record()
         if not rid:
@@ -686,6 +711,41 @@ class IsolationAttribution(unittest.TestCase):
             self.assertIn((corn / "qreq_headlines.md").read_text().split("Probe control arm")[0]
                           .split("#### Feed-isolation bracket")[1][:200],
                           (EXP / "records" / f"{rid}.md").read_text())
+
+
+class LeStudyHelperReuse(unittest.TestCase):
+    """Issue #533: q_study delegates synthesis to le_study and reads each
+    characterization directory once per reduction."""
+
+    def test_ctl_verify_entries_match_le_study_solve_point(self):
+        corners = EXP / "corners" / SRC_RID
+        got = qs.ctl_verify_entries(SimpleNamespace(corners=str(corners)))
+        self.assertEqual([e["feed_variant"] for e in got], list(qs.ARMS))
+        for feed, entry in zip(qs.ARMS, got):
+            pid = qs.point_id(feed)
+            want, _ = ls.solve_point(corners / "charset" / pid,
+                                     {"id": pid, "feed": feed, "le_nh": qs.LE_STUDY_NH})
+            want.update({"stem": f"verify_ctl_{pid}", "control": True, "role": "control",
+                         "q_in": qs.Q_LE_FIXED})
+            self.assertEqual(entry, want)
+
+    def test_reduce_reads_each_characterization_directory_once(self):
+        corners = EXP / "corners" / SRC_RID
+        want = sorted(str(p) for p in (
+            [corners / "charset" / n for n in
+             ("em5_cmim_le0p60", "ideal_choke_le0p60", "bracket_r400", "bracket_r200", "bracket_r100")]
+            + [qs.RETAINED_CORNERS / "charset" / qs.point_id("ideal_choke")]))
+        for mode in ("legacy", "corrected"):
+            with tempfile.TemporaryDirectory() as td:
+                t = Path(td)
+                with mock.patch.object(qs, "load_char_dir", wraps=qs.load_char_dir) as spy:
+                    self.assertEqual(qs.main(
+                        ["reduce", "--snapdir", str(EXP / "netlist-snapshots" / SRC_RID),
+                         "--corners", str(corners), "--isolation-csv", str(t / "iso.csv"),
+                         "--map-csv", str(t / "map.csv"), "--markdown", str(t / "h.md"),
+                         "--recommendation-json", str(t / "rec.json"),
+                         "--attribution", mode]), 0)
+                self.assertEqual(sorted(str(c.args[0]) for c in spy.call_args_list), want, mode)
 
 
 if __name__ == "__main__":
