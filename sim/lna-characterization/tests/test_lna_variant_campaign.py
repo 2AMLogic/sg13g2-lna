@@ -1765,6 +1765,7 @@ class Iip3Reduction(unittest.TestCase):
         self.assertEqual(rc, 2)
         self.assertEqual(srows[0]["iip3_validity"], "unknown")
         self.assertIn("missing_report", md)  # the a1mv report never appeared
+        self.assertIn("a1mv 0/1, a2mv 1/1", md)
 
     def test_grid_incompleteness_fails_and_extra_report_is_flagged(self):
         cells = {("typ", 27, 1.80): {"a1": (0.01, 2e-9), "a2": (0.01023, 2.0e-9)}}
@@ -1773,6 +1774,8 @@ class Iip3Reduction(unittest.TestCase):
         self.assertEqual(rc, 2)
         self.assertIn("missing_cell", md)   # 44 cells of the box absent
         self.assertIn("unexpected_report", md)
+        self.assertIn("a1mv 1/45, a2mv 1/45", md)
+        self.assertIn("valid 0, invalid 1, unknown 44 of 45 selected grid cells", md)
 
     def test_nonfinite_bin_fails_the_cell(self):
         # a1mv healthy (so rows exist and CSVs are still written), a2mv's IM3L

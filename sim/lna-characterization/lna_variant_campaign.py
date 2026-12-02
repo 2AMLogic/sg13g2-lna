@@ -1364,6 +1364,7 @@ def cmd_summarize_iip3(a):
     grid_keys = expected_grid(grid)
     issues: list = []
     rows: list = []
+    reduced_counts = dict.fromkeys(grid_amps + extra_amps, 0)
 
     def emit_for(amp: str):
         def emit(kind, cell=None, measurement=None, detail=""):
@@ -1454,6 +1455,7 @@ def cmd_summarize_iip3(a):
                     # intercepts as its inputs
                     row["dft_fft_iip3_agreement_db"] = f"{abs(iip3 - iip3_dft):.4f}"
             rows.append(row)
+            reduced_counts[amp] += 1
     # Extra (non-declared) reports present on disk are reported, not folded in.
     declared = {f"{variant}_iip3_{iip3_amp_label(x)}.report.json"
                 for x in grid_amps + extra_amps}
@@ -1492,7 +1494,10 @@ def cmd_summarize_iip3(a):
     summary: list = []
     for key in sorted(by_cell, key=lambda k: (LABELS.index(k[0]), float(k[1]), float(k[2]))):
         pts = sorted(by_cell[key], key=lambda r: float(r["amp_v_peak_per_tone"]))
-        validity, reason = _sweep.classify_iip3_cell(pts, tol)
+        if key in grid_keys:
+            validity, reason = _sweep.classify_iip3_cell(pts, tol)
+        else:
+            validity, reason = "", "Nominal-only drive levels outside the selected slope-check grid"
         row = {"variant": variant, "corner_label": key[0], "temp_c": key[1], "vdd_v": key[2]}
         opc = op_cells.get(norm_key(*key))
         opv = opc["values"] if opc and opc.get("valid") else {}
@@ -1539,14 +1544,20 @@ def cmd_summarize_iip3(a):
     lines.append("## Two-tone IIP3 reduction (issue #337)")
     lines.append("")
     complete = not issues
-    lines.append(f"- Coverage: **{'COMPLETE' if complete else 'INCOMPLETE'}** "
-                 f"({len(summary)} cells x {[iip3_amp_label(x) for x in grid_amps]} per-cell levels"
-                 + (f" + nominal-only {[iip3_amp_label(x) for x in extra_amps]}" if extra_amps else "")
-                 + f"; {len(issues)} validation issue(s))")
+    lines.append(f"- Coverage: **{'COMPLETE' if complete else 'INCOMPLETE'}** ({len(issues)} validation issue(s))")
+    grid_size = len(grid_keys)
+    grid_counts = ", ".join(f"{iip3_amp_label(a)} {reduced_counts[a]}/{grid_size}" for a in grid_amps)
+    lines.append(f"- Reduced cells per grid drive level: {grid_counts}.")
+    if extra_amps:
+        extra_counts = ", ".join(f"{iip3_amp_label(a)} {reduced_counts[a]}/1" for a in extra_amps)
+        lines.append(f"- Nominal-only drive levels at {cell_text(NOMINAL)}: {extra_counts}.")
+    # An expected cell with no reduced points has no summary row and an unknown slope.
+    unknown_count = grid_size - len(valid) - len(invalid)
     lines.append(f"- IM3 slope check (3 +/- {tol:g}, README policy): valid {len(valid)}, "
-                 f"invalid {len(invalid)}, unknown {len(unknown)} of {len(summary)} cells.")
-    if len(valid) == len(summary):
-        lines.append("- The 3:1 IM3 slope assumption holds at every cell; "
+                 f"invalid {len(invalid)}, unknown {unknown_count} of {grid_size} selected grid "
+                 f"{'cell' if grid_size == 1 else 'cells'}.")
+    if len(valid) == grid_size:
+        lines.append("- The 3:1 IM3 slope assumption holds at every cell of the selected grid; "
                      "every intercept below is accepted.")
     elif not valid:
         lines.append("- **No intercept accepted**: zero cells passed the slope check.")
@@ -1601,8 +1612,8 @@ def cmd_summarize_iip3(a):
     lines.append("- Ports: 50 Ohm at both ends (Rs = RL = 50 Ohm); input power is the AVAILABLE "
                  "source power per tone A^2/(8*Rs); output power per tone and per product is "
                  "V_peak^2/(2*RL); IIP3 = Pin + (Pout - PIM3)/2.")
-    lines.append(f"- Drive levels: {[iip3_amp_label(x) + f' ({x:g} V)' for x in grid_amps]} at every PVT cell; "
-                 + (f"nominal cell additionally {[iip3_amp_label(x) for x in extra_amps]}." if extra_amps else "no nominal-only extra levels."))
+    lines.append(f"- Drive levels: {[iip3_amp_label(x) + f' ({x:g} V)' for x in grid_amps]} per selected grid cell; "
+                 + (f"{[iip3_amp_label(x) for x in extra_amps]} at the nominal cell only." if extra_amps else "no nominal-only extra levels."))
     lines.append("- Extraction: the deck reproduces testbench/tb_lna_iip3.spice.tmpl's control sequence "
                  "verbatim (op -> OP echo -> tran -> linearize v(rfout) v(vin) -> NPTS -> coherent-DFT "
                  "projection -> DFT echo -> fft), carried as a klt sim request; the FFT bin magnitudes "
