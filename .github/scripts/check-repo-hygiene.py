@@ -95,6 +95,7 @@ DECLARED_COMMANDS = [
     ("sim-append-only", ".github/scripts/test-check-sim-append-only.sh", "sim append-only gate self-test"),
     ("model-provenance", ".github/scripts/test-check-model-sources.sh", "model-provenance gate self-test"),
     ("local-checks-drift", ".github/scripts/test-run-local-checks.sh", "local runner mirrors the workflow"),
+    ("repo-hygiene", ".github/scripts/test-fixture-setup-failure.sh", "fixture allocation failure self-test"),
     ("repo-hygiene", ".github/scripts/test-check-repo-hygiene.sh", "this audit's self-test"),
     ("repo-hygiene", "python3 -I .github/scripts/check-repo-hygiene.py", "this audit"),
 ]
