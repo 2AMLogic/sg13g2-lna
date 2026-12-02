@@ -634,6 +634,8 @@ def _parse_amps(spec: str, what: str) -> list[float]:
             raise SystemExit(f"{what}: not a number: {tok!r}")
         if not 0 < v <= 0.1:
             raise SystemExit(f"{what}: {v!r} is not a plausible per-tone V peak (0, 0.1]")
+        if v in amps:
+            raise SystemExit(f"{what}: level {v!r} declared twice")
         amps.append(v)
     if not amps:
         raise SystemExit(f"{what}: at least one level is required")

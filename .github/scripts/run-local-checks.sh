@@ -200,6 +200,7 @@ step "characterization-report: self-test" .github/scripts/test-characterization-
 step "characterization-report: check" python3 -I .github/scripts/characterization-report
 
 # --- job: repo-hygiene (issue #217; read-only, no PDK/ngspice/klt)
+step "repo-hygiene: fixture setup failures" .github/scripts/test-fixture-setup-failure.sh
 step "repo-hygiene: self-test" .github/scripts/test-check-repo-hygiene.sh
 step "repo-hygiene: check" python3 -I .github/scripts/check-repo-hygiene.py
 
