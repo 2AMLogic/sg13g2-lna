@@ -1695,6 +1695,38 @@ class Iip3Reduction(unittest.TestCase):
                     self.assertNotIn("inf", r["iip3_dbm_dft_crosscheck"].lower())
                     self.assertNotIn("inf", r["dft_fft_iip3_agreement_db"].lower())
 
+    def test_all_fleet_logs_malformed_exits_2_with_diagnostics(self):
+        tone, im3 = 0.01023, 2.0e-9
+        bad = (
+            "OP ic1 0.00394 ic2 0.00393 vce1 0.8 vce2 0.96 idd 0.00471\n"
+            "NPTS 65536\n"
+            "DFT tone1 0 tone2 0.005116 im3l 2.55e-10 im3h 2.56e-10 src1 0.000999\n"
+        )
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            for tag, amp, t, i3 in (("a1", 1e-3, tone / 2, im3 / 8),
+                                    ("a2", 2e-3, tone, im3)):
+                synth_report(root / f"matched_iip3_{tag}mv.report.json",
+                             "typ", 27, 1.8, amp, fft_values(t, i3))
+                (root / "set" / f"matched_iip3_{tag}mv"
+                 / klt_corner_dirname("typ", 27, 1.8) / "ngspice.log").write_text(bad)
+            a = argparse.Namespace(corners_dir=d, iip3_csv=str(root / "iip3.csv"),
+                                   summary_csv=str(root / "s.csv"),
+                                   headlines_md=str(root / "h.md"),
+                                   variant="matched", amps="0.001,0.002",
+                                   amps_nominal_only="", op_report="",
+                                   s11_csv="", slope_tol=0.15,
+                                   grid=V.GRID_SMOKE, temps="")
+            err = io.StringIO()
+            with redirect_stdout(io.StringIO()), redirect_stderr(err):
+                rc = V.cmd_summarize_iip3(a)
+            text = err.getvalue()
+        self.assertEqual(rc, 2)
+        self.assertEqual(text.count("invalid_log_echoes"), 2)
+        self.assertIn("amp=a1mv", text)
+        self.assertIn("amp=a2mv", text)
+        self.assertIn("zero tone amplitude", text)
+
     def test_invalid_slope_gets_no_intercept_but_raw_rows_survive(self):
         # 2x amplitude per 2x drive = slope 1: the cell is invalid. Validity is
         # measurement policy, distinct from point coverage (README), so the

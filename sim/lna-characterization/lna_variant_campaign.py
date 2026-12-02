@@ -1428,6 +1428,16 @@ def cmd_summarize_iip3(a):
             _iip3_issue(issues, "unexpected_report", detail=rep.name)
 
     if not rows:
+        if issues:
+            # Nothing reduced, but the validation issues are the diagnosis:
+            # emit them and fail coverage (exit 2) instead of discarding them.
+            print("summarize-iip3: no IIP3 rows reduced; nothing to write",
+                  file=sys.stderr)
+            print(f"summarize-iip3: COVERAGE INCOMPLETE: {len(issues)} issue(s)",
+                  file=sys.stderr)
+            for i in issues:
+                print("summarize-iip3: " + _iip3_issue_text(i), file=sys.stderr)
+            return 2
         raise SystemExit("summarize-iip3: no IIP3 rows reduced; nothing to write")
 
     with open(a.iip3_csv, "w", newline="") as fh:
