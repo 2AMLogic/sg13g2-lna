@@ -6,6 +6,11 @@
 
 ## Entries
 
+### 2026-12-02
+
+- **PR #529**: refactor(sim): validate the core-envelope gate through the shared cell validator
+- **Issue #528** (closed): Reuse validate_report_cells in core_envelope_campaign.verify_gate and remove _problem_corner
+
 ### 2026-12-01
 
 - **PR #525**: refactor(sim): validate summarize-iip3 reports through the shared cell validator
