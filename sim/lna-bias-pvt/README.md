@@ -260,13 +260,22 @@ as deployment-account detail.
 
 ### What the campaign measures (bench definition)
 
-- **DUT**: the committed `design/netlist/lna.spice`, inlined with the same
-  convention as `testbench/tb_lna_biasop.spice.tmpl` (no device line
-  edited). `mc_campaign.py gen` writes it as a circuit body
-  (`bench_mc.spice`), with supply source `Vdd` (klt's `alter vdd=` target),
-  `Vss`, 50 Ω port terminations and `.options tnom=27 gmin=1e-10`.
-  `gmin` is ngspice's default value, made explicit as in the deterministic
-  bench.
+- **DUT**: the frozen pre-match netlist `sim/pre-match-dut/lna.pre27.spice`
+  (byte-identical to `design/netlist/lna.spice` before the #27 matching
+  network), inlined with the same convention as
+  `testbench/tb_lna_biasop.spice.tmpl` (no device line edited).
+  `mc_campaign.py gen` writes it as a circuit body (`bench_mc.spice`), with
+  supply source `Vdd` (klt's `alter vdd=` target), `Vss`, 50 Ω port
+  terminations and `.options tnom=27 gmin=1e-10`. `gmin` is ngspice's
+  default value, made explicit as in the deterministic bench. The bench
+  header, the manifest's `design_netlist` and the reduced summary all name
+  the file `gen` hashed (its repo-relative path, derived from the input, so
+  hashing the named file reproduces `design_netlist_sha256`). Snapshots up
+  to `20261105-080636-5383b49` predate this: their manifest says
+  `design/netlist/lna.spice` while carrying the frozen DUT's digest
+  `23f9445b01dbec997a2247e40deb6fcaf09b4c2a4a3301c0aae2d37ad27768d1`. They
+  are append-only and are not rewritten; `reduce` reports the label their
+  manifest records.
 - **Observables** (`measurements[].expr`, evaluated after `op`):
   - `ic1`, `ic2`, `ic3`, `ib1`, `vb1`, `vbref`;
   - `idd = -i(Vdd)`, the full DUT's total supply current (Vdd is the only
