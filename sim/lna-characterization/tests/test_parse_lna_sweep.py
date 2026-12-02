@@ -1537,5 +1537,193 @@ class Nfmin290(unittest.TestCase):
             self.assertIn(needle, readme)
 
 
+class SinglePassReuse(unittest.TestCase):
+    """Issue #562: validated tables and logs are parsed once and reused across
+    coverage and reduction, and the five unread CLI flags are removed."""
+
+    SMOKE = "20261101-023117-5bbb70c"
+
+    @contextlib.contextmanager
+    def _count_opens(self, targets: set[Path]):
+        import builtins
+        want = {os.path.realpath(p) for p in targets}
+        counts = {os.path.realpath(p): 0 for p in targets}
+        real_open = builtins.open
+
+        def tracked(file, *args, **kwargs):
+            if isinstance(file, (str, os.PathLike)):
+                rp = os.path.realpath(os.fspath(file))
+                if rp in want:
+                    counts[rp] += 1
+            return real_open(file, *args, **kwargs)
+
+        builtins.open = tracked
+        try:
+            yield counts
+        finally:
+            builtins.open = real_open
+
+    def test_load_validated_table_valid_and_invalid(self):
+        cd = LNA / "corners" / self.SMOKE
+        specs = {
+            "inband": (24, {"mode": "lin", "n": 11, "lo": 2.4e9, "hi": 2.4835e9}, ".inband.dat"),
+            "stability": (12, {"mode": "dec", "n": 40, "lo": 1e7, "hi": 3e10}, ".stability.dat"),
+            "nf290": (4, {"mode": "lin", "n": 11, "lo": 2.4e9, "hi": 2.4835e9}, ".nf290.dat"),
+        }
+        for kind, (ncols, spec, ext) in specs.items():
+            path = str(cd / f"{SP}{ext}")
+            rows, why = P.load_validated_table(path, kind, spec)
+            self.assertEqual(why, [], kind)
+            self.assertEqual(rows, P.read_table(path, ncols), kind)
+
+        with tempfile.TemporaryDirectory() as td:
+            bad = Path(td) / "bad.nf290.dat"
+            bad.write_text("2.4e9 2.6 2.4e9\n")  # wrong column count
+            rows, why = P.load_validated_table(str(bad), "nf290", specs["nf290"][1])
+            self.assertIsNone(rows)
+            self.assertEqual(why, P.validate_table(str(bad), "nf290", specs["nf290"][1]))
+            self.assertTrue(why)
+            rows, why = P.load_validated_table(str(Path(td) / "missing.dat"), "nf290", specs["nf290"][1])
+            self.assertIsNone(rows)
+            self.assertTrue(why and "unreadable" in why[0])
+
+    def test_nf_table_without_manifest_opens_once(self):
+        h = Nf290Grid("run")
+        h.setUp()
+        try:
+            nf_path = h.cd / f"{SP}.nf290.dat"
+            with self._count_opens({nf_path}) as counts:
+                self.assertEqual(P.validate_nf_table(str(nf_path)), [])
+            self.assertEqual(counts[os.path.realpath(nf_path)], 1)
+
+            with self._count_opens({nf_path}) as counts:
+                nf_grid, why = P.load_validated_nf_table(str(nf_path))
+            self.assertEqual(why, [])
+            self.assertEqual(nf_grid, P.read_nf_grid(str(nf_path)))
+            self.assertEqual(counts[os.path.realpath(nf_path)], 1)
+
+            with self._count_opens({nf_path}) as counts:
+                _rows, per_cell, skipped, nf_rows = P.build_sparam_rows(str(h.cd))
+            self.assertEqual(skipped, [])
+            self.assertEqual(len(nf_rows), 11)
+            self.assertIn(SP, per_cell)
+            self.assertEqual(counts[os.path.realpath(nf_path)], 1)
+        finally:
+            h.doCleanups()
+
+    def test_main_with_manifest_reads_manifest_and_tables_once_and_validates_logs_once(self):
+        cd = LNA / "corners" / self.SMOKE
+        rec = LNA / "records"
+        manifest = rec / f"{self.SMOKE}-expected-points.txt"
+        dats = [
+            cd / f"{SP}.inband.dat",
+            cd / f"{SP}.stability.dat",
+            cd / f"{SP}.nf290.dat",
+        ]
+        sp_log = cd / f"{SP}.log"
+        iip3_logs = [cd / f"{A1}.log", cd / f"{A2}.log"]
+
+        sp_calls, iip3_calls = [], []
+        real_sp, real_ip = P.validate_sp_log, P.validate_iip3_log
+        P.validate_sp_log = lambda path, **kw: sp_calls.append(os.path.realpath(path)) or real_sp(path, **kw)
+        P.validate_iip3_log = lambda path, **kw: iip3_calls.append(os.path.realpath(path)) or real_ip(path, **kw)
+        try:
+            with tempfile.TemporaryDirectory() as td:
+                td = Path(td)
+                argv = [
+                    "parse_lna_sweep.py",
+                    "--corners-dir", str(cd),
+                    "--sparam-csv", str(td / "sparam.csv"),
+                    "--iip3-csv", str(td / "iip3.csv"),
+                    "--nf-csv", str(td / "nf290.csv"),
+                    "--summary-csv", str(td / "summary.csv"),
+                    "--manifest", str(manifest),
+                    "--coverage-json", str(td / "coverage.json"),
+                    "--nfmin290",
+                    "--strict",
+                ]
+                old_argv = sys.argv
+                sys.argv = argv
+                try:
+                    with self._count_opens({manifest, *dats}) as counts:
+                        with contextlib.redirect_stderr(io.StringIO()):
+                            rc = P.main()
+                finally:
+                    sys.argv = old_argv
+
+                self.assertEqual(rc, 0)
+                self.assertEqual(counts[os.path.realpath(manifest)], 1)
+                for dat in dats:
+                    self.assertEqual(counts[os.path.realpath(dat)], 1, dat.name)
+                self.assertEqual(sp_calls, [os.path.realpath(sp_log)])
+                self.assertEqual(sorted(iip3_calls), sorted(os.path.realpath(p) for p in iip3_logs))
+                for name, committed in (
+                    ("sparam.csv", f"{self.SMOKE}-sparam.csv"),
+                    ("iip3.csv", f"{self.SMOKE}-iip3.csv"),
+                    ("nf290.csv", f"{self.SMOKE}-nf290.csv"),
+                    ("summary.csv", f"{self.SMOKE}-summary.csv"),
+                    ("coverage.json", f"{self.SMOKE}-coverage.json"),
+                ):
+                    self.assertEqual((td / name).read_bytes(), (rec / committed).read_bytes(), committed)
+        finally:
+            P.validate_sp_log, P.validate_iip3_log = real_sp, real_ip
+
+    def test_main_with_manifest_rejected_points_skip_without_revalidating(self):
+        h = InvalidLogCoverage("run")
+        h.setUp()
+        try:
+            # Corrupt one sp log and one iip3 log while leaving valid peers so
+            # reduction succeeds and exercises both cached-invalid branches.
+            h._corrupt(BCS_SP, "NF mid 2.65551 2.58781\n", "")
+            h._corrupt(BCS_A2, "FFTDF 3.8147E+06\n", "")
+            sp_calls, iip3_calls = [], []
+            real_sp, real_ip = P.validate_sp_log, P.validate_iip3_log
+            P.validate_sp_log = lambda path, **kw: sp_calls.append(Path(path).name) or real_sp(path, **kw)
+            P.validate_iip3_log = lambda path, **kw: iip3_calls.append(Path(path).name) or real_ip(path, **kw)
+            try:
+                err = io.StringIO()
+                argv = [
+                    "parse_lna_sweep.py",
+                    "--corners-dir", str(h.cd),
+                    "--sparam-csv", str(h.td / "sp.csv"),
+                    "--iip3-csv", str(h.td / "ip.csv"),
+                    "--summary-csv", str(h.td / "sum.csv"),
+                    "--manifest", str(h.manifest),
+                    "--coverage-json", str(h.td / "cov.json"),
+                    "--strict",
+                ]
+                old_argv = sys.argv
+                sys.argv = argv
+                try:
+                    with contextlib.redirect_stderr(err):
+                        rc = P.main()
+                finally:
+                    sys.argv = old_argv
+            finally:
+                P.validate_sp_log, P.validate_iip3_log = real_sp, real_ip
+
+            self.assertEqual(rc, P.STRICT_EXIT_BASE + P.EXIT_PAIR + P.EXIT_LOG)
+            # Each declared log was validated exactly once across coverage + reduction.
+            self.assertEqual(len(sp_calls), len(set(sp_calls)))
+            self.assertEqual(len(iip3_calls), len(set(iip3_calls)))
+            stderr = err.getvalue()
+            self.assertIn(f"{BCS_SP}: invalid sp log: NF: missing key mid", stderr)
+            self.assertIn(f"{BCS_A2}: invalid iip3 log: FFTDF: missing block", stderr)
+        finally:
+            h.doCleanups()
+
+    def test_unused_cli_flags_rejected(self):
+        for flag in ("--band-lo", "--band-hi", "--df", "--f1", "--f2"):
+            old_argv = sys.argv
+            sys.argv = ["parse_lna_sweep.py", flag, "1"]
+            try:
+                with contextlib.redirect_stderr(io.StringIO()):
+                    with self.assertRaises(SystemExit) as ctx:
+                        P.main()
+                self.assertEqual(ctx.exception.code, 2, flag)
+            finally:
+                sys.argv = old_argv
+
+
 if __name__ == "__main__":
     unittest.main()

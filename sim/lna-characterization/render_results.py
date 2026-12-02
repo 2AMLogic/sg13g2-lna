@@ -270,14 +270,9 @@ def load_summary(path):
 
 def load_stability(path, parser):
     """Raw broadband extrema with the frequency of each: (value, f_hz)."""
-    why = parser.validate_table(path, "stability", STAB_GRID)
+    rows, why = parser.load_validated_table(path, "stability", STAB_GRID)
     if why:
         raise RenderError(f"{path}: " + "; ".join(why))
-    rows = []
-    with open(path) as fh:
-        for line in fh:
-            if line.split():
-                rows.append([float(x) for x in line.split()])
     if len(rows) != N_STAB_POINTS:
         raise RenderError(f"{path}: {len(rows)} frequency points, expected {N_STAB_POINTS}")
 

@@ -397,6 +397,33 @@ def nf_sampling_note(n: int, lo: float, hi: float) -> str:
             " continuous-band bound -- a peak narrower than the spacing can be missed")
 
 
+def load_validated_nf_table(
+    path: str, spec: dict | None = None
+) -> tuple[list[tuple[float, float, float]] | None, list[str]]:
+    """Load and validate an nf290.dat table in a single pass. Returns
+    (nf_grid, []) when valid and (None, reasons) otherwise. Without a
+    manifest `spec`, derives the in-band grid from the parsed row count
+    (requiring an odd count >= NF_MIN_POINTS) without re-opening the file."""
+    if spec is not None:
+        rows, why = load_validated_table(path, "nf290", spec)
+        if why:
+            return None, why
+        return [(r[0], r[1], r[3]) for r in rows], []
+    ncols, scale_cols, _ = SCALE_COLS["nf290"]
+    rows, err = _read_table_rows(path, ncols)
+    if err:
+        return None, err
+    n = len(rows)
+    why = []
+    if n < NF_MIN_POINTS or n % 2 == 0:
+        why.append(f"{n} NF points; need an odd count >= {NF_MIN_POINTS}")
+    derived = {"mode": "lin", "n": max(n, 2), "lo": NF_BAND_LO, "hi": NF_BAND_HI}
+    why += _check_table_rows(rows, scale_cols, derived)
+    if why:
+        return None, why
+    return [(r[0], r[1], r[3]) for r in rows], []
+
+
 def validate_nf_table(path: str, spec: dict | None = None) -> list[str]:
     """Reasons (empty = valid) this nf290.dat is not a complete grid.
     Delegates missing/duplicate/non-finite/ordering checks to the #133
@@ -404,19 +431,7 @@ def validate_nf_table(path: str, spec: dict | None = None) -> list[str]:
     edges with as many points as the table has, which still catches
     interior gaps/duplicates (uneven spacing) and endpoint loss; the point
     count must be an odd number >= NF_MIN_POINTS."""
-    if spec is None:
-        try:
-            with open(path) as fh:
-                n = sum(1 for line in fh if line.split())
-        except OSError as exc:
-            return [f"unreadable: {exc}"]
-        spec = {"mode": "lin", "n": max(n, 2), "lo": NF_BAND_LO, "hi": NF_BAND_HI}
-        why = []
-        if n < NF_MIN_POINTS or n % 2 == 0:
-            why.append(f"{n} NF points; need an odd count >= {NF_MIN_POINTS}")
-    else:
-        why = []
-    return why + validate_table(path, "nf290", spec)
+    return load_validated_nf_table(path, spec)[1]
 
 
 def nf_crosscheck(nf_grid, nf290_log: dict) -> list[str]:
@@ -439,7 +454,7 @@ def read_nf_grid(path: str) -> list[tuple[float, float, float]]:
 
 def build_sparam_rows(
     corners_dir: str, exclude=(), nf_spec=None, nfmin290: bool = False,
-    include=None,
+    include=None, cache: dict | None = None,
 ) -> tuple[list[dict], dict, list[str], list[dict]]:
     """`exclude`: points whose tables failed grid validation; they are skipped
     (reported as skipped) so their extrema never enter an aggregate.
@@ -463,35 +478,63 @@ def build_sparam_rows(
             continue
         if include is not None and point_id not in include:
             continue
-        if point_id in exclude or not is_complete(os.path.join(corners_dir, fname)) or any(
-            not os.path.isfile(os.path.join(corners_dir, point_id + d))
-            for d in (".inband.dat", ".stability.dat")
-        ):
+        if point_id in exclude:
             skipped.append(point_id)
             continue
-        log, bad_log = validate_sp_log(os.path.join(corners_dir, fname))
-        if bad_log:
-            skipped.append(point_id)
-            print(f"parse_lna_sweep.py: {point_id}: invalid sp log: "
-                  + "; ".join(bad_log), file=sys.stderr)
-            continue
-        nf_path = os.path.join(corners_dir, point_id + ".nf290.dat")
+        cached_tables = None
+        if cache is not None and point_id in cache["states"]:
+            st = cache["states"][point_id]
+            if st == "failed":
+                skipped.append(point_id)
+                continue
+            if st == "invalid":
+                skipped.append(point_id)
+                if point_id in cache["log_errors"]:
+                    print(f"parse_lna_sweep.py: {point_id}: invalid sp log: "
+                          + "; ".join(cache["log_errors"][point_id]), file=sys.stderr)
+                continue
+            log = cache["sp_logs"][point_id]
+            cached_tables = cache["tables"].get(point_id)
+        else:
+            if not is_complete(os.path.join(corners_dir, fname)) or any(
+                not os.path.isfile(os.path.join(corners_dir, point_id + d))
+                for d in (".inband.dat", ".stability.dat")
+            ):
+                skipped.append(point_id)
+                continue
+            log, bad_log = validate_sp_log(os.path.join(corners_dir, fname))
+            if bad_log:
+                skipped.append(point_id)
+                print(f"parse_lna_sweep.py: {point_id}: invalid sp log: "
+                      + "; ".join(bad_log), file=sys.stderr)
+                continue
         nf_grid = None
-        if os.path.isfile(nf_path) or nf_spec is not None:
-            bad = validate_nf_table(nf_path, nf_spec)
-            if bad:
-                skipped.append(point_id)
-                print(f"parse_lna_sweep.py: {point_id}: invalid 290 K NF grid: "
-                      + "; ".join(bad), file=sys.stderr)
-                continue
-            nf_grid = read_nf_grid(nf_path)
-            xbad = nf_crosscheck(nf_grid, log["nf290"])
-            if xbad:
-                skipped.append(point_id)
-                print(f"parse_lna_sweep.py: {point_id}: " + "; ".join(xbad), file=sys.stderr)
-                continue
-        inband = read_table(os.path.join(corners_dir, point_id + ".inband.dat"), 24)
-        stab = read_table(os.path.join(corners_dir, point_id + ".stability.dat"), 12)
+        if cached_tables is not None and "nf290" in cached_tables:
+            nf_grid = cached_tables["nf290"]
+        else:
+            nf_path = os.path.join(corners_dir, point_id + ".nf290.dat")
+            if os.path.isfile(nf_path) or nf_spec is not None:
+                nf_grid, bad = load_validated_nf_table(nf_path, nf_spec)
+                if bad:
+                    skipped.append(point_id)
+                    print(f"parse_lna_sweep.py: {point_id}: invalid 290 K NF grid: "
+                          + "; ".join(bad), file=sys.stderr)
+                    continue
+                xbad = nf_crosscheck(nf_grid, log["nf290"])
+                if xbad:
+                    skipped.append(point_id)
+                    print(f"parse_lna_sweep.py: {point_id}: " + "; ".join(xbad), file=sys.stderr)
+                    continue
+        inband = (
+            cached_tables["inband"]
+            if cached_tables is not None and "inband" in cached_tables
+            else read_table(os.path.join(corners_dir, point_id + ".inband.dat"), 24)
+        )
+        stab = (
+            cached_tables["stability"]
+            if cached_tables is not None and "stability" in cached_tables
+            else read_table(os.path.join(corners_dir, point_id + ".stability.dat"), 12)
+        )
 
         cell_rows = []
         for r in inband:
@@ -680,7 +723,9 @@ def iip3_measurement_fields(amp: float, fft: dict, dft: dict) -> tuple[dict, flo
     return fields, iip3, iip3_dft
 
 
-def build_iip3_rows(corners_dir: str, include=None) -> tuple[list[dict], list[str]]:
+def build_iip3_rows(
+    corners_dir: str, include=None, cache: dict | None = None
+) -> tuple[list[dict], list[str]]:
     """`include`: the manifest's declared iip3 point IDs (issue #180). When
     given, an undeclared drive level never becomes an IIP3 row, so it cannot
     enter the accepted intercepts or the per-cell slope check; declared
@@ -697,15 +742,28 @@ def build_iip3_rows(corners_dir: str, include=None) -> tuple[list[dict], list[st
             continue
         if include is not None and point_id not in include:
             continue
-        if not is_complete(os.path.join(corners_dir, fname)):
-            skipped.append(point_id)
-            continue
-        log, bad_log = validate_iip3_log(os.path.join(corners_dir, fname))
-        if bad_log:
-            skipped.append(point_id)
-            print(f"parse_lna_sweep.py: {point_id}: invalid iip3 log: "
-                  + "; ".join(bad_log), file=sys.stderr)
-            continue
+        if cache is not None and point_id in cache["states"]:
+            st = cache["states"][point_id]
+            if st == "failed":
+                skipped.append(point_id)
+                continue
+            if st == "invalid":
+                skipped.append(point_id)
+                if point_id in cache["log_errors"]:
+                    print(f"parse_lna_sweep.py: {point_id}: invalid iip3 log: "
+                          + "; ".join(cache["log_errors"][point_id]), file=sys.stderr)
+                continue
+            log = cache["iip3_logs"][point_id]
+        else:
+            if not is_complete(os.path.join(corners_dir, fname)):
+                skipped.append(point_id)
+                continue
+            log, bad_log = validate_iip3_log(os.path.join(corners_dir, fname))
+            if bad_log:
+                skipped.append(point_id)
+                print(f"parse_lna_sweep.py: {point_id}: invalid iip3 log: "
+                      + "; ".join(bad_log), file=sys.stderr)
+                continue
         amp = float(m.group("amp").replace("p", ".")) * 1e-3
         fft = {k: log[f"fft_{k}"] for k in
                ("tone1", "tone2", "im3l", "im3h", "im5l", "im5h", "src1")}
@@ -880,11 +938,7 @@ def expected_grid(spec: dict) -> list[float]:
     return [lo * 10.0 ** (i / n) for i in range(npts)]
 
 
-def validate_table(path: str, kind: str, spec: dict) -> list[str]:
-    """Reasons (empty = valid) this retained wrdata table breaks its grid
-    contract. Never raises on bad content; the point of the check is to
-    report it."""
-    ncols, scale_cols, _ = SCALE_COLS[kind]
+def _read_table_rows(path: str, ncols: int) -> tuple[list[list[float]] | None, list[str]]:
     rows: list[list[float]] = []
     try:
         with open(path) as fh:
@@ -895,12 +949,18 @@ def validate_table(path: str, kind: str, spec: dict) -> list[str]:
                 try:
                     vals = [float(x) for x in parts]
                 except ValueError:
-                    return [f"line {ln}: non-numeric token"]
+                    return None, [f"line {ln}: non-numeric token"]
                 if len(vals) != ncols:
-                    return [f"line {ln}: expected {ncols} columns, got {len(vals)}"]
+                    return None, [f"line {ln}: expected {ncols} columns, got {len(vals)}"]
                 rows.append(vals)
     except OSError as exc:
-        return [f"unreadable: {exc}"]
+        return None, [f"unreadable: {exc}"]
+    return rows, []
+
+
+def _check_table_rows(
+    rows: list[list[float]], scale_cols: list[int], spec: dict
+) -> list[str]:
     want = expected_grid(spec)
     why: list[str] = []
     if len(rows) != len(want):
@@ -938,6 +998,27 @@ def validate_table(path: str, kind: str, spec: dict) -> list[str]:
                        f" disagrees with column 0 = {r[0]:.8e}")
             break
     return why
+
+
+def load_validated_table(
+    path: str, kind: str, spec: dict
+) -> tuple[list[list[float]] | None, list[str]]:
+    """Load and validate a retained wrdata table against its grid contract.
+    Returns (rows, []) when valid and (None, reasons) otherwise. Never raises
+    on bad content; the point of the check is to report it."""
+    ncols, scale_cols, _ = SCALE_COLS[kind]
+    rows, err = _read_table_rows(path, ncols)
+    if err:
+        return None, err
+    why = _check_table_rows(rows, scale_cols, spec)
+    return (rows, []) if not why else (None, why)
+
+
+def validate_table(path: str, kind: str, spec: dict) -> list[str]:
+    """Reasons (empty = valid) this retained wrdata table breaks its grid
+    contract. Never raises on bad content; the point of the check is to
+    report it."""
+    return load_validated_table(path, kind, spec)[1]
 
 
 def read_manifest(path: str) -> dict:
@@ -998,10 +1079,17 @@ def read_manifest(path: str) -> dict:
     return man
 
 
-def compute_coverage(corners_dir: str, man: dict) -> dict:
-    """Compare the expected inventory with what is on disk."""
+def _compute_coverage(corners_dir: str, man: dict) -> tuple[dict, dict]:
+    """Compare the expected inventory with what is on disk, returning
+    (coverage, cache) so callers can reuse validated logs and tables
+    without re-reading files."""
 
     invalid_logs: list[dict] = []
+    sp_set = set(man["sp"])
+    sp_logs: dict[str, dict] = {}
+    iip3_logs: dict[str, dict] = {}
+    log_errors: dict[str, list[str]] = {}
+    tables: dict[str, dict[str, list]] = {}
 
     def state(point_id: str, dats: tuple[str, ...]) -> tuple[str, dict | None]:
         """(state, measurements): the strict log check's parse is handed back
@@ -1013,12 +1101,15 @@ def compute_coverage(corners_dir: str, man: dict) -> dict:
             return "failed", None
         if any(not os.path.isfile(os.path.join(corners_dir, point_id + d)) for d in dats):
             return "failed", None
-        check = validate_sp_log if point_id in man["sp"] else validate_iip3_log
+        check = validate_sp_log if point_id in sp_set else validate_iip3_log
         parsed, reasons = check(log)
-        for reason in reasons:
-            invalid_logs.append({"point": point_id, "artifact": point_id + ".log",
-                                 "reason": reason})
-        return ("invalid" if reasons else "completed"), parsed
+        if reasons:
+            log_errors[point_id] = reasons
+            for reason in reasons:
+                invalid_logs.append({"point": point_id, "artifact": point_id + ".log",
+                                     "reason": reason})
+            return "invalid", None
+        return "completed", parsed
 
     states: dict[str, str] = {}
     invalid_grids: list[dict] = []
@@ -1026,22 +1117,33 @@ def compute_coverage(corners_dir: str, man: dict) -> dict:
         dats = (".inband.dat", ".stability.dat") + (
             (".nf290.dat",) if "nf290" in man.get("grids", {}) else ())
         states[pid], parsed = state(pid, dats)
-        if states[pid] == "completed" and man.get("grids"):
-            for kind in man["grids"]:
-                ext = SCALE_COLS[kind][2]
-                tbl = os.path.join(corners_dir, pid + ext)
-                reasons = validate_table(tbl, kind, man["grids"][kind])
-                if kind == "nf290" and not reasons:
-                    reasons = nf_crosscheck(
-                        read_nf_grid(tbl), parsed["nf290"])
-                for reason in reasons:
-                    invalid_grids.append(
-                        {"point": pid, "artifact": pid + ext, "reason": reason}
-                    )
-            if any(g["point"] == pid for g in invalid_grids):
-                states[pid] = "invalid"
+        if states[pid] == "completed":
+            sp_logs[pid] = parsed
+            if man.get("grids"):
+                pid_tables: dict[str, list] = {}
+                for kind in man["grids"]:
+                    ext = SCALE_COLS[kind][2]
+                    tbl = os.path.join(corners_dir, pid + ext)
+                    rows, reasons = load_validated_table(tbl, kind, man["grids"][kind])
+                    if kind == "nf290" and not reasons:
+                        nf_grid = [(r[0], r[1], r[3]) for r in rows]
+                        reasons = nf_crosscheck(nf_grid, parsed["nf290"])
+                        if not reasons:
+                            pid_tables[kind] = nf_grid
+                    elif not reasons:
+                        pid_tables[kind] = rows
+                    for reason in reasons:
+                        invalid_grids.append(
+                            {"point": pid, "artifact": pid + ext, "reason": reason}
+                        )
+                if any(g["point"] == pid for g in invalid_grids):
+                    states[pid] = "invalid"
+                else:
+                    tables[pid] = pid_tables
     for pid in man["iip3"]:
-        states[pid], _ = state(pid, ())
+        states[pid], parsed = state(pid, ())
+        if states[pid] == "completed":
+            iip3_logs[pid] = parsed
     expected = list(man["sp"]) + list(man["iip3"])
     broken_pairs = []
     for pair in man["pairs"]:
@@ -1073,7 +1175,19 @@ def compute_coverage(corners_dir: str, man: dict) -> dict:
                 or broken_pairs)
         else "partial"
     )
-    return cov
+    cache = {
+        "states": states,
+        "sp_logs": sp_logs,
+        "iip3_logs": iip3_logs,
+        "log_errors": log_errors,
+        "tables": tables,
+    }
+    return cov, cache
+
+
+def compute_coverage(corners_dir: str, man: dict) -> dict:
+    """Compare the expected inventory with what is on disk."""
+    return _compute_coverage(corners_dir, man)[0]
 
 
 def strict_exit_code(cov: dict) -> int:
@@ -1352,11 +1466,6 @@ def main() -> int:
     ap.add_argument("--iip3-csv")
     ap.add_argument("--nf-csv", help="raw per-(cell, frequency) 290 K NF table")
     ap.add_argument("--summary-csv")
-    ap.add_argument("--band-lo")
-    ap.add_argument("--band-hi")
-    ap.add_argument("--df")
-    ap.add_argument("--f1")
-    ap.add_argument("--f2")
     ap.add_argument("--headlines", action="store_true")
     ap.add_argument("--nfmin290", action="store_true",
                     help="reduction: add the 290 K-referenced NFmin columns to the"
@@ -1417,8 +1526,11 @@ def main() -> int:
         return 0
 
     cov = None
+    man = None
+    cache = None
     if args.manifest:
-        cov = compute_coverage(args.corners_dir, read_manifest(args.manifest))
+        man = read_manifest(args.manifest)
+        cov, cache = _compute_coverage(args.corners_dir, man)
         if args.coverage_json:
             with open(args.coverage_json, "w") as fh:
                 json.dump(cov, fh, indent=2, sort_keys=True)
@@ -1435,7 +1547,6 @@ def main() -> int:
     elif args.strict:
         raise SystemExit("--strict requires --manifest")
 
-    man = read_manifest(args.manifest) if args.manifest else None
     man_grids = man["grids"] if man else {}
     # Issue #180: with a manifest, campaign CSVs and headlines are built only
     # from the declared (and therefore validated) inventory. Undeclared logs
@@ -1450,6 +1561,7 @@ def main() -> int:
         nf_spec=man_grids.get("nf290"),
         nfmin290=args.nfmin290,
         include=set(man["sp"]) if man else None,
+        cache=cache,
     )
     if not sparam_rows and cov is not None and args.strict:
         print(f"parse_lna_sweep.py: {args.corners_dir}: no complete sp_* artefacts",
@@ -1461,7 +1573,7 @@ def main() -> int:
             + (f" ({len(sp_skipped)} incomplete: {', '.join(sp_skipped)})" if sp_skipped else "")
         )
     iip3_rows, iip3_skipped = build_iip3_rows(
-        args.corners_dir, include=set(man["iip3"]) if man else None)
+        args.corners_dir, include=set(man["iip3"]) if man else None, cache=cache)
     join_iip3_into_summary(per_cell, iip3_rows)
 
     write_csv(args.sparam_csv, sparam_rows, list(sparam_rows[0].keys()))
