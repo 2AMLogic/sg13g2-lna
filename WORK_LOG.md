@@ -8,6 +8,8 @@
 
 ### 2026-12-02
 
+- **PR #564**: refactor(sim): share check_inventory in reducer_common, validate biasop logs once
+- **Issue #560** (closed): Share check_inventory in reducer_common and drop duplicate log reads in reduce_biasop
 - **PR #559**: fix: derive the IIP3 record's PVT-grid line from the reducer's expected cells
 - **PR #561**: fix(sim): derive the bias Monte Carlo DUT label from the netlist actually hashed
 - **PR #554**: fix: compare raw bytes in the core-envelope replay checker
