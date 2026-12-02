@@ -593,17 +593,23 @@ def dump_json(doc):
     return json.dumps(doc, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
 
 
+def _marker_bounds(text, begin, end, label):
+    """(i, j): offsets of the single ``begin`` marker and the single ``end``
+    marker that follows it. Missing, duplicated or misordered markers are an
+    error, so no reader can silently take the first of several blocks."""
+    i, j = text.find(begin), text.find(end)
+    if text.count(begin) != 1 or text.count(end) != 1 or j < i:
+        raise RenderError(f"{README}: need exactly one {label} begin/end marker pair")
+    return i, j
+
+
 def splice(readme, block):
-    i, j = readme.find(BEGIN), readme.find(END)
-    if i < 0 or j < 0 or j < i or readme.count(BEGIN) != 1 or readme.count(END) != 1:
-        raise RenderError(f"{README}: need exactly one results-table begin/end marker pair")
+    i, j = _marker_bounds(readme, BEGIN, END, "results-table")
     return readme[:i] + BEGIN + "\n\n" + block + "\n" + readme[j:]
 
 
 def current_block(readme):
-    i, j = readme.find(BEGIN), readme.find(END)
-    if i < 0 or j < i:
-        raise RenderError(f"{README}: results-table markers missing")
+    i, j = _marker_bounds(readme, BEGIN, END, "results-table")
     return readme[i + len(BEGIN):j].strip("\n") + "\n"
 
 
@@ -694,9 +700,7 @@ def render_narrative(d):
 
 def _splice_one(text, name, body):
     b, e = _narr_markers(name)
-    if text.count(b) != 1 or text.count(e) != 1 or text.find(e) < text.find(b):
-        raise RenderError(f"{README}: need exactly one {name} begin/end marker pair")
-    i, j = text.find(b), text.find(e)
+    i, j = _marker_bounds(text, b, e, name)
     sep = "\n\n" if name == "nfmin290-summary" else ""
     return text[:i] + b + sep + body + sep + text[j:]
 

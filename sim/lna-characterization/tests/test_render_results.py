@@ -456,10 +456,43 @@ class TestRenderAndDrift(TmpCase):
         self.assertEqual((root / rr.README).read_text(encoding="utf-8"), before)
         self.assertFalse((root / rr.VERDICTS).exists())
 
+    def test_duplicate_markers_rejected_by_check_and_update(self):
+        # Issue #540: --check used to take the first begin/end pair, so a stale
+        # second table could sit beside the current one and still pass.
+        root = self.tree()
+        self.assertEqual(run(root, "--update")[0], 0)
+        readme, js = root / rr.README, root / rr.VERDICTS
+        good = readme.read_text(encoding="utf-8")
+        self.assertEqual(run(root, "--check")[0], 0)  # one fresh block passes
+        stale = f"{rr.BEGIN}\n\nobsolete results\n\n{rr.END}\n"
+        edits = {
+            "extra begin": good + rr.BEGIN + "\n",
+            "extra end": good + rr.END + "\n",
+            "second pair appended": good + stale,
+            "second pair prepended": stale + good,
+        }
+        for label, text in edits.items():
+            readme.write_text(text, encoding="utf-8")
+            before = (readme.read_bytes(), js.read_bytes())
+            for mode in ("--check", "--update"):
+                with self.subTest(label, mode=mode):
+                    code, err = run(root, mode)
+                    self.assertEqual(code, 2)
+                    self.assertIn("marker pair", err)
+                    self.assertEqual((readme.read_bytes(), js.read_bytes()), before)
+        readme.write_text(good, encoding="utf-8")
+        self.assertEqual(run(root, "--check")[0], 0)
+        # edited table data is drift (exit 1), not a marker error
+        readme.write_text(good.replace("16.00 … 17.00 dB", "16.01 … 17.00 dB", 1), encoding="utf-8")
+        code, err = run(root, "--check")
+        self.assertEqual(code, 1)
+        self.assertIn("stale", err)
+
     def test_markers_required(self):
         root = self.tree()
         (root / rr.README).write_text("no markers\n", encoding="utf-8")
         self.assertEqual(run(root, "--update")[0], 2)
+        self.assertEqual(run(root, "--check")[0], 2)
 
     def test_out_md_requires_out_json(self):
         with self.assertRaises(SystemExit):
