@@ -101,13 +101,6 @@ MECHANICAL_CHECKS = [
 ]
 
 
-def read_text(root, rel):
-    """Lenient decode: this audit scans prose documents for their documented
-    invocations, so one undecodable byte must not abort it. The shared helper
-    defaults to strict."""
-    return _sc.read_text(root, rel, errors="replace")
-
-
 def git_ls_files(root):
     """Return {path: (mode, blob)} for the index, via `git ls-files -s -z`."""
     try:
@@ -134,7 +127,7 @@ def norm_ws(text):
     return " ".join(text.split())
 
 
-def command_word(cmd):
+def command_word(cmd, *, normalized=False):
     """First word of a cold-start command, after skipping leading VAR=val
     environment assignments. Quote-aware: 'V="a b" prog' is one assignment
     token followed by the command, not a stray 'a' fragment between them
@@ -142,10 +135,11 @@ def command_word(cmd):
     word returned is what a shell would exec, so a path here names the file
     directly; an interpreter word (python3, bash, ...) means the file after
     it is only an argument and need not carry the executable bit."""
+    text = cmd if normalized else norm_ws(cmd)
     try:
-        tokens = shlex.split(norm_ws(cmd))
+        tokens = shlex.split(text)
     except ValueError:
-        tokens = norm_ws(cmd).split()
+        tokens = text.split()
     for tok in tokens:
         if re.match(r"[A-Za-z_][A-Za-z0-9_]*=", tok):
             continue
@@ -167,9 +161,9 @@ def matching_paths(t, files):
     ]
 
 
-def load_json(audit, rel, what):
+def load_json(audit, rel, what, read_fn):
     try:
-        return json.loads(read_text(audit.root, rel))
+        return json.loads(read_fn(rel))
     except FileNotFoundError:
         audit.err("%s: missing %s" % (what, rel))
     except ValueError as exc:
@@ -185,21 +179,66 @@ def id_matches(basename, ident):
     )
 
 
-def evidence_files(tracked, family, ident):
-    """Tracked evidence paths of one family that belong to one record id."""
-    pre = "sim/%s/" % family
-    found = {"records": [], "views": [], "corners": [], "netlist-snapshots": []}
+def index_tracked(tracked):
+    """Partition tracked paths in one pass over the git index."""
+    sim_dirs = set()
+    by_family = {}
+    evidence_text_ids = set()
+    seen_evidence_segs = set()
+    outside_sim = []
     for path in tracked:
-        if not path.startswith(pre):
-            continue
-        rest = path[len(pre):].split("/")
-        if rest[0] in ("records", "views") and len(rest) == 2:
-            if id_matches(rest[1], ident):
-                found[rest[0]].append(path)
-        elif rest[0] in ("corners", "netlist-snapshots") and len(rest) >= 3:
-            if rest[1] == ident:
-                found[rest[0]].append(path)
-    return found
+        if path.startswith("sim/"):
+            parts = path.split("/")
+            if len(parts) < 3:
+                continue
+            fam = parts[1]
+            sim_dirs.add(fam)
+            bucket = by_family.setdefault(
+                fam,
+                {
+                    "non_evidence": [],
+                    "records": [],
+                    "views": [],
+                    "corners": {},
+                    "netlist-snapshots": {},
+                    "seen": set(),
+                },
+            )
+            rest_parts = parts[2:]
+            kind = rest_parts[0]
+            if kind not in EVIDENCE_DIRS:
+                bucket["non_evidence"].append((path, "/".join(rest_parts)))
+            else:
+                if len(rest_parts) >= 2 and rest_parts[1] not in seen_evidence_segs:
+                    seen_evidence_segs.add(rest_parts[1])
+                    evidence_text_ids.update(STD_ID.findall(rest_parts[1]))
+                if kind in ("records", "views") and len(rest_parts) == 2:
+                    bucket[kind].append((rest_parts[1], path))
+                    bucket["seen"].add((kind, rest_parts[1]))
+                elif kind in ("corners", "netlist-snapshots") and len(rest_parts) >= 3:
+                    bucket[kind].setdefault(rest_parts[1], []).append(path)
+                    bucket["seen"].add((kind, rest_parts[1]))
+        elif not path.startswith((".loom/", ".agents/", ".claude/")):
+            outside_sim.append(path)
+    return {
+        "sim_dirs": sorted(sim_dirs),
+        "by_family": by_family,
+        "evidence_text_ids": evidence_text_ids,
+        "outside_sim": sorted(outside_sim),
+    }
+
+
+def evidence_files(by_family, family, ident):
+    """Tracked evidence paths of one family that belong to one record id."""
+    bucket = by_family.get(family)
+    if bucket is None:
+        return {"records": [], "views": [], "corners": [], "netlist-snapshots": []}
+    return {
+        "records": [path for base, path in bucket["records"] if id_matches(base, ident)],
+        "views": [path for base, path in bucket["views"] if id_matches(base, ident)],
+        "corners": list(bucket["corners"].get(ident, ())),
+        "netlist-snapshots": list(bucket["netlist-snapshots"].get(ident, ())),
+    }
 
 
 def claim_paths(claim):
@@ -211,8 +250,29 @@ def claim_paths(claim):
 
 def build(root, audit):
     """Recompute the inventory. Findings go to audit.errors."""
+    raw_cache = {}
+    text_cache = {}
+    norm_doc_cache = {}
+
+    def raw_of(rel):
+        if rel not in raw_cache:
+            raw_cache[rel] = read_bytes(root, rel)
+        return raw_cache[rel]
+
+    def text_of(rel):
+        """Lenient decode: this audit scans prose documents for their documented
+        invocations, so one undecodable byte must not abort it."""
+        if rel not in text_cache:
+            text_cache[rel] = raw_of(rel).decode("utf-8", errors="replace")
+        return text_cache[rel]
+
+    def norm_doc_of(rel):
+        if rel not in norm_doc_cache:
+            norm_doc_cache[rel] = norm_ws(text_of(rel))
+        return norm_doc_cache[rel]
+
     tracked = git_ls_files(root)
-    index = load_json(audit, INDEX, "coverage index")
+    index = load_json(audit, INDEX, "coverage index", text_of)
     if index is None:
         return None
     if index.get("schema_version") != 1 or index.get("t1_item") != ITEM:
@@ -263,7 +323,9 @@ def build(root, audit):
             need_path(rel, "shared group %s" % gname)
 
     # ---- sim/ directory coverage
-    sim_dirs = sorted({p.split("/")[1] for p in tracked if p.startswith("sim/") and p.count("/") >= 2})
+    idx = index_tracked(tracked)
+    by_family = idx["by_family"]
+    sim_dirs = idx["sim_dirs"]
     for d in sim_dirs:
         if d not in families and d not in index["support_dirs"]:
             audit.err(
@@ -338,7 +400,7 @@ def build(root, audit):
         refs = []
         for key in ("runners", "reducers", "bench_generators", "derivations"):
             refs.extend(p for p in claim.get(key, []) if p in tracked and os.path.isfile(os.path.join(root, p)))
-        ref_text = "\n".join(read_text(root, p) for p in refs)
+        ref_text = "\n".join(text_of(p) for p in refs)
         for tmpl in claim.get("bench_templates", []):
             if tmpl in tracked and os.path.basename(tmpl) not in ref_text:
                 audit.err(
@@ -357,15 +419,16 @@ def build(root, audit):
                 continue
             if doc not in listed:
                 audit.err("claim %s: cold-start doc %s is not among its listed docs" % (cid, doc))
+            norm_cmd = norm_ws(cmd)
             if doc in tracked and os.path.isfile(os.path.join(root, doc)):
-                if norm_ws(cmd) not in norm_ws(read_text(root, doc)):
+                if norm_cmd not in norm_doc_of(doc):
                     audit.err(
                         "claim %s: documented invocation not found in %s: %s" % (cid, doc, cmd)
                     )
             if cs.get("kind") not in ("run", "replay"):
                 audit.err("claim %s: cold_start kind must be 'run' or 'replay'" % cid)
             cmd_paths = [
-                t for t in norm_ws(cmd).split()
+                t for t in norm_cmd.split()
                 if "/" in t or t.endswith((".py", ".sh"))
             ]
             code = [f for f in listed if f not in claim.get("docs", [])]
@@ -380,7 +443,7 @@ def build(root, audit):
             # unguarded here; no claim documents that form. A bare command
             # word resolves by basename (matching_paths): enforce the bit on
             # its unique listed match, skip when the basename is ambiguous.
-            word = command_word(cmd)
+            word = command_word(norm_cmd, normalized=True)
             resolved = matching_paths(word, code) if word else []
             if len(resolved) == 1:
                 path = resolved[0]
@@ -393,7 +456,6 @@ def build(root, audit):
     # ---- family file accountability
     all_listed = set().union(*claim_files.values()) if claim_files else set()
     for fam, fmeta in families.items():
-        pre = "sim/%s/" % fam
         globs = fmeta.get("unaccounted_ok", [])
         for g in globs:
             if not g.get("glob") or not g.get("reason"):
@@ -401,10 +463,10 @@ def build(root, audit):
         readme = fmeta.get("readme")
         if readme not in all_listed:
             audit.err("family %s: readme %s is not listed in any claim's docs" % (fam, readme))
-        for path in sorted(p for p in tracked if p.startswith(pre)):
-            rest = path[len(pre):]
-            if rest.split("/")[0] in EVIDENCE_DIRS:
-                continue
+        bucket = by_family.get(fam)
+        if bucket is None:
+            continue
+        for path, rest in sorted(bucket["non_evidence"]):
             if path in all_listed:
                 continue
             if any(fnmatch.fnmatchcase(rest, g.get("glob", "")) for g in globs):
@@ -419,16 +481,8 @@ def build(root, audit):
     for claim in claims:
         ids_by_family.setdefault(claim.get("family"), set()).update(claim.get("record_ids", []))
     for fam in families:
-        pre = "sim/%s/" % fam
-        seen = set()
-        for path in tracked:
-            if not path.startswith(pre):
-                continue
-            rest = path[len(pre):].split("/")
-            if rest[0] in ("corners", "netlist-snapshots") and len(rest) >= 3:
-                seen.add((rest[0], rest[1]))
-            elif rest[0] in ("records", "views") and len(rest) == 2:
-                seen.add((rest[0], rest[1]))
+        bucket = by_family.get(fam)
+        seen = bucket["seen"] if bucket is not None else ()
         for kind, name in sorted(seen):
             ok = any(
                 id_matches(name, i) or (kind in ("corners", "netlist-snapshots") and name == i)
@@ -439,10 +493,15 @@ def build(root, audit):
                     "family %s: %s/%s belongs to no claim's record_ids: a new record must be indexed"
                     % (fam, kind, name)
                 )
+    ev_by_key = {}
     for claim in claims:
         cid = claim.get("id", "<no id>")
+        fam = claim.get("family")
         for ident in claim.get("record_ids", []):
-            ev = evidence_files(tracked, claim.get("family"), ident)
+            key = (fam, ident)
+            if key not in ev_by_key:
+                ev_by_key[key] = evidence_files(by_family, fam, ident)
+            ev = ev_by_key[key]
             if not (ev["records"] or ev["views"] or ev["corners"] or ev["netlist-snapshots"]):
                 audit.err("claim %s: record id %s has no tracked evidence" % (cid, ident))
             for rel in ev["records"] + ev["views"]:
@@ -453,15 +512,11 @@ def build(root, audit):
     all_ids = set()
     for ids in ids_by_family.values():
         all_ids |= ids
-    evidence_text_ids = set()
-    for path in tracked:
-        m = re.match(r"sim/[^/]+/(?:records|corners|netlist-snapshots|views)/([^/]+)", path)
-        if m:
-            evidence_text_ids.update(STD_ID.findall(m.group(1)))
+    evidence_text_ids = idx["evidence_text_ids"]
     for src in index["claim_sources"]:
         if not need_path(src, "claim source"):
             continue
-        text = read_text(root, src)
+        text = text_of(src)
         for slug in sorted(set(SIM_MENTION.findall(text))):
             if slug not in known_slugs and slug not in ("README.md", "pdk.json", "env.sh"):
                 audit.err(
@@ -477,9 +532,7 @@ def build(root, audit):
 
     # ---- bench-like files outside sim/
     excl = index["excluded_bench_like_paths"]
-    for path in sorted(tracked):
-        if path.startswith(("sim/", ".loom/", ".agents/", ".claude/")):
-            continue
+    for path in idx["outside_sim"]:
         base = os.path.basename(path)
         if (base.startswith("tb_") or base.endswith(".spice.tmpl") or base.startswith("run_")) \
                 and path not in excl:
@@ -494,7 +547,7 @@ def build(root, audit):
 
     # ---- pins
     pins = {}
-    pdk = load_json(audit, PDK_JSON, "pdk pin")
+    pdk = load_json(audit, PDK_JSON, "pdk pin", text_of)
     if pdk is not None:
         for k in ("release_tag", "variant", "source"):
             if not pdk.get(k):
@@ -510,7 +563,7 @@ def build(root, audit):
         }
         needed_files.add(PDK_JSON)
     try:
-        m = re.search(r"klayout-tools==([0-9][0-9.]*)", read_text(root, WORKFLOW))
+        m = re.search(r"klayout-tools==([0-9][0-9.]*)", text_of(WORKFLOW))
     except FileNotFoundError:
         m = None
     if m is None:
@@ -522,7 +575,7 @@ def build(root, audit):
     files = {}
     for rel in sorted(needed_files):
         if rel in tracked and os.path.isfile(os.path.join(root, rel)):
-            files[rel] = sha256_bytes(read_bytes(root, rel))
+            files[rel] = sha256_bytes(raw_of(rel))
 
     def tree_digest(paths):
         rows = sorted((p, tracked[p][1]) for p in paths)
@@ -541,7 +594,7 @@ def build(root, audit):
         }
         entry["records"] = []
         for ident in claim.get("record_ids", []):
-            ev = evidence_files(tracked, fam, ident)
+            ev = ev_by_key[(fam, ident)]
             entry["records"].append(
                 {
                     "id": ident,
