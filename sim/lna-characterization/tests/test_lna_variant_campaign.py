@@ -40,6 +40,9 @@ class VariantHelpers(unittest.TestCase):
             V.corner_values({"measurements": [{"name": "a", "value": 1}, {"name": "b"}]}),
             {"a": 1, "b": None},
         )
+        for bad in ("", {}, None, 5, [{"name": 1, "value": 1}], ["x"]):
+            with self.subTest(measurements=bad), self.assertRaises(ValueError):
+                V.corner_values({"measurements": bad})
 
     def test_variant_table_is_consistent(self):
         for name, (desc, lc, le_q) in V.VARIANTS.items():
@@ -528,6 +531,34 @@ class SharedCellValidation(unittest.TestCase):
         _, _, seen = self.validate([c])
         self.assertEqual(self.kinds(seen)[:1], ["malformed_cell"])
         self.assertIn("'name'", seen[0][3])
+
+    def test_non_list_measurements_is_malformed(self):
+        # issue #528: corner_values rejects a non-list `measurements` instead of
+        # iterating whatever it is, so every caller reports the same kind.
+        for bad in ("", {}, None, 5):
+            with self.subTest(measurements=bad):
+                c = self.corner(self.KEYS[0], {"a": 1.0, "b": 2.0})
+                c["measurements"] = bad
+                good = self.corner(self.KEYS[1], {"a": 1.0, "b": 2.0})
+                cells, valid, seen = self.validate([c, good])
+                self.assertEqual(self.kinds(seen), ["malformed_cell", "missing_cell"])
+                self.assertIn("'measurements' is not a list", seen[0][3])
+                self.assertNotIn(self.KEYS[0], cells)
+
+    def test_non_string_measurement_name_is_malformed(self):
+        c = self.corner(self.KEYS[0], {"a": 1.0, "b": 2.0}, extra=[{"name": 123, "value": 3.0}])
+        good = self.corner(self.KEYS[1], {"a": 1.0, "b": 2.0})
+        cells, valid, seen = self.validate([c, good])
+        self.assertEqual(self.kinds(seen), ["malformed_cell", "missing_cell"])
+        self.assertIn("'name'", seen[0][3])
+        self.assertNotIn(self.KEYS[0], cells)
+
+    def test_status_null_and_whitespace_are_ok(self):
+        cells, valid, seen = self.validate(
+            [self.corner(self.KEYS[0], {"a": 1.0, "b": 2.0}, status=None),
+             self.corner(self.KEYS[1], {"a": 1.0, "b": 2.0}, status=" OK ")])
+        self.assertEqual(seen, [])
+        self.assertEqual(valid, 2)
 
     def test_unexpected_cell(self):
         cells, _, seen = self.validate([self.corner(("typ", 85.0, 1.8), {"a": 1.0, "b": 2.0})])

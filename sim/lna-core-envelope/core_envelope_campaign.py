@@ -436,47 +436,7 @@ def verify_snapshot(snapshot_dir: Path) -> list[str]:
 # gate verification (reads reports; writes a verdict, not evidence)
 # =============================================================================
 
-def _finite(x):
-    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
-
-
 GATE_SCHEMA = "core-envelope-gate/2"
-
-
-def _problem_corner(stem, corners, want_cell, problems):
-    """Validate the single returned corner; return its measurement dict or None."""
-    if not isinstance(corners, list) or len(corners) != 1:
-        problems.append(f"{stem}: expected exactly 1 corner, got "
-                        f"{len(corners) if isinstance(corners, list) else 'none'}")
-        return None
-    c = corners[0]
-    if not isinstance(c, dict):
-        problems.append(f"{stem}: malformed corner object ({type(c).__name__})")
-        return None
-    try:
-        got = LVC.norm_key(*LVC.corner_key(c))
-    except Exception as e:  # noqa: BLE001
-        problems.append(f"{stem}: corner identity missing or malformed ({e!r})")
-    else:
-        if got != want_cell:
-            problems.append(f"{stem}: corner identity mismatch: returned {got}, expected {want_cell}")
-    if c.get("error") or str(c.get("status", "ok")).lower() not in LVC.OK_STATUSES:
-        problems.append(f"{stem}: corner status={c.get('status')!r} error={c.get('error')!r}")
-    ms = c.get("measurements", [])
-    if not isinstance(ms, list):
-        problems.append(f"{stem}: malformed measurements (not a list)")
-        return None
-    vals, dups = {}, set()
-    for x in ms:
-        if not isinstance(x, dict) or not isinstance(x.get("name"), str):
-            problems.append(f"{stem}: malformed measurement object {x!r}")
-            continue
-        if x["name"] in vals:
-            dups.add(x["name"])
-        vals[x["name"]] = x.get("value")
-    for n in sorted(dups):
-        problems.append(f"{stem}: duplicate measurement name {n!r}")
-    return vals
 
 
 def verify_gate(snapshot_dir: Path, corners_dir: Path, client_version: str) -> dict:
@@ -519,12 +479,21 @@ def verify_gate(snapshot_dir: Path, corners_dir: Path, client_version: str) -> d
         if len(want) != 1:
             problems.append(f"{r['stem']}: manifest expects {len(want)} cells, gate needs exactly 1")
             continue
-        vals = _problem_corner(r["stem"], d.get("corners"), want[0], problems)
-        if vals is None:
+        corners = d.get("corners")
+        if not isinstance(corners, list):
+            problems.append(f"{r['stem']}: 'corners' is not a list")
             continue
-        for n in r["expected_measurements"]:
-            if not _finite(vals.get(n)):
-                problems.append(f"{r['stem']}: measurement {n} missing or non-finite ({vals.get(n)!r})")
+
+        def emit(kind, cell=None, measurement=None, detail=""):
+            parts = [f"{r['stem']}: {kind}",
+                     f"cell={LVC.cell_text(cell) if isinstance(cell, tuple) else cell}"]
+            if measurement:
+                parts.append(f"measurement={measurement}")
+            if detail:
+                parts.append(detail)
+            problems.append(" ".join(parts))
+
+        LVC.validate_report_cells(corners, want, r["expected_measurements"], emit)
         jobs[r["stem"]] = {k: remote.get(k) for k in
                            ("job_id", "instance_type", "runner_klt_version", "state")}
         jobs[r["stem"]].update({k: v for k, v in remote.items() if "image" in k.lower()})

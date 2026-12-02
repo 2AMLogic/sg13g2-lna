@@ -690,8 +690,15 @@ def corner_key(c: dict):
 
 
 def corner_values(c: dict) -> dict:
+    """-> {name: value}; raises ValueError on a non-list `measurements` or an
+    entry that is not a dict with a str "name" (issue #528)."""
+    ms = c.get("measurements", [])
+    if not isinstance(ms, list):
+        raise ValueError(f"'measurements' is not a list ({type(ms).__name__})")
     out = {}
-    for m in c.get("measurements", []):
+    for m in ms:
+        if not isinstance(m, dict) or not isinstance(m.get("name"), str):
+            raise ValueError(f"malformed measurement object {m!r}: 'name' must be a str")
         out[m["name"]] = m.get("value")
     return out
 
@@ -741,8 +748,9 @@ def cell_status_ok(c: dict):
 
 def validate_report_cells(corners, expected_keys, expected_measurements, emit, check_cell=None):
     """Shared two-pass `klt sim` corner-report cell validator (issue #480);
-    used by this campaign's collect_reports and by the core-envelope
-    reducer's read_requests.
+    used by this campaign's collect_reports and cmd_summarize_iip3 (issue
+    #524), and by the core-envelope reducer's read_requests and the gate's
+    verify_gate (issue #528).
 
     Pass 1 indexes `corners` against set(expected_keys): malformed_cell (an
     unindexable corner, including a measurement without a "name"),
