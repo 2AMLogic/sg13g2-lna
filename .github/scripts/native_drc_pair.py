@@ -107,7 +107,13 @@ def check_pair(cell_dir, root, rel_prefix, gds, gds_sha, fail,
         fail(nrep_rel, f"{side_name} missing: native report/sidecar pair is one-sided")
         return
     side = _load_json(side_p, fail, nside_rel)
-    rep = _load_json(rep_p, fail, nrep_rel)
+    try:
+        rep_bytes = rep_p.read_bytes()
+        rep = json.loads(rep_bytes.decode("utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError) as e:
+        fail(nrep_rel, f"unreadable JSON ({e})")
+        rep = None
+        rep_bytes = None
     rel = nside_rel
     if side is None or rep is None:
         return
@@ -141,9 +147,10 @@ def check_pair(cell_dir, root, rel_prefix, gds, gds_sha, fail,
             or any(not isinstance(a, str) for a in argv):
         fail(rel, "argv missing or malformed")
         return
-    if sha(rep_p) != side["report_sha256"]:
+    rep_sha = hashlib.sha256(rep_bytes).hexdigest()
+    if rep_sha != side["report_sha256"]:
         fail(rel, f"report changed since this native run (recorded "
-             f"{side['report_sha256'][:12]}, now {sha(rep_p)[:12]}); "
+             f"{side['report_sha256'][:12]}, now {rep_sha[:12]}); "
              f"rerun layout/run_native_drc.py")
     try:
         want_gds = str(gds.resolve().relative_to(root))

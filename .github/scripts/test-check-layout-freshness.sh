@@ -41,8 +41,9 @@ TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 pass=0; fail=0
 C=layout/lna_core
 
-mk() { # mk <name>: repo-shaped copy of the inputs
-  d="$TMP/$1"; mkdir -p "$d/$C" "$d/design/netlist"
+_init_base() {
+  local d="$TMP/_base"
+  mkdir -p "$d/$C" "$d/design/netlist"
   cp "$SRC/layout/lvs_reference.py" "$d/layout/"
   cp "$SRC/$C"/{lna_core.gds,lna_core.provenance.json,lna_core.lvs_reference.spice,realization.json,drc_report.json,lvs_full_report.json,extract_report.json,lvs_report.json,lna_core.extracted.spice,inductance_report.json,erc_spec.json,erc_report.json,erc_control.json} "$d/$C/"
   cp "$SRC/design/netlist/lna.spice" "$d/design/netlist/"
@@ -50,12 +51,16 @@ mk() { # mk <name>: repo-shaped copy of the inputs
   cp "$SRC/layout/lvs_identity.py" "$d/layout/"
   # fixture sidecar: what run_flow.sh would record after each klt lvs run
   # (the committed tree's own sidecar is produced only by a real local run)
-  for p in "lvs_request.json lvs_report.json" "lvs_full_request.json lvs_full_report.json"; do
-    python3 -I "$d/layout/lvs_identity.py" "$d/$C" $p >/dev/null
-  done
+  python3 -I "$d/layout/lvs_identity.py" "$d/$C" lvs_request.json lvs_report.json >/dev/null
+  python3 -I "$d/layout/lvs_identity.py" "$d/$C" lvs_full_request.json lvs_full_report.json >/dev/null
 }
-run() { # run <name> <expect 0|1>
-  if "$CHECKER" --root "$TMP/$1" >/dev/null 2>&1; then got=0; else got=1; fi
+_init_base
+mk() { # mk <name>: repo-shaped copy of the inputs
+  rm -rf "${TMP:?}/$1"
+  cp -a "$TMP/_base" "$TMP/$1"
+}
+run() { # run <name> <expect 0|1> <label>
+  if "$CHECKER" --root "$TMP/$1" >"$TMP/$1.out" 2>&1; then got=0; else got=1; fi
   if [ "$got" -eq "$2" ]; then echo "PASS: $3"; pass=$((pass+1))
   else echo "FAIL: $3 (exit-class $got, wanted $2)"; fail=$((fail+1)); fi
 }
@@ -109,16 +114,25 @@ for r in extract_report lvs_report; do
   mk $r-missing; rm "$TMP/$r-missing/$C/$r.json"
   run $r-missing 1 "missing $r.json"
   # failure must name the offending report
-  if "$CHECKER" --root "$TMP/$r-hash" 2>&1 | grep -q "$r.json"; then
+  if grep -q -- "$r.json" "$TMP/$r-hash.out"; then
     echo "PASS: $r failure names report"; pass=$((pass+1))
   else echo "FAIL: $r failure does not name report"; fail=$((fail+1)); fi
 done
 
 # --- issue #130: LVS input identity ---
 named() { # named <case> <substring>: failure output must contain it
-  if "$CHECKER" --root "$TMP/$1" 2>&1 | grep -q -- "$2"; then
+  local out="$TMP/$1.out"
+  [ -f "$out" ] || "$CHECKER" --root "$TMP/$1" >"$out" 2>&1 || true
+  if grep -q -- "$2" "$out"; then
     echo "PASS: $1 failure names '$2'"; pass=$((pass+1))
   else echo "FAIL: $1 failure does not name '$2'"; fail=$((fail+1)); fi
+}
+not_named() { # not_named <case> <substring>: failure output must not contain it
+  local out="$TMP/$1.out"
+  [ -f "$out" ] || "$CHECKER" --root "$TMP/$1" >"$out" 2>&1 || true
+  if grep -q -- "$2" "$out"; then
+    echo "FAIL: $1 failure unexpectedly contains '$2'"; fail=$((fail+1))
+  else echo "PASS: $1 failure omits '$2'"; pass=$((pass+1)); fi
 }
 mk id-nosidecar; rm "$TMP/id-nosidecar/$C/lvs_inputs.json"
 run id-nosidecar 1 "missing lvs_inputs.json"; named id-nosidecar "lvs_inputs.json"
@@ -232,9 +246,10 @@ run con-order 0 "reordered merge rows"
 # Fixture pairs are built by the real recorder (layout/native_drc_identity.py)
 # over a synthetic native report, in the throwaway copy only. No fabricated
 # native report is ever committed to the tree (issue #201 owns the real run).
-mknative() { # mknative <name>: consistent native pair on top of a fresh copy
-  mk "$1"
-  python3 -I - "$TMP/$1/$C/lna_core.gds" "$TMP/$1/$C/native_drc_report.json" <<'PY'
+_init_base_native() {
+  local d="$TMP/_base_native"
+  cp -a "$TMP/_base" "$d"
+  python3 -I - "$d/$C/lna_core.gds" "$d/$C/native_drc_report.json" <<'PY'
 import hashlib, json, sys
 gds_sha = hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest()
 rep = {
@@ -253,13 +268,18 @@ rep = {
 }
 json.dump(rep, open(sys.argv[2], "w"), indent=2)
 PY
-  python3 -I "$SRC/layout/native_drc_identity.py" record "$TMP/$1/$C" \
-    native_drc_report.json --gds "$TMP/$1/$C/lna_core.gds" \
+  python3 -I "$SRC/layout/native_drc_identity.py" record "$d/$C" \
+    native_drc_report.json --gds "$d/$C/lna_core.gds" \
     --klayout-exe klayout --klayout-exe-resolved /usr/local/bin/klayout \
     --klayout-exe-version "KLayout 0.30.30 (2026-01-01) deadbee" \
     --min-klayout-version 0.29.0 --pdk ihp-sg13g2 \
     --klt-version-json '{"schema_version":1,"version":"0.7.0","is_release":true}' \
     --argv '["klt","drc","--engine","klayout","--pdk","ihp-sg13g2"]' >/dev/null
+}
+_init_base_native
+mknative() { # mknative <name>: consistent native pair on top of a fresh copy
+  rm -rf "${TMP:?}/$1"
+  cp -a "$TMP/_base_native" "$TMP/$1"
 }
 natmut() { # natmut <case> <python statement on d (the sidecar doc)>
   python3 -I - "$TMP/$1/$C/native_drc_inputs.json" "$2" <<'PY'
@@ -487,6 +507,87 @@ for pair in 'rule erc.unconnected_net' 'tie substrate_vss' 'net vss'; do
 done
 mk erc-oldbreak; ercmut erc-oldbreak 'd["controls"][0]["break_layer"] = "1/0"' control
 run erc-oldbreak 1 "substrate control removed diffusion instead of contacts"
+
+# --- issue #573: single-open audit, single-diagnostic corrupt JSON, non-dict JSON ---
+if python3 -I - "$CHECKER" "$TMP/nat-ok" "$HERE" >/dev/null <<'PY'
+import collections, os, sys
+from pathlib import Path
+
+checker = Path(sys.argv[1]).read_text()
+start = checker.index("<<'PY'\n") + len("<<'PY'\n")
+end = checker.rindex("\nPY")
+body = checker[start:end]
+
+target_root = Path(sys.argv[2]).resolve()
+here = Path(sys.argv[3]).resolve()
+counts = collections.Counter()
+
+def hook(event, args):
+    if event != "open":
+        return
+    path = args[0]
+    if not isinstance(path, (str, bytes, os.PathLike)):
+        return
+    p = Path(os.fsdecode(path)).resolve()
+    if p.is_relative_to(target_root):
+        counts[p.relative_to(target_root)] += 1
+
+sys.addaudithook(hook)
+sys.argv = [sys.argv[1], str(target_root), "lna_core", str(here)]
+exec(compile(body, sys.argv[1], "exec"), {"__name__": "__main__"})
+
+if len(counts) < 20:
+    print(f"expected >=20 opened repo files, observed {len(counts)}", file=sys.stderr)
+    sys.exit(1)
+dups = {str(k): v for k, v in sorted(counts.items()) if v > 1}
+if dups:
+    print(f"repo files opened more than once: {dups}", file=sys.stderr)
+    sys.exit(1)
+PY
+then
+  echo "PASS: single-open audit (every repo file opened at most once)"; pass=$((pass+1))
+else
+  echo "FAIL: single-open audit (redundant file opens detected)"; fail=$((fail+1))
+fi
+
+for f in extract_report.json erc_report.json erc_control.json; do
+  case_name="corrupt-${f%.json}"
+  mk "$case_name"
+  echo '{not json' > "$TMP/$case_name/$C/$f"
+  run "$case_name" 1 "corrupt $f"
+  named "$case_name" "unreadable JSON"
+  named "$case_name" "FAILED (1 problem(s))"
+  not_named "$case_name" "missing"
+done
+
+for f in lna_core.provenance.json realization.json drc_report.json erc_report.json erc_control.json; do
+  case_name="nondict-${f%.json}"
+  mk "$case_name"
+  echo '[]' > "$TMP/$case_name/$C/$f"
+  run "$case_name" 1 "non-dict JSON in $f"
+  named "$case_name" "expected a JSON object"
+  not_named "$case_name" "Traceback"
+  not_named "$case_name" "AttributeError"
+done
+
+mk nondict-drc-prov; python3 -I - "$TMP/nondict-drc-prov/$C/drc_report.json" <<'PY'
+import json, sys
+p = sys.argv[1]; d = json.load(open(p)); d["provenance"] = [1]
+json.dump(d, open(p, "w"))
+PY
+run nondict-drc-prov 1 "non-dict provenance in drc_report.json"
+named nondict-drc-prov "missing provenance.input"
+not_named nondict-drc-prov "Traceback"
+
+mk nondict-erc-prov; ercmut nondict-erc-prov 'd["provenance"] = [1]'
+run nondict-erc-prov 1 "non-dict provenance in erc_report.json"
+named nondict-erc-prov "missing provenance.spec"
+not_named nondict-erc-prov "Traceback"
+
+mk nondict-erc-committed; ercmut nondict-erc-committed 'd["committed_layout"] = [1]' control
+run nondict-erc-committed 1 "non-dict committed_layout in erc_control.json"
+named nondict-erc-committed "committed_layout.erc_status is not 'clean'"
+not_named nondict-erc-committed "Traceback"
 
 echo "$pass passed, $fail failed"
 [ "$fail" -eq 0 ]

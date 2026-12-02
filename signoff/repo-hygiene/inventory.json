@@ -19,9 +19,9 @@
   "block": "sg13g2-lna",
   "command_scripts": {
     ".github/scripts/check-layout-freshness": {
-      "bytes": 25461,
+      "bytes": 25985,
       "role": "script of a declared CI command",
-      "sha256": "sha256:7d57d28c7ca557e7c7a03f4e8dc4e49681a12cdb36268f1081078a1ef3e70f8d"
+      "sha256": "sha256:f93cc527b2a983131baa9e44b4cae2d6af576b7957d1015441b38170ea2c19dc"
     },
     ".github/scripts/check-netlist-freshness": {
       "bytes": 7635,
@@ -74,9 +74,9 @@
       "sha256": "sha256:a576f8514980726e84abbd67a4fd070790356251680167575a5e50f252e0dc92"
     },
     ".github/scripts/test-check-layout-freshness.sh": {
-      "bytes": 25126,
+      "bytes": 28705,
       "role": "script of a declared CI command",
-      "sha256": "sha256:af02a097bd1272a876ca6c3a80be193eb1d5eb1a1ea1c300934b1bbebcf5c539"
+      "sha256": "sha256:0d5006b18d14d3846d1bb9fa94d817b7de431125e8cc643f5a5e87e630c043cc"
     },
     ".github/scripts/test-check-model-sources.sh": {
       "bytes": 2891,
@@ -286,9 +286,9 @@
       "sha256": "sha256:5cbce61d4bd53fb6e07154d2f6b1b3645f477860bffa71a7167ef65b595992e5"
     },
     ".github/scripts/native_drc_pair.py": {
-      "bytes": 9248,
+      "bytes": 9502,
       "role": "the one native-DRC pair check: loaded by path by the layout-freshness gate and the layout scripts (issue #359), so it is hashed like the gate that executes it",
-      "sha256": "sha256:5d67689f7178cb83988f4be820fe72a8cdedddc6629ebf6d62bbcaa141876d7e"
+      "sha256": "sha256:547959dab8116c91fa6b1d808ba5b9adc4aab022f235b0db4c66edb0cf90bb03"
     },
     ".github/scripts/signoff_common.py": {
       "bytes": 10623,
