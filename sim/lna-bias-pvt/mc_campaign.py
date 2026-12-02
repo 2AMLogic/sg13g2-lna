@@ -362,12 +362,12 @@ def _identity_from_request(req: dict, manifest_request: dict | None = None) -> d
     supply_v = {rail: _single_corner_value(f"supply_v.{rail}", values)
                 for rail, values in corners["supply_v"].items()}
     temp_c = _single_corner_value("temperature_c", corners["temperature_c"])
-    sections = [(Path(s["lib"]).name, s.get("section")) for s in proc["sections"]]
+    sections = [(s["lib"], s.get("section")) for s in proc["sections"]]
     if not sections or any(not isinstance(name, str) or not name for _, name in sections):
         raise ValueError("each process section needs a non-empty section name")
     if manifest_request is not None:
-        expected = [(Path(HBT_LIB).name, manifest_request["hbt_section"]),
-                    (Path(MOS_LIB).name, manifest_request["mos_section"])]
+        expected = [(HBT_LIB, manifest_request["hbt_section"]),
+                    (MOS_LIB, manifest_request["mos_section"])]
         if sections != expected:
             raise ValueError(f"process sections {sections} != manifest {expected}")
     if (not isinstance(proc["name"], str)
@@ -377,8 +377,9 @@ def _identity_from_request(req: dict, manifest_request: dict | None = None) -> d
         raise TypeError("malformed corner identity fields")
     if req.get("exclude") is not None:
         _check_corner_exclusions(req["exclude"], proc["name"], supply_v, temp_c)
+    # Fleet reports identify section libraries by basename.
     return {"process": proc["name"], "supply_v": supply_v,
-            "temperature_c": temp_c, "libs": sorted(lib for lib, _ in sections)}
+            "temperature_c": temp_c, "libs": sorted(Path(lib).name for lib, _ in sections)}
 
 
 def _inspect_snapshot(

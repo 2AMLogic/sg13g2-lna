@@ -758,6 +758,16 @@ class TestHistoricalSnapshot(unittest.TestCase):
                         section["section"] = replacement
                     self.check_request_replay(stem, req, "section")
 
+    def test_model_libraries_must_match_full_pdk_paths(self):
+        for stem, entry in mc.load_manifest(self.archive)["requests"].items():
+            original = (self.archive / entry["request"]).read_bytes()
+            for index, lib in enumerate((mc.HBT_LIB, mc.MOS_LIB)):
+                with self.subTest(stem=stem, lib=lib):
+                    req = json.loads(original)
+                    other_path = f"other-revision/{Path(lib).name}"
+                    req["corners"]["process"][0]["sections"][index]["lib"] = other_path
+                    self.check_request_replay(stem, req, other_path)
+
     def test_only_surviving_corner_can_complete_archived_reports(self):
         req = json.loads((self.archive / "mc_mismatch.request.json").read_text())
         for rules, excluded in (
