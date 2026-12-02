@@ -402,7 +402,7 @@ def load_validated_nf_table(
 ) -> tuple[list[tuple[float, float, float]] | None, list[str]]:
     """Load and validate an nf290.dat table in a single pass. Returns
     (nf_grid, []) when valid and (None, reasons) otherwise. Without a
-    manifest `spec`, derives the in-band grid from the parsed row count
+    manifest `spec`, derives the in-band grid from the nonblank line count
     (requiring an odd count >= NF_MIN_POINTS) without re-opening the file."""
     if spec is not None:
         rows, why = load_validated_table(path, "nf290", spec)
@@ -410,13 +410,14 @@ def load_validated_nf_table(
             return None, why
         return [(r[0], r[1], r[3]) for r in rows], []
     ncols, scale_cols, _ = SCALE_COLS["nf290"]
-    rows, err = _read_table_rows(path, ncols)
-    if err:
+    rows, err, n = _read_table_rows(path, ncols)
+    if n is None:
         return None, err
-    n = len(rows)
     why = []
     if n < NF_MIN_POINTS or n % 2 == 0:
         why.append(f"{n} NF points; need an odd count >= {NF_MIN_POINTS}")
+    if err:
+        return None, why + err
     derived = {"mode": "lin", "n": max(n, 2), "lo": NF_BAND_LO, "hi": NF_BAND_HI}
     why += _check_table_rows(rows, scale_cols, derived)
     if why:
@@ -484,14 +485,14 @@ def build_sparam_rows(
         cached_tables = None
         if cache is not None and point_id in cache["states"]:
             st = cache["states"][point_id]
-            if st == "failed":
+            if st != "completed":
                 skipped.append(point_id)
-                continue
-            if st == "invalid":
-                skipped.append(point_id)
-                if point_id in cache["log_errors"]:
+                if st == "invalid" and point_id in cache["log_errors"]:
                     print(f"parse_lna_sweep.py: {point_id}: invalid sp log: "
                           + "; ".join(cache["log_errors"][point_id]), file=sys.stderr)
+                elif st == "failed" and point_id in cache.get("failed_reasons", {}):
+                    print(f"parse_lna_sweep.py: {point_id}: "
+                          + "; ".join(cache["failed_reasons"][point_id]), file=sys.stderr)
                 continue
             log = cache["sp_logs"][point_id]
             cached_tables = cache["tables"].get(point_id)
@@ -744,12 +745,9 @@ def build_iip3_rows(
             continue
         if cache is not None and point_id in cache["states"]:
             st = cache["states"][point_id]
-            if st == "failed":
+            if st != "completed":
                 skipped.append(point_id)
-                continue
-            if st == "invalid":
-                skipped.append(point_id)
-                if point_id in cache["log_errors"]:
+                if st == "invalid" and point_id in cache["log_errors"]:
                     print(f"parse_lna_sweep.py: {point_id}: invalid iip3 log: "
                           + "; ".join(cache["log_errors"][point_id]), file=sys.stderr)
                 continue
@@ -938,24 +936,39 @@ def expected_grid(spec: dict) -> list[float]:
     return [lo * 10.0 ** (i / n) for i in range(npts)]
 
 
-def _read_table_rows(path: str, ncols: int) -> tuple[list[list[float]] | None, list[str]]:
+def _read_table_rows(
+    path: str, ncols: int
+) -> tuple[list[list[float]] | None, list[str], int | None]:
+    """Read a wrdata table in a single pass, returning (rows, err, n_nonblank).
+    Records the first parse error while continuing to count nonblank lines so
+    manifest-free callers can report both count and parse diagnostics; returns
+    n_nonblank=None only on OSError."""
     rows: list[list[float]] = []
+    err: list[str] = []
+    n_nonblank = 0
     try:
         with open(path) as fh:
             for ln, line in enumerate(fh, 1):
                 parts = line.split()
                 if not parts:
                     continue
+                n_nonblank += 1
+                if err:
+                    continue
                 try:
                     vals = [float(x) for x in parts]
                 except ValueError:
-                    return None, [f"line {ln}: non-numeric token"]
+                    err = [f"line {ln}: non-numeric token"]
+                    continue
                 if len(vals) != ncols:
-                    return None, [f"line {ln}: expected {ncols} columns, got {len(vals)}"]
+                    err = [f"line {ln}: expected {ncols} columns, got {len(vals)}"]
+                    continue
                 rows.append(vals)
     except OSError as exc:
-        return None, [f"unreadable: {exc}"]
-    return rows, []
+        return None, [f"unreadable: {exc}"], None
+    if err:
+        return None, err, n_nonblank
+    return rows, [], n_nonblank
 
 
 def _check_table_rows(
@@ -1007,7 +1020,7 @@ def load_validated_table(
     Returns (rows, []) when valid and (None, reasons) otherwise. Never raises
     on bad content; the point of the check is to report it."""
     ncols, scale_cols, _ = SCALE_COLS[kind]
-    rows, err = _read_table_rows(path, ncols)
+    rows, err, _ = _read_table_rows(path, ncols)
     if err:
         return None, err
     why = _check_table_rows(rows, scale_cols, spec)
@@ -1089,6 +1102,7 @@ def _compute_coverage(corners_dir: str, man: dict) -> tuple[dict, dict]:
     sp_logs: dict[str, dict] = {}
     iip3_logs: dict[str, dict] = {}
     log_errors: dict[str, list[str]] = {}
+    failed_reasons: dict[str, list[str]] = {}
     tables: dict[str, dict[str, list]] = {}
 
     def state(point_id: str, dats: tuple[str, ...]) -> tuple[str, dict | None]:
@@ -1099,7 +1113,18 @@ def _compute_coverage(corners_dir: str, man: dict) -> tuple[dict, dict]:
             return "missing", None
         if not is_complete(log):
             return "failed", None
-        if any(not os.path.isfile(os.path.join(corners_dir, point_id + d)) for d in dats):
+        missing_dats = [
+            d for d in dats
+            if not os.path.isfile(os.path.join(corners_dir, point_id + d))
+        ]
+        if missing_dats:
+            if missing_dats == [".nf290.dat"]:
+                nf_path = os.path.join(corners_dir, point_id + ".nf290.dat")
+                detail = ("not a regular file" if os.path.exists(nf_path)
+                          else "No such file or directory")
+                failed_reasons[point_id] = [
+                    f"invalid 290 K NF grid: unreadable: {detail}: {nf_path}"
+                ]
             return "failed", None
         check = validate_sp_log if point_id in sp_set else validate_iip3_log
         parsed, reasons = check(log)
@@ -1180,6 +1205,7 @@ def _compute_coverage(corners_dir: str, man: dict) -> tuple[dict, dict]:
         "sp_logs": sp_logs,
         "iip3_logs": iip3_logs,
         "log_errors": log_errors,
+        "failed_reasons": failed_reasons,
         "tables": tables,
     }
     return cov, cache

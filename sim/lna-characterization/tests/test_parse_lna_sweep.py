@@ -1724,6 +1724,135 @@ class SinglePassReuse(unittest.TestCase):
             finally:
                 sys.argv = old_argv
 
+    def test_late_arriving_missing_logs_do_not_crash_and_keep_strict_exit(self):
+        src = LNA / "corners" / self.SMOKE
+        manifest = LNA / "records" / f"{self.SMOKE}-expected-points.txt"
+        cases = (
+            (f"{SP}.log", "build_sparam_rows", P.STRICT_EXIT_BASE + P.EXIT_MISSING),
+            (f"{A1}.log", "build_iip3_rows", P.STRICT_EXIT_BASE + P.EXIT_MISSING + P.EXIT_PAIR),
+        )
+        for missing_name, hook_attr, want_rc in cases:
+            with self.subTest(missing=missing_name):
+                with tempfile.TemporaryDirectory() as td:
+                    td = Path(td)
+                    cd = td / "corners"
+                    shutil.copytree(src, cd)
+                    target = cd / missing_name
+                    saved = target.read_bytes()
+                    target.unlink()
+
+                    real_builder = getattr(P, hook_attr)
+
+                    def restore_and_run(*args, _saved=saved, _target=target, _real=real_builder, **kwargs):
+                        _target.write_bytes(_saved)
+                        return _real(*args, **kwargs)
+
+                    setattr(P, hook_attr, restore_and_run)
+                    old_argv = sys.argv
+                    sys.argv = [
+                        "parse_lna_sweep.py",
+                        "--corners-dir", str(cd),
+                        "--sparam-csv", str(td / "sparam.csv"),
+                        "--iip3-csv", str(td / "iip3.csv"),
+                        "--nf-csv", str(td / "nf290.csv"),
+                        "--summary-csv", str(td / "summary.csv"),
+                        "--manifest", str(manifest),
+                        "--coverage-json", str(td / "coverage.json"),
+                        "--nfmin290",
+                        "--strict",
+                    ]
+                    try:
+                        with contextlib.redirect_stderr(io.StringIO()):
+                            rc = P.main()
+                    finally:
+                        sys.argv = old_argv
+                        setattr(P, hook_attr, real_builder)
+
+                    self.assertEqual(rc, want_rc)
+                    if hook_attr == "build_iip3_rows":
+                        import csv
+                        with open(td / "iip3.csv") as fh:
+                            ids = [r["point_id"] for r in csv.DictReader(fh)]
+                        self.assertEqual(ids, [A2])
+
+    def test_missing_required_nf_table_prints_artifact_diagnostic(self):
+        src = LNA / "corners" / self.SMOKE
+        manifest = LNA / "records" / f"{self.SMOKE}-expected-points.txt"
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            cd = td / "corners"
+            shutil.copytree(src, cd)
+            nf_path = cd / f"{SP}.nf290.dat"
+            nf_path.unlink()
+            err = io.StringIO()
+            old_argv = sys.argv
+            sys.argv = [
+                "parse_lna_sweep.py",
+                "--corners-dir", str(cd),
+                "--sparam-csv", str(td / "sparam.csv"),
+                "--iip3-csv", str(td / "iip3.csv"),
+                "--nf-csv", str(td / "nf290.csv"),
+                "--summary-csv", str(td / "summary.csv"),
+                "--manifest", str(manifest),
+                "--coverage-json", str(td / "coverage.json"),
+                "--nfmin290",
+                "--strict",
+            ]
+            try:
+                with contextlib.redirect_stderr(err):
+                    rc = P.main()
+            finally:
+                sys.argv = old_argv
+
+            self.assertEqual(rc, P.STRICT_EXIT_BASE + P.EXIT_FAILED)
+            stderr = err.getvalue()
+            self.assertIn("invalid 290 K NF grid: unreadable", stderr)
+            self.assertIn(f"{SP}.nf290.dat", stderr)
+
+    def test_manifest_free_malformed_nf_table_preserves_count_and_parse_reasons(self):
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            cases = (
+                (
+                    "non_numeric_short.nf290.dat",
+                    "not-a-number 1 2 3\n",
+                    [f"1 NF points; need an odd count >= {P.NF_MIN_POINTS}", "line 1: non-numeric token"],
+                ),
+                (
+                    "wrong_cols_short.nf290.dat",
+                    "2.4e9 2.6 2.4e9\n",
+                    [f"1 NF points; need an odd count >= {P.NF_MIN_POINTS}", "line 1: expected 4 columns, got 3"],
+                ),
+                (
+                    "non_numeric_11_lines.nf290.dat",
+                    "not-a-number 1 2 3\n" + "2.4e9 2.6 2.4e9 2.5\n" * 10,
+                    ["line 1: non-numeric token"],
+                ),
+                (
+                    "wrong_cols_12_lines.nf290.dat",
+                    "2.4e9 2.6 2.4e9 2.5\n" + "2.4e9 2.6\n" + "2.4e9 2.6 2.4e9 2.5\n" * 10,
+                    [f"12 NF points; need an odd count >= {P.NF_MIN_POINTS}", "line 2: expected 4 columns, got 2"],
+                ),
+            )
+            for name, content, want in cases:
+                with self.subTest(case=name):
+                    p = td / name
+                    p.write_text(content)
+                    with self._count_opens({p}) as counts:
+                        grid, why = P.load_validated_nf_table(str(p))
+                    self.assertIsNone(grid)
+                    self.assertEqual(why, want)
+                    self.assertEqual(counts[os.path.realpath(p)], 1)
+                    with self._count_opens({p}) as counts:
+                        self.assertEqual(P.validate_nf_table(str(p)), want)
+                    self.assertEqual(counts[os.path.realpath(p)], 1)
+
+            missing = td / "absent.nf290.dat"
+            grid, why = P.load_validated_nf_table(str(missing))
+            self.assertIsNone(grid)
+            self.assertEqual(len(why), 1)
+            self.assertIn("unreadable:", why[0])
+
 
 if __name__ == "__main__":
     unittest.main()
