@@ -18,6 +18,11 @@ Companion to run_lna_variant.sh / run_lna_iip3.sh. Subcommands:
                 (`<stem> <exit_code>` per failed member, envelope order),
                 stderr the per-member diagnostics; exit 1 only when the
                 envelope itself cannot be read
+  describe-grid  print the one-line description of the expected cell grid
+                (issue #557) that run_lna_iip3.sh's record carries as its
+                **PVT grid** line: derived from expected_grid(), so smoke, a
+                temperature slice and smoke-with-a-slice each describe the
+                cells the generator selected and the reducer checks
   check-client  the klt client version-floor preflight shared by every
                 campaign runner (issue #475): exit nonzero, with the
                 runner-tagged floor/feature diagnostic, when `klt --version`
@@ -730,6 +735,35 @@ def expected_grid(grid: str = GRID_FULL):
 
 def cell_text(key):
     return f"{key[0]}/{key[1]:g}C/{key[2]:.2f}V"
+
+
+def expected_grid_text(grid: str = GRID_FULL) -> str:
+    """The record's ONE grid description (issue #557): the cells
+    expected_grid(grid) names -- the grid the generator selected and the
+    reducer checks -- so a smoke run names its single nominal cell and a slice
+    its own temperatures, never the 45-cell box the run_lna_iip3.sh header
+    used to claim for every selection. A slice requested alongside smoke is
+    disclosed as ignored: the smoke cell is 27 C regardless (issue #329)."""
+    keys = expected_grid(grid)
+    if grid == GRID_SMOKE:
+        text = (f"the single nominal cell {cell_text(keys[0])} -- {len(keys)} expected cell"
+                " (SMOKE grid: a plumbing check, NOT a PVT campaign, not a corner-box result)")
+        if TEMPS != TEMPS_ALL:
+            text += ("; the requested temperature slice "
+                     + "/".join(f"{t:g}" for t in TEMPS)
+                     + " C was ignored (smoke pins the nominal 27 C cell)")
+        return text
+    labels = [l for l in LABELS if any(k[0] == l for k in keys)]
+    shown_t = "/".join(f"{t:g}" for t in sorted({k[1] for k in keys}))
+    shown_v = "/".join(f"{v:.2f}" for v in sorted({k[2] for k in keys}))
+    text = (f"process ({'/'.join(labels)}) x T ({shown_t} C) x VDD ({shown_v} V)"
+            f" -- {len(keys)} expected cells")
+    if TEMPS != TEMPS_ALL:
+        text += (" of the " + "/".join(f"{t:g}" for t in TEMPS_ALL)
+                 + " C box: a TEMPERATURE SLICE, partial grid, NOT the full corner box")
+    else:
+        text += ", the full PVT box (the same box as the matched-DUT verdict)"
+    return text
 
 
 def is_finite_number(x):
@@ -1686,6 +1720,15 @@ def cmd_collect_set(a):
     return 0
 
 
+def cmd_describe_grid(a):
+    """Print expected_grid_text for the record writer: run_lna_iip3.sh hands
+    this the same --grid/--temps it hands summarize-iip3, so the record's
+    grid description is the reducer's expected cells even when the reducer
+    itself fails before writing headlines (issue #557)."""
+    print(expected_grid_text(getattr(a, "grid", GRID_FULL)))
+    return 0
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     temps_help = ("temperature slice, e.g. --temps=125 (default: all of -40,27,125). Pass the same "
@@ -1727,6 +1770,13 @@ def main():
     cs.add_argument("--corners-out", required=True,
                     help="record corners dir to materialise <stem>.report.json into")
     cs.set_defaults(fn=cmd_collect_set)
+    dg = sub.add_parser("describe-grid",
+                        help="print the one-line description of the expected cell grid for a record "
+                             "(the cells gen/gen-iip3 select and summarize/summarize-iip3 check)")
+    dg.add_argument("--grid", choices=[GRID_FULL, GRID_SMOKE], default=GRID_FULL,
+                    help="expected grid: full 45-cell PVT box (default) or single nominal smoke cell")
+    dg.add_argument("--temps", default="", help=temps_help)
+    dg.set_defaults(fn=cmd_describe_grid)
     cc = sub.add_parser("check-client",
                         help="exit nonzero if `klt --version` text is below the floor "
                              "(sim/pdk.json klt_variant_campaign.min_version)")
@@ -1772,7 +1822,7 @@ def main():
     si.set_defaults(fn=cmd_summarize_iip3)
     a = p.parse_args()
     # collect-set reads no temperature slice; every temperature-aware
-    # subcommand (gen, gen-iip3, summarize, summarize-iip3) carries --temps.
+    # subcommand (gen, gen-iip3, summarize, summarize-iip3, describe-grid) carries --temps.
     apply_temps(getattr(a, "temps", ""))
     sys.exit(a.fn(a) or 0)
 

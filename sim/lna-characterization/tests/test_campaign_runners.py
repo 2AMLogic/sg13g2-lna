@@ -80,6 +80,9 @@ with open("campaign.jsonl", "a") as log:
     print(json.dumps(sys.argv[1:]), file=log)
 if sys.argv[1] in ("summarize", "summarize-iip3"):
     Path("reduced").touch()
+    if os.environ.get("HEADLINES"):
+        Path(sys.argv[sys.argv.index("--headlines-md") + 1]).write_text(os.environ["HEADLINES"])
+    sys.exit(int(os.environ.get("REDUCE_RC", "0")))
 elif sys.argv[1] not in ("gen", "gen-iip3"):
     runpy.run_path(os.environ["CAMPAIGN"], run_name="__main__")
 """)
@@ -191,11 +194,80 @@ elif sys.argv[1] not in ("gen", "gen-iip3"):
         replies = {stem: (0, LOCAL) for stem in STEMS}
         root, result, _ = self.run_fixture("run_lna_iip3.sh", "local", replies, extra_env=RETIRED_DRIVE_KNOBS)
         campaign = read_log(root, "campaign.jsonl")
-        self.assertEqual([argv[0] for argv in campaign], ["check-client", "gen-iip3", "summarize-iip3"],
+        self.assertEqual([argv[0] for argv in campaign],
+                         ["check-client", "gen-iip3", "summarize-iip3", "describe-grid"],
                          result.stdout + result.stderr)
         for argv in campaign[1:]:
             for flag in DRIVE_FLAGS:
                 self.assertNotIn(flag, argv)
+
+    # issue #557, the four selections of the reproduction table: the exported
+    # knobs, the argv describe-grid must be handed (the reducer's own grid
+    # flags) and the one grid line the record must carry -- derived from the
+    # reducer's expected cells, so smoke names its 27 C cell even beside a
+    # 125 C slice, and a slice names 15 cells, never the 45-cell box.
+    OK = {stem: (0, LOCAL) for stem in STEMS}
+    IIP3_SELECTIONS = (
+        ({}, ["--grid", "full"],
+         "process (typ/bcs/wcs/sf/fs) x T (-40/27/125 C) x VDD (1.62/1.80/1.98 V) -- 45 expected"
+         " cells, the full PVT box (the same box as the matched-DUT verdict)"),
+        ({"LNA_IIP3_SMOKE": "1"}, ["--grid", "smoke"],
+         "the single nominal cell typ/27C/1.80V -- 1 expected cell (SMOKE grid: a plumbing check,"
+         " NOT a PVT campaign, not a corner-box result)"),
+        ({"LNA_IIP3_TEMPS": "125"}, ["--grid", "full", "--temps", "125"],
+         "process (typ/bcs/wcs/sf/fs) x T (125 C) x VDD (1.62/1.80/1.98 V) -- 15 expected cells of"
+         " the -40/27/125 C box: a TEMPERATURE SLICE, partial grid, NOT the full corner box"),
+        ({"LNA_IIP3_SMOKE": "1", "LNA_IIP3_TEMPS": "125"}, ["--grid", "smoke", "--temps", "125"],
+         "the single nominal cell typ/27C/1.80V -- 1 expected cell (SMOKE grid: a plumbing check,"
+         " NOT a PVT campaign, not a corner-box result); the requested temperature slice 125 C was"
+         " ignored (smoke pins the nominal 27 C cell)"),
+    )
+    GRID_LINE = "- **PVT grid (selected; the cells the reducer expects)**: "
+    OK_LINE = "- **Reduction**: ok (every cell of the grid above reduced; all measurements finite).\n"
+
+    def test_iip3_record_grid_is_the_selected_grid(self):
+        for env, flags, text in self.IIP3_SELECTIONS:
+            with self.subTest(env=env):
+                root, result, _ = self.run_fixture("run_lna_iip3.sh", "local", self.OK, extra_env=env)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                record = (root / "fixture.md").read_text()
+                self.assertEqual(record.count("- **PVT grid"), 1)
+                self.assertIn(self.GRID_LINE + text + "\n", record)
+                self.assertIn(self.OK_LINE, record)
+                self.assertNotIn("45-cell", record)
+                self.assertNotIn("ok over the TEMPERATURE SLICE", record)
+                campaign = read_log(root, "campaign.jsonl")
+                self.assertEqual(campaign[3], ["describe-grid", *flags])
+                summ = campaign[2]  # the reducer gets the same grid flags, pairwise
+                for i in range(0, len(flags), 2):
+                    at = summ.index(flags[i])
+                    self.assertEqual(summ[at:at + 2], flags[i:i + 2])
+
+    def test_iip3_failed_reduction_records_the_failure_without_coverage(self):
+        # The grid line names what was selected; the Reduction line says what
+        # became of it. A reducer that exits nonzero -- with headlines carrying
+        # its validation issues, or with none at all because nothing reduced --
+        # still gets a record, and that record claims no coverage.
+        headlines = ("## Two-tone IIP3 reduction (issue #337)\n\n"
+                     "- Coverage: **INCOMPLETE** (1 cells x ['a1mv', 'a2mv'] per-cell levels"
+                     " + nominal-only ['a0p5mv', 'a4mv', 'a8mv']; 2 validation issue(s))\n")
+        env = {"LNA_IIP3_SMOKE": "1", "LNA_IIP3_TEMPS": "125", "REDUCE_RC": "2"}
+        for extra, shown in (({}, "(none -- summarize-iip3 wrote no headlines; nothing was reduced,"
+                                   " no coverage is claimed)\n"),
+                             ({"HEADLINES": headlines}, headlines)):
+            with self.subTest(headlines=bool(extra)):
+                root, result, _ = self.run_fixture("run_lna_iip3.sh", "local", self.OK,
+                                                   extra_env=dict(env, **extra))
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("run_lna_iip3.sh: reduction FAILED (exit 2); coverage incomplete -- see ",
+                              result.stderr)
+                record = (root / "fixture.md").read_text()
+                self.assertIn(self.GRID_LINE + self.IIP3_SELECTIONS[3][2] + "\n", record)
+                self.assertIn("- **Reduction**: FAILED (exit 2) -- **coverage incomplete**; the grid above"
+                              " is NOT covered by this record.\n", record)
+                self.assertNotIn("- **Reduction**: ok", record)
+                self.assertNotIn("45-cell", record)
+                self.assertIn(shown, record)
 
     def assert_record(self, root, runner, result, failed):
         self.assertEqual(result.returncode, int(bool(failed)), result.stderr)
