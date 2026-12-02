@@ -118,14 +118,29 @@ spec = importlib.util.spec_from_file_location(
 mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
 
-# Every simulated envelope also cites an include shared by all four netlists.
+# Every simulated envelope also cites an include shared by all four netlists,
+# under equivalent relative spellings to exercise input cache normalization.
 shared_path = "sim/shared.inc"
 shared_hash = write(shared_path, b"* shared fixture include\n")
+shared_spellings = {
+    "matched_op": shared_path,
+    "matched_sp_band": "./" + shared_path,
+    "matched_sp_stab": "sim/./shared.inc",
+    "matched_noise": "sim/lna-characterization/../shared.inc",
+}
+op_closure_entry = None
 citations = []
 for stem in mod.STEMS:
     graded = [(m, r, e) for (m, r, e) in mod.GRADED[stem]]
     netlist_rel = "sim/lna-characterization/netlist-snapshots/%s/%s.spice" % (REC, stem)
     netlist_hash = write(netlist_rel, ("* %s synthesized netlist stub\n.end\n" % stem).encode())
+    if stem == "matched_op":
+        op_closure_entry = {"path": "./" + netlist_rel, "scope": "repo",
+                            "sha256": netlist_hash}
+    closure = [{"path": netlist_rel, "scope": "repo", "sha256": netlist_hash},
+               {"path": shared_spellings[stem], "sha256": shared_hash}]
+    if stem == "matched_noise":
+        closure.append(op_closure_entry)
     meas, corner_meas = [], []
     for name, row, extreme in graded:
         status = nf_status if row == "nf" else "pass"
@@ -156,9 +171,7 @@ for stem in mod.STEMS:
         "corners": [{"corner_id": "typ/1.800V/27C", "measurements": corner_meas,
                      "status": "pass"}],
         "environment": {"netlist_sha256": netlist_hash,
-                        "netlist_closure": [{"path": netlist_rel, "scope": "repo",
-                                             "sha256": netlist_hash},
-                                            {"path": shared_path, "sha256": shared_hash}]},
+                        "netlist_closure": closure},
         "provenance": {"input": {"content_hash": netlist_hash, "role": "netlist"}},
     }
     rel = "sim/lna-characterization/netlist-snapshots/%s/reports/%s.report.json" % (REC, stem)
@@ -323,8 +336,8 @@ PY
 expect "uncited item 8 passes check with a note" 0 "" "$C9" "OK:" "not cited"
 
 # Audit both committed data and the fixture with shared inputs and item-6/7 citations.
-if python3 -I - "$ROOT" "$C2" <<'PY'
-import collections, os, runpy, sys
+if python3 -I - "$ROOT" "$C2" "$C9" <<'PY'
+import collections, json, os, runpy, sys
 from pathlib import Path
 
 main = runpy.run_path(sys.argv[1] + "/.github/scripts/characterization-report")["main"]
@@ -337,7 +350,7 @@ def audit(event, args):
             opens[path.relative_to(root)] += 1
 
 sys.addaudithook(audit)
-for tree in sys.argv[1:]:
+for tree in sys.argv[1:3]:
     root = Path(tree)
     opens.clear()
     assert main(["--root", tree]) == 0
@@ -345,6 +358,22 @@ for tree in sys.argv[1:]:
     duplicates = {str(p): n for p, n in opens.items() if n > 1}
     assert not duplicates, duplicates
     print(f"{tree}: {len(opens)} files opened once each")
+assert opens[Path("sim/shared.inc")] == 1, opens
+assert opens[Path("sim/lna-characterization/netlist-snapshots/20260101-000000-abcdef0/matched_op.spice")] == 1, opens
+assert opens[Path("signoff/other.envelope.json")] == 1, opens
+
+# Also verify document-cache deduplication across ./-prefixed item-6/7 citations.
+c9 = Path(sys.argv[3])
+m_path = c9 / "signoff/manifest.json"
+m_doc = json.loads(m_path.read_text())
+m_doc["evidence"]["7"][0]["file"] = "./signoff/other.envelope.json"
+m_path.write_text(json.dumps(m_doc))
+assert main(["--root", str(c9), "--write"]) == 0
+root = c9
+opens.clear()
+assert main(["--root", str(c9)]) == 0
+duplicates = {str(p): n for p, n in opens.items() if n > 1}
+assert not duplicates, duplicates
 assert opens[Path("signoff/other.envelope.json")] == 1, opens
 PY
 then ok "each input opens once, including shared closure and item-6/7 evidence"
@@ -359,8 +388,10 @@ main = runpy.run_path(str(root / ".github/scripts/characterization-report"))["ma
 manifest = root / "signoff/manifest.json"
 coverage = root / "signoff/testbench-coverage.json"
 ratified = root / "spec/ratified-rows.json"
+other_env = root / "signoff/other.envelope.json"
 evidence = json.loads(manifest.read_text())["evidence"]
-envelope = root / evidence["5"][0]["file"]
+envelope_rel = evidence["5"][0]["file"]
+envelope = root / envelope_rel
 report = json.loads((root / "measurements/characterization-report.json").read_text())
 expected = dict(evidence["6"], envelope_status="fail")
 assert report["other_cited_evidence"] == {"6": [expected], "7": [expected]}
@@ -375,9 +406,20 @@ for path, keys, value in [
     (manifest, ("spec_rows", "5", 0), []), (ratified, ("rows", 0), None),
     (coverage, ("claims", 0), None), (envelope, ("provenance",), "bad"),
     (envelope, ("provenance", "input"), []), (envelope, ("environment",), []),
+    (envelope, ("provenance", "input", "path"), ""),
+    (other_env, ("provenance", "input", "path"), "../escape"),
     (envelope, ("environment", "netlist_closure", 0), None),
-    (envelope, ("environment", "netlist_closure", 1, "sha256"), "stale"),
+    (envelope, ("environment", "netlist_closure", 0, "path"), missing),
+    (envelope, ("environment", "netlist_closure", 0, "sha256"), missing),
+    (envelope, ("environment", "netlist_closure", 0, "path"), ""),
+    (envelope, ("environment", "netlist_closure", 0, "path"), "../escape.spice"),
+    (envelope, ("environment", "netlist_closure", 0, "path"), "/abs.spice"),
     (envelope, ("environment", "netlist_closure", 0, "path"), ["bad"]),
+    (envelope, ("environment", "netlist_closure", 0, "sha256"), None),
+    (envelope, ("environment", "netlist_closure", 0, "scope"), "bogus"),
+    (envelope, ("environment", "netlist_closure", 1, "path"), missing),
+    (envelope, ("environment", "netlist_closure", 1, "sha256"), missing),
+    (envelope, ("environment", "netlist_closure", 1, "sha256"), "stale"),
     (envelope, ("measurements",), missing), (envelope, ("corners",), missing),
 ]:
     original = path.read_bytes()
@@ -399,8 +441,34 @@ for path, keys, value in [
         message = errors.getvalue()
         assert rc == 1 and message.startswith("FAIL:") and "Traceback" not in message, (
             path, keys, rc, message)
+        if path == envelope and keys[:3] == ("environment", "netlist_closure", 0) and value is missing:
+            assert envelope_rel in message and "netlist_closure[0]" in message, message
     finally:
         path.write_bytes(original)
+
+# A deleted netlist with an incomplete repo closure entry must also fail check mode
+# and name both the envelope and the offending closure entry.
+env_orig = envelope.read_bytes()
+env_doc = json.loads(env_orig)
+netlist_path = root / env_doc["environment"]["netlist_closure"][0]["path"]
+netlist_orig = netlist_path.read_bytes()
+try:
+    netlist_path.unlink()
+    for field in ("path", "sha256"):
+        mutated = json.loads(env_orig)
+        del mutated["environment"]["netlist_closure"][0][field]
+        envelope.write_text(json.dumps(mutated))
+        errors = io.StringIO()
+        with contextlib.redirect_stderr(errors):
+            rc = main(["--root", str(root)])
+        message = errors.getvalue()
+        assert rc == 1 and message.startswith("FAIL:") and "Traceback" not in message, (
+            field, rc, message)
+        assert envelope_rel in message and "netlist_closure[0]" in message, (
+            field, message)
+finally:
+    netlist_path.write_bytes(netlist_orig)
+    envelope.write_bytes(env_orig)
 PY
 then ok "other evidence reports its status and malformed inputs produce FAIL diagnostics"
 else bad "other evidence or malformed input handling"; fi
