@@ -1241,8 +1241,6 @@ def cmd_summarize(a):
 # record's per-point CSV, per-cell summary CSV and headline text.
 # ---------------------------------------------------------------------------
 
-IIP3_LOG_OP_KEYS = ("ic1", "idd")
-IIP3_LOG_DFT_KEYS = ("tone1", "tone2", "im3l", "im3h", "src1")
 VARIANTS_ORDER = {v: i for i, v in enumerate(VARIANTS)}
 
 
@@ -1395,21 +1393,14 @@ def cmd_summarize_iip3(a):
             # worktree; re-root onto --corners-dir when that path is gone.
             recorded_log = (cell["artifacts"] or {}).get("log")
             log_file = _resolve_iip3_log(recorded_log, cdir)
-            parsed_log = {}
-            npts = None
-            if log_file:
-                parsed_log = _sweep.parse_iip3_log(str(log_file))
-                npts = parsed_log.get("npts")
-            if not parsed_log:
+            if not log_file:
                 _iip3_issue(issues, "missing_log_echoes", amp=label, cell=key,
                             detail=f"OP/NPTS/DFT echoes unreadable ({recorded_log})")
                 continue
-            bad_log = [k for k in IIP3_LOG_OP_KEYS
-                       if not is_finite_number(parsed_log.get(k))]
-            bad_log += [f"dft_{k}" for k in IIP3_LOG_DFT_KEYS
-                        if not is_finite_number(parsed_log.get(f"dft_{k}"))]
-            if npts != IIP3_NFFT:
-                bad_log.append(f"npts={npts!r} (expected {IIP3_NFFT})")
+            parsed_log, bad_log = _sweep.validate_iip3_log(
+                str(log_file), require_fft=False)
+            if parsed_log is not None and parsed_log["npts"] != IIP3_NFFT:
+                bad_log = [f"npts={parsed_log['npts']!r} (expected {IIP3_NFFT})"]
             if bad_log:
                 _iip3_issue(issues, "invalid_log_echoes", amp=label, cell=key,
                             detail="; ".join(bad_log))
@@ -1437,6 +1428,16 @@ def cmd_summarize_iip3(a):
             _iip3_issue(issues, "unexpected_report", detail=rep.name)
 
     if not rows:
+        if issues:
+            # Nothing reduced, but the validation issues are the diagnosis:
+            # emit them and fail coverage (exit 2) instead of discarding them.
+            print("summarize-iip3: no IIP3 rows reduced; nothing to write",
+                  file=sys.stderr)
+            print(f"summarize-iip3: COVERAGE INCOMPLETE: {len(issues)} issue(s)",
+                  file=sys.stderr)
+            for i in issues:
+                print("summarize-iip3: " + _iip3_issue_text(i), file=sys.stderr)
+            return 2
         raise SystemExit("summarize-iip3: no IIP3 rows reduced; nothing to write")
 
     with open(a.iip3_csv, "w", newline="") as fh:

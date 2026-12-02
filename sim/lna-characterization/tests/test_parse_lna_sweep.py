@@ -155,8 +155,9 @@ class LogReaders(unittest.TestCase):
                                "NF: missing key lo", "NF: missing key mid",
                                "NF: missing key hi"])
 
-    def test_parse_iip3_log(self):
-        d = P.parse_iip3_log(str(FIX / "iip3_typ_27c_vdd1.80v_a1mv.log"))
+    def test_validate_iip3_log(self):
+        d, why = P.validate_iip3_log(str(FIX / "iip3_typ_27c_vdd1.80v_a1mv.log"))
+        self.assertEqual(why, [])
         self.assertEqual(d["npts"], 65536)
         self.assertEqual(d["fft_df"], 3.8147e6)
         self.assertEqual(d["dft_tone1"], 0.00187927)
@@ -169,7 +170,8 @@ class LogReaders(unittest.TestCase):
     def test_iip3_reduction_of_fixture(self):
         # Hand chain for the fixture: tones ~1.878225 mV, IM3 ~6.5333e-9 V,
         # Pin = avail(1 mV). IIP3 = Pin + (Pout - PIM3)/2.
-        d = P.parse_iip3_log(str(FIX / "iip3_typ_27c_vdd1.80v_a1mv.log"))
+        d, why = P.validate_iip3_log(str(FIX / "iip3_typ_27c_vdd1.80v_a1mv.log"))
+        self.assertEqual(why, [])
         t = (d["fft_tone1"] + d["fft_tone2"]) / 2
         i3 = (d["fft_im3l"] + d["fft_im3h"]) / 2
         pin = P.avail_power_dbm(1e-3)
@@ -1022,18 +1024,80 @@ class LogContract(unittest.TestCase):
         self.sp = (FIX / f"{SP}.log").read_text()
         self.ip = (FIX / f"{A1}.log").read_text()
 
-    def reasons(self, kind, text):
+    def reasons(self, kind, text, **kwargs):
         f = self.td / "x.log"
         f.write_text(text)
         v = P.validate_sp_log if kind == "sp" else P.validate_iip3_log
-        parsed, why = v(str(f))
+        parsed, why = v(str(f), **kwargs)
         self.assertEqual(parsed is None, bool(why))
         return " | ".join(why)
 
-    def test_valid_iip3_fixture_matches_lenient_parser(self):
-        parsed, why = P.validate_iip3_log(str(FIX / f"{A1}.log"))
+    def _fleet_iip3_log(self):
+        return "\n".join(
+            ln for ln in self.ip.splitlines()
+            if ln.split()[:1] not in (["FFTDF"], ["FFT"])
+        ) + "\n"
+
+    def test_iip3_require_fft_false_accepts_fleet_log(self):
+        f = self.td / "fleet.log"
+        f.write_text(self._fleet_iip3_log())
+        parsed, why = P.validate_iip3_log(str(f), require_fft=False)
         self.assertEqual(why, [])
-        self.assertEqual(parsed, P.parse_iip3_log(str(FIX / f"{A1}.log")))
+        self.assertEqual(parsed["npts"], 65536)
+        self.assertEqual(parsed["ic1"], 0.0039403)
+        self.assertEqual(parsed["idd"], 0.00471442)
+        self.assertEqual(parsed["dft_tone1"], 0.00187927)
+        self.assertEqual(parsed["dft_im3h"], 6.47937e-9)
+        self.assertNotIn("fft_df", parsed)
+        self.assertFalse(any(k.startswith("fft_") for k in parsed))
+        # Default require_fft=True still rejects a log missing FFT/FFTDF.
+        full_parsed, full_why = P.validate_iip3_log(str(f))
+        self.assertIsNone(full_parsed)
+        self.assertIn("FFTDF: missing block", full_why)
+        self.assertIn("FFT: missing block", full_why)
+
+    def test_iip3_require_fft_false_rejects_malformed_fleet_logs(self):
+        fleet = self._fleet_iip3_log()
+        for tag in ("OP", "NPTS", "DFT"):
+            txt = "\n".join(ln for ln in fleet.splitlines()
+                            if ln.split()[:1] != [tag])
+            self.assertIn(f"{tag}: missing block",
+                          self.reasons("iip3", txt, require_fft=False))
+        self.assertIn("OP: duplicate block",
+                      self.reasons("iip3", fleet + "OP ic1 1 idd 1\n",
+                                   require_fft=False))
+        self.assertIn("NPTS: duplicate block",
+                      self.reasons("iip3", fleet + "NPTS 65536\n",
+                                   require_fft=False))
+        self.assertIn("DFT: duplicate block",
+                      self.reasons("iip3", fleet + "DFT tone1 1\n",
+                                   require_fft=False))
+        self.assertIn("DFT: duplicate key tone1",
+                      self.reasons("iip3", fleet.replace("DFT tone1", "DFT tone1 1 tone1"),
+                                   require_fft=False))
+        self.assertIn("odd/empty key-value",
+                      self.reasons("iip3", fleet.replace("src1 0.00099962", "src1"),
+                                   require_fft=False))
+        for bad in ("nan", "inf", "abc"):
+            self.assertIn("non-finite",
+                          self.reasons("iip3", fleet.replace("ic1 0.0039403", f"ic1 {bad}"),
+                                       require_fft=False))
+            self.assertIn("NPTS: non-finite",
+                          self.reasons("iip3", fleet.replace("NPTS 65536", f"NPTS {bad}"),
+                                       require_fft=False))
+        self.assertIn("zero tone",
+                      self.reasons("iip3", fleet.replace("DFT tone1 0.00187927",
+                                                         "DFT tone1 0"),
+                                   require_fft=False))
+        self.assertIn("IM3 amplitudes are both zero",
+                      self.reasons(
+                          "iip3",
+                          fleet.replace("im3l 6.58348E-09", "im3l 0")
+                               .replace("im3h 6.47937E-09", "im3h 0"),
+                          require_fft=False))
+        self.assertIn("negative amplitude",
+                      self.reasons("iip3", fleet.replace("im3l 6.58348E-09", "im3l -1e-9"),
+                                   require_fft=False))
 
     def test_sp_missing_measurements(self):
         txt = self.sp.replace("NF mid 2.65551 2.58781\n", "")
@@ -1243,7 +1307,8 @@ def write_level_log(path: Path, scale: float, im3_pow: float = 3.0, im3_gain: fl
     and source scale linearly, IM3 as scale**im3_pow (3 = ideal cubic, so the
     intercept is drive-invariant), IM5 as scale**5. `im3_gain` multiplies IM3
     (an IIP3 shift of -10*log10(im3_gain) dB)."""
-    fx = P.parse_iip3_log(str(FIX / f"{A1}.log"))
+    fx, why = P.validate_iip3_log(str(FIX / f"{A1}.log"))
+    assert not why, why
     i3 = scale ** im3_pow * im3_gain
 
     def kv(pref, keys, mul):

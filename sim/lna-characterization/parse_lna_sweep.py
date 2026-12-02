@@ -108,27 +108,6 @@ def is_complete(path: str) -> bool:
         return any(line.startswith("BENCH_COMPLETE") for line in fh)
 
 
-def parse_iip3_log(path: str) -> dict:
-    out = {}
-    with open(path) as fh:
-        for line in fh:
-            p = line.split()
-            if not p:
-                continue
-            if p[0] == "OP":
-                for i in range(1, len(p) - 1, 2):
-                    out[p[i]] = float(p[i + 1])
-            elif p[0] == "NPTS":
-                out["npts"] = int(float(p[1]))
-            elif p[0] == "FFTDF":
-                out["fft_df"] = float(p[1])
-            elif p[0] in ("DFT", "FFT"):
-                pref = p[0].lower()
-                for i in range(1, len(p) - 1, 2):
-                    out[f"{pref}_{p[i]}"] = float(p[i + 1])
-    return out
-
-
 # --- raw-log contract (issue #150) ----------------------------------------
 # BENCH_COMPLETE only says the deck ran to the end. The reducer additionally
 # consumes specific echoed measurements; a complete-marked log that lacks one,
@@ -215,9 +194,11 @@ def validate_sp_log(path: str) -> tuple[dict | None, list[str]]:
     return (out if not why else None), why
 
 
-def validate_iip3_log(path: str) -> tuple[dict | None, list[str]]:
-    """(parsed, reasons) for a two-tone log; parsed has the parse_iip3_log
-    shape and is only returned when reasons is empty."""
+def validate_iip3_log(path: str, *, require_fft: bool = True) -> tuple[dict | None, list[str]]:
+    """(parsed, reasons) for a two-tone log. `parsed` holds the OP keys at
+    top level plus `npts`, `dft_*` echoes, and (when `require_fft=True`)
+    `fft_df` and `fft_*` echoes, and is only returned when reasons is empty
+    (None otherwise)."""
     try:
         with open(path) as fh:
             lines = [ln.split() for ln in fh]
@@ -226,8 +207,9 @@ def validate_iip3_log(path: str) -> tuple[dict | None, list[str]]:
     out: dict = {}
     why: list[str] = []
     seen: dict[str, int] = {}
+    tags = ("OP", "NPTS", "FFTDF", "DFT", "FFT") if require_fft else ("OP", "NPTS", "DFT")
     for p in lines:
-        if not p or p[0] not in ("OP", "NPTS", "FFTDF", "DFT", "FFT"):
+        if not p or p[0] not in tags:
             continue
         tag = p[0]
         seen[tag] = seen.get(tag, 0) + 1
@@ -253,12 +235,16 @@ def validate_iip3_log(path: str) -> tuple[dict | None, list[str]]:
                 why.append(f"FFTDF: must be > 0, got {p[1]!r}")
             else:
                 out["fft_df"] = v
-    for tag in ("OP", "NPTS", "FFTDF", "DFT", "FFT"):
+    for tag in tags:
         if tag not in seen:
             why.append(f"{tag}: missing block")
     if "OP" in seen:
         why += [f"OP: missing key {k}" for k in IIP3_OP_REQUIRED if k not in out]
-    for pref, req in (("dft", IIP3_DFT_REQUIRED), ("fft", IIP3_FFT_REQUIRED)):
+    blocks = (
+        (("dft", IIP3_DFT_REQUIRED), ("fft", IIP3_FFT_REQUIRED))
+        if require_fft else (("dft", IIP3_DFT_REQUIRED),)
+    )
+    for pref, req in blocks:
         if pref.upper() in seen:
             why += [f"{pref.upper()}: missing key {k}" for k in req
                     if f"{pref}_{k}" not in out]
@@ -271,7 +257,7 @@ def validate_iip3_log(path: str) -> tuple[dict | None, list[str]]:
                     why.append(f"{pref.upper()}: key {k}: zero tone amplitude")
             if out.get(f"{pref}_im3l", 1) + out.get(f"{pref}_im3h", 1) <= 0:
                 why.append(f"{pref.upper()}: IM3 amplitudes are both zero")
-    if out.get("fft_src1") == 0:
+    if require_fft and out.get("fft_src1") == 0:
         why.append("FFT: key src1: zero source amplitude")
     return (out if not why else None), why
 
@@ -649,7 +635,7 @@ def iip3_measurement_fields(amp: float, fft: dict, dft: dict) -> tuple[dict, flo
     `amp` is the per-tone source amplitude in V peak. `fft` carries the FFT
     bins under the canonical bin names tone1, tone2, im3l, im3h, im5l,
     im5h, src1, plus fft_df. `dft` carries the log echoes in the
-    parse_iip3_log shape: dft_tone1, dft_tone2, dft_im3l, dft_im3h, ic1,
+    validate_iip3_log shape: dft_tone1, dft_tone2, dft_im3l, dft_im3h, ic1,
     idd and npts (absent npts formats as the empty string).
 
     Returns (fields, iip3, iip3_dft): the formatted fields plus the
