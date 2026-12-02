@@ -935,8 +935,11 @@ def cmd_ctl_verify_check(a):
             missing.append(f"{stem}: {ex}")
             continue
         new = _reduced(a, e["stem"])["metrics"]
-        rows += ls.control_rows(feed, new, prior, e["input_values"],
-                                retained_entry(feed)["input_values"])
+        try:
+            rows += ls.control_rows(feed, new, prior, e["input_values"],
+                                    retained_entry(feed)["input_values"])
+        except ValueError as ex:
+            missing.append(f"{stem}: {ex}")
     bad = [r for r in rows if not r[-1]]
     for r in bad:
         print(f"ctl-verify-check: {r[0]} {r[1]} {r[2]:.10g} vs retained {r[3]:.10g} "

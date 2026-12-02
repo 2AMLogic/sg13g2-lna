@@ -13,6 +13,8 @@ Never writes under sim/.
 """
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import math
 import re
@@ -530,6 +532,28 @@ class CommittedRecord(unittest.TestCase):
                 self.assertEqual((c2 / "recommendation.json").read_bytes(),
                                  (corn / "recommendation.json").read_bytes())
         self.assertIn((corn / "qreq_headlines.md").read_text(), (rec / f"{rid}.md").read_text())
+
+    def test_ctl_verify_check_rejects_incomplete_input_values(self):
+        rid = q_record()
+        if not rid:
+            self.skipTest("the #200 record has not been generated yet")
+        snap = EXP / "netlist-snapshots" / rid
+        corn = EXP / "corners" / rid
+        for keep in ([0], []):          # series only; neither
+            with tempfile.TemporaryDirectory() as td:
+                s2, c2 = Path(td, "snap"), Path(td, "corn")
+                shutil.copytree(snap, s2)
+                shutil.copytree(corn, c2)
+                doc = json.loads((s2 / "qreq_ctl_verify.json").read_text())
+                cand = next(e for e in doc["candidates"] if e["feed_variant"] == "em5_cmim")
+                cand["input_values"] = [cand["input_values"][i] for i in keep]
+                (s2 / "qreq_ctl_verify.json").write_text(json.dumps(doc))
+                err = io.StringIO()
+                with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+                    rc = qs.main(["ctl-verify-check", "--snapdir", str(s2), "--corners", str(c2),
+                                  "--csv", f"{td}/c.csv"])
+                self.assertEqual(rc, 1)
+                self.assertIn("em5_cmim", err.getvalue())
 
     def test_evidence_honors_the_declared_rules(self):
         rid = q_record()
