@@ -3,12 +3,15 @@ fleet-report reducer.
 
 Stdlib only, headless, no ngspice, no PDK, no klt, no network. Reports are
 synthesized inline (they are fixtures, never evidence) and written to temp
-dirs; nothing writes under sim/.
+dirs; nothing writes under sim/. One test replays the committed record
+20261105-080636-5383b49 read-only, to check that a snapshot generated before
+the DUT label was derived from the input still reduces from its own evidence.
 
 Run from the repo root:
 
     python3 -I -m unittest discover -s sim/lna-bias-pvt/tests
 """
+import gzip
 import importlib.util
 import json
 import math
@@ -132,6 +135,32 @@ class TestGen(Base):
         pdc = [m for m in mc.measurements() if m["name"] == "pdc"][0]
         self.assertEqual(pdc["expr"], "v(vdd)*(-i(vdd))")
 
+    def test_manifest_names_the_file_it_hashed(self):
+        m = mc.load_manifest(self.snap)
+        self.assertEqual(m["design_netlist"], "sim/pre-match-dut/lna.pre27.spice")
+        self.assertEqual(mc.sha256_file(mc.REPO / m["design_netlist"]), m["design_netlist_sha256"])
+        self.assertIn(f"* DUT: {m['design_netlist']} sha256 {m['design_netlist_sha256']}, inlined\n",
+                      (self.snap / m["bench"]).read_text())
+
+    def test_labels_follow_the_selected_netlist(self):
+        # A different input (outside the repo, so named by absolute path) gets
+        # its own label and digest in both the manifest and the bench header.
+        alt = self.tmp / "alt" / "lna.spice"
+        alt.parent.mkdir()
+        alt.write_text(mc.DESIGN_NETLIST.read_text() + "* alternate input\n")
+        snap = mc.generate("alt", self.tmp / "snap-alt", netlist_path=alt)
+        m = mc.load_manifest(snap)
+        named = Path(m["design_netlist"])
+        named = named if named.is_absolute() else mc.REPO / named
+        self.assertEqual(named, alt.resolve())
+        self.assertEqual(mc.sha256_file(named), m["design_netlist_sha256"])
+        self.assertNotEqual(m["design_netlist_sha256"], mc.sha256_file(mc.DESIGN_NETLIST))
+        self.assertIn(f"* DUT: {m['design_netlist']} sha256 {m['design_netlist_sha256']}, inlined\n",
+                      (snap / m["bench"]).read_text())
+        # Inside the repo the label is the repo-relative POSIX path.
+        self.assertEqual(mc.design_netlist_label(mc.REPO / "design" / "netlist" / "lna.spice"),
+                         "design/netlist/lna.spice")
+
     def test_append_only_and_hash_drift(self):
         with self.assertRaises(SystemExit):
             mc.generate("t", self.tmp / "snap")
@@ -154,6 +183,16 @@ class TestReduce(Base):
         self.assertEqual(s["variation"]["zero_spread_quantities"], ["vdd_node"])
         csv_text = (self.out / "t-mc-samples.csv").read_text().splitlines()
         self.assertEqual(len(csv_text), 1 + mc.N_MAIN)
+
+    def test_summary_names_the_manifest_input(self):
+        self.write_all()
+        rc, s = self.reduce()
+        self.assertEqual(rc, 0)
+        m = mc.load_manifest(self.snap)
+        self.assertEqual(s["design_netlist"], m["design_netlist"])
+        self.assertEqual(s["design_netlist_sha256"], m["design_netlist_sha256"])
+        self.assertIn(f"- DUT `{m['design_netlist']}` sha256 `{m['design_netlist_sha256']}`; bench "
+                      f"sha256 `{m['bench_sha256']}`", (self.out / "t-mc-summary.md").read_text())
 
     def test_missing_samples_stay_visible(self):
         def drop(rep):
@@ -441,6 +480,51 @@ class TestReduce(Base):
         rc, s = self.reduce()
         self.assertEqual(rc, 2)
         self.assertTrue(any("boom" in p for p in s["problems"]))
+
+
+class TestHistoricalSnapshot(unittest.TestCase):
+    """Snapshots generated before the DUT label was derived from the input
+    (up to 20261105-080636-5383b49) name design/netlist/lna.spice in their
+    manifest while carrying the frozen pre-match DUT's digest. They are
+    append-only evidence: reduce must still work from their own manifest and
+    bench hash, and describe exactly what they record."""
+
+    RECORD = "20261105-080636-5383b49"
+
+    def test_committed_record_reduces_from_its_own_evidence(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, True)
+        corners = tmp / "corners"
+        corners.mkdir()
+        for run in mc.RUNS:
+            src = BIAS / "corners" / self.RECORD / f"{run}.report.redacted.json.gz"
+            (corners / f"{run}.report.json").write_bytes(gzip.decompress(src.read_bytes()))
+        snap = BIAS / "netlist-snapshots" / self.RECORD
+        m = mc.load_manifest(snap)
+        self.assertEqual(mc.verify_snapshot(snap), [])
+        self.assertEqual(m["design_netlist"], "design/netlist/lna.spice")
+        self.assertEqual(m["design_netlist_sha256"], mc.sha256_file(mc.DESIGN_NETLIST))
+
+        out = tmp / "out"
+        rc = mc.reduce(snap, corners, out, self.RECORD)
+        self.assertEqual(rc, 0)
+        s = json.loads((out / f"{self.RECORD}-mc-summary.json").read_text())
+        self.assertTrue(s["complete"], s["problems"])
+        self.assertTrue(s["controls_pass"])
+        self.assertEqual(s["design_netlist"], m["design_netlist"])
+        self.assertEqual(s["design_netlist_sha256"], m["design_netlist_sha256"])
+        self.assertEqual(s["bench_sha256"], m["bench_sha256"])
+        md = (out / f"{self.RECORD}-mc-summary.md").read_text()
+        self.assertIn(f"- DUT `{m['design_netlist']}` sha256 `{m['design_netlist_sha256']}`; bench "
+                      f"sha256 `{m['bench_sha256']}`", md)
+        # Apart from the carried label, the published record is reproduced exactly.
+        rec = BIAS / "records"
+        published = json.loads((rec / f"{self.RECORD}-mc-summary.json").read_text())
+        self.assertEqual({k: v for k, v in s.items() if k != "design_netlist"}, published)
+        self.assertNotIn("design_netlist", published)
+        self.assertEqual(md, (rec / f"{self.RECORD}-mc-summary.md").read_text())
+        self.assertEqual((out / f"{self.RECORD}-mc-samples.csv").read_bytes(),
+                         (rec / f"{self.RECORD}-mc-samples.csv").read_bytes())
 
 
 class TestStats(unittest.TestCase):
