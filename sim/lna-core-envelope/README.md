@@ -367,7 +367,9 @@ or unverifiable installed PDK exits 3 before any output is allocated or
 
 **A campaign with a failed cell stays resumable (issue #128).** The runner
 always passes `--require-all-points` to `parse_core_envelope.py`. If any cell
-failed (simulator error, no `BENCH_COMPLETE`, missing or invalid tables) the
+failed (simulator error, no `BENCH_COMPLETE`, an invalid OP/GAIN/NF echo log
+-- validated by `sim/lna-characterization/parse_lna_sweep.py`'s
+`validate_sp_log`, with `ib1` required -- or missing or invalid tables) the
 parser exits 5 *before staging or publishing anything*, so the runner exits
 nonzero without writing `records/<id>{.csv,-variant-summary.csv,.md}` or
 `finalized.json`. The fingerprint, the completed cells' evidence and the lock
