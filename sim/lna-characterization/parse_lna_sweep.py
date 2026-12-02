@@ -147,10 +147,13 @@ def _read_pairs(tokens: list[str], label: str, store: dict, prefix: str,
             store[key] = val
 
 
-def validate_sp_log(path: str) -> tuple[dict | None, list[str]]:
+def validate_sp_log(path: str, *,
+                    extra_op_required: tuple[str, ...] = ()) -> tuple[dict | None, list[str]]:
     """(parsed, reasons). `parsed` holds the OP keys at top level plus
     `gain` / `nf290` / `nf30015` dicts keyed by band tag, and is only
-    returned when reasons is empty (None otherwise)."""
+    returned when reasons is empty (None otherwise). `extra_op_required`
+    names OP keys the caller consumes beyond SP_OP_REQUIRED, so a bench that
+    publishes one of them rejects a log lacking it instead of re-parsing."""
     try:
         with open(path) as fh:
             lines = [ln.split() for ln in fh]
@@ -186,7 +189,7 @@ def validate_sp_log(path: str) -> tuple[dict | None, list[str]]:
                 out["nf30015"][p[1]] = v[1]
     if n_op == 0:
         why.append("OP: missing block")
-    why += [f"OP: missing key {k}" for k in SP_OP_REQUIRED
+    why += [f"OP: missing key {k}" for k in (*SP_OP_REQUIRED, *extra_op_required)
             if n_op and k not in out]
     for blk in ("gain", "nf290"):
         name = "GAIN" if blk == "gain" else "NF"

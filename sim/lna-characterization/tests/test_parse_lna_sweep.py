@@ -1127,6 +1127,29 @@ class LogContract(unittest.TestCase):
         r = self.reasons("sp", self.sp.replace("pdc 0.00848596", "pdc"))
         self.assertIn("odd/empty key-value", r)
 
+    def test_sp_extra_op_required(self):
+        # #543: a caller that consumes an OP key this bench does not require
+        # (lna-core-envelope publishes ib1_a) asks for it explicitly.
+        parsed, why = P.validate_sp_log(str(FIX / f"{SP}.log"),
+                                        extra_op_required=("ib1",))
+        self.assertEqual(why, [])
+        self.assertEqual(parsed["ib1"], 5.4304e-06)
+        no_ib1 = self.sp.replace(" ib1 5.4304E-06", "")
+        self.assertIn("OP: missing key ib1",
+                      self.reasons("sp", no_ib1, extra_op_required=("ib1",)))
+        # The default contract is untouched: without the kwarg the same log is
+        # still valid and ib1 is simply absent, not required.
+        f = self.td / "no_ib1.log"
+        f.write_text(no_ib1)
+        parsed, why = P.validate_sp_log(str(f))
+        self.assertEqual(why, [])
+        self.assertNotIn("ib1", parsed)
+        # Extra keys compose with, not replace, the base requirement.
+        r = self.reasons("sp", no_ib1.replace(" pdc 0.00848596", ""),
+                         extra_op_required=("ib1",))
+        self.assertIn("OP: missing key pdc", r)
+        self.assertIn("OP: missing key ib1", r)
+
     def test_iip3_missing_data(self):
         for tag, expect in (("NPTS", "NPTS: missing block"),
                             ("FFTDF", "FFTDF: missing block"),
