@@ -11,8 +11,11 @@ Run from the repo root:
 
     python3 -I -m unittest discover -s sim/lna-bias-pvt/tests
 """
+import builtins
+import contextlib
 import gzip
 import importlib.util
+import io
 import json
 import math
 import random
@@ -20,6 +23,7 @@ import shutil
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 BIAS = HERE.parent
@@ -107,6 +111,21 @@ class Base(unittest.TestCase):
         return rc, json.loads((self.out / "t-mc-summary.json").read_text())
 
 
+@contextlib.contextmanager
+def trace_read_opens():
+    """Record resolved paths of every read-mode open() / Path.open() call."""
+    real_open = io.open
+    opened = []
+
+    def wrapped(file, mode="r", *args, **kwargs):
+        if "r" in mode and not isinstance(file, int):
+            opened.append(Path(file).resolve())
+        return real_open(file, mode, *args, **kwargs)
+
+    with mock.patch.object(builtins, "open", wrapped), mock.patch.object(io, "open", wrapped):
+        yield opened
+
+
 class TestGen(Base):
     def test_requests(self):
         m = mc.load_manifest(self.snap)
@@ -168,6 +187,17 @@ class TestGen(Base):
         p = self.snap / "mc_mismatch.request.json"
         p.write_text(p.read_text() + " ")
         self.assertTrue(mc.verify_snapshot(self.snap))
+
+    def test_generate_reads_each_input_once(self):
+        with trace_read_opens() as reads:
+            mc.generate("single-pass", self.tmp / "snap-once")
+        expected = {
+            mc.DESIGN_NETLIST.resolve(),
+            mc.PDK_JSON.resolve(),
+            Path(mc.__file__).resolve(),
+        }
+        self.assertEqual(len(reads), 3, reads)
+        self.assertEqual(set(reads), expected)
 
 
 class TestReduce(Base):
@@ -481,6 +511,75 @@ class TestReduce(Base):
         self.assertEqual(rc, 2)
         self.assertTrue(any("boom" in p for p in s["problems"]))
 
+    def test_reduce_reads_each_snapshot_and_report_file_once(self):
+        self.write_all()
+        with trace_read_opens() as reads:
+            rc = mc.reduce(self.snap, self.corners, self.out, "t")
+        self.assertEqual(rc, 0)
+        expected = {
+            (self.snap / "campaign-manifest.json").resolve(),
+            (self.snap / "bench_mc.spice").resolve(),
+            (self.snap / "mc_mismatch.request.json").resolve(),
+            (self.snap / "negctl_nominal.request.json").resolve(),
+            (self.snap / "request-validation.json").resolve(),
+            (self.corners / "mc_mismatch.report.json").resolve(),
+            (self.corners / "mc_mismatch_replay.report.json").resolve(),
+            (self.corners / "negctl_nominal.report.json").resolve(),
+        }
+        self.assertEqual(len(reads), 8, reads)
+        self.assertEqual(set(reads), expected)
+
+    def test_missing_bench_fails_cleanly(self):
+        self.write_all()
+        (self.snap / "bench_mc.spice").unlink()
+        probs = mc.verify_snapshot(self.snap)
+        self.assertTrue(any("missing bench netlist" in p for p in probs), probs)
+        rc, s = self.reduce()
+        self.assertEqual(rc, 2)
+        self.assertFalse(s["complete"])
+        self.assertTrue(any("missing bench netlist" in p for p in s["problems"]), s["problems"])
+        self.assertTrue((self.out / "t-mc-summary.json").is_file())
+        self.assertTrue((self.out / "t-mc-summary.md").is_file())
+
+    def test_missing_request_fails_cleanly(self):
+        self.write_all()
+        (self.snap / "mc_mismatch.request.json").unlink()
+        probs = mc.verify_snapshot(self.snap)
+        self.assertTrue(any("mc_mismatch: missing request" in p for p in probs), probs)
+        rc, s = self.reduce()
+        self.assertEqual(rc, 2)
+        self.assertFalse(s["complete"])
+        self.assertTrue(any("mc_mismatch: missing request" in p for p in s["problems"]), s["problems"])
+        self.assertTrue((self.out / "t-mc-summary.json").is_file())
+        self.assertTrue((self.out / "t-mc-summary.md").is_file())
+
+    def test_non_json_request_fails_cleanly(self):
+        self.write_all()
+        (self.snap / "mc_mismatch.request.json").write_text("{not valid json")
+        probs = mc.verify_snapshot(self.snap)
+        self.assertTrue(any("mc_mismatch: request hash drift" in p for p in probs), probs)
+        self.assertTrue(any("mc_mismatch: unreadable request JSON" in p for p in probs), probs)
+        rc, s = self.reduce()
+        self.assertEqual(rc, 2)
+        self.assertFalse(s["complete"])
+        self.assertTrue(any("mc_mismatch: unreadable request JSON" in p for p in s["problems"]),
+                        s["problems"])
+        self.assertTrue((self.out / "t-mc-summary.json").is_file())
+        self.assertTrue((self.out / "t-mc-summary.md").is_file())
+
+    def test_malformed_request_corners_fails_cleanly(self):
+        self.write_all()
+        (self.snap / "mc_mismatch.request.json").write_text(json.dumps({"corners": {"process": []}}))
+        probs = mc.verify_snapshot(self.snap)
+        self.assertTrue(any("mc_mismatch: malformed request corners" in p for p in probs), probs)
+        rc, s = self.reduce()
+        self.assertEqual(rc, 2)
+        self.assertFalse(s["complete"])
+        self.assertTrue(any("mc_mismatch: malformed request corners" in p for p in s["problems"]),
+                        s["problems"])
+        self.assertTrue((self.out / "t-mc-summary.json").is_file())
+        self.assertTrue((self.out / "t-mc-summary.md").is_file())
+
 
 class TestHistoricalSnapshot(unittest.TestCase):
     """Snapshots generated before the DUT label was derived from the input
@@ -535,6 +634,17 @@ class TestStats(unittest.TestCase):
         self.assertIsNone(mc.stats([1.0])["stdev"])
         self.assertTrue(mc.stats([3.0, 3.0])["zero_spread"])
         self.assertIsNone(mc.stats([])["mean"])
+
+    def test_negative_control_summary_matches_standalone(self):
+        rows, _ = mc.extract_samples(report(mc.N_NEGCTL, mismatch=False), mc.N_NEGCTL)
+        summary = mc.summarize_run(rows)
+        self.assertEqual(mc.negative_control(rows), mc.negative_control(rows, summary=summary))
+        empty_rows, _ = mc.extract_samples({"corners": []}, mc.N_NEGCTL)
+        empty_summary = mc.summarize_run(empty_rows)
+        self.assertEqual(
+            mc.negative_control(empty_rows),
+            mc.negative_control(empty_rows, summary=empty_summary),
+        )
 
 
 if __name__ == "__main__":
