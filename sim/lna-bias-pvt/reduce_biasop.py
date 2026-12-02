@@ -67,6 +67,7 @@ _spec.loader.exec_module(_rc)
     _rc.ReductionError, _rc.parse_kv_line, _rc.read_text, _rc.write_exclusive,
     _rc.require, _rc.startup_id, _rc.startup_verdict, _rc.SPREAD_LIMIT_PCT,
     _rc.OP_MISMATCH_LIMIT_PCT)
+_check_inventory = _rc.check_inventory
 
 IC1_LIMIT_A = 4.5e-3
 PDC_LIMIT_W = 10e-3
@@ -154,22 +155,13 @@ def finite(raw, key, source):
     return val
 
 
+LOG_RE = re.compile(r"(op|startup)_.*\.log\Z")
+
+
 def check_inventory(corners_dir, op_list, su_list):
-    try:
-        names = set(os.listdir(corners_dir))
-    except OSError as exc:
-        raise ReductionError("%s: cannot list corners dir (%s)"
-                             % (corners_dir, exc)) from None
-    want = {op_id(c) + ".log" for c in op_list} | \
-           {startup_id(c) + ".log" for c in su_list}
-    missing = sorted(want - names)
-    if missing:
-        raise ReductionError("missing log(s): " + ", ".join(missing))
-    extra = sorted(n for n in names - want
-                   if re.match(r"(op|startup)_.*\.log$", n))
-    if extra:
-        raise ReductionError("unexpected log(s) outside the expected "
-                             "inventory: " + ", ".join(extra))
+    want = ({op_id(c) + ".log" for c in op_list} |
+            {startup_id(c) + ".log" for c in su_list})
+    _check_inventory(corners_dir, want, LOG_RE)
 
 
 def reduce_op(corners_dir, cell, require_audit):
@@ -323,17 +315,29 @@ WAVEFORM_AUDIT_HEADER = ("point_id,corner_label,temp_c,vdd_v,window_start_s,"
                          "historical_verdict")
 
 
-def waveform_audit_all(corners_dir, smoke=False, require_audit=False):
-    """Audit each startup cell's retained <startup_id>.dat. Returns CSV text.
-    Reads the validated op/startup logs for the DC partner and the unchanged
-    historical verdict, so the two verdicts sit side by side."""
+def _load_validated(corners_dir, smoke=False, require_audit=False):
+    """The one validated load every entry point shares: inventory, op logs,
+    audit-key uniformity, startup logs. Returns (op_list, su_list, op_rows,
+    su_rows); raises ReductionError before any caller formats a row."""
     op_list, su_list = op_cells(smoke), startup_cells(smoke)
     check_inventory(corners_dir, op_list, su_list)
-    op_rows = {op_id(c): reduce_op(corners_dir, c, require_audit)
-               for c in op_list}
+    op_rows = {}
+    for c in op_list:
+        op_rows[op_id(c)] = reduce_op(corners_dir, c, require_audit)
+    has_audit = {bool(r["audit"]) for r in op_rows.values()}
+    if len(has_audit) > 1:
+        raise ReductionError("audit keys present at some op points but not "
+                             "others")
+    su_rows = {}
+    for c in su_list:
+        su_rows[startup_id(c)] = reduce_startup(corners_dir, c, op_rows)
+    return op_list, su_list, op_rows, su_rows
+
+
+def _waveform_audit_text(corners_dir, su_list, su_rows):
     out = [WAVEFORM_AUDIT_HEADER]
     for c in su_list:
-        hist = reduce_startup(corners_dir, c, op_rows)
+        hist = su_rows[startup_id(c)]
         dat = os.path.join(corners_dir, hist["point_id"] + ".dat")
         if not os.path.isfile(dat):
             raise WaveformTruncatedError("%s: waveform file missing" % dat)
@@ -346,6 +350,14 @@ def waveform_audit_all(corners_dir, smoke=False, require_audit=False):
             a["spread_pct"], a["max_dev_vs_op_pct"], a["verdict"],
             hist["verdict"]))
     return "\n".join(out) + "\n"
+
+
+def waveform_audit_all(corners_dir, smoke=False, require_audit=False):
+    """Audit each startup cell's retained <startup_id>.dat. Returns CSV text.
+    Reads the validated op/startup logs for the DC partner and the unchanged
+    historical verdict, so the two verdicts sit side by side."""
+    _, su_list, _, su_rows = _load_validated(corners_dir, smoke, require_audit)
+    return _waveform_audit_text(corners_dir, su_list, su_rows)
 
 
 def fmt_g6(x):
@@ -413,18 +425,8 @@ def facts(op_rows, op_list, su_rows, su_list):
 def reduce_all(corners_dir, smoke=False, require_audit=False):
     """Validate everything and return (summary_text, startup_text, facts).
     Raises ReductionError before any text is produced."""
-    op_list, su_list = op_cells(smoke), startup_cells(smoke)
-    check_inventory(corners_dir, op_list, su_list)
-    op_rows = {}
-    for c in op_list:
-        op_rows[op_id(c)] = reduce_op(corners_dir, c, require_audit)
-    has_audit = {bool(r["audit"]) for r in op_rows.values()}
-    if len(has_audit) > 1:
-        raise ReductionError("audit keys present at some op points but not "
-                             "others")
-    su_rows = {}
-    for c in su_list:
-        su_rows[startup_id(c)] = reduce_startup(corners_dir, c, op_rows)
+    op_list, su_list, op_rows, su_rows = _load_validated(
+        corners_dir, smoke, require_audit)
     return (summary_text(op_rows, op_list), startup_text(su_rows, su_list),
             facts(op_rows, op_list, su_rows, su_list))
 
@@ -451,9 +453,12 @@ def main(argv=None):
                   file=sys.stderr)
             return 4
     try:
-        summary, startup, fx = reduce_all(a.corners_dir, a.smoke,
-                                          a.require_audit)
-        audit = (waveform_audit_all(a.corners_dir, a.smoke, a.require_audit)
+        op_list, su_list, op_rows, su_rows = _load_validated(
+            a.corners_dir, a.smoke, a.require_audit)
+        summary = summary_text(op_rows, op_list)
+        startup = startup_text(su_rows, su_list)
+        fx = facts(op_rows, op_list, su_rows, su_list)
+        audit = (_waveform_audit_text(a.corners_dir, su_list, su_rows)
                  if a.waveform_audit_csv else None)
     except ReductionError as exc:
         print("reduce_biasop: MALFORMED EVIDENCE: %s" % exc, file=sys.stderr)

@@ -8,6 +8,12 @@
 
 ### 2026-12-02
 
+- **PR #559**: fix: derive the IIP3 record's PVT-grid line from the reducer's expected cells
+- **PR #561**: fix(sim): derive the bias Monte Carlo DUT label from the netlist actually hashed
+- **PR #554**: fix: compare raw bytes in the core-envelope replay checker
+- **Issue #557** (closed): Remove the hard-coded 45-cell grid claim from IIP3 campaign records
+- **Issue #555** (closed): Derive the bias Monte Carlo DUT label from the selected netlist
+- **Issue #553** (closed): Drop newline normalization from the core-envelope replay comparison
 - **PR #556**: test(sim): run the bad-banner and IIP3 drive-level wrapper checks through the campaign-runner fixture
 - **Issue #552** (closed): Reuse the campaign-runner fixture for the bad-banner and IIP3 drive-level tests
 - **PR #546**: fix: reject duplicate results-table markers in --check via a shared bounds helper
