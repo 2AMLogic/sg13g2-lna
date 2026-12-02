@@ -8,6 +8,8 @@
 
 ### 2026-12-02
 
+- **PR #536**: refactor(sim): validate fleet IIP3 logs via validate_iip3_log
+- **Issue #535** (closed): Reuse validate_iip3_log in summarize-iip3 and retire parse_iip3_log
 - **PR #534**: refactor(sim): delegate q_study control decks, synthesis and verify rows to le_study
 - **Issue #533** (closed): Reuse le_study helpers for control decks, synthesis, and verify checks in q_study.py
 - **PR #529**: refactor(sim): validate the core-envelope gate through the shared cell validator
