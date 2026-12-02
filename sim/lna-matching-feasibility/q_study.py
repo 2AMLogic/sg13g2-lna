@@ -935,11 +935,16 @@ def cmd_ctl_verify_check(a):
             missing.append(f"{stem}: {ex}")
             continue
         new = _reduced(a, e["stem"])["metrics"]
-        try:
-            rows += ls.control_rows(feed, new, prior, e["input_values"],
-                                    retained_entry(feed)["input_values"])
-        except ValueError as ex:
-            missing.append(f"{stem}: {ex}")
+        # control_rows zips the two input lists and would silently drop a comparison for a
+        # missing value, so require both (series and shunt) from each side here.
+        new_vals, prior_vals = e["input_values"], retained_entry(feed)["input_values"]
+        short = [side for side, vals in (("this study", new_vals), ("retained", prior_vals))
+                 if len(vals) < 2]
+        if short:
+            missing.append(f"{stem}: {feed}: {' and '.join(short)} input_values lack the "
+                           "required series and shunt values")
+            continue
+        rows += ls.control_rows(feed, new, prior, new_vals, prior_vals)
     bad = [r for r in rows if not r[-1]]
     for r in bad:
         print(f"ctl-verify-check: {r[0]} {r[1]} {r[2]:.10g} vs retained {r[3]:.10g} "

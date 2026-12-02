@@ -276,10 +276,6 @@ def recommend_le(scan, match, bracket, margin_db: float = fs.PVT_NF_MARGIN_DB) -
 
 def control_rows(feed: str, new: dict, prior: dict, new_vals, prior_vals) -> list:
     """[(quantity, new, prior, |diff|, tol, ok)] for one 1 nH control."""
-    for side, vals in (("this study", new_vals), ("retained", prior_vals)):
-        if len(vals) != 2:
-            raise ValueError(f"{feed}: {side} input_values has {len(vals)} entries, need 2 "
-                             "(series and shunt)")
     rows = []
     for k in ("nf290_db_worst", "nf290_db_mid", "s11_db_worst", "s22_db_worst", "s21_db_min"):
         d = abs(new[k] - prior[k])
