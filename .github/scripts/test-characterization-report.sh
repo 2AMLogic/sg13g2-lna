@@ -337,7 +337,7 @@ expect "uncited item 8 passes check with a note" 0 "" "$C9" "OK:" "not cited"
 
 # Audit both committed data and the fixture with shared inputs and item-6/7 citations.
 if python3 -I - "$ROOT" "$C2" "$C9" <<'PY'
-import collections, json, os, runpy, sys
+import collections, hashlib, json, os, runpy, sys
 from pathlib import Path
 
 main = runpy.run_path(sys.argv[1] + "/.github/scripts/characterization-report")["main"]
@@ -362,11 +362,19 @@ assert opens[Path("sim/shared.inc")] == 1, opens
 assert opens[Path("sim/lna-characterization/netlist-snapshots/20260101-000000-abcdef0/matched_op.spice")] == 1, opens
 assert opens[Path("signoff/other.envelope.json")] == 1, opens
 
-# Also verify document-cache deduplication across ./-prefixed item-6/7 citations.
+# Cite each graded report's exact bytes as provenance for another envelope.
+# Keep the shared envelope under both spellings to exercise the document cache.
 c9 = Path(sys.argv[3])
 m_path = c9 / "signoff/manifest.json"
 m_doc = json.loads(m_path.read_text())
 m_doc["evidence"]["7"][0]["file"] = "./signoff/other.envelope.json"
+for citation in m_doc["evidence"]["5"]:
+    rel = citation["file"]
+    pin = "sha256:" + hashlib.sha256((c9 / rel).read_bytes()).hexdigest()
+    other = "signoff/" + Path(rel).name
+    provenance = {"input": {"path": rel, "content_hash": pin}}
+    (c9 / other).write_text(json.dumps({"provenance": provenance}))
+    m_doc["evidence"]["7"].append({"file": other, "content_hash": pin})
 m_path.write_text(json.dumps(m_doc))
 assert main(["--root", str(c9), "--write"]) == 0
 root = c9
@@ -375,6 +383,8 @@ assert main(["--root", str(c9)]) == 0
 duplicates = {str(p): n for p, n in opens.items() if n > 1}
 assert not duplicates, duplicates
 assert opens[Path("signoff/other.envelope.json")] == 1, opens
+assert all(opens[Path(c["file"])] == 1 for c in m_doc["evidence"]["5"]), opens
+print(f"{c9}: {len(opens)} files opened once each, including all four graded provenance inputs")
 PY
 then ok "each input opens once, including shared closure and item-6/7 evidence"
 else bad "single-open audit"; fi
@@ -392,6 +402,7 @@ other_env = root / "signoff/other.envelope.json"
 evidence = json.loads(manifest.read_text())["evidence"]
 envelope_rel = evidence["5"][0]["file"]
 envelope = root / envelope_rel
+netlist = json.loads(envelope.read_text())["environment"]["netlist_closure"][0]["path"]
 report = json.loads((root / "measurements/characterization-report.json").read_text())
 expected = dict(evidence["6"], envelope_status="fail")
 assert report["other_cited_evidence"] == {"6": [expected], "7": [expected]}
@@ -415,6 +426,12 @@ for path, keys, value in [
     (envelope, ("environment", "netlist_closure", 0, "path"), "../escape.spice"),
     (envelope, ("environment", "netlist_closure", 0, "path"), "/abs.spice"),
     (envelope, ("environment", "netlist_closure", 0, "path"), ["bad"]),
+    (envelope, ("environment", "netlist_closure", 0, "path"), netlist + "/."),
+    (envelope, ("environment", "netlist_closure", 0, "path"), "absent/../" + netlist),
+    (other_env, ("provenance", "input", "path"), "sim/shared.inc/."),
+    (other_env, ("provenance", "input", "path"), "sim/absent/../shared.inc"),
+    (manifest, ("evidence", "7", 0, "file"), "signoff/other.envelope.json/."),
+    (manifest, ("evidence", "7", 0, "file"), "absent/../signoff/other.envelope.json"),
     (envelope, ("environment", "netlist_closure", 0, "sha256"), None),
     (envelope, ("environment", "netlist_closure", 0, "scope"), "bogus"),
     (envelope, ("environment", "netlist_closure", 1, "path"), missing),

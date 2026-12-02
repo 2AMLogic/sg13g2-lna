@@ -44,6 +44,8 @@ import json
 import os
 import re
 import sys
+from functools import cached_property
+from pathlib import PurePosixPath
 
 # dont_write_bytecode first: a __pycache__/ write would break this checker's
 # own "check mode writes nothing" guarantee (same recipe as
@@ -100,55 +102,54 @@ def object_entries(values, location):
         yield require_object(value, f"{location}[{i}]")
 
 
-def repo_path(rel, location="input path"):
-    """Validate a repo-relative file path and return its canonical cache key."""
-    if not isinstance(rel, str) or not rel or "\x00" in rel:
-        raise Fail(f"{location}: invalid repo-relative path {rel!r}")
-    if os.path.isabs(rel) or rel.endswith("/"):
-        raise Fail(f"{location}: invalid repo-relative path {rel!r}")
-    norm = os.path.normpath(rel)
-    if norm in ("", ".", "..") or norm.startswith("../"):
-        raise Fail(f"{location}: invalid repo-relative path {rel!r}")
-    return norm
+class InputFile:
+    """The bytes used for both parsing and hashing one input."""
+
+    def __init__(self, rel, raw):
+        self.rel = rel
+        self.raw = raw
+
+    @cached_property
+    def digest(self):
+        return sha256_bytes(self.raw)
+
+    @cached_property
+    def document(self):
+        try:
+            doc = json.loads(self.raw.decode("utf-8"))
+        except ValueError as exc:
+            raise Fail(f"{self.rel} is not valid JSON ({exc})")
+        return require_object(doc, self.rel)
 
 
 class Inputs:
     """Files, their parsed objects and digests for one generation/check."""
 
     def __init__(self, root):
-        self.root = os.path.abspath(root)
-        self.raw = {}
-        self.documents = {}
-        self.digests = {}
+        self.root = os.path.realpath(root)
+        self.files = {}
 
-    def read(self, rel, location="input path"):
-        key = repo_path(rel, location)
-        if key not in self.raw:
+    def file(self, rel, location="input path"):
+        if not isinstance(rel, str) or not rel or "\x00" in rel or os.path.isabs(rel):
+            raise Fail(f"{location}: invalid repo-relative path {rel!r}")
+        norm = os.path.normpath(rel)
+        if norm in (".", "..") or norm.startswith("../"):
+            raise Fail(f"{location}: invalid repo-relative path {rel!r}")
+        # Ask the filesystem about the recorded spelling before using the cache.
+        # Normalization alone would erase a missing directory before ".." or a trailing "/.".
+        path = os.path.join(self.root, rel)
+        if not os.path.isfile(path):
+            raise Fail(f"{location}: {rel} is missing or unreadable")
+        key = os.path.realpath(path)
+        if os.path.commonpath((self.root, key)) != self.root:
+            raise Fail(f"{location}: invalid repo-relative path {rel!r}")
+        if key not in self.files:
             try:
-                with open(os.path.join(self.root, key), "rb") as fh:
-                    self.raw[key] = fh.read()
+                with open(path, "rb") as fh:
+                    self.files[key] = InputFile(rel, fh.read())
             except (OSError, ValueError) as exc:
-                raise Fail("%s is missing or unreadable (%s)" % (rel, exc))
-        return self.raw[key]
-
-    def digest(self, rel, location="input path"):
-        key = repo_path(rel, location)
-        if key not in self.digests:
-            self.digests[key] = sha256_bytes(self.read(rel, location))
-        return self.digests[key]
-
-    def document(self, rel, location="input path"):
-        key = repo_path(rel, location)
-        if key not in self.documents:
-            try:
-                self.documents[key] = json.loads(
-                    self.read(rel, location).decode("utf-8"))
-            except ValueError as exc:
-                raise Fail("%s is not valid JSON (%s)" % (rel, exc))
-        return require_object(self.documents[key], rel)
-
-    def cache_document(self, rel, doc, location="input path"):
-        self.documents[repo_path(rel, location)] = doc
+                raise Fail(f"{location}: {rel} is missing or unreadable ({exc})")
+        return self.files[key]
 
 
 def load_reducer(inputs):
@@ -158,7 +159,15 @@ def load_reducer(inputs):
         raise Fail("%s is missing (the reducer is the bench's row mapping)" % REDUCER)
     spec = importlib.util.spec_from_file_location("reduce_spec_envelopes", path)
     mod = importlib.util.module_from_spec(spec)
-    exec(compile(inputs.read(REDUCER), path, "exec"), mod.__dict__)
+    exec(compile(inputs.file(REDUCER).raw, path, "exec"), mod.__dict__)
+
+    # The pinned reducer loads reports with Path.read_text(). Route just this
+    # private module's reads through the same bytes used for provenance.
+    class ReportPath(PurePosixPath):
+        def read_text(self, encoding):
+            return inputs.file(str(self)).raw.decode(encoding)
+
+    mod.Path = ReportPath
     return mod
 
 
@@ -172,7 +181,7 @@ def load_ratified(inputs):
     """The ratified row list, lightly validated. The deep validation against
     the spec table is render_results.py's job (its own CI job); this checker
     needs only the row list, statuses and target strings."""
-    doc = inputs.document(RATIFIED)
+    doc = inputs.file(RATIFIED).document
     entries = doc.get("rows")
     if not isinstance(entries, list) or not entries:
         raise Fail("%s: no rows" % RATIFIED)
@@ -228,7 +237,7 @@ def declared_gaps(manifest):
 
 def check_superseded(inputs, rec_id):
     """Refuse a record the coverage index does not index as current DUT work."""
-    index = inputs.document(COVERAGE)
+    index = inputs.file(COVERAGE).document
     hits = []
     for claim in object_entries(index.get("claims", []), COVERAGE + ": claims"):
         claim_id = claim.get("id", "")
@@ -268,14 +277,10 @@ def verify_closure_entry(inputs, rel, index, entry):
             and isinstance(entry.get("unhashed_reason"), str)
             and entry["unhashed_reason"]):
         return None
-    try:
-        repo_path(entry.get("path"), f"{loc}.path")
-    except Fail:
-        raise Fail(f"{loc} lacks a usable repo path ({entry!r})")
     recorded = entry.get("sha256")
     if strip_sha256(recorded) is None:
         raise Fail(f"{loc} lacks a valid sha256 digest ({entry!r})")
-    actual = inputs.digest(entry["path"], f"{loc}.path")
+    actual = inputs.file(entry.get("path"), f"{loc}.path").digest
     if not digest_eq(actual, recorded):
         raise Fail("%s: netlist-closure input %s no longer hashes to its "
                    "recorded %s" % (rel, entry["path"], recorded))
@@ -293,7 +298,7 @@ def verify_envelope_input(inputs, rel, pin):
     form, where `provenance.input` names the netlist by hash only and
     `environment.netlist_closure` carries it by path and sha256.
     """
-    env = inputs.document(rel)
+    env = inputs.file(rel).document
     prov = require_object(env.get("provenance", {}), rel + ": provenance")
     inp = require_object(prov.get("input", {}), rel + ": provenance.input")
     environment = require_object(env.get("environment", {}), rel + ": environment")
@@ -304,7 +309,7 @@ def verify_envelope_input(inputs, rel, pin):
         raw_path = inp["path"]
         if isinstance(raw_path, dict) and raw_path.get("scope") == "repo":
             raw_path = raw_path.get("path")
-        actual = inputs.digest(raw_path, f"{rel}: provenance.input.path")
+        actual = inputs.file(raw_path, f"{rel}: provenance.input.path").digest
         if not digest_eq(actual, pin):
             raise Fail("%s: input artifact %s no longer hashes to the pinned %s"
                        % (rel, raw_path, pin))
@@ -351,17 +356,17 @@ def load_citations(inputs, citations, reducer):
                    "envelope set (missing: %s; unknown: %s)"
                    % (", ".join(missing) or "none", ", ".join(extra) or "none"))
 
-    snap = os.path.join(inputs.root, "sim/lna-characterization/netlist-snapshots", rec_id)
+    snap = f"sim/lna-characterization/netlist-snapshots/{rec_id}"
     try:
         _, reports, summary, rollups, _ = reducer.reduce_snapshot(snap)
-    except (AttributeError, OSError, ValueError, KeyError, TypeError) as exc:
+    except (Fail, AttributeError, OSError, ValueError, KeyError, TypeError) as exc:
         # Preserve the citation-specific diagnostics for missing, corrupt or stale inputs.
         for c in citations:
             verify_envelope_input(inputs, c["file"], c["content_hash"])
         raise Fail(f"cannot reduce snapshot {rec_id} ({exc})")
 
     for stem, c in stems.items():
-        inputs.cache_document(c["file"], reports[stem], MANIFEST + ": evidence.5")
+        inputs.file(c["file"]).document = reports[stem]
     for c in citations:
         verify_envelope_input(inputs, c["file"], c["content_hash"])
     check_superseded(inputs, rec_id)
@@ -381,7 +386,7 @@ def load_citations(inputs, citations, reducer):
 
 def build_report(inputs):
     reducer = load_reducer(inputs)
-    manifest = inputs.document(MANIFEST)
+    manifest = inputs.file(MANIFEST).document
     evidence = require_object(manifest.get("evidence", {}), MANIFEST + ": evidence")
     ratified = load_ratified(inputs)
     ratified_ids = [r["id"] for r in ratified]
@@ -503,9 +508,9 @@ def build_report(inputs):
         # mode, which re-derives the report from the live manifest and
         # byte-compares.
         "inputs": {
-            "ratified_rows": {"path": RATIFIED, "sha256": inputs.digest(RATIFIED)},
-            "coverage_index": {"path": COVERAGE, "sha256": inputs.digest(COVERAGE)},
-            "reducer": {"path": REDUCER, "sha256": inputs.digest(REDUCER)},
+            "ratified_rows": {"path": RATIFIED, "sha256": inputs.file(RATIFIED).digest},
+            "coverage_index": {"path": COVERAGE, "sha256": inputs.file(COVERAGE).digest},
+            "reducer": {"path": REDUCER, "sha256": inputs.file(REDUCER).digest},
         },
     }
     if other:
@@ -599,7 +604,7 @@ def main(argv=None):
     audit = []
     for rel, data in ((REPORT, report_bytes), (ENVELOPE, envelope_bytes)):
         try:
-            committed = inputs.read(rel)
+            committed = inputs.file(rel).raw
         except Fail as exc:
             print("FAIL: %s" % exc, file=sys.stderr)
             return 1
