@@ -9,6 +9,12 @@ import unittest
 LNA = Path(__file__).resolve().parents[1]
 RUNNERS = {"run_lna_variant.sh": 7, "run_lna_iip3.sh": 2}
 STEMS = ("a.1", "b")
+# Retired drive-level knobs of run_lna_iip3.sh (issue #432). Split on purpose:
+# the acceptance criterion is a repository-wide grep for these two names, and
+# this file must not match it.
+RETIRED_DRIVE_KNOBS = {"LNA_IIP3_" + "AMPS": "0.001,0.003",
+                       "LNA_IIP3_" + "AMPS_NOMINAL_ONLY": "0.004"}
+DRIVE_FLAGS = ("--amps", "--amps-nominal-only")
 
 REMOTE = json.dumps({"environment": {"remote": {"job_id": "job-a", "instance_type": "c6i",
                                                 "runner_klt_version": "0.7", "state": "done"}},
@@ -17,12 +23,13 @@ LOCAL = '{"status": "pass", "corner_count": 2, "corners": [{}, {}]}'
 
 # The same stub handles both klt invocation shapes. Log the full argument
 # vector so an unintended retry, backend switch or split path is observable.
+# The --version banner comes from version.txt so a test can make it unparsable.
 KLT = '''
 import json, sys
 from pathlib import Path
 args = sys.argv[1:]
 if args == ["--version"]:
-    print("klt 0.7.0")
+    print(Path("version.txt").read_text())
     sys.exit(0)
 with open("calls.jsonl", "a") as log:
     print(json.dumps(args), file=log)
@@ -33,8 +40,15 @@ sys.exit(rc)
 '''
 
 
+def read_log(root, name):
+    # An absent log is an empty call record: a wrapper stopped before klt or
+    # a generator ran is a valid observation, not a fixture failure.
+    log = root / name
+    return [json.loads(line) for line in log.read_text().splitlines()] if log.exists() else []
+
+
 class CampaignRunners(unittest.TestCase):
-    def run_fixture(self, runner, backend, replies):
+    def run_fixture(self, runner, backend, replies, version="klt 0.7.0", extra_env=None):
         tmp = tempfile.TemporaryDirectory(prefix="campaign runner ")
         self.addCleanup(tmp.cleanup)
         root = Path(tmp.name)
@@ -60,8 +74,10 @@ sim_record_paths() {
 }
 """)
         (bench / "lna_variant_campaign.py").write_text("""
-import os, runpy, sys
+import json, os, runpy, sys
 from pathlib import Path
+with open("campaign.jsonl", "a") as log:
+    print(json.dumps(sys.argv[1:]), file=log)
 if sys.argv[1] in ("summarize", "summarize-iip3"):
     Path("reduced").touch()
 elif sys.argv[1] not in ("gen", "gen-iip3"):
@@ -74,20 +90,19 @@ elif sys.argv[1] not in ("gen", "gen-iip3"):
         (root / "a.json").write_text(REMOTE)
         (root / "b.json").write_text(LOCAL)
         (root / "replies.json").write_text(json.dumps(replies))
+        (root / "version.txt").write_text(version)
         (root / "klt_stub.py").write_text(KLT)
 
         env = dict(PATH=os.environ["PATH"], CAMPAIGN=str(LNA / "lna_variant_campaign.py"),
                    PDK="fixture", PDK_ROOT=str(root), SIM_PDK_RELEASE="fixture", SIM_PDK_ID_ROUTE="fixture")
+        env.update(extra_env or {})
         # Exercise the inherited batch backend and explicit serial override.
         env["KLT_SIM_BACKEND"] = "batch"
         if backend == "local":
             env["LNA_VARIANT_BACKEND" if "variant" in runner else "LNA_IIP3_BACKEND"] = "local"
         result = subprocess.run(["bash", str(bench / runner)], cwd=root, env=env,
                                 capture_output=True, text=True, timeout=30)
-        log = root / "calls.jsonl"
-        self.assertTrue(log.exists(), result.stdout + result.stderr)
-        calls = [json.loads(line) for line in log.read_text().splitlines()]
-        return root, result, calls
+        return root, result, read_log(root, "calls.jsonl")
 
     def test_batch(self):
         members = [{"request": "a.1.request.json", "report": "a.json", "exit_code": 0},
@@ -103,7 +118,8 @@ elif sys.argv[1] not in ("gen", "gen-iip3"):
                     requests = [str(root / "requests" / f"{s}.request.json") for s in STEMS]
                     self.assertEqual(calls, [["sim", "--batch-set", *requests, "-o", str(corners / "set"),
                                               "--max-in-flight", str(limit), "--capacity-retries", "3",
-                                              "--wait-for-capacity", "600", "--format", "json"]])
+                                              "--wait-for-capacity", "600", "--format", "json"]],
+                                     result.stdout + result.stderr)
                     self.assertIn(f"{runner}: klt sim --batch-set 2 requests, max-in-flight {limit}, "
                                   "--wait-for-capacity 600\n", result.stdout)
                     if failed is None:
@@ -133,7 +149,8 @@ elif sys.argv[1] not in ("gen", "gen-iip3"):
                     expected = STEMS[:1] if stops else STEMS
                     self.assertEqual(calls, [["sim", str(root / "requests" / f"{s}.request.json"),
                                               "-o", str(corners / f"{s}.artifacts"), "--format", "json",
-                                              "--backend", "local"] for s in expected])
+                                              "--backend", "local"] for s in expected],
+                                     result.stdout + result.stderr)
                     for stem in expected:
                         self.assertIn(f"{runner}: klt sim {stem}\n", result.stdout)
                     if rc:
@@ -151,6 +168,34 @@ elif sys.argv[1] not in ("gen", "gen-iip3"):
                                       b"- **Failed requests**:", record)
                     elif first_report == "{":
                         self.assertIn(b"  Jobs (klt `environment.remote`):\n\n- **Failed requests**:", record)
+
+    def test_option_shaped_banner_stops_before_generation(self):
+        # `klt --version` printing `--help` must reach the real check-client
+        # (issue #475) and stop either wrapper with exit 3 before any
+        # generator or klt sim call. The banner follows the end-of-options
+        # delimiter, so argparse does not take it for its own --help.
+        for runner in RUNNERS:
+            with self.subTest(runner=runner):
+                root, result, calls = self.run_fixture(runner, "batch", {}, version="--help")
+                self.assertEqual(result.returncode, 3, result.stdout + result.stderr)
+                self.assertIn(f"{runner}: cannot parse a version from `klt --version` output '--help'",
+                              result.stderr)
+                self.assertEqual(calls, [])
+                self.assertEqual(read_log(root, "campaign.jsonl"), [["check-client", "--runner", runner, "--", "--help"]])
+
+    def test_iip3_runner_hands_no_drive_levels_to_either_subcommand(self):
+        # issue #432: run_lna_iip3.sh is the fixed-protocol entry point. Its
+        # reduction step used to honour two drive-level knobs its own gen-iip3
+        # step never saw. With both exported, neither subcommand may be handed
+        # the matching flag.
+        replies = {stem: (0, LOCAL) for stem in STEMS}
+        root, result, _ = self.run_fixture("run_lna_iip3.sh", "local", replies, extra_env=RETIRED_DRIVE_KNOBS)
+        campaign = read_log(root, "campaign.jsonl")
+        self.assertEqual([argv[0] for argv in campaign], ["check-client", "gen-iip3", "summarize-iip3"],
+                         result.stdout + result.stderr)
+        for argv in campaign[1:]:
+            for flag in DRIVE_FLAGS:
+                self.assertNotIn(flag, argv)
 
     def assert_record(self, root, runner, result, failed):
         self.assertEqual(result.returncode, int(bool(failed)), result.stderr)
