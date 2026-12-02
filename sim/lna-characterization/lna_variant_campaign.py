@@ -18,6 +18,11 @@ Companion to run_lna_variant.sh / run_lna_iip3.sh. Subcommands:
                 (`<stem> <exit_code>` per failed member, envelope order),
                 stderr the per-member diagnostics; exit 1 only when the
                 envelope itself cannot be read
+  describe-grid  print the one-line description of the expected cell grid
+                (issue #557) that run_lna_iip3.sh's record carries as its
+                **PVT grid** line: derived from expected_grid(), so smoke, a
+                temperature slice and smoke-with-a-slice each describe the
+                cells the generator selected and the reducer checks
   check-client  the klt client version-floor preflight shared by every
                 campaign runner (issue #475): exit nonzero, with the
                 runner-tagged floor/feature diagnostic, when `klt --version`
@@ -732,6 +737,35 @@ def cell_text(key):
     return f"{key[0]}/{key[1]:g}C/{key[2]:.2f}V"
 
 
+def expected_grid_text(grid: str = GRID_FULL) -> str:
+    """The record's ONE grid description (issue #557): the cells
+    expected_grid(grid) names -- the grid the generator selected and the
+    reducer checks -- so a smoke run names its single nominal cell and a slice
+    its own temperatures, never the 45-cell box the run_lna_iip3.sh header
+    used to claim for every selection. A slice requested alongside smoke is
+    disclosed as ignored: the smoke cell is 27 C regardless (issue #329)."""
+    keys = expected_grid(grid)
+    if grid == GRID_SMOKE:
+        text = (f"the single nominal cell {cell_text(keys[0])} -- {len(keys)} expected cell"
+                " (SMOKE grid: a plumbing check, NOT a PVT campaign, not a corner-box result)")
+        if TEMPS != TEMPS_ALL:
+            text += ("; the requested temperature slice "
+                     + "/".join(f"{t:g}" for t in TEMPS)
+                     + " C was ignored (smoke pins the nominal 27 C cell)")
+        return text
+    labels = [l for l in LABELS if any(k[0] == l for k in keys)]
+    shown_t = "/".join(f"{t:g}" for t in sorted({k[1] for k in keys}))
+    shown_v = "/".join(f"{v:.2f}" for v in sorted({k[2] for k in keys}))
+    text = (f"process ({'/'.join(labels)}) x T ({shown_t} C) x VDD ({shown_v} V)"
+            f" -- {len(keys)} expected cells")
+    if TEMPS != TEMPS_ALL:
+        text += (" of the " + "/".join(f"{t:g}" for t in TEMPS_ALL)
+                 + " C box: a TEMPERATURE SLICE, partial grid, NOT the full corner box")
+    else:
+        text += ", the full PVT box (the same box as the matched-DUT verdict)"
+    return text
+
+
 def is_finite_number(x):
     return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
 
@@ -1330,6 +1364,7 @@ def cmd_summarize_iip3(a):
     grid_keys = expected_grid(grid)
     issues: list = []
     rows: list = []
+    reduced_counts = dict.fromkeys(grid_amps + extra_amps, 0)
 
     def emit_for(amp: str):
         def emit(kind, cell=None, measurement=None, detail=""):
@@ -1420,6 +1455,7 @@ def cmd_summarize_iip3(a):
                     # intercepts as its inputs
                     row["dft_fft_iip3_agreement_db"] = f"{abs(iip3 - iip3_dft):.4f}"
             rows.append(row)
+            reduced_counts[amp] += 1
     # Extra (non-declared) reports present on disk are reported, not folded in.
     declared = {f"{variant}_iip3_{iip3_amp_label(x)}.report.json"
                 for x in grid_amps + extra_amps}
@@ -1458,7 +1494,10 @@ def cmd_summarize_iip3(a):
     summary: list = []
     for key in sorted(by_cell, key=lambda k: (LABELS.index(k[0]), float(k[1]), float(k[2]))):
         pts = sorted(by_cell[key], key=lambda r: float(r["amp_v_peak_per_tone"]))
-        validity, reason = _sweep.classify_iip3_cell(pts, tol)
+        if key in grid_keys:
+            validity, reason = _sweep.classify_iip3_cell(pts, tol)
+        else:
+            validity, reason = "", "Nominal-only drive levels outside the selected slope-check grid"
         row = {"variant": variant, "corner_label": key[0], "temp_c": key[1], "vdd_v": key[2]}
         opc = op_cells.get(norm_key(*key))
         opv = opc["values"] if opc and opc.get("valid") else {}
@@ -1505,14 +1544,20 @@ def cmd_summarize_iip3(a):
     lines.append("## Two-tone IIP3 reduction (issue #337)")
     lines.append("")
     complete = not issues
-    lines.append(f"- Coverage: **{'COMPLETE' if complete else 'INCOMPLETE'}** "
-                 f"({len(summary)} cells x {[iip3_amp_label(x) for x in grid_amps]} per-cell levels"
-                 + (f" + nominal-only {[iip3_amp_label(x) for x in extra_amps]}" if extra_amps else "")
-                 + f"; {len(issues)} validation issue(s))")
+    lines.append(f"- Coverage: **{'COMPLETE' if complete else 'INCOMPLETE'}** ({len(issues)} validation issue(s))")
+    grid_size = len(grid_keys)
+    grid_counts = ", ".join(f"{iip3_amp_label(a)} {reduced_counts[a]}/{grid_size}" for a in grid_amps)
+    lines.append(f"- Reduced cells per grid drive level: {grid_counts}.")
+    if extra_amps:
+        extra_counts = ", ".join(f"{iip3_amp_label(a)} {reduced_counts[a]}/1" for a in extra_amps)
+        lines.append(f"- Nominal-only drive levels at {cell_text(NOMINAL)}: {extra_counts}.")
+    # An expected cell with no reduced points has no summary row and an unknown slope.
+    unknown_count = grid_size - len(valid) - len(invalid)
     lines.append(f"- IM3 slope check (3 +/- {tol:g}, README policy): valid {len(valid)}, "
-                 f"invalid {len(invalid)}, unknown {len(unknown)} of {len(summary)} cells.")
-    if len(valid) == len(summary):
-        lines.append("- The 3:1 IM3 slope assumption holds at every cell; "
+                 f"invalid {len(invalid)}, unknown {unknown_count} of {grid_size} selected grid "
+                 f"{'cell' if grid_size == 1 else 'cells'}.")
+    if len(valid) == grid_size:
+        lines.append("- The 3:1 IM3 slope assumption holds at every cell of the selected grid; "
                      "every intercept below is accepted.")
     elif not valid:
         lines.append("- **No intercept accepted**: zero cells passed the slope check.")
@@ -1567,8 +1612,8 @@ def cmd_summarize_iip3(a):
     lines.append("- Ports: 50 Ohm at both ends (Rs = RL = 50 Ohm); input power is the AVAILABLE "
                  "source power per tone A^2/(8*Rs); output power per tone and per product is "
                  "V_peak^2/(2*RL); IIP3 = Pin + (Pout - PIM3)/2.")
-    lines.append(f"- Drive levels: {[iip3_amp_label(x) + f' ({x:g} V)' for x in grid_amps]} at every PVT cell; "
-                 + (f"nominal cell additionally {[iip3_amp_label(x) for x in extra_amps]}." if extra_amps else "no nominal-only extra levels."))
+    lines.append(f"- Drive levels: {[iip3_amp_label(x) + f' ({x:g} V)' for x in grid_amps]} per selected grid cell; "
+                 + (f"{[iip3_amp_label(x) for x in extra_amps]} at the nominal cell only." if extra_amps else "no nominal-only extra levels."))
     lines.append("- Extraction: the deck reproduces testbench/tb_lna_iip3.spice.tmpl's control sequence "
                  "verbatim (op -> OP echo -> tran -> linearize v(rfout) v(vin) -> NPTS -> coherent-DFT "
                  "projection -> DFT echo -> fft), carried as a klt sim request; the FFT bin magnitudes "
@@ -1686,6 +1731,15 @@ def cmd_collect_set(a):
     return 0
 
 
+def cmd_describe_grid(a):
+    """Print expected_grid_text for the record writer: run_lna_iip3.sh hands
+    this the same --grid/--temps it hands summarize-iip3, so the record's
+    grid description is the reducer's expected cells even when the reducer
+    itself fails before writing headlines (issue #557)."""
+    print(expected_grid_text(getattr(a, "grid", GRID_FULL)))
+    return 0
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     temps_help = ("temperature slice, e.g. --temps=125 (default: all of -40,27,125). Pass the same "
@@ -1727,6 +1781,13 @@ def main():
     cs.add_argument("--corners-out", required=True,
                     help="record corners dir to materialise <stem>.report.json into")
     cs.set_defaults(fn=cmd_collect_set)
+    dg = sub.add_parser("describe-grid",
+                        help="print the one-line description of the expected cell grid for a record "
+                             "(the cells gen/gen-iip3 select and summarize/summarize-iip3 check)")
+    dg.add_argument("--grid", choices=[GRID_FULL, GRID_SMOKE], default=GRID_FULL,
+                    help="expected grid: full 45-cell PVT box (default) or single nominal smoke cell")
+    dg.add_argument("--temps", default="", help=temps_help)
+    dg.set_defaults(fn=cmd_describe_grid)
     cc = sub.add_parser("check-client",
                         help="exit nonzero if `klt --version` text is below the floor "
                              "(sim/pdk.json klt_variant_campaign.min_version)")
@@ -1772,7 +1833,7 @@ def main():
     si.set_defaults(fn=cmd_summarize_iip3)
     a = p.parse_args()
     # collect-set reads no temperature slice; every temperature-aware
-    # subcommand (gen, gen-iip3, summarize, summarize-iip3) carries --temps.
+    # subcommand (gen, gen-iip3, summarize, summarize-iip3, describe-grid) carries --temps.
     apply_temps(getattr(a, "temps", ""))
     sys.exit(a.fn(a) or 0)
 
