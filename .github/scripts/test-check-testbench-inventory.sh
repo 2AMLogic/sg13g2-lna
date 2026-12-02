@@ -48,8 +48,6 @@ CHECKER="$ROOT/.github/scripts/check-testbench-inventory.py"
 
 pass=0
 fail=0
-BASE=""
-trap '[ -n "$BASE" ] && rm -rf "$BASE" "$BASE".case.*' EXIT
 
 ok()  { echo "PASS: $1"; pass=$((pass + 1)); }
 bad() { echo "FAIL: $1" >&2; fail=$((fail + 1)); }
@@ -74,8 +72,7 @@ expect() {
 }
 
 build_base() {
-  BASE="$(mktemp -d)"
-  python3 -I - "$ROOT" "$BASE" <<'PY'
+  python3 -I - "$ROOT" "$BASE" <<'PY' || return 1
 import os, re, shutil, subprocess, sys
 root, dst = sys.argv[1], sys.argv[2]
 files = subprocess.run(["git", "-C", root, "ls-files", "-z"], check=True,
@@ -108,11 +105,13 @@ rebind() {
   (cd "$1" && git add -A)
 }
 
-new_case() { # new_case -> prints a fresh copy of the pristine fixture
-  local c
-  c="$(mktemp -d "$BASE.case.XXXXXX")"
-  cp -a "$BASE/." "$c/"
-  echo "$c"
+# Set t in the calling shell so a failed setup stops the suite.
+new_case() {
+  t="$(mktemp -d "$BASE.case.XXXXXX" 2>/dev/null)" || {
+    echo "FAIL: cannot create fixture case in ${TMPDIR:-/tmp}" >&2
+    exit 1
+  }
+  cp -a "$BASE/." "$t/" || { echo "FAIL: cannot copy fixture case" >&2; exit 1; }
 }
 
 pyedit() { # pyedit <tree> <python code with t = tree path>
@@ -131,115 +130,120 @@ tree_digest() {
 }
 
 [ -f "$CHECKER" ] || { echo "FAIL: $CHECKER missing" >&2; exit 1; }
+BASE="$(mktemp -d 2>/dev/null)" || {
+  echo "FAIL: cannot create fixture base in ${TMPDIR:-/tmp}" >&2
+  exit 1
+}
+trap 'rm -rf -- "$BASE" "$BASE".case.*' EXIT
 build_base || { echo "FAIL: could not build the fixture" >&2; exit 1; }
 
 # 1. pristine
 expect "pristine fixture passes" 0 "$BASE"
 
 # 2. check mode is read-only
-t="$(new_case)"; before="$(tree_digest "$t")"; run_check "$t"; after="$(tree_digest "$t")"
+new_case; before="$(tree_digest "$t")"; run_check "$t"; after="$(tree_digest "$t")"
 if [ "$before" = "$after" ]; then ok "check mode leaves the tree untouched"; else bad "check mode modified the tree"; fi
 
 # 3. missing bench input
-t="$(new_case)"; rm "$t/sim/lna-characterization/testbench/tb_lna_sparam.spice.tmpl"
+new_case; rm "$t/sim/lna-characterization/testbench/tb_lna_sparam.spice.tmpl"
 expect "deleted bench template is rejected" 1 "$t" "tb_lna_sparam.spice.tmpl"
-t="$(new_case)"; (cd "$t" && git rm -q --cached sim/lna-matching-feasibility/testbench/tb_match_char.spice.tmpl)
+new_case; (cd "$t" && git rm -q --cached sim/lna-matching-feasibility/testbench/tb_match_char.spice.tmpl)
 expect "untracked bench template is rejected" 1 "$t" "not a tracked file"
-t="$(new_case)"; rm "$t/sim/lna-bias-pvt/run_biasop_sweep.sh"
+new_case; rm "$t/sim/lna-bias-pvt/run_biasop_sweep.sh"
 expect "deleted runner is rejected" 1 "$t" "run_biasop_sweep.sh"
 
 # 4. changed listed hash
-t="$(new_case)"; printf '\n# edit\n' >> "$t/sim/hbt-characterization/run_hbt_sweep.sh"
+new_case; printf '\n# edit\n' >> "$t/sim/hbt-characterization/run_hbt_sweep.sh"
 expect "changed runner is stale" 1 "$t" "STALE: sim/hbt-characterization/run_hbt_sweep.sh"
-t="$(new_case)"; printf '\n' >> "$t/sim/pdk.json"
+new_case; printf '\n' >> "$t/sim/pdk.json"
 expect "changed PDK pin is stale" 1 "$t" "STALE: sim/pdk.json"
-t="$(new_case)"; printf '\n' >> "$t/sim/env.sh"
+new_case; printf '\n' >> "$t/sim/env.sh"
 expect "changed shared runner input is stale" 1 "$t" "STALE: sim/env.sh"
-t="$(new_case)"; printf '\n' >> "$t/sim/lna-characterization/records/20260926-122301-088c734-summary.csv"
+new_case; printf '\n' >> "$t/sim/lna-characterization/records/20260926-122301-088c734-summary.csv"
 expect "changed record file is stale" 1 "$t" "STALE: sim/lna-characterization/records/20260926-122301-088c734-summary.csv"
-t="$(new_case)"; printf '\n' >> "$t/design/netlist/lna.spice"
+new_case; printf '\n' >> "$t/design/netlist/lna.spice"
 expect "changed DUT netlist is stale" 1 "$t" "STALE: design/netlist/lna.spice"
 
 # 5. omitted / new family
-t="$(new_case)"
+new_case
 pyedit "$t" 'i = rd("signoff/testbench-coverage.json"); del i["families"]["lna-matching-feasibility"]; i["claims"] = [c for c in i["claims"] if c["family"] != "lna-matching-feasibility"]; wr("signoff/testbench-coverage.json", i)'
 expect "omitted measurement family is rejected" 1 "$t" "sim/lna-matching-feasibility/ is neither"
-t="$(new_case)"; mkdir -p "$t/sim/new-family/testbench"
+new_case; mkdir -p "$t/sim/new-family/testbench"
 echo "# new" > "$t/sim/new-family/README.md"; echo "* bench" > "$t/sim/new-family/testbench/tb_new.spice.tmpl"; (cd "$t" && git add -A)
 expect "new sim/ family is rejected" 1 "$t" "sim/new-family/ is neither"
 
 # 6. omitted claim / new record / new bench
-t="$(new_case)"
+new_case
 pyedit "$t" 'i = rd("signoff/testbench-coverage.json"); i["claims"] = [c for c in i["claims"] if c["id"] != "matching-20261010-233800-d1312cc"]; wr("signoff/testbench-coverage.json", i)'
 expect "omitted claim leaves its record unindexed" 1 "$t" "belongs to no claim"
-t="$(new_case)"; echo "# r" > "$t/sim/hbt-characterization/records/20270101-000000-abcdef0.md"; (cd "$t" && git add -A)
+new_case; echo "# r" > "$t/sim/hbt-characterization/records/20270101-000000-abcdef0.md"; (cd "$t" && git add -A)
 expect "new record id is rejected" 1 "$t" "20270101-000000-abcdef0"
-t="$(new_case)"; echo "* b" > "$t/sim/lna-characterization/testbench/tb_new_bench.spice.tmpl"; (cd "$t" && git add -A)
+new_case; echo "* b" > "$t/sim/lna-characterization/testbench/tb_new_bench.spice.tmpl"; (cd "$t" && git add -A)
 expect "new bench template is rejected" 1 "$t" "tb_new_bench.spice.tmpl"
-t="$(new_case)"; echo "#!/usr/bin/env bash" > "$t/sim/lna-core-envelope/run_new_study.sh"; (cd "$t" && git add -A)
+new_case; echo "#!/usr/bin/env bash" > "$t/sim/lna-core-envelope/run_new_study.sh"; (cd "$t" && git add -A)
 expect "new runner is rejected" 1 "$t" "run_new_study.sh"
-t="$(new_case)"
+new_case
 pyedit "$t" 'i = rd("signoff/testbench-coverage.json"); [c.__setitem__("record_ids", []) for c in i["claims"] if c["id"] == "breakdown-20260918-212948-013274f"]; wr("signoff/testbench-coverage.json", i)'
 expect "claim without its record ids is rejected" 1 "$t" "belongs to no claim"
 
 # 7. removed invocation documentation
-t="$(new_case)"; sed -i 's#sim/breakdown-extraction/run_breakdown_sweep.sh#run the breakdown sweep#' "$t/sim/breakdown-extraction/README.md"
+new_case; sed -i 's#sim/breakdown-extraction/run_breakdown_sweep.sh#run the breakdown sweep#' "$t/sim/breakdown-extraction/README.md"
 expect "removed invocation documentation is rejected" 1 "$t" "documented invocation not found"
-t="$(new_case)"
+new_case
 pyedit "$t" 'i = rd("signoff/testbench-coverage.json"); [c.__setitem__("cold_start", []) for c in i["claims"] if c["id"] == "hbt-char-20260918-203652-4293920"]; wr("signoff/testbench-coverage.json", i)'
 expect "claim without a cold-start entry is rejected" 1 "$t" "no cold-start command"
-t="$(new_case)"
+new_case
 pyedit "$t" 'i = rd("signoff/testbench-coverage.json"); [c["cold_start"][0].__setitem__("command", "sim/hbt-characterization/not_a_runner.sh") for c in i["claims"] if c["id"] == "hbt-char-20260918-203652-4293920"]; wr("signoff/testbench-coverage.json", i)'
 expect "cold-start command naming no listed runner is rejected" 1 "$t" "documented invocation not found"
 
 # 8. stale outer bindings
-t="$(new_case)"
+new_case
 pyedit "$t" 'e = rd("signoff/testbench-inventory.envelope.json"); e["provenance"]["input"]["content_hash"] = "sha256:" + "0" * 64; wr("signoff/testbench-inventory.envelope.json", e)'
 expect "stale envelope hash is rejected" 1 "$t" "stale envelope"
-t="$(new_case)"
+new_case
 pyedit "$t" 'e = rd("signoff/testbench-inventory.envelope.json"); e["status"] = "fail"; wr("signoff/testbench-inventory.envelope.json", e)'
 expect "non-pass envelope is rejected" 1 "$t" "stale envelope"
-t="$(new_case)"; rm "$t/signoff/testbench-inventory.envelope.json"
+new_case; rm "$t/signoff/testbench-inventory.envelope.json"
 expect "missing envelope is rejected" 1 "$t" "envelope .* is missing"
 
 # 9. incomplete audit
-t="$(new_case)"
+new_case
 pyedit "$t" 'i = rd("signoff/testbench-coverage.json"); i["open_gaps"] = ["bench X not yet committed"]; wr("signoff/testbench-coverage.json", i)'
 expect "declared open gap makes the audit incomplete" 1 "$t" "open gap" "incomplete"
-t="$(new_case)"
+new_case
 pyedit "$t" 'i = rd("signoff/testbench-coverage.json"); i["open_gaps"] = ["bench X not yet committed"]; wr("signoff/testbench-coverage.json", i)'
 rm "$t/signoff/testbench-inventory.envelope.json" "$t/signoff/testbench-inventory.json"
 (cd "$t" && python3 -I .github/scripts/check-testbench-inventory.py --write >/dev/null 2>&1); rc=$?
 if [ "$rc" -ne 0 ] && [ ! -e "$t/signoff/testbench-inventory.envelope.json" ] && [ ! -e "$t/signoff/testbench-inventory.json" ]; then
   ok "--write refuses to emit a pass for an incomplete audit"; else bad "--write emitted output for an incomplete audit (rc=$rc)"; fi
-t="$(new_case)"
+new_case
 pyedit "$t" 'i = rd("signoff/testbench-coverage.json"); i["claims"][0]["classification"] = "made-up"; wr("signoff/testbench-coverage.json", i)'
 expect "unknown classification is rejected" 1 "$t" "unknown classification"
-t="$(new_case)"
+new_case
 pyedit "$t" 'i = rd("signoff/testbench-coverage.json"); [c.update(derives_from=[]) for c in i["claims"] if c["classification"] == "data-only-derivation"][:1]; wr("signoff/testbench-coverage.json", i)'
 expect "derivation without source claims is rejected" 1 "$t" "must name derives_from"
 
 # 10. claim-source family mention / bench-like file outside sim/
-t="$(new_case)"; printf '\nSee also sim/phantom-family/README.md.\n' >> "$t/measurements/README.md"; (cd "$t" && git add -A)
+new_case; printf '\nSee also sim/phantom-family/README.md.\n' >> "$t/measurements/README.md"; (cd "$t" && git add -A)
 expect "claim source naming an unindexed family is rejected" 1 "$t" "sim/phantom-family/"
-t="$(new_case)"; mkdir -p "$t/rf"; echo "* x" > "$t/rf/tb_extra.spice.tmpl"; (cd "$t" && git add -A)
+new_case; mkdir -p "$t/rf"; echo "* x" > "$t/rf/tb_extra.spice.tmpl"; (cd "$t" && git add -A)
 expect "bench-like file outside sim/ is rejected" 1 "$t" "tb_extra.spice.tmpl"
 
 # 11. layout runners outside sim/ are classified one by one (issue #208):
 #     the native-DRC runner's explicit exclusion is load-bearing, its reason
 #     must be nonempty, and no blanket layout/ exclusion exists.
-t="$(new_case)"
+new_case
 pyedit "$t" 'i = rd("signoff/testbench-coverage.json"); del i["excluded_bench_like_paths"]["layout/run_native_drc.py"]; wr("signoff/testbench-coverage.json", i)'
 expect "removing the native-DRC runner exclusion is rejected" 1 "$t" \
   "tracked bench-like file layout/run_native_drc.py is outside sim/ and not excluded"
-t="$(new_case)"
+new_case
 pyedit "$t" 'i = rd("signoff/testbench-coverage.json"); i["excluded_bench_like_paths"]["layout/run_native_drc.py"] = ""; wr("signoff/testbench-coverage.json", i)'
 expect "empty native-DRC runner exclusion reason is rejected" 1 "$t" \
   "excluded bench-like path layout/run_native_drc.py: needs a reason"
-t="$(new_case)"; echo "#!/usr/bin/env python3" > "$t/layout/run_other_check.py"; (cd "$t" && git add -A)
+new_case; echo "#!/usr/bin/env python3" > "$t/layout/run_other_check.py"; (cd "$t" && git add -A)
 expect "unclassified tracked layout runner is rejected" 1 "$t" \
   "tracked bench-like file layout/run_other_check.py is outside sim/ and not excluded"
-t="$(new_case)"; echo "#!/usr/bin/env python3" > "$t/layout/run_other_check.py"; (cd "$t" && git add -A)
+new_case; echo "#!/usr/bin/env python3" > "$t/layout/run_other_check.py"; (cd "$t" && git add -A)
 before="$(tree_digest "$t")"
 (cd "$t" && python3 -I .github/scripts/check-testbench-inventory.py --write >/dev/null 2>&1); rc=$?
 after="$(tree_digest "$t")"
@@ -256,12 +260,12 @@ if [ "$rc" -ne 0 ] && [ "$before" = "$after" ]; then
 #     - a VAR=val-prefixed bare invocation still asserts through the prefix.
 #     Modes are not hashed, so flipping a bit cannot stale the inventory: the
 #     only effect is the audit finding.
-t="$(new_case)"; (cd "$t" && git update-index --chmod=-x sim/hbt-characterization/rederive_nf_fixed_t0.py)
+new_case; (cd "$t" && git update-index --chmod=-x sim/hbt-characterization/rederive_nf_fixed_t0.py)
 expect "bare-path .py at 100644 is rejected" 1 "$t" \
   "rederive_nf_fixed_t0.py is invoked directly but is not executable"
-t="$(new_case)"; (cd "$t" && git update-index --chmod=-x sim/biasref-topology/reduce_biasref.py)
+new_case; (cd "$t" && git update-index --chmod=-x sim/biasref-topology/reduce_biasref.py)
 expect "interpreter-prefixed .py at 100644 is exempt" 0 "$t"
-t="$(new_case)"; (cd "$t" && git update-index --chmod=-x sim/hbt-characterization/run_hbt_sweep.sh)
+new_case; (cd "$t" && git update-index --chmod=-x sim/hbt-characterization/run_hbt_sweep.sh)
 expect "VAR=val-prefixed bare-path runner at 100644 is rejected" 1 "$t" \
   "run_hbt_sweep.sh is invoked directly but is not executable"
 
@@ -270,13 +274,13 @@ expect "VAR=val-prefixed bare-path runner at 100644 is rejected" 1 "$t" \
 #     (issue #376). The real instance: claim lna-bias-pvt-20260921-173552-
 #     2aeafef documents `reduce_biasop.py --corners-dir ...`, whose command
 #     word is a basename -- case 12's exact-match assertion never saw it.
-t="$(new_case)"; (cd "$t" && git update-index --chmod=-x sim/lna-bias-pvt/reduce_biasop.py)
+new_case; (cd "$t" && git update-index --chmod=-x sim/lna-bias-pvt/reduce_biasop.py)
 expect "basename-resolved command word at 100644 is rejected" 1 "$t" \
   "lna-bias-pvt-20260921-173552-2aeafef" \
   "sim/lna-bias-pvt/reduce_biasop.py is invoked directly but is not executable"
 #     Two listed non-docs files sharing the command word's basename: the
 #     match is ambiguous, the assertion skips rather than guessing.
-t="$(new_case)"
+new_case
 cp "$t/sim/lna-bias-pvt/reduce_biasop.py" "$t/sim/lna-bias-pvt/testbench/reduce_biasop.py"
 pyedit "$t" 'i = rd("signoff/testbench-coverage.json"); [c["reducers"].append("sim/lna-bias-pvt/testbench/reduce_biasop.py") for c in i["claims"] if c["id"] == "lna-bias-pvt-20260921-173552-2aeafef"]; wr("signoff/testbench-coverage.json", i)'
 rebind "$t"
@@ -291,7 +295,7 @@ expect "ambiguous basename command word is skipped, not failed" 0 "$t"
 #     and asserts the emitted corners block against a digest computed here
 #     from `git rev-parse :<path>` and the row format "<blob> <path>\n",
 #     independently of the checker under test.
-t="$(new_case)"
+new_case
 printf 'distinct second corner artifact\n' > "$t/sim/lna-bias-pvt/corners/20260921-132025-d6da30a/a.log"
 rebind "$t"
 if python3 -I - "$t" <<'PY'
