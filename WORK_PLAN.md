@@ -1,13 +1,13 @@
 # Work Plan
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-01T17:53:30Z (snapshot; compare against live labels)_
+_Generated: 2026-12-02T08:14:42Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
 - **#381**: docs(spec): propose DR-0004 amendment making narrow disclosure-cell refreshes Builder work *(held: champion ratification hold)*
-- **#520**: chore(loom): resync installed Loom to v0.20.65 *(held: champion merge-risk hold)*
+- **#530**: chore(loom): resync installed Loom to v0.20.70 *(held: champion merge-risk hold)*
 
 ## Very Important
 
@@ -43,14 +43,14 @@ Issues currently being built (`loom:building`).
 
 PRs waiting on Judge (`loom:review-requested`).
 
-_None._
+- **#531**: chore(loom): resync installed Loom to v0.20.69
 
 ## Approved (Awaiting Merge)
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
 - **#381**: docs(spec): propose DR-0004 amendment making narrow disclosure-cell refreshes Builder work — closes #336 *(held: champion ratification hold)*
-- **#520**: chore(loom): resync installed Loom to v0.20.65 *(held: champion merge-risk hold)*
+- **#530**: chore(loom): resync installed Loom to v0.20.70 *(held: champion merge-risk hold)*
 
 ## Proposed
 
@@ -81,7 +81,7 @@ _None._
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
 | In Progress (`loom:building`) | 1 |
 | Held, no other bucket | 7 |
-| PRs awaiting review | 0 |
+| PRs awaiting review | 1 |
 | Approved PRs awaiting merge | 2 |
 | Curated | 5 |
 | Architect / Hermit proposals | 2 |
