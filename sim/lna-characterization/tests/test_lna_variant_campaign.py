@@ -1627,6 +1627,74 @@ class Iip3Reduction(unittest.TestCase):
             self.assertEqual(len(rows), 1)
             self.assertTrue(rows[0]["point_id"].endswith("a1mv"))
 
+    def _run_with_corrupt_a2_log(self, log_text):
+        tone, im3 = 0.01023, 2.0e-9
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            for tag, amp, t, i3 in (("a1", 1e-3, tone / 2, im3 / 8),
+                                    ("a2", 2e-3, tone, im3)):
+                synth_report(root / f"matched_iip3_{tag}mv.report.json",
+                             "typ", 27, 1.8, amp, fft_values(t, i3))
+            a2_log = (root / "set" / "matched_iip3_a2mv"
+                      / klt_corner_dirname("typ", 27, 1.8) / "ngspice.log")
+            a2_log.write_text(log_text)
+            out = root / "iip3.csv"
+            a = argparse.Namespace(corners_dir=d, iip3_csv=str(out),
+                                   summary_csv=str(root / "s.csv"),
+                                   headlines_md=str(root / "h.md"),
+                                   variant="matched", amps="0.001,0.002",
+                                   amps_nominal_only="", op_report="",
+                                   s11_csv="", slope_tol=0.15,
+                                   grid=V.GRID_SMOKE, temps="")
+            err = io.StringIO()
+            with redirect_stdout(io.StringIO()), redirect_stderr(err):
+                rc = V.cmd_summarize_iip3(a)
+            md = (root / "h.md").read_text()
+            with open(out, newline="") as fh:
+                rows = list(csv.DictReader(fh))
+            return rc, rows, md
+
+    def test_malformed_fleet_logs_are_invalid_log_echoes_not_crash_or_inf(self):
+        base = (
+            "OP ic1 0.00394 ic2 0.00393 vce1 0.8 vce2 0.96 idd 0.00471\n"
+            "NPTS 65536\n"
+            "DFT tone1 0.005114 tone2 0.005116 im3l 2.55e-10 im3h 2.56e-10 src1 0.000999\n"
+        )
+        cases = [
+            ("non-numeric OP token",
+             base.replace("ic1 0.00394", "ic1 abc"),
+             "non-finite or non-numeric"),
+            ("non-numeric NPTS",
+             base.replace("NPTS 65536", "NPTS nan"),
+             "NPTS: non-finite"),
+            ("duplicate DFT block",
+             base + "DFT tone1 0.005114 tone2 0.005116 im3l 2.55e-10 im3h 2.56e-10\n",
+             "DFT: duplicate block"),
+            ("zero dft_tone1",
+             base.replace("tone1 0.005114", "tone1 0"),
+             "zero tone amplitude"),
+            ("zero DFT IM3 pair",
+             base.replace("im3l 2.55e-10", "im3l 0").replace("im3h 2.56e-10", "im3h 0"),
+             "IM3 amplitudes are both zero"),
+            ("negative DFT amplitude",
+             base.replace("im3l 2.55e-10", "im3l -2.55e-10"),
+             "negative amplitude"),
+            ("wrong NPTS",
+             base.replace("NPTS 65536", "NPTS 32768"),
+             "npts=32768 (expected 65536)"),
+        ]
+        for label, bad_log, expect in cases:
+            with self.subTest(label):
+                rc, rows, md = self._run_with_corrupt_a2_log(bad_log)
+                self.assertEqual(rc, 2)
+                self.assertIn("invalid_log_echoes", md)
+                self.assertIn(expect, md)
+                # only the healthy a1mv point reduces; no -inf/inf leaks into CSV
+                self.assertEqual([r["point_id"][-4:] for r in rows], ["a1mv"])
+                for r in rows:
+                    self.assertNotIn("inf", r["iip3_dbm_dft_crosscheck"].lower())
+                    self.assertNotIn("inf", r["dft_fft_iip3_agreement_db"].lower())
+
     def test_invalid_slope_gets_no_intercept_but_raw_rows_survive(self):
         # 2x amplitude per 2x drive = slope 1: the cell is invalid. Validity is
         # measurement policy, distinct from point coverage (README), so the
