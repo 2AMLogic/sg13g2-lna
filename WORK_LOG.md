@@ -8,6 +8,12 @@
 
 ### 2026-12-02
 
+- **PR #556**: test(sim): run the bad-banner and IIP3 drive-level wrapper checks through the campaign-runner fixture
+- **Issue #552** (closed): Reuse the campaign-runner fixture for the bad-banner and IIP3 drive-level tests
+- **PR #546**: fix: reject duplicate results-table markers in --check via a shared bounds helper
+- **Issue #540** (closed): Share marker validation so the results-table check rejects duplicate tables
+- **PR #548**: refactor(sim): validate core-envelope logs via validate_sp_log, drop regex parser
+- **Issue #543** (closed): Reuse validate_sp_log in parse_core_envelope and drop duplicate regex log parser
 - **PR #544**: refactor(sim): narrow feed_study match-solve, reuse solver helpers
 - **Issue #538** (closed): Scope feed_study.py match-solve to lp_noise:q10 and reuse matching_solver helpers
 - **PR #536**: refactor(sim): validate fleet IIP3 logs via validate_iip3_log
