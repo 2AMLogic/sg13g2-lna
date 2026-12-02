@@ -898,8 +898,9 @@ class NoiseGrid(unittest.TestCase):
 
 
 class BiasAttribution(unittest.TestCase):
-    """The bias-attribution claim generator in cmd_summarize: pct() (the
-    `ic1_pct` compare-CSV column), span_scaled() (the `I_C1 [mA]` and
+    """The bias-attribution claim generator in cmd_summarize: the shared
+    ic1_shift map (the `ic1_pct` compare-CSV column and the headline's input),
+    span_scaled() (the `I_C1 [mA]` and
     `DC emitter lift v(e1) [mV]` headline rows) and the attribution branch
     whose ±0.05 % bound decides whether a variant's gain/NF delta may be
     quoted as a loss cost at all. The bound is `V.IC1_ATTRIB_PCT`, the value
@@ -935,10 +936,19 @@ class BiasAttribution(unittest.TestCase):
         j = md.find("### Variant `", i + 1)
         return md[i: j if j != -1 else len(md)]
 
-    def run_case(self, factors=None, bumps=None, variants=("ideal", "le_q10"), mutate=None):
+    @classmethod
+    def attribution(cls, md, variant):
+        """Only the `- Bias attribution:` line(s) of a variant's section: the
+        section for the last variant runs on into the coverage block, whose
+        own slice disclosure legitimately names the 45-cell box."""
+        return "\n".join(l for l in cls.section(md, variant).splitlines()
+                         if l.startswith("- Bias attribution:"))
+
+    def run_case(self, factors=None, bumps=None, variants=("ideal", "le_q10"), mutate=None,
+                 grid=V.GRID_FULL):
         with tempfile.TemporaryDirectory() as d:
-            write_reports(d, variants=variants, mutate=mutate or self.ic1_hook(factors, bumps))
-            rc, cov, _ = run_summ(d)
+            write_reports(d, variants=variants, grid=grid, mutate=mutate or self.ic1_hook(factors, bumps))
+            rc, cov, _ = run_summ(d, grid=grid)
             md = (Path(d) / "h.md").read_text()
             with open(Path(d) / "c.csv") as f:
                 rows = list(csv.reader(f))
@@ -1037,6 +1047,84 @@ class BiasAttribution(unittest.TestCase):
         sec = self.section(md, "le_q10")
         self.assertIn("- Bias attribution: no per-cell `ideal` I_C1 to compare against.", sec)
         self.assertNotIn("I_C1 not computed", sec)
+
+    @staticmethod
+    def zero_ideal_ic1_mut(*idx):
+        """mutate hook: ideal `op` ic1 = 0.0 at the canonical cells `idx` only.
+        The base fixture carries ic1 = 1.0 everywhere else, so the remaining
+        cells stay equal, nonzero pairs."""
+        def mut(v, a, corners):
+            if v == "ideal" and a == "op":
+                for i in idx:
+                    for m in corners[i]["measurements"]:
+                        if m["name"] == "ic1":
+                            m["value"] = 0.0
+        return mut
+
+    def test_one_zero_ideal_ic1_counts_comparable_cells_and_withholds_all_cell_claim(self):
+        # issue #563: ideal ic1 = 0.0 at ONE cell (typ/-40C/1.62V, canonical
+        # index 0), 44 equal nonzero pairs. The compare CSV leaves that cell's
+        # ic1_pct blank (no denominator); the headline must count the 44
+        # comparable cells against the 45-cell grid instead of promoting the
+        # largest shift among them into an "at every cell" loss claim.
+        rc, _, md, rows = self.run_case(mutate=self.zero_ideal_ic1_mut(0))
+        self.assertEqual(rc, 0)
+        head, data = rows[0], rows[1:]
+        j = head.index("ic1_pct")
+        self.assertEqual(data[0][:4], ["le_q10", "typ", "-40", "1.62"])
+        self.assertEqual(data[0][j], "")  # zero ideal denominator -> blank
+        self.assertEqual(sum(1 for r in data if r[j] != ""), 44)
+        self.assertEqual(sum(1 for r in data if r[j] == ""), 1)
+        attr = self.attribution(md, "le_q10")
+        self.assertEqual(attr.count("\n"), 0)  # exactly one attribution line
+        self.assertIn(f"44 of 45 cells comparable -- I_C1 within +/-{V.IC1_ATTRIB_PCT} % of `ideal` "
+                      "at all 44; 1 cell(s) have no comparable `ideal` I_C1", attr)
+        self.assertIn("Full-grid bias attribution unavailable", attr)
+        self.assertNotIn("at every cell", attr)
+        self.assertNotIn("inductor loss, not a bias shift", attr)
+
+    def test_partial_comparability_still_reports_a_measured_shift_above_threshold(self):
+        # One cell without a comparable `ideal` baseline AND one comparable
+        # cell crossing the bound: a measured shift above the bound refuses
+        # loss attribution on its own, so it is still reported.
+        def mut(v, a, corners):
+            self.zero_ideal_ic1_mut(0)(v, a, corners)
+            if v == "le_q10" and a == "op":
+                for m in corners[10]["measurements"]:
+                    if m["name"] == "ic1":
+                        m["value"] = 1.0 + 6e-4
+        rc, _, md, _ = self.run_case(mutate=mut)
+        self.assertEqual(rc, 0)
+        attr = self.attribution(md, "le_q10")
+        self.assertIn("**I_C1 shifts up to +0.06 % vs `ideal`**", attr)
+        self.assertIn("NOT inductor loss alone", attr)
+        self.assertNotIn("at every cell", attr)
+
+    def test_comparable_cell_denominator_follows_temperature_slice(self):
+        # --temps 125 slices expected_grid() to 15 cells: one zero ideal ic1
+        # leaves 14 comparable, counted against the 15 selected cells -- never
+        # the 45-cell box the slice did not run.
+        V.apply_temps("125")
+        try:
+            rc, _, md, _ = self.run_case(mutate=self.zero_ideal_ic1_mut(7))
+        finally:
+            V.TEMPS = list(V.TEMPS_ALL)
+        self.assertEqual(rc, 0)
+        attr = self.attribution(md, "le_q10")
+        self.assertIn("14 of 15 cells comparable -- I_C1 within", attr)
+        self.assertIn("Full-grid bias attribution unavailable", attr)
+        self.assertNotIn("at every cell", attr)
+        self.assertNotIn("45", attr)
+
+    def test_smoke_grid_denominator_is_the_single_selected_cell(self):
+        # The smoke grid selects one cell; it is comparable, so the every-cell
+        # claim holds as 1 of 1 -- the denominator is the selection, never 45.
+        rc, _, md, _ = self.run_case(variants=("ideal", "le_q20"), grid=V.GRID_SMOKE)
+        self.assertEqual(rc, 0)
+        attr = self.attribution(md, "le_q20")
+        self.assertIn("at every cell -- the deltas above are inductor loss, not a bias shift.", attr)
+        self.assertNotIn("45", attr)
+        self.assertNotIn("unavailable", attr)
 
 
 # ---------------------------------------------------------------------------

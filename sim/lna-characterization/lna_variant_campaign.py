@@ -1109,6 +1109,22 @@ def cmd_summarize(a):
             w.writerow([key[0], key[1], int(key[2]), f"{key[3]:.2f}"] + [r.get(c, "") for c in allcols] + [st])
     print(f"summarize: wrote {a.summary_csv} ({len(rows)} rows)")
 
+    # I_C1 shift vs `ideal` in percent, UNROUNDED and computed once per paired
+    # cell: the compare CSV formats it (`ic1_pct`) and the bias-attribution
+    # headline compares it against IC1_ATTRIB_PCT, so the two cannot disagree.
+    # A cell is absent here -- NOT comparable -- when either side lacks ic1 or
+    # the `ideal` value is zero (no denominator); the headline counts those
+    # against the selected grid instead of silently dropping them (issue #563).
+    ic1_shift = {}
+    for key in rows:
+        if key[0] == "ideal":
+            continue
+        base = rows.get(("ideal",) + key[1:], {})
+        x, y = rows[key].get("ic1"), base.get("ic1")
+        if x is None or y is None or not y:
+            continue
+        ic1_shift[key] = 100.0 * (x - y) / y
+
     # ideal-vs-variant comparison, one row per (variant != ideal, cell)
     cmp_cols = [("s21_db_mid", "d_s21_db"), ("nf290_db_mid", "d_nf290_db"),
                 ("nf290_db_worst", "d_nf290_worst_db"), ("nfmin_sp_db_mid", "d_nfmin_db"), ("s11_db_mid", "d_s11_db"),
@@ -1141,15 +1157,10 @@ def cmd_summarize(a):
                 x = dct.get(n)
                 return "" if x is None else f"{x:.6g}"
 
-            def pct(n):
-                x, y = r.get(n), base.get(n)
-                if x is None or y is None or not y:
-                    return ""
-                return f"{100.0 * (x - y) / y:+.2f}"
-
+            p = ic1_shift.get(key)
             w.writerow([key[0], key[1], int(key[2]), f"{key[3]:.2f}"]
                        + [d(n) for n, _ in cmp_cols]
-                       + [pct("ic1"),
+                       + ["" if p is None else f"{p:+.2f}",
                           g(base, "mu_min"), g(r, "mu_min"), g(base, "n_mu_lt1"), g(r, "n_mu_lt1"),
                           g(base, "s22_mag_max"), g(r, "s22_mag_max"),
                           g(base, "n_s22_gt1"), g(r, "n_s22_gt1")])
@@ -1202,25 +1213,31 @@ def cmd_summarize(a):
             if v != "ideal":
                 base_ic1 = [r["ic1"] for k, r in rows.items()
                             if k[0] == "ideal" and r.get("ic1") is not None]
-                mine = [(r["ic1"], k) for k, r in rows.items()
-                        if k[0] == v and r.get("ic1") is not None]
-                pcts = []
-                for val, k in mine:
-                    b = rows.get(("ideal",) + k[1:], {}).get("ic1")
-                    if b:
-                        pcts.append((100.0 * (val - b) / b, k))
+                pcts = [(p, k) for k, p in ic1_shift.items() if k[0] == v]
                 if pcts:
                     worst = max(pcts, key=lambda t: abs(t[0]))
-                    if abs(worst[0]) < IC1_ATTRIB_PCT:
-                        lines.append(f"- Bias attribution: I_C1 within +/-{IC1_ATTRIB_PCT} % of `ideal` at every cell "
-                                     "-- the deltas above are inductor loss, not a bias shift.")
-                    else:
+                    n_grid = len(expected_grid(grid))
+                    if abs(worst[0]) >= IC1_ATTRIB_PCT:
                         lines.append(
                             f"- Bias attribution: **I_C1 shifts up to {worst[0]:+.2f} % vs `ideal`** "
                             f"(worst {worst[1][1]}/{worst[1][2]:g}C/{worst[1][3]:.2f}V). The RF deltas "
                             "above are NOT inductor loss alone -- this variant's loss resistor is in "
                             "series with Le and carries Q1's DC emitter current, adding real emitter "
                             "degeneration. See README 'Bias confound'.")
+                    elif len(pcts) < n_grid:
+                        # Every comparable cell is within the bound, but the
+                        # rule is an all-cell rule: a cell without a usable
+                        # `ideal` baseline cannot be counted as within it, so
+                        # no loss claim is made across the grid (issue #563).
+                        lines.append(
+                            f"- Bias attribution: {len(pcts)} of {n_grid} cells comparable -- I_C1 within "
+                            f"+/-{IC1_ATTRIB_PCT} % of `ideal` at all {len(pcts)}; {n_grid - len(pcts)} "
+                            "cell(s) have no comparable `ideal` I_C1 (missing or zero). Full-grid bias "
+                            "attribution unavailable: the deltas above are not attributable to inductor "
+                            "loss alone.")
+                    else:
+                        lines.append(f"- Bias attribution: I_C1 within +/-{IC1_ATTRIB_PCT} % of `ideal` at every cell "
+                                     "-- the deltas above are inductor loss, not a bias shift.")
                 elif base_ic1:
                     lines.append("- Bias attribution: no per-cell `ideal` I_C1 to compare against.")
                 else:
