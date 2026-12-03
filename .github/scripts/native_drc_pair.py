@@ -14,6 +14,13 @@ whose output it judges — with the layout scripts loading it by file path
 (`importlib.util.spec_from_file_location`), which works under `python3 -I`
 and stays stdlib-only.
 
+`check_input_pin` — the report-pinning step of `check_pair` — is likewise
+the one implementation, called by `check_pair` and by
+`layout/run_native_drc.py` on its staged report (issue #624): the runner's
+own copy indexed the provenance block without checking it was a JSON
+object, so a malformed one crashed it with a traceback instead of the
+pre-publication refusal that archives the previous pair.
+
 The gate's logic and message text are the reference behaviour: `check_pair`
 is that code verbatim, parameterised by the message path prefix
 (`layout/<cell>` for the gate, the bare cell-directory name for
@@ -76,6 +83,42 @@ def _load_json(p, fail, rel):
     except Exception as e:
         fail(rel, f"unreadable JSON ({e})")
         return None
+
+
+def check_input_pin(rep, gds_sha, fail, rel):
+    """Check that the native report *rep* pins the committed GDS in its
+    provenance.input block, reporting each problem through *fail(rel, msg)*
+    and returning True when it reported none.
+
+    The one input-pin check for both consumers (issue #624): check_pair
+    (the freshness gate and native_drc_identity.validate) and
+    layout/run_native_drc.py, whose own copy on the staged report indexed
+    the provenance block without checking it was a JSON object and so
+    crashed on a malformed one. A provenance or input that is absent or
+    not a JSON object is the one finding "missing provenance.input"; a
+    role other than 'layout', a content_hash that is not a sha256: string
+    and a content_hash naming other bytes are each their own, and the
+    first two are reported together. *gds_sha* is None when the GDS file
+    is missing: a well-formed content_hash is then accepted unchecked, as
+    the gate reports the missing GDS separately.
+    """
+    prov = rep.get("provenance") if isinstance(rep, dict) else None
+    inp = prov.get("input") if isinstance(prov, dict) else None
+    if not isinstance(inp, dict):
+        fail(rel, "missing provenance.input")
+        return False
+    ok = True
+    if inp.get("role") != "layout":
+        fail(rel, f"provenance.input.role is {inp.get('role')!r}, want 'layout'")
+        ok = False
+    ch = inp.get("content_hash")
+    if not isinstance(ch, str) or not ch.startswith("sha256:"):
+        fail(rel, f"provenance.input.content_hash missing or malformed ({ch!r})")
+        ok = False
+    elif gds_sha is not None and ch[len("sha256:"):] != gds_sha:
+        fail(rel, f"provenance.input.content_hash {ch} != sha256:{gds_sha} (committed GDS)")
+        ok = False
+    return ok
 
 
 def check_pair(cell_dir, root, rel_prefix, gds, gds_sha, fail,
@@ -156,18 +199,7 @@ def check_pair(cell_dir, root, rel_prefix, gds, gds_sha, fail,
              f"{side['gds_sha256'][:12]}, now {gds_sha[:12]}); "
              f"rerun layout/run_native_drc.py")
     # the report itself must pin the committed GDS and carry the recorded verdict
-    prov = rep.get("provenance") if isinstance(rep, dict) else None
-    inp = prov.get("input") if isinstance(prov, dict) else None
-    if not isinstance(inp, dict):
-        fail(nrep_rel, "missing provenance.input")
-    else:
-        if inp.get("role") != "layout":
-            fail(nrep_rel, f"provenance.input.role is {inp.get('role')!r}, want 'layout'")
-        ch = inp.get("content_hash")
-        if not isinstance(ch, str) or not ch.startswith("sha256:"):
-            fail(nrep_rel, f"provenance.input.content_hash missing or malformed ({ch!r})")
-        elif gds_sha is not None and ch[len("sha256:"):] != gds_sha:
-            fail(nrep_rel, f"provenance.input.content_hash {ch} != sha256:{gds_sha} (committed GDS)")
+    check_input_pin(rep, gds_sha, fail, nrep_rel)
     if not isinstance(rep, dict) or rep.get("status") not in STATUSES:
         got = rep.get("status") if isinstance(rep, dict) else type(rep).__name__
         fail(nrep_rel, f"status is {got!r}, want one of {list(STATUSES)}")
@@ -177,6 +209,7 @@ def check_pair(cell_dir, root, rel_prefix, gds, gds_sha, fail,
     # report without a deck/pdk object is refused outright (issue #386:
     # a null binding paired with a missing object used to pass None == None),
     # in _report_facts' wording so record() and the gate name the same defect
+    prov = rep.get("provenance") if isinstance(rep, dict) else None
     if isinstance(prov, dict):
         for k, key in (("deck_binding", "deck"), ("pdk_binding", "pdk")):
             want = prov.get(key)
