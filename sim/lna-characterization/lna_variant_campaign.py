@@ -1100,7 +1100,16 @@ def cmd_summarize(a):
     for (variant, analysis), cmap in cells.items():
         for key, cell in cmap.items():
             k = (variant,) + key
-            rows.setdefault(k, {}).update(cell["values"])
+            values = dict(cell["values"])
+            # ve1, vce1 and idd reach the numeric reductions (the compare
+            # row's bias deltas and the headline's emitter-lift span) only as
+            # finite numbers (issue #593): an unusable reading is missing
+            # here, while the raw report stays available to collect_reports
+            # for its diagnostic.
+            for n in ("ve1", "vce1", "idd"):
+                if n in values and not is_finite_number(values[n]):
+                    values[n] = None
+            rows.setdefault(k, {}).update(values)
             status.setdefault(k, {})[analysis] = cell["status"]
             if analysis == "noise" and cell.get("valid"):
                 f_w, _ = nf_worst_frequency(cell["values"], nf_npts)
@@ -1281,7 +1290,7 @@ def cmd_summarize(a):
         for i in issues:
             lines.append("- " + _issue_text(i))
         lines.append("")
-    open(a.headlines_md, "w").write("\n".join(lines) + "\n")
+    Path(a.headlines_md).write_text("\n".join(lines) + "\n")
     print(f"summarize: wrote {a.headlines_md}")
     cj = getattr(a, "coverage_json", "")
     if cj:
