@@ -312,9 +312,9 @@
       "sha256": "sha256:013735fb8639281dfda3b43aa85432cb8057af582fd74abb019dee84dd627a81"
     },
     ".github/workflows/signoff.yml": {
-      "bytes": 32297,
+      "bytes": 32782,
       "role": "CI workflow",
-      "sha256": "sha256:322a6cf2a415a1c1123020fe2e3a6408d453bb9f6bf891f7be4c2b061c4331d5"
+      "sha256": "sha256:386208749281f212b9d6f52d986388ef2706a2a5f4250f05474bbe47931d8125"
     },
     "LICENSE": {
       "bytes": 11358,
