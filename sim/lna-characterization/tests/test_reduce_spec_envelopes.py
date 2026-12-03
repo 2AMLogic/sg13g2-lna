@@ -207,6 +207,34 @@ class ReducerMain(unittest.TestCase):
         return subprocess.run([sys.executable, "-I", str(REDUCER), *args],
                               capture_output=True, text=True)
 
+    def test_bad_reports_exit_cleanly_before_writing_verdicts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            snap = synth_snapshot(tmp)
+            report = snap / "reports" / "matched_op.report.json"
+            original = json.loads(report.read_text())
+            missing_rollup = dict(original, measurements=original["measurements"][1:])
+            corner = dict(original["corners"][0], measurements=original["corners"][0]["measurements"][1:])
+            missing_value = json.loads(report.read_text())
+            del missing_value["corners"][0]["measurements"][0]["value"]
+            cases = [
+                (None, report.name), ("{", report.name), ("[]", report.name),
+                ({}, report.name), (missing_rollup, "ic1"), (dict(original, corners=[corner]), "ic1"),
+                (dict(original, measurements={}), "measurements"), (dict(original, corners={}), "corners"),
+                (dict(original, environment=[]), "environment"), (dict(original, provenance=[]), "provenance"),
+                (dict(original, provenance={"pdk": []}), "pdk"), (missing_value, "value"),
+            ]
+            report.unlink()
+            for i, (contents, diagnostic) in enumerate(cases):
+                with self.subTest(case=i, diagnostic=diagnostic):
+                    if contents is not None:
+                        report.write_text(json.dumps(contents) if isinstance(contents, dict) else contents)
+                    result = self.run_reducer("--snapshot-dir", str(snap))
+                    self.assertEqual(result.returncode, 1, result.stderr)
+                    self.assertNotIn("Traceback", result.stderr)
+                    self.assertIn(report.name, result.stderr)
+                    self.assertIn(diagnostic, result.stderr)
+                    self.assertEqual(list(snap.glob("*-verdict.*")), [])
+
     def test_write_mode_then_check_passes_on_synthetic(self):
         with tempfile.TemporaryDirectory(prefix="env-reducer-main-") as tmp:
             snap = synth_snapshot(tmp)

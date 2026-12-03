@@ -89,56 +89,82 @@ def fmt(value):
     return f"{value:.10g}"
 
 
+def entries(report, field, key):
+    items = report[field]
+    if not isinstance(items, list):
+        raise TypeError(f"{field} must be an array")
+    for item in items:
+        if not isinstance(item, dict) or not isinstance(item.get(key), str):
+            raise TypeError(f"{field} entries must be objects with a string {key}")
+        yield item
+
+
+def reduce_report(stem, rep, rollups, rows):
+    if not isinstance(rep, dict):
+        raise TypeError("expected a JSON object")
+    for field in ("environment", "provenance"):
+        if not isinstance(rep[field], dict):
+            raise TypeError(f"{field} must be an object")
+    if not isinstance(rep["provenance"].get("pdk", {}), dict):
+        raise TypeError("provenance.pdk must be an object")
+    remote = rep["environment"].get("remote")
+    if remote is not None and not isinstance(remote, dict):
+        raise TypeError("environment.remote must be an object")
+
+    by_name = {m["name"]: m for m in entries(rep, "measurements", "name")}
+    corners = {}
+    for corner in entries(rep, "corners", "corner_id"):
+        measurements = {}
+        for m in entries(corner, "measurements", "name"):
+            measurements.setdefault(m["name"], []).append(m)
+        corners[corner["corner_id"]] = measurements
+
+    for meas_name, row_id, extreme in GRADED[stem]:
+        roll = by_name[meas_name]
+        side = roll[extreme]
+        limits = roll.get("limits")
+        rollups.append({
+            "stem": stem,
+            "row": row_id,
+            "measurement": meas_name,
+            "unit": roll.get("unit") or "",
+            "limits": json.dumps(limits) if limits else "",
+            "status": roll["status"],
+            "binding_corner": side["corner_id"] if side is not None else "",
+            "worst_value": fmt(side["value"]) if side is not None else "",
+            "corner_status": roll["status"],
+        })
+        for cid, measurements in corners.items():
+            if meas_name not in measurements:
+                raise ValueError(f"corner {cid} is missing measurement {meas_name}")
+            for m in measurements[meas_name]:
+                rows.append({
+                    "analysis": stem,
+                    "measurement": meas_name,
+                    "spec_row": roll.get("spec_row", ""),
+                    "corner_id": cid,
+                    "value": fmt(m["value"]),
+                    "unit": m.get("unit") or "",
+                    "status": m["status"],
+                    "margin": fmt(m.get("margin")),
+                })
+    return {key: rep[key] for key in ("status", "passed", "failed", "corner_count")}
+
+
 def reduce_snapshot(snap):
     snap = Path(snap)
-    rec_id = snap.name
-    reports = {}
+    reports, summary = {}, {}
+    rollups, rows = [], []
     for stem in STEMS:
         path = snap / "reports" / f"{stem}.report.json"
-        reports[stem] = json.loads(path.read_text(encoding="utf-8"))
-
-    rows = []       # csv rows: per-corner graded measurements
-    rollups = []    # md table rows
-    summary = {}
-    for stem in STEMS:
-        rep = reports[stem]
-        by_name = {m["name"]: m for m in rep["measurements"]}
-        corners_by_id = {c["corner_id"]: c for c in rep["corners"]}
-        summary[stem] = {
-            "status": rep["status"],
-            "passed": rep["passed"],
-            "failed": rep["failed"],
-            "corner_count": rep["corner_count"],
-        }
-        for meas_name, row_id, extreme in GRADED[stem]:
-            roll = by_name[meas_name]
-            side = roll[extreme]
-            limits = roll.get("limits", {})
-            rollups.append({
-                "stem": stem,
-                "row": row_id,
-                "measurement": meas_name,
-                "unit": roll.get("unit") or "",
-                "limits": json.dumps(limits) if limits else "",
-                "status": roll["status"],
-                "binding_corner": side["corner_id"] if side else "",
-                "worst_value": fmt(side["value"]) if side else "",
-                "corner_status": roll["status"],
-            })
-            for cid, corner in corners_by_id.items():
-                for m in corner["measurements"]:
-                    if m["name"] == meas_name:
-                        rows.append({
-                            "analysis": stem,
-                            "measurement": meas_name,
-                            "spec_row": roll.get("spec_row", ""),
-                            "corner_id": cid,
-                            "value": fmt(m.get("value")),
-                            "unit": m.get("unit") or "",
-                            "status": m.get("status", ""),
-                            "margin": fmt(m.get("margin")),
-                        })
-    return rec_id, reports, summary, rollups, rows
+        try:
+            reports[stem] = json.loads(path.read_text(encoding="utf-8"))
+            summary[stem] = reduce_report(stem, reports[stem], rollups, rows)
+        except KeyError as exc:
+            raise ValueError(f"{path}: missing {exc}") from exc
+        except (OSError, ValueError, TypeError, OverflowError) as exc:
+            raise ValueError(f"{path}: {exc}") from exc
+    return snap.name, reports, summary, rollups, rows
 
 
 def build_md(rec_id, reports, summary, rollups):
@@ -238,7 +264,10 @@ def main():
     args = ap.parse_args()
 
     snap = Path(args.snapshot_dir)
-    rec_id, reports, summary, rollups, rows = reduce_snapshot(snap)
+    try:
+        rec_id, reports, summary, rollups, rows = reduce_snapshot(snap)
+    except ValueError as exc:
+        raise SystemExit(str(exc))
     md = build_md(rec_id, reports, summary, rollups)
     csv_text = build_csv(rec_id, rollups, rows)
     md_path = snap / f"{rec_id}-envelope-verdict.md"
