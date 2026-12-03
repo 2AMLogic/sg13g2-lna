@@ -32,6 +32,7 @@ from __future__ import annotations
 import hashlib
 import json
 import sys
+from itertools import takewhile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -77,15 +78,38 @@ def parse_netlist(path: Path) -> dict[str, list[str]]:
     return parse_netlist_text(Path(path).read_text())
 
 
+def _check_card(tokens: list[str]) -> None:
+    """Check the required fields of the device cards emitted by the schematic."""
+    instance = tokens[0]
+    kind = instance.upper()
+    if kind.startswith(("R", "C", "L")):
+        count, expected = 3, "two nodes and a value"
+    elif kind.startswith(("XQ", "XM")):
+        count, expected = 5, "four nodes and a model"
+    else:
+        return
+
+    fields = tokens[1:1 + count]
+    if len(fields) < count or any("=" in field for field in fields):
+        raise SystemExit(f"lvs_reference: {instance}: expected {expected}")
+    params = _params(tokens[1 + count:])
+    for key, value in params.items():
+        if not value:
+            raise SystemExit(f"lvs_reference: {instance}: missing value for {key}")
+    if kind.startswith("XM") and not {"w", "l"} <= params.keys():
+        raise SystemExit(f"lvs_reference: {instance}: expected MOS parameters w and l")
+
+
 def parse_netlist_text(text: str) -> dict[str, list[str]]:
     cards: dict[str, list[str]] = {}
     for raw in text.splitlines():
-        line = raw.strip()
-        if not line or line.startswith("*") or line.startswith("."):
+        # Inline comments cannot supply a missing value, model, or parameter.
+        toks = list(takewhile(lambda t: not t.startswith("$"), raw.partition(";")[0].split()))
+        if not toks or toks[0].startswith(("*", ".")):
             continue
-        toks = line.split()
         if toks[0] in cards:
             raise SystemExit(f"lvs_reference: duplicate instance {toks[0]}")
+        _check_card(toks)
         cards[toks[0]] = toks
     return cards
 

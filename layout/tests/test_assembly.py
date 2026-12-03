@@ -22,6 +22,7 @@ import hashlib
 import io
 import json
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -143,7 +144,9 @@ class Item2Envelope(unittest.TestCase):
 
     def test_envelope_pins_the_committed_gds(self):
         self.assertEqual(item2.main(["item2_envelope.py", str(self.tmp)]), 0)
-        env = json.loads((self.cell / "item2.envelope.json").read_text())
+        out = self.cell / "item2.envelope.json"
+        self.assertEqual(out.read_bytes(), (LAYOUT / "lna_core" / out.name).read_bytes())
+        env = json.loads(out.read_text())
         gds_sha = hashlib.sha256((self.cell / "lna_core.gds").read_bytes()).hexdigest()
         self.assertEqual(env["kind"], "generic")
         self.assertEqual(env["t1_item"], 2)
@@ -171,6 +174,41 @@ class Item2Envelope(unittest.TestCase):
             f.write("Rextra a b 1k\n")
         self.assert_refuses("unassigned=['Rextra']")
 
+    def test_cli_preserves_envelope_on_incomplete_device_card(self):
+        original = self.netlist.read_text().splitlines()
+        out = self.cell / "item2.envelope.json"
+        out.write_bytes(b"prior envelope\n")
+        for card in (
+            "R3b", "Cin", "Le", "XQ1", "XMa",
+            "Rle e1 vss m=1",
+            "Cin xin b1 ; missing value",
+            "XQ1 casc b1 e1 vss Nx=8",
+            "XQ1 casc b1 e1 vss npn13G2 Nx=",
+            "XMa nc_a nc_b vdd vdd sg13_hv_pmos w=10u $ l=1u",
+        ):
+            instance = card.split()[0]
+            with self.subTest(card=card):
+                lines = [card if line.startswith(instance + " ") else line for line in original]
+                self.netlist.write_text("\n".join(lines) + "\n")
+                result = subprocess.run(
+                    [sys.executable, "-I", str(LAYOUT / "item2_envelope.py"), str(self.tmp)],
+                    capture_output=True, text=True,
+                )
+                self.assertEqual(result.returncode, 1)
+                self.assertTrue(result.stderr.startswith("item2_envelope:"), result.stderr)
+                self.assertIn(instance, result.stderr)
+                self.assertEqual(out.read_bytes(), b"prior envelope\n")
+
+    def test_summary_names_the_declared_netlist(self):
+        rz = _rz()
+        renamed = self.netlist.rename(self.netlist.with_name("rev2.spice"))
+        rz["netlist"] = renamed.relative_to(self.tmp).as_posix()
+        (self.cell / "realization.json").write_text(json.dumps(rz))
+        self.assertEqual(item2.main(["item2_envelope.py", str(self.tmp)]), 0)
+        summary = json.loads((self.cell / "item2.envelope.json").read_text())["summary"]
+        self.assertIn(rz["netlist"], summary)
+        self.assertNotIn(_rz()["netlist"], summary)
+
     def test_stale_and_overlapping_realization_entries(self):
         rz = _rz()
         rz["modeled_in_device"].update({"Rgone": {}, "XQ1": {}})
@@ -196,9 +234,11 @@ class Item2Envelope(unittest.TestCase):
 
     def test_malformed_scope(self):
         rz = _rz()
-        rz["out_of_scope"] = ""
-        (self.cell / "realization.json").write_text(json.dumps(rz))
-        self.assert_refuses("out_of_scope")
+        for invalid in ("", []):
+            with self.subTest(out_of_scope=invalid):
+                rz["out_of_scope"] = invalid
+                (self.cell / "realization.json").write_text(json.dumps(rz))
+                self.assert_refuses("out_of_scope")
 
     def test_duplicate_netlist_instance(self):
         with self.netlist.open("a") as f:

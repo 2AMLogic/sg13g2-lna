@@ -45,7 +45,10 @@ def main(argv: list[str]) -> int:
         gds_sha = hashlib.sha256(gds.read_bytes()).hexdigest()
         prov_sha = json.loads((cell / "lna_core.provenance.json").read_text())["gds_sha256"]
         rz = json.loads((cell / "realization.json").read_text())
-        check_partition(rz, parse_netlist(root / rz["netlist"]))
+        if not isinstance(rz["out_of_scope"], dict):
+            raise ValueError("realization.json out_of_scope must be an object")
+        netlist = rz["netlist"]
+        check_partition(rz, parse_netlist(root / netlist))
     except (OSError, ValueError, KeyError, TypeError, SystemExit) as exc:
         print(f"item2_envelope: {exc}", file=sys.stderr)
         return 1
@@ -72,7 +75,7 @@ def main(argv: list[str]) -> int:
         "status": "pass",
         "source": "layout/lna_core/lna_core.gds via layout/lna_core/generate.py (layout/run_flow.sh)",
         "summary": (
-            "Full-block LNA layout. realization.json partitions design/netlist/lna.spice "
+            f"Full-block LNA layout. realization.json partitions {netlist} "
             "with an empty out_of_scope list (every instance drawn), and the committed GDS "
             "re-hashes to lna_core.provenance.json's gds_sha256, which this envelope pins. "
             "The regeneration claim's hash is the one this flow's own generate.py run "
