@@ -677,9 +677,20 @@ and the later benches support the following disclosures.
   with the row's binding conditions and the per-slice provenance above.
   Vendor benchmarks describe their published bench conditions. Cite the
   matched DUT's own measurements for achieved gain and return loss.
-- The **stability row keeps its condition in the cell**: met at **45/45 at
-  numerical resolution**, **conditional on the Q ≈ 10 inductor-loss model**,
-  and **any inductor re-model re-runs the stability gate**. The 45 cells are
+- The **stability row keeps its condition in the cell**. The #27 record
+  reports, at **45/45 at numerical resolution** and **conditional on the
+  Q ≈ 10 inductor-loss model**, the individual measurements `mu_min`,
+  `k_min`, `s11_mag_max` and `s22_mag_max`. **Any inductor re-model re-runs
+  the stability gate.** Condition 3's companion-quantity test applies to the
+  #27 slices as it does to the item-5 report. The ratified row also requires
+  |Δ|, but none of the three #27 `matched_sp_stab.report.json` slices
+  reports it (their measurement names are `mu_min`, `n_mu_lt1`,
+  `f_mu_lt1_lo_hz`, `f_mu_lt1_hi_hz`, `k_min`, `n_k_lt1`, `s11_mag_max`,
+  `s22_mag_max`, `n_s22_gt1`, `s11_mag_gt1_n`, `n_pts`), and the #27
+  verdict record has no |Δ| row. A cell therefore quotes those measurements
+  individually and does **not** strengthen the row from FAILING-SPEC to
+  "met". The full-row stability verdict stays with the operator until |Δ| is
+  reported across the binding 10 MHz–30 GHz sweep at all 45 cells. The 45 cells are
   deterministic PVT corners. The cell must disclose that device mismatch
   and passive tolerance remain unmeasured. The [target spec's statistical
   coverage statement](../target-spec.md#statistical-coverage-t1-item-6--no-statistical-evidence-exists-yet)
@@ -692,10 +703,23 @@ and the later benches support the following disclosures.
   maximum |S22| **0.999999631 < 1**. The row also requires Rollett's k
   and |Δ| to be reported. The report gives `k_min` without a limit and
   omits |Δ|. Quote those measurements individually and retain the weaker
-  row status when using this report. The conditional 45/45 result comes from #27.
+  row status when using this report. The #27 45/45 results are subject to the
+  same |Δ| gap described above.
 - The **NF row stays FAILING (0/45)**. The matched 290 K noise bench
   (`nf290_db_worst`, worst sampled in-band point per cell) gives
-  **2.5691–4.3779 dB** against the ratified **< 1.5 dB**. At the nominal corner,
+  **2.5691–4.3779 dB** against the ratified **< 1.5 dB**. That figure comes
+  from the `noise` analysis (noiseless 50 Ω terminations and an analytic
+  290 K source reference). The row's binding condition names the `sp`
+  analysis's 50 Ω port machinery, whose column is `nf_sp_db_worst` in
+  `matched_sp_band.report.json`. In the same #27 slices the two benches
+  differ by up to 0.79 dB with no consistent sign. At 125 °C, `nf_sp_db_worst`
+  is 3.33653026 dB against `nf290_db_worst` 4.12821776 dB. At 27 °C it is
+  3.06547377–3.47772041 dB against 3.14176411–3.56071049 dB. At −40 °C it is
+  3.01790882–3.44496931 dB against 2.56906577–2.95177919 dB. On the row's own
+  `sp` bench the best cell is about 3.018 dB, so the 2.5691 dB lower end is a
+  `noise`-bench figure. The row is FAILING on either bench. Treating the two
+  benches as interchangeable for a row verdict requires a committed
+  matched-DUT comparison. At the nominal corner,
   #27 reports a rise in worst sampled in-band NF from **2.6559 dB** before
   matching to **3.3355 dB** after matching (about **0.68 dB**). It cites
   the device/bias noise floor and finite-Q input loss as contributors.
