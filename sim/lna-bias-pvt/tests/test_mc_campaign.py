@@ -3,23 +3,28 @@ fleet-report reducer.
 
 Stdlib only, headless, no ngspice, no PDK, no klt, no network. Reports are
 synthesized inline (they are fixtures, never evidence) and written to temp
-dirs; nothing writes under sim/. One test replays the committed record
-20261105-080636-5383b49 read-only, to check that a snapshot generated before
-the DUT label was derived from the input still reduces from its own evidence.
+dirs; nothing writes under sim/. Historical replay tests use the archived
+reports and validation record for 20261105-080636-5383b49.
 
 Run from the repo root:
 
     python3 -I -m unittest discover -s sim/lna-bias-pvt/tests
 """
+import builtins
+import contextlib
 import gzip
 import importlib.util
+import io
 import json
 import math
 import random
 import shutil
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 BIAS = HERE.parent
@@ -107,6 +112,21 @@ class Base(unittest.TestCase):
         return rc, json.loads((self.out / "t-mc-summary.json").read_text())
 
 
+@contextlib.contextmanager
+def trace_read_opens():
+    """Record resolved paths of every read-mode open() / Path.open() call."""
+    real_open = io.open
+    opened = []
+
+    def wrapped(file, mode="r", *args, **kwargs):
+        if "r" in mode and not isinstance(file, int):
+            opened.append(Path(file).resolve())
+        return real_open(file, mode, *args, **kwargs)
+
+    with mock.patch.object(builtins, "open", wrapped), mock.patch.object(io, "open", wrapped):
+        yield opened
+
+
 class TestGen(Base):
     def test_requests(self):
         m = mc.load_manifest(self.snap)
@@ -142,6 +162,16 @@ class TestGen(Base):
         self.assertIn(f"* DUT: {m['design_netlist']} sha256 {m['design_netlist_sha256']}, inlined\n",
                       (self.snap / m["bench"]).read_text())
 
+    def test_bench_hashes_the_supplied_dut_text(self):
+        text = mc.DESIGN_NETLIST.read_text() + "* cached DUT revision\n"
+        with trace_read_opens() as reads:
+            bench = mc.bench_netlist(mc.DESIGN_NETLIST, text=text)
+        self.assertIn("* cached DUT revision\n", bench)
+        self.assertIn(f" sha256 {mc.sha256_bytes(text.encode())}, inlined\n", bench)
+        self.assertEqual(reads, [])
+        with self.assertRaisesRegex(ValueError, "netlist_sha"):
+            mc.bench_netlist(text=text, netlist_sha=mc.sha256_file(mc.DESIGN_NETLIST))
+
     def test_labels_follow_the_selected_netlist(self):
         # A different input (outside the repo, so named by absolute path) gets
         # its own label and digest in both the manifest and the bench header.
@@ -168,6 +198,67 @@ class TestGen(Base):
         p = self.snap / "mc_mismatch.request.json"
         p.write_text(p.read_text() + " ")
         self.assertTrue(mc.verify_snapshot(self.snap))
+
+    def test_generate_reads_each_input_once(self):
+        with trace_read_opens() as reads:
+            mc.generate("single-pass", self.tmp / "snap-once")
+        expected = {
+            mc.DESIGN_NETLIST.resolve(),
+            mc.PDK_JSON.resolve(),
+            Path(mc.__file__).resolve(),
+        }
+        self.assertEqual(len(reads), 3, reads)
+        self.assertEqual(set(reads), expected)
+
+
+class TestValidate(Base):
+    def setUp(self):
+        super().setUp()
+        # Stand in for KLT's validators and seed expansion in the stdlib suite.
+        self.ksim = mock.Mock()
+        self.ksim.SimError = RuntimeError
+        self.ksim.load_request.side_effect = lambda path: json.loads(Path(path).read_text())
+        self.ksim._validate_monte_carlo_spec.side_effect = (
+            lambda spec: (spec["n"], spec["seed"], spec["vary"]))
+        self.ksim._expand_corners.side_effect = lambda corners, exclude: [SimpleNamespace(
+            process_sections=[s["section"] for s in corners["process"][0]["sections"]])]
+        self.ksim._expand_monte_carlo.side_effect = lambda points, spec: (
+            [SimpleNamespace(mc_seed={"rndseed": i}) for i in range(spec["n"])], {})
+        modules = mock.patch.dict(sys.modules, {
+            "klayout_tools": SimpleNamespace(sim=self.ksim, __version__="fixture")})
+        modules.start()
+        self.addCleanup(modules.stop)
+
+    def test_validate_reads_each_snapshot_file_once(self):
+        with trace_read_opens() as reads:
+            result = mc.validate(self.snap)
+        self.assertEqual(result["problems"], [])
+        self.assertEqual(set(result["requests"]), set(mc.REQUESTS))
+        self.assertCountEqual(reads, [self.snap / name for name in (
+            "campaign-manifest.json", "bench_mc.spice",
+            "mc_mismatch.request.json", "negctl_nominal.request.json")])
+
+    def test_validate_cli_records_bad_request_and_checks_its_sibling(self):
+        path = self.snap / "mc_mismatch.request.json"
+        path.unlink()
+        for data, problem in ((None, "missing request"), (b"{", "unreadable request JSON"),
+                              (b"\xff", "unreadable request JSON")):
+            with self.subTest(problem=problem, data=data):
+                if data is not None:
+                    path.write_bytes(data)
+                output = self.tmp / "validation.json"
+                with contextlib.redirect_stderr(io.StringIO()):
+                    rc = mc.main(["validate", "--snapshot-dir", str(self.snap), "--out", str(output)])
+                result = json.loads(output.read_text())
+                self.assertEqual(rc, 2)
+                self.assertTrue(any(f"mc_mismatch: {problem}" in p for p in result["problems"]))
+                self.assertEqual(set(result["requests"]), {"negctl_nominal"})
+
+    def test_klt_validation_error_is_a_per_request_problem(self):
+        self.ksim._validate_measurement_forms.side_effect = [self.ksim.SimError("bad measurement"), None]
+        result = mc.validate(self.snap)
+        self.assertIn("mc_mismatch: bad measurement", result["problems"])
+        self.assertEqual(set(result["requests"]), {"negctl_nominal"})
 
 
 class TestReduce(Base):
@@ -481,6 +572,103 @@ class TestReduce(Base):
         self.assertEqual(rc, 2)
         self.assertTrue(any("boom" in p for p in s["problems"]))
 
+    def test_reduce_reads_each_snapshot_and_report_file_once(self):
+        self.write_all()
+        with trace_read_opens() as reads:
+            rc = mc.reduce(self.snap, self.corners, self.out, "t")
+        self.assertEqual(rc, 0)
+        expected = {
+            (self.snap / "campaign-manifest.json").resolve(),
+            (self.snap / "bench_mc.spice").resolve(),
+            (self.snap / "mc_mismatch.request.json").resolve(),
+            (self.snap / "negctl_nominal.request.json").resolve(),
+            (self.snap / "request-validation.json").resolve(),
+            (self.corners / "mc_mismatch.report.json").resolve(),
+            (self.corners / "mc_mismatch_replay.report.json").resolve(),
+            (self.corners / "negctl_nominal.report.json").resolve(),
+        }
+        self.assertEqual(len(reads), 8, reads)
+        self.assertEqual(set(reads), expected)
+
+    def test_missing_bench_fails_cleanly(self):
+        self.write_all()
+        (self.snap / "bench_mc.spice").unlink()
+        probs = mc.verify_snapshot(self.snap)
+        self.assertTrue(any("missing bench netlist" in p for p in probs), probs)
+        rc, s = self.reduce()
+        self.assertEqual(rc, 2)
+        self.assertFalse(s["complete"])
+        self.assertTrue(any("missing bench netlist" in p for p in s["problems"]), s["problems"])
+        self.assertTrue((self.out / "t-mc-summary.json").is_file())
+        self.assertTrue((self.out / "t-mc-summary.md").is_file())
+
+    def test_missing_request_fails_cleanly(self):
+        self.write_all()
+        (self.snap / "mc_mismatch.request.json").unlink()
+        probs = mc.verify_snapshot(self.snap)
+        self.assertTrue(any("mc_mismatch: missing request" in p for p in probs), probs)
+        rc, s = self.reduce()
+        self.assertEqual(rc, 2)
+        self.assertFalse(s["complete"])
+        self.assertTrue(any("mc_mismatch: missing request" in p for p in s["problems"]), s["problems"])
+        self.assertTrue((self.out / "t-mc-summary.json").is_file())
+        self.assertTrue((self.out / "t-mc-summary.md").is_file())
+
+    def test_non_json_request_fails_cleanly(self):
+        self.write_all()
+        (self.snap / "mc_mismatch.request.json").write_text("{not valid json")
+        probs = mc.verify_snapshot(self.snap)
+        self.assertTrue(any("mc_mismatch: request hash drift" in p for p in probs), probs)
+        self.assertTrue(any("mc_mismatch: unreadable request JSON" in p for p in probs), probs)
+        rc, s = self.reduce()
+        self.assertEqual(rc, 2)
+        self.assertFalse(s["complete"])
+        self.assertTrue(any("mc_mismatch: unreadable request JSON" in p for p in s["problems"]),
+                        s["problems"])
+        self.assertTrue((self.out / "t-mc-summary.json").is_file())
+        self.assertTrue((self.out / "t-mc-summary.md").is_file())
+
+    def test_malformed_request_corners_fails_cleanly(self):
+        self.write_all()
+        (self.snap / "mc_mismatch.request.json").write_text(json.dumps({"corners": {"process": []}}))
+        probs = mc.verify_snapshot(self.snap)
+        self.assertTrue(any("mc_mismatch: malformed request corners" in p for p in probs), probs)
+        rc, s = self.reduce()
+        self.assertEqual(rc, 2)
+        self.assertFalse(s["complete"])
+        self.assertTrue(any("mc_mismatch: malformed request corners" in p for p in s["problems"]),
+                        s["problems"])
+        self.assertTrue((self.out / "t-mc-summary.json").is_file())
+        self.assertTrue((self.out / "t-mc-summary.md").is_file())
+
+    def test_multi_corner_request_cannot_complete_single_corner_reports(self):
+        self.write_all()
+        path = self.snap / "mc_mismatch.request.json"
+        original = path.read_bytes()
+        manifest = mc.load_manifest(self.snap)
+        for axis in ("process", "supply_v", "temperature_c", "params"):
+            with self.subTest(axis=axis):
+                req = json.loads(original)
+                corners = req["corners"]
+                if axis == "process":
+                    corners[axis].append(dict(corners[axis][0], name="second"))
+                elif axis == "supply_v":
+                    corners[axis]["vdd"].append(1.6)
+                elif axis == "temperature_c":
+                    corners[axis].append(85)
+                else:
+                    corners[axis] = {"load": [1, 2]}
+                path.write_text(json.dumps(req))
+                manifest["requests"]["mc_mismatch"]["request_sha256"] = mc.sha256_file(path)
+                (self.snap / "campaign-manifest.json").write_text(json.dumps(manifest))
+                problems = mc.verify_snapshot(self.snap)
+                self.assertTrue(any("mc_mismatch:" in p and "corner" in p for p in problems), problems)
+                rc, summary = self.reduce()
+                self.assertEqual(rc, 2)
+                self.assertFalse(summary["complete"])
+                self.assertEqual(summary["problems"], problems)
+                self.assertTrue((self.out / "t-mc-summary.md").is_file())
+
 
 class TestHistoricalSnapshot(unittest.TestCase):
     """Snapshots generated before the DUT label was derived from the input
@@ -491,7 +679,7 @@ class TestHistoricalSnapshot(unittest.TestCase):
 
     RECORD = "20261105-080636-5383b49"
 
-    def test_committed_record_reduces_from_its_own_evidence(self):
+    def setUp(self):
         tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, tmp, True)
         corners = tmp / "corners"
@@ -499,14 +687,20 @@ class TestHistoricalSnapshot(unittest.TestCase):
         for run in mc.RUNS:
             src = BIAS / "corners" / self.RECORD / f"{run}.report.redacted.json.gz"
             (corners / f"{run}.report.json").write_bytes(gzip.decompress(src.read_bytes()))
-        snap = BIAS / "netlist-snapshots" / self.RECORD
+        self.corners = corners
+        self.archive = BIAS / "netlist-snapshots" / self.RECORD
+        self.snap = tmp / "snapshot"
+        self.out = tmp / "out"
+
+    def test_committed_record_reduces_from_its_own_evidence(self):
+        snap = self.archive
         m = mc.load_manifest(snap)
         self.assertEqual(mc.verify_snapshot(snap), [])
         self.assertEqual(m["design_netlist"], "design/netlist/lna.spice")
         self.assertEqual(m["design_netlist_sha256"], mc.sha256_file(mc.DESIGN_NETLIST))
 
-        out = tmp / "out"
-        rc = mc.reduce(snap, corners, out, self.RECORD)
+        out = self.out
+        rc = mc.reduce(snap, self.corners, out, self.RECORD)
         self.assertEqual(rc, 0)
         s = json.loads((out / f"{self.RECORD}-mc-summary.json").read_text())
         self.assertTrue(s["complete"], s["problems"])
@@ -526,6 +720,67 @@ class TestHistoricalSnapshot(unittest.TestCase):
         self.assertEqual((out / f"{self.RECORD}-mc-samples.csv").read_bytes(),
                          (rec / f"{self.RECORD}-mc-samples.csv").read_bytes())
 
+    def check_request_replay(self, stem, req, problem=None):
+        """Rebind only the request hash, keeping the archived reports and validation."""
+        shutil.copytree(self.archive, self.snap, dirs_exist_ok=True)
+        manifest = mc.load_manifest(self.snap)
+        entry = manifest["requests"][stem]
+        path = self.snap / entry["request"]
+        path.write_text(json.dumps(req))
+        entry["request_sha256"] = mc.sha256_file(path)
+        (self.snap / "campaign-manifest.json").write_text(json.dumps(manifest))
+
+        problems = mc.verify_snapshot(self.snap)
+        rc = mc.reduce(self.snap, self.corners, self.out, self.RECORD)
+        summary = json.loads((self.out / f"{self.RECORD}-mc-summary.json").read_text())
+        self.assertEqual(rc, 2 if problem else 0)
+        self.assertEqual(summary["complete"], problem is None)
+        self.assertEqual(summary["controls_pass"], problem is None)
+        self.assertEqual(summary["problems"], problems)
+        if problem:
+            self.assertTrue(any(p.startswith(f"{stem}:") and problem in p for p in problems),
+                            problems)
+        else:
+            self.assertEqual(problems, [])
+
+    def test_process_sections_must_match_archived_manifest(self):
+        requests = mc.load_manifest(self.archive)["requests"]
+        for stem, other in (("mc_mismatch", "negctl_nominal"), ("negctl_nominal", "mc_mismatch")):
+            original = (self.archive / requests[stem]["request"]).read_bytes()
+            for index, replacement in ((0, None), (0, requests[other]["hbt_section"]),
+                                       (1, requests[other]["mos_section"])):
+                with self.subTest(stem=stem, index=index, replacement=replacement):
+                    req = json.loads(original)
+                    section = req["corners"]["process"][0]["sections"][index]
+                    if replacement is None:
+                        del section["section"]
+                    else:
+                        section["section"] = replacement
+                    self.check_request_replay(stem, req, "section")
+
+    def test_model_libraries_must_match_full_pdk_paths(self):
+        for stem, entry in mc.load_manifest(self.archive)["requests"].items():
+            original = (self.archive / entry["request"]).read_bytes()
+            for index, lib in enumerate((mc.HBT_LIB, mc.MOS_LIB)):
+                with self.subTest(stem=stem, lib=lib):
+                    req = json.loads(original)
+                    other_path = f"other-revision/{Path(lib).name}"
+                    req["corners"]["process"][0]["sections"][index]["lib"] = other_path
+                    self.check_request_replay(stem, req, other_path)
+
+    def test_only_surviving_corner_can_complete_archived_reports(self):
+        req = json.loads((self.archive / "mc_mismatch.request.json").read_text())
+        for rules, excluded in (
+                ([{"process": "typ_mismatch"}], True),
+                ([{"temperature_c": 27}], True),
+                ([{"supply_v": {"vdd": 1.8}}], True),
+                ([{"process": "typ"}, {"supply_v": {"vdd": 1.8}, "temperature_c": 27}], True),
+                ([{}], True),
+                ([{"process": "typ"}, {"supply_v": {"vdd": 1.8}, "temperature_c": 85}], False)):
+            with self.subTest(rules=rules):
+                req["exclude"] = rules
+                self.check_request_replay("mc_mismatch", req, "0 after applying exclude" if excluded else None)
+
 
 class TestStats(unittest.TestCase):
     def test_stats(self):
@@ -535,6 +790,17 @@ class TestStats(unittest.TestCase):
         self.assertIsNone(mc.stats([1.0])["stdev"])
         self.assertTrue(mc.stats([3.0, 3.0])["zero_spread"])
         self.assertIsNone(mc.stats([])["mean"])
+
+    def test_negative_control_summary_matches_standalone(self):
+        rows, _ = mc.extract_samples(report(mc.N_NEGCTL, mismatch=False), mc.N_NEGCTL)
+        summary = mc.summarize_run(rows)
+        self.assertEqual(mc.negative_control(rows), mc.negative_control(rows, summary=summary))
+        empty_rows, _ = mc.extract_samples({"corners": []}, mc.N_NEGCTL)
+        empty_summary = mc.summarize_run(empty_rows)
+        self.assertEqual(
+            mc.negative_control(empty_rows),
+            mc.negative_control(empty_rows, summary=empty_summary),
+        )
 
 
 if __name__ == "__main__":
