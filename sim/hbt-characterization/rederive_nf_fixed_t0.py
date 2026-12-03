@@ -222,12 +222,16 @@ def main() -> int:
             vbe_v = float_or_none(row["vbe_v"])
             vce_v = float_or_none(row["vce_v"])
             flags = classify_validity(ic_a, vbe_v, vce_v, int(row["nx"]))
-            committed_flags = (row.get("validity_flags") or "").strip()
-            if committed_flags and committed_flags != flags:
-                flag_mismatches += 1
-                print(f"FLAG MISMATCH {row['point_id']}: committed "
-                      f"{committed_flags!r} vs derived {flags!r}",
-                      file=sys.stderr)
+            if "validity_flags" in row:
+                raw_flags = row["validity_flags"]
+                committed_flags = (
+                    None if raw_flags is None else raw_flags.strip()
+                )
+                if committed_flags != flags:
+                    flag_mismatches += 1
+                    print(f"FLAG MISMATCH {row['point_id']}: committed "
+                          f"{committed_flags!r} vs derived {flags!r}",
+                          file=sys.stderr)
             if nf_src is None:
                 # A source row with no NF (a dropped operating point)
                 # passes through untouched; it was never a claim.
