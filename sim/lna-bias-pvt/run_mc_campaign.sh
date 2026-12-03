@@ -8,7 +8,7 @@
 # PVT grid) and it never runs ngspice on this host.
 #
 # Sequence (stop on the first error; nothing is retried on another backend):
-#   1. PDK identity preflight (sim_require_pdk --osdi) and record reservation
+#   1. PDK identity preflight (including OSDI inputs) and record reservation
 #      (sim_record_paths: netlist-snapshots/<id>/, corners/<id>/).
 #   2. mc_campaign.py gen        -> bench netlist, 2 requests, manifest.
 #   3. mc_campaign.py validate   -> run under the klt CLI's own interpreter, so
@@ -49,7 +49,7 @@ KLT_PY="$(sed -n '1s/^#!//p' "${KLT_BIN}")"
 [[ -x "${KLT_PY}" ]] || { echo "run_mc_campaign.sh: cannot resolve the klt CLI interpreter from ${KLT_BIN}" >&2; exit 3; }
 KLT_VERSION="$(klt --version 2>&1 | head -1)"
 
-sim_require_pdk run_mc_campaign.sh --osdi
+sim_require_pdk run_mc_campaign.sh --osdi --optional-ngspice
 sim_record_paths
 SNAP="${SNAPSHOTS_OUT}"
 CORNERS="${CORNERS_OUT}"
