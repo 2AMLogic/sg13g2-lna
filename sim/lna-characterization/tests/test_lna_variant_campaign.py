@@ -137,6 +137,62 @@ def kinds(cov):
     return sorted({i["kind"] for i in cov["issues"]})
 
 
+SUMMARY_ARTIFACTS = ("s.csv", "c.csv", "h.md", "cov.json")
+ALL_WRITTEN = dict.fromkeys(SUMMARY_ARTIFACTS, True)
+
+
+def run_artifacts(d, grid, req_variants):
+    """run_summ plus the artifacts read back from `d`: (rc, cov, err,
+    {artifact: written}, headline text, summary rows, compare rows)."""
+    rc, cov, err = run_summ(d, grid=grid, variants=req_variants)
+    d = Path(d)
+    written = {n: (d / n).exists() for n in SUMMARY_ARTIFACTS}
+    with open(d / "s.csv") as f:
+        srows = list(csv.DictReader(f))
+    with open(d / "c.csv") as f:
+        crows = list(csv.DictReader(f))
+    return rc, cov, err, written, (d / "h.md").read_text(), srows, crows
+
+
+def section(md, variant):
+    i = md.index(f"### Variant `{variant}`")
+    j = md.find("### Variant `", i + 1)
+    return md[i: j if j != -1 else len(md)]
+
+
+def bad_value_mut(variant, meas, value, cells=(0,)):
+    """write_reports mutate hook: `variant`'s `op` measurement `meas`
+    carries `value` at the canonical cells `cells`."""
+    def mut(v, a, corners):
+        if v == variant and a == "op":
+            for i in cells:
+                for m in corners[i]["measurements"]:
+                    if m["name"] == meas:
+                        m["value"] = value
+    return mut
+
+
+def omitted_mut(variant, meas):
+    """write_reports mutate hook: `variant`'s `op` reports omit `meas`."""
+    def mut(v, a, corners):
+        if v == variant and a == "op":
+            for c in corners:
+                c["measurements"] = [m for m in c["measurements"] if m["name"] != meas]
+    return mut
+
+
+def s21_offset_mut(variant, value):
+    """write_reports mutate hook: `variant`'s s21_db_mid differs from
+    `ideal`, so its compare row carries a nonzero RF delta."""
+    def mut(v, a, corners):
+        if v == variant and a == "sp_band":
+            for c in corners:
+                for m in c["measurements"]:
+                    if m["name"] == "s21_db_mid":
+                        m["value"] = value
+    return mut
+
+
 class ExpectedGrid(unittest.TestCase):
     def test_grid_size_and_smoke(self):
         self.assertEqual(len(V.expected_grid()), 45)
@@ -932,18 +988,12 @@ class BiasAttribution(unittest.TestCase):
                         m["value"] = 1.0 + i * 1e-6
         return mut
 
-    @staticmethod
-    def section(md, variant):
-        i = md.index(f"### Variant `{variant}`")
-        j = md.find("### Variant `", i + 1)
-        return md[i: j if j != -1 else len(md)]
-
     @classmethod
     def attribution(cls, md, variant):
         """Only the `- Bias attribution:` line(s) of a variant's section: the
         section for the last variant runs on into the coverage block, whose
         own slice disclosure legitimately names the 45-cell box."""
-        return "\n".join(l for l in cls.section(md, variant).splitlines()
+        return "\n".join(l for l in section(md, variant).splitlines()
                          if l.startswith("- Bias attribution:"))
 
     def run_case(self, factors=None, bumps=None, variants=("ideal", "le_q10"), mutate=None,
@@ -960,7 +1010,7 @@ class BiasAttribution(unittest.TestCase):
         # untouched fixtures: ic1 == ideal at every cell -> the "within" line
         rc, _, md, rows = self.run_case(variants=("ideal", "le_q20"))
         self.assertEqual(rc, 0)
-        sec = self.section(md, "le_q20")
+        sec = section(md, "le_q20")
         self.assertIn(f"- Bias attribution: I_C1 within +/-{V.IC1_ATTRIB_PCT} % of `ideal` "
                       "at every cell -- the deltas above are inductor loss, not a bias shift.", sec)
         head, data = rows[0], rows[1:]
@@ -974,7 +1024,7 @@ class BiasAttribution(unittest.TestCase):
         rc, _, md, rows = self.run_case({"ideal": 1.0, "le_q10": 0.88},
                                         bumps={"le_q10": {44: -0.02}})
         self.assertEqual(rc, 0)
-        sec = self.section(md, "le_q10")
+        sec = section(md, "le_q10")
         self.assertIn("**I_C1 shifts up to -13.76 % vs `ideal`**", sec)
         self.assertIn("NOT inductor loss alone", sec)
         self.assertIn("worst fs/125C/1.98V", sec)
@@ -993,14 +1043,14 @@ class BiasAttribution(unittest.TestCase):
                                      bumps={"le_q5": {10: 4e-4}},
                                      variants=("ideal", "le_q5"))
         self.assertEqual(rc, 0)
-        sec = self.section(md, "le_q5")
+        sec = section(md, "le_q5")
         self.assertIn(f"- Bias attribution: I_C1 within +/-{V.IC1_ATTRIB_PCT} % of `ideal`", sec)
         self.assertNotIn("NOT inductor loss alone", sec)
         rc, _, md, _ = self.run_case({"ideal": 1.0, "le_q5": 1.0},
                                      bumps={"le_q5": {10: 6e-4}},
                                      variants=("ideal", "le_q5"))
         self.assertEqual(rc, 0)
-        sec = self.section(md, "le_q5")
+        sec = section(md, "le_q5")
         self.assertIn("**I_C1 shifts up to +0.06 % vs `ideal`**", sec)
         self.assertIn("NOT inductor loss alone", sec)
         self.assertNotIn("inductor loss, not a bias shift", sec)
@@ -1011,7 +1061,7 @@ class BiasAttribution(unittest.TestCase):
         # actually hold the extremes, not each other's.
         rc, _, md, _ = self.run_case({"ideal": 1.0, "le_q10": 1.0})
         self.assertEqual(rc, 0)
-        sec = self.section(md, "le_q10")
+        sec = section(md, "le_q10")
         lo = V.cell_text(V.expected_grid()[0])
         hi = V.cell_text(V.expected_grid()[44])
         self.assertIn(f"- I_C1 [mA]: min 1000.0000 @ {lo}, max 1000.0440 @ {hi}", sec)
@@ -1029,7 +1079,7 @@ class BiasAttribution(unittest.TestCase):
         rc, cov, md, _ = self.run_case(mutate=mut)
         self.assertNotEqual(rc, 0)
         self.assertIn("missing_measurement", kinds(cov))
-        sec = self.section(md, "le_q10")
+        sec = section(md, "le_q10")
         self.assertIn("- Bias attribution: I_C1 not computed", sec)
         self.assertNotIn("within +/-", sec)
         self.assertNotIn("NOT inductor loss alone", sec)
@@ -1046,7 +1096,7 @@ class BiasAttribution(unittest.TestCase):
                             m["value"] = 0.0
         rc, _, md, _ = self.run_case(mutate=mut)
         self.assertEqual(rc, 0)
-        sec = self.section(md, "le_q10")
+        sec = section(md, "le_q10")
         self.assertIn("- Bias attribution: no per-cell `ideal` I_C1 to compare against.", sec)
         self.assertNotIn("I_C1 not computed", sec)
 
@@ -1278,54 +1328,6 @@ class BiasAttribution(unittest.TestCase):
 
     # --- issue #589: an unusable operating-point current ---------------------
 
-    @staticmethod
-    def bad_ic1_mut(variant, cells, value):
-        """write_reports mutate hook: `variant`'s `op` ic1 carries `value` at
-        the canonical cells `cells`."""
-        def mut(v, a, corners):
-            if v == variant and a == "op":
-                for i in cells:
-                    for m in corners[i]["measurements"]:
-                        if m["name"] == "ic1":
-                            m["value"] = value
-        return mut
-
-    @staticmethod
-    def drop_ic1_mut(variant):
-        """write_reports mutate hook: `variant`'s `op` reports omit ic1."""
-        def mut(v, a, corners):
-            if v == variant and a == "op":
-                for c in corners:
-                    c["measurements"] = [m for m in c["measurements"] if m["name"] != "ic1"]
-        return mut
-
-    @staticmethod
-    def s21_offset_mut(variant, value):
-        """write_reports mutate hook: `variant`'s s21_db_mid differs from
-        `ideal`, so its compare row carries a nonzero RF delta."""
-        def mut(v, a, corners):
-            if v == variant and a == "sp_band":
-                for c in corners:
-                    for m in c["measurements"]:
-                        if m["name"] == "s21_db_mid":
-                            m["value"] = value
-        return mut
-
-    @staticmethod
-    def run_artifacts(d, grid, req_variants):
-        """run_summ plus the artifacts read back from `d`: (rc, cov, err,
-        {artifact: written}, headline text, summary rows, compare rows)."""
-        rc, cov, err = run_summ(d, grid=grid, variants=req_variants)
-        d = Path(d)
-        written = {n: (d / n).exists() for n in ("s.csv", "c.csv", "h.md", "cov.json")}
-        with open(d / "s.csv") as f:
-            srows = list(csv.DictReader(f))
-        with open(d / "c.csv") as f:
-            crows = list(csv.DictReader(f))
-        return rc, cov, err, written, (d / "h.md").read_text(), srows, crows
-
-    ALL_WRITTEN = {"s.csv": True, "c.csv": True, "h.md": True, "cov.json": True}
-
     def test_unusable_unrequested_ic1_keeps_every_artifact_and_complete_coverage(self):
         # issue #589: le_q20/op/ic1 is unusable while only `ideal` is
         # requested. The unrequested variant's current is not a coverage
@@ -1337,14 +1339,14 @@ class BiasAttribution(unittest.TestCase):
         for value in ("N/A", "1.0", float("nan"), float("inf"), True):
             with self.subTest(value=value):
                 def mut(v, a, corners):
-                    self.s21_offset_mut("le_q20", 1.5)(v, a, corners)
+                    s21_offset_mut("le_q20", 1.5)(v, a, corners)
                     if v == "le_q20" and a == "op":
                         corners[0] = synth_cell(smoke_cell, a, {"ic1": value, "ve1": 0.015})
                 with tempfile.TemporaryDirectory() as d:
                     write_reports(d, variants=("ideal", "le_q20"), grid=V.GRID_SMOKE, mutate=mut)
-                    rc, cov, err, written, md, srows, crows = self.run_artifacts(d, V.GRID_SMOKE, "ideal")
+                    rc, cov, err, written, md, srows, crows = run_artifacts(d, V.GRID_SMOKE, "ideal")
                 self.assertEqual(rc, 0)
-                self.assertEqual(written, self.ALL_WRITTEN)
+                self.assertEqual(written, ALL_WRITTEN)
                 self.assertEqual((cov["coverage"], cov["issues"]), ("complete", []))
                 self.assertNotIn("COVERAGE INCOMPLETE", err)
                 self.assertNotIn("non_finite_value", err)
@@ -1353,10 +1355,10 @@ class BiasAttribution(unittest.TestCase):
                 self.assertEqual((crows[0]["variant"], crows[0]["d_s21_db"],
                                   crows[0]["d_ic1_a"], crows[0]["ic1_pct"]),
                                  ("le_q20", "0.50000", "", ""))
-                section = self.section(md, "le_q20")
-                self.assertNotIn("I_C1 [mA]", section)
+                sec = section(md, "le_q20")
+                self.assertNotIn("I_C1 [mA]", sec)
                 cell = V.cell_text(smoke_cell)
-                self.assertIn(f"- DC emitter lift v(e1) [mV]: min 15.000 @ {cell}, max 15.000 @ {cell}", section)
+                self.assertIn(f"- DC emitter lift v(e1) [mV]: min 15.000 @ {cell}, max 15.000 @ {cell}", sec)
                 attr = self.attribution(md, "le_q20")
                 self.assertIn("0 of 1 cells comparable -- no comparable I_C1 pair", attr)
                 self.assertNotIn("at every cell", attr)
@@ -1368,13 +1370,13 @@ class BiasAttribution(unittest.TestCase):
         # JSON, the headline and stderr -- and every artifact is written
         # before the exit 2.
         def mut(v, a, corners):
-            self.s21_offset_mut("le_q20", 1.5)(v, a, corners)
-            self.bad_ic1_mut("le_q20", (0,), "N/A")(v, a, corners)
+            s21_offset_mut("le_q20", 1.5)(v, a, corners)
+            bad_value_mut("le_q20", "ic1", "N/A")(v, a, corners)
         with tempfile.TemporaryDirectory() as d:
             write_reports(d, variants=("ideal", "le_q20"), grid=V.GRID_SMOKE, mutate=mut)
-            rc, cov, err, written, md, _, crows = self.run_artifacts(d, V.GRID_SMOKE, "ideal,le_q20")
+            rc, cov, err, written, md, _, crows = run_artifacts(d, V.GRID_SMOKE, "ideal,le_q20")
         self.assertEqual(rc, 2)
-        self.assertEqual(written, self.ALL_WRITTEN)
+        self.assertEqual(written, ALL_WRITTEN)
         self.assertEqual(cov["coverage"], "incomplete")
         self.assertEqual(cov["issues"], [{"kind": "non_finite_value", "variant": "le_q20", "analysis": "op",
                                           "cell": "typ/27C/1.80V", "measurement": "ic1",
@@ -1393,20 +1395,20 @@ class BiasAttribution(unittest.TestCase):
         # ic1_pct are blank, its own I_C1 span still prints, and the headline
         # says the attribution was not computed.
         def mut(v, a, corners):
-            self.s21_offset_mut("le_q20", 1.5)(v, a, corners)
-            self.bad_ic1_mut("ideal", (0,), "N/A")(v, a, corners)
+            s21_offset_mut("le_q20", 1.5)(v, a, corners)
+            bad_value_mut("ideal", "ic1", "N/A")(v, a, corners)
         with tempfile.TemporaryDirectory() as d:
             write_reports(d, variants=("ideal", "le_q20"), grid=V.GRID_SMOKE, mutate=mut)
-            rc, cov, _, written, md, _, crows = self.run_artifacts(d, V.GRID_SMOKE, "")
+            rc, cov, _, written, md, _, crows = run_artifacts(d, V.GRID_SMOKE, "")
         self.assertEqual(rc, 2)
-        self.assertEqual(written, self.ALL_WRITTEN)
+        self.assertEqual(written, ALL_WRITTEN)
         self.assertEqual([(i["kind"], i["variant"], i["analysis"], i["measurement"]) for i in cov["issues"]],
                          [("non_finite_value", "ideal", "op", "ic1")])
         self.assertEqual((crows[0]["d_s21_db"], crows[0]["d_ic1_a"], crows[0]["ic1_pct"]),
                          ("0.50000", "", ""))
-        self.assertNotIn("I_C1 [mA]", self.section(md, "ideal"))
+        self.assertNotIn("I_C1 [mA]", section(md, "ideal"))
         self.assertIn("- I_C1 [mA]: min 1000.0000 @ typ/27C/1.80V, max 1000.0000 @ typ/27C/1.80V",
-                      self.section(md, "le_q20"))
+                      section(md, "le_q20"))
         attr = self.attribution(md, "le_q20")
         self.assertIn("- Bias attribution: I_C1 not computed", attr)
         self.assertNotIn("at every cell", attr)
@@ -1418,13 +1420,13 @@ class BiasAttribution(unittest.TestCase):
         for bad in ("ideal", "le_q20"):
             with self.subTest(malformed=bad):
                 def mut(v, a, corners, bad=bad):
-                    self.drop_ic1_mut("le_q20" if bad == "ideal" else "ideal")(v, a, corners)
-                    self.bad_ic1_mut(bad, (0,), "N/A")(v, a, corners)
+                    omitted_mut("le_q20" if bad == "ideal" else "ideal", "ic1")(v, a, corners)
+                    bad_value_mut(bad, "ic1", "N/A")(v, a, corners)
                 with tempfile.TemporaryDirectory() as d:
                     write_reports(d, variants=("ideal", "le_q20"), grid=V.GRID_SMOKE, mutate=mut)
-                    rc, cov, _, written, md, _, crows = self.run_artifacts(d, V.GRID_SMOKE, "")
+                    rc, cov, _, written, md, _, crows = run_artifacts(d, V.GRID_SMOKE, "")
                 self.assertEqual(rc, 2)
-                self.assertEqual(written, self.ALL_WRITTEN)
+                self.assertEqual(written, ALL_WRITTEN)
                 self.assertEqual(sorted((i["kind"], i["variant"]) for i in cov["issues"]),
                                  [("missing_measurement", "ideal" if bad == "le_q20" else "le_q20"),
                                   ("non_finite_value", bad)])
@@ -1449,12 +1451,12 @@ class BiasAttribution(unittest.TestCase):
 
                 def mut(v, a, corners):
                     self.ic1_hook({"ideal": 1.0, "le_q10": 1.0}, {"le_q10": {44: 6e-4}})(v, a, corners)
-                    self.bad_ic1_mut(bad, (0,), "N/A")(v, a, corners)
+                    bad_value_mut(bad, "ic1", "N/A")(v, a, corners)
                 with tempfile.TemporaryDirectory() as d:
                     write_reports(d, variants=("ideal", "le_q10"), mutate=mut)
-                    rc, cov, _, written, md, _, crows = self.run_artifacts(d, V.GRID_FULL, "")
+                    rc, cov, _, written, md, _, crows = run_artifacts(d, V.GRID_FULL, "")
                 self.assertEqual(rc, 2)
-                self.assertEqual(written, self.ALL_WRITTEN)
+                self.assertEqual(written, ALL_WRITTEN)
                 self.assertEqual([(i["kind"], i["variant"], i["cell"], i["measurement"]) for i in cov["issues"]],
                                  [("non_finite_value", bad, V.cell_text(cells[0]), "ic1")])
                 self.assertEqual((crows[0]["d_ic1_a"], crows[0]["ic1_pct"]), ("", ""))
@@ -1465,7 +1467,7 @@ class BiasAttribution(unittest.TestCase):
                     usable = [(current(v, i), cells[i]) for i in range(45) if current(v, i) is not None]
                     lo, hi = min(usable), max(usable)
                     self.assertIn(f"- I_C1 [mA]: min {lo[0] * 1e3:.4f} @ {V.cell_text(lo[1])}, "
-                                  f"max {hi[0] * 1e3:.4f} @ {V.cell_text(hi[1])}", self.section(md, v))
+                                  f"max {hi[0] * 1e3:.4f} @ {V.cell_text(hi[1])}", section(md, v))
                 attr = self.attribution(md, "le_q10")
                 self.assertIn("**I_C1 shifts up to +0.06 % vs `ideal`**", attr)
                 self.assertIn("NOT inductor loss alone", attr)
@@ -1484,12 +1486,12 @@ class BiasAttribution(unittest.TestCase):
 
                 def mut(v, a, corners):
                     self.ic1_hook({"ideal": 1.0, "le_q10": 1.0})(v, a, corners)
-                    self.bad_ic1_mut(bad, (0,), "N/A")(v, a, corners)
+                    bad_value_mut(bad, "ic1", "N/A")(v, a, corners)
                 with tempfile.TemporaryDirectory() as d:
                     write_reports(d, variants=("ideal", "le_q10"), mutate=mut)
-                    rc, cov, _, written, md, _, crows = self.run_artifacts(d, V.GRID_FULL, "")
+                    rc, cov, _, written, md, _, crows = run_artifacts(d, V.GRID_FULL, "")
                 self.assertEqual(rc, 2)
-                self.assertEqual(written, self.ALL_WRITTEN)
+                self.assertEqual(written, ALL_WRITTEN)
                 self.assertEqual([(i["kind"], i["variant"], i["cell"], i["measurement"]) for i in cov["issues"]],
                                  [("non_finite_value", bad, V.cell_text(cells[0]), "ic1")])
                 self.assertEqual((crows[0]["d_ic1_a"], crows[0]["ic1_pct"]), ("", ""))
@@ -1500,7 +1502,7 @@ class BiasAttribution(unittest.TestCase):
                     usable = [(current(v, i), cells[i]) for i in range(45) if current(v, i) is not None]
                     lo, hi = min(usable), max(usable)
                     self.assertIn(f"- I_C1 [mA]: min {lo[0] * 1e3:.4f} @ {V.cell_text(lo[1])}, "
-                                  f"max {hi[0] * 1e3:.4f} @ {V.cell_text(hi[1])}", self.section(md, v))
+                                  f"max {hi[0] * 1e3:.4f} @ {V.cell_text(hi[1])}", section(md, v))
                 attr = self.attribution(md, "le_q10")
                 self.assertIn("44 of 45 cells comparable -- I_C1 within +/-0.05 % of `ideal` at all 44; "
                               "1 cell(s) have no comparable I_C1 pair. Full-grid bias attribution unavailable.", attr)
@@ -1520,69 +1522,16 @@ class BiasColumnReduction(unittest.TestCase):
 
     COLUMNS = (("ve1", "d_ve1_v"), ("vce1", "d_vce1_v"), ("idd", "d_idd_a"))
     UNUSABLE = ("N/A", "1.0", float("nan"), float("inf"), True)
-    ALL_WRITTEN = {"s.csv": True, "c.csv": True, "h.md": True, "cov.json": True}
     LIFT_NA = "- DC emitter lift v(e1) [mV]: n/a"
 
     @staticmethod
     def smoke_cell():
         return V.cell_text(V.expected_grid(V.GRID_SMOKE)[0])
 
-    @staticmethod
-    def bad_value_mut(variant, meas, value, cells=(0,)):
-        """write_reports mutate hook: `variant`'s `op` measurement `meas`
-        carries `value` at the canonical cells `cells`."""
-        def mut(v, a, corners):
-            if v == variant and a == "op":
-                for i in cells:
-                    for m in corners[i]["measurements"]:
-                        if m["name"] == meas:
-                            m["value"] = value
-        return mut
-
-    @staticmethod
-    def omitted_mut(variant, meas):
-        """write_reports mutate hook: `variant`'s `op` reports omit `meas`."""
-        def mut(v, a, corners):
-            if v == variant and a == "op":
-                for c in corners:
-                    c["measurements"] = [m for m in c["measurements"] if m["name"] != meas]
-        return mut
-
-    @staticmethod
-    def s21_delta_mut(variant, value):
-        """write_reports mutate hook: `variant`'s s21_db_mid differs from
-        `ideal`, so its compare row carries a nonzero RF delta."""
-        def mut(v, a, corners):
-            if v == variant and a == "sp_band":
-                for c in corners:
-                    for m in c["measurements"]:
-                        if m["name"] == "s21_db_mid":
-                            m["value"] = value
-        return mut
-
-    @staticmethod
-    def run_all(d, grid, req_variants):
-        """run_summ plus the artifacts read back from `d`: (rc, cov, err,
-        {artifact: written}, headline text, summary rows, compare rows)."""
-        rc, cov, err = run_summ(d, grid=grid, variants=req_variants)
-        d = Path(d)
-        written = {n: (d / n).exists() for n in ("s.csv", "c.csv", "h.md", "cov.json")}
-        with open(d / "s.csv") as f:
-            srows = list(csv.DictReader(f))
-        with open(d / "c.csv") as f:
-            crows = list(csv.DictReader(f))
-        return rc, cov, err, written, (d / "h.md").read_text(), srows, crows
-
-    @staticmethod
-    def section(md, variant):
-        i = md.index(f"### Variant `{variant}`")
-        j = md.find("### Variant `", i + 1)
-        return md[i: j if j != -1 else len(md)]
-
     @classmethod
     def lift(cls, md, variant):
         """The variant's `DC emitter lift v(e1) [mV]` headline row."""
-        return "\n".join(l for l in cls.section(md, variant).splitlines()
+        return "\n".join(l for l in section(md, variant).splitlines()
                          if l.startswith("- DC emitter lift"))
 
     @classmethod
@@ -1606,13 +1555,13 @@ class BiasColumnReduction(unittest.TestCase):
             for value in self.UNUSABLE:
                 with self.subTest(measurement=meas, value=value):
                     def mut(v, a, corners):
-                        self.s21_delta_mut("le_q20", 1.5)(v, a, corners)
-                        self.bad_value_mut("le_q20", meas, value)(v, a, corners)
+                        s21_offset_mut("le_q20", 1.5)(v, a, corners)
+                        bad_value_mut("le_q20", meas, value)(v, a, corners)
                     with tempfile.TemporaryDirectory() as d:
                         write_reports(d, variants=("ideal", "le_q20"), grid=V.GRID_SMOKE, mutate=mut)
-                        rc, cov, err, written, md, srows, crows = self.run_all(d, V.GRID_SMOKE, "ideal")
+                        rc, cov, err, written, md, srows, crows = run_artifacts(d, V.GRID_SMOKE, "ideal")
                     self.assertEqual(rc, 0)
-                    self.assertEqual(written, self.ALL_WRITTEN)
+                    self.assertEqual(written, ALL_WRITTEN)
                     self.assertEqual((cov["coverage"], cov["issues"]), ("complete", []))
                     self.assertNotIn("COVERAGE INCOMPLETE", err)
                     self.assertNotIn("non_finite_value", err)
@@ -1624,7 +1573,7 @@ class BiasColumnReduction(unittest.TestCase):
                                      ("0.50000", "0.00000", "+0.00"))
                     self.assertEqual(self.lift(md, "le_q20"), self.LIFT_NA if meas == "ve1" else lift_kept)
                     self.assertEqual(self.lift(md, "ideal"), lift_kept)
-                    sec = self.section(md, "le_q20")
+                    sec = section(md, "le_q20")
                     self.assertIn(f"- I_C1 [mA]: min 1000.0000 @ {cell}, max 1000.0000 @ {cell}", sec)
                     self.assertIn("at every cell -- the deltas above are inductor loss, not a bias shift.", sec)
                     self.assertEqual(next(r for r in srows if r["variant"] == "le_q20")[meas], "")
@@ -1640,13 +1589,13 @@ class BiasColumnReduction(unittest.TestCase):
             for value in self.UNUSABLE:
                 with self.subTest(measurement=meas, value=value):
                     def mut(v, a, corners):
-                        self.s21_delta_mut("le_q20", 1.5)(v, a, corners)
-                        self.bad_value_mut("le_q20", meas, value)(v, a, corners)
+                        s21_offset_mut("le_q20", 1.5)(v, a, corners)
+                        bad_value_mut("le_q20", meas, value)(v, a, corners)
                     with tempfile.TemporaryDirectory() as d:
                         write_reports(d, variants=("ideal", "le_q20"), grid=V.GRID_SMOKE, mutate=mut)
-                        rc, cov, err, written, md, _, crows = self.run_all(d, V.GRID_SMOKE, "ideal,le_q20")
+                        rc, cov, err, written, md, _, crows = run_artifacts(d, V.GRID_SMOKE, "ideal,le_q20")
                     self.assertEqual(rc, 2)
-                    self.assertEqual(written, self.ALL_WRITTEN)
+                    self.assertEqual(written, ALL_WRITTEN)
                     self.assertEqual(cov["coverage"], "incomplete")
                     self.assertEqual(cov["issues"], [{"kind": "non_finite_value", "variant": "le_q20", "analysis": "op",
                                                       "cell": cell, "measurement": meas, "detail": f"value={value!r}"}])
@@ -1673,13 +1622,13 @@ class BiasColumnReduction(unittest.TestCase):
             for bad in ("ideal", "le_q20"):
                 with self.subTest(measurement=meas, malformed=bad):
                     def mut(v, a, corners, bad=bad):
-                        self.s21_delta_mut("le_q20", 1.5)(v, a, corners)
-                        self.bad_value_mut(bad, meas, "N/A")(v, a, corners)
+                        s21_offset_mut("le_q20", 1.5)(v, a, corners)
+                        bad_value_mut(bad, meas, "N/A")(v, a, corners)
                     with tempfile.TemporaryDirectory() as d:
                         write_reports(d, variants=("ideal", "le_q20"), grid=V.GRID_SMOKE, mutate=mut)
-                        rc, cov, _, written, md, _, crows = self.run_all(d, V.GRID_SMOKE, "")
+                        rc, cov, _, written, md, _, crows = run_artifacts(d, V.GRID_SMOKE, "")
                     self.assertEqual(rc, 2)
-                    self.assertEqual(written, self.ALL_WRITTEN)
+                    self.assertEqual(written, ALL_WRITTEN)
                     self.assertEqual([(i["kind"], i["variant"], i["analysis"], i["cell"], i["measurement"])
                                       for i in cov["issues"]],
                                      [("non_finite_value", bad, "op", cell, meas)])
@@ -1702,13 +1651,13 @@ class BiasColumnReduction(unittest.TestCase):
                 other = "le_q20" if bad == "ideal" else "ideal"
 
                 def mut(v, a, corners, bad=bad, other=other):
-                    self.omitted_mut(other, "ve1")(v, a, corners)
-                    self.bad_value_mut(bad, "ve1", "N/A")(v, a, corners)
+                    omitted_mut(other, "ve1")(v, a, corners)
+                    bad_value_mut(bad, "ve1", "N/A")(v, a, corners)
                 with tempfile.TemporaryDirectory() as d:
                     write_reports(d, variants=("ideal", "le_q20"), grid=V.GRID_SMOKE, mutate=mut)
-                    rc, cov, _, written, md, _, crows = self.run_all(d, V.GRID_SMOKE, "")
+                    rc, cov, _, written, md, _, crows = run_artifacts(d, V.GRID_SMOKE, "")
                 self.assertEqual(rc, 2)
-                self.assertEqual(written, self.ALL_WRITTEN)
+                self.assertEqual(written, ALL_WRITTEN)
                 self.assertEqual(sorted((i["kind"], i["variant"]) for i in cov["issues"]),
                                  [("missing_measurement", other), ("non_finite_value", bad)])
                 self.assertEqual(crows[0]["d_ve1_v"], "")
@@ -1733,14 +1682,14 @@ class BiasColumnReduction(unittest.TestCase):
                                     m["value"] = self.UNUSABLE[i % len(self.UNUSABLE)]
                 with tempfile.TemporaryDirectory() as d:
                     write_reports(d, variants=("ideal", "le_q10"), mutate=mut)
-                    rc, cov, _, written, md, _, crows = self.run_all(d, V.GRID_FULL, "ideal")
+                    rc, cov, _, written, md, _, crows = run_artifacts(d, V.GRID_FULL, "ideal")
                 self.assertEqual(rc, 2 if bad == "ideal" else 0)
-                self.assertEqual(written, self.ALL_WRITTEN)
+                self.assertEqual(written, ALL_WRITTEN)
                 self.assertEqual([(i["kind"], i["variant"], i["analysis"], i["measurement"]) for i in cov["issues"]],
                                  [("non_finite_value", "ideal", "op", "ve1")] * len(cells) if bad == "ideal" else [])
                 self.assertEqual(self.lift(md, bad), self.LIFT_NA)
                 self.assertIn(f"- I_C1 [mA]: min 1000.0000 @ {V.cell_text(cells[0])}, "
-                              f"max 1000.0000 @ {V.cell_text(cells[0])}", self.section(md, bad))
+                              f"max 1000.0000 @ {V.cell_text(cells[0])}", section(md, bad))
                 other = "le_q10" if bad == "ideal" else "ideal"
                 self.assertEqual(self.lift(md, other),
                                  f"- DC emitter lift v(e1) [mV]: min 1000.000 @ {V.cell_text(cells[0])}, "
@@ -1765,9 +1714,9 @@ class BiasColumnReduction(unittest.TestCase):
                             m["value"] = special.get(i, 1.0 + i * 1e-6)
         with tempfile.TemporaryDirectory() as d:
             write_reports(d, variants=("ideal", "le_q10"), mutate=mut)
-            rc, cov, _, written, md, _, crows = self.run_all(d, V.GRID_FULL, "ideal")
+            rc, cov, _, written, md, _, crows = run_artifacts(d, V.GRID_FULL, "ideal")
         self.assertEqual(rc, 0)
-        self.assertEqual(written, self.ALL_WRITTEN)
+        self.assertEqual(written, ALL_WRITTEN)
         self.assertEqual(cov["issues"], [])
         self.assertEqual(self.lift(md, "le_q10"),
                          f"- DC emitter lift v(e1) [mV]: min 0.000 @ {V.cell_text(cells[10])}, "

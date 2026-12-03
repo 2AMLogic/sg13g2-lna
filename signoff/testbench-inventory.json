@@ -2651,7 +2651,7 @@
     "sim/lna-characterization/testbench/tb_lna_iip3.spice.tmpl": "sha256:eda18bdb0fb22b389d50ce5ec1326f2b2da2ed207c7cc75895d05c58766efd98",
     "sim/lna-characterization/testbench/tb_lna_sparam.spice.tmpl": "sha256:7b2fc01379680b7a611e0f23f252b32033c597737b4d5a79267785035cde2943",
     "sim/lna-characterization/testbench/tb_resistor_noise_temp_probe.spice": "sha256:14d069161e9155af578d027fa4cc859d6cab33dca68be6871528b94922515b54",
-    "sim/lna-characterization/tests/test_lna_variant_campaign.py": "sha256:da4e844d9c5a3ab63697124b73acab0a834b43bea32071a45f97f8aa5edb83fd",
+    "sim/lna-characterization/tests/test_lna_variant_campaign.py": "sha256:2bfd45b45efa4c9038a4871e35621b746b6e7df6f0fa0acd1e44edc43a3e5452",
     "sim/lna-characterization/tests/test_parse_lna_sweep.py": "sha256:026104408ab50ec98e85156da5833bdd61140c716daef4fbccd924ca30627377",
     "sim/lna-characterization/tests/test_render_results.py": "sha256:f338c815416b0d61517c715e5e47f54a69cb7cd72d3847fc88be11b0ef798f41",
     "sim/lna-characterization/views/20260926-122301-088c734-nfmin290.csv": "sha256:f419185943f2d86a25f14b93954d2daca8d3c6358227ad6b14b814d3497eaaf7",
