@@ -1,6 +1,7 @@
 """Unit tests for the pure helpers in lna_variant_campaign.py (stdlib only)."""
 import argparse
 import csv
+import gc
 import importlib.util
 import io
 import json
@@ -10,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import warnings
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
@@ -1463,6 +1465,329 @@ class BiasAttribution(unittest.TestCase):
                 self.assertIn("**I_C1 shifts up to +0.06 % vs `ideal`**", attr)
                 self.assertIn("NOT inductor loss alone", attr)
                 self.assertNotIn("at every cell", attr)
+
+    def test_unusable_ic1_in_one_cell_with_matched_valid_pairs_reports_partial_attribution(self):
+        # issue #589 on the 45-cell grid: when every valid pair is within the
+        # +/-0.05 % attribution bound and one cell's current is text (on either
+        # side), the missing comparison must block an "at every cell" claim and
+        # report 44 of 45 comparable cells while preserving the 44 valid pairs.
+        cells = V.expected_grid()
+        for bad in ("ideal", "le_q10"):
+            with self.subTest(malformed=bad):
+                def current(v, i, bad=bad):
+                    return None if (v, i) == (bad, 0) else 1.0 + i * 1e-6
+
+                def mut(v, a, corners):
+                    self.ic1_hook({"ideal": 1.0, "le_q10": 1.0})(v, a, corners)
+                    self.bad_ic1_mut(bad, (0,), "N/A")(v, a, corners)
+                with tempfile.TemporaryDirectory() as d:
+                    write_reports(d, variants=("ideal", "le_q10"), mutate=mut)
+                    rc, cov, _, written, md, _, crows = self.run_artifacts(d, V.GRID_FULL, "")
+                self.assertEqual(rc, 2)
+                self.assertEqual(written, self.ALL_WRITTEN)
+                self.assertEqual([(i["kind"], i["variant"], i["cell"], i["measurement"]) for i in cov["issues"]],
+                                 [("non_finite_value", bad, V.cell_text(cells[0]), "ic1")])
+                self.assertEqual((crows[0]["d_ic1_a"], crows[0]["ic1_pct"]), ("", ""))
+                self.assertEqual((crows[44]["d_ic1_a"], crows[44]["ic1_pct"]), ("0.00000", "+0.00"))
+                self.assertEqual(sum(1 for r in crows if r["ic1_pct"] == ""), 1)
+                self.assertEqual(sum(1 for r in crows if r["ic1_pct"] != ""), 44)
+                for v in ("ideal", "le_q10"):
+                    usable = [(current(v, i), cells[i]) for i in range(45) if current(v, i) is not None]
+                    lo, hi = min(usable), max(usable)
+                    self.assertIn(f"- I_C1 [mA]: min {lo[0] * 1e3:.4f} @ {V.cell_text(lo[1])}, "
+                                  f"max {hi[0] * 1e3:.4f} @ {V.cell_text(hi[1])}", self.section(md, v))
+                attr = self.attribution(md, "le_q10")
+                self.assertIn("44 of 45 cells comparable -- I_C1 within +/-0.05 % of `ideal` at all 44; "
+                              "1 cell(s) have no comparable I_C1 pair. Full-grid bias attribution unavailable.", attr)
+                self.assertNotIn("at every cell", attr)
+
+
+class BiasColumnReduction(unittest.TestCase):
+    """The non-I_C1 bias columns of the ideal-vs-variant compare row
+    (d_ve1_v, d_vce1_v, d_idd_a) and the `DC emitter lift v(e1) [mV]`
+    headline span (issue #593). An unusable ve1, vce1 or idd reading -- text,
+    a numeric string, a bool, NaN, inf -- is a blank delta on either side of
+    the comparison, never a TypeError; a requested variant still gets its
+    non_finite_value diagnostic, and the span skips the reading while a
+    finite zero stays a measurement. The I_C1 rule itself is #589's.
+    label: synthetic-fixture -- every number below is a reducer input invented
+    by this module, never circuit evidence."""
+
+    COLUMNS = (("ve1", "d_ve1_v"), ("vce1", "d_vce1_v"), ("idd", "d_idd_a"))
+    UNUSABLE = ("N/A", "1.0", float("nan"), float("inf"), True)
+    ALL_WRITTEN = {"s.csv": True, "c.csv": True, "h.md": True, "cov.json": True}
+    LIFT_NA = "- DC emitter lift v(e1) [mV]: n/a"
+
+    @staticmethod
+    def smoke_cell():
+        return V.cell_text(V.expected_grid(V.GRID_SMOKE)[0])
+
+    @staticmethod
+    def bad_value_mut(variant, meas, value, cells=(0,)):
+        """write_reports mutate hook: `variant`'s `op` measurement `meas`
+        carries `value` at the canonical cells `cells`."""
+        def mut(v, a, corners):
+            if v == variant and a == "op":
+                for i in cells:
+                    for m in corners[i]["measurements"]:
+                        if m["name"] == meas:
+                            m["value"] = value
+        return mut
+
+    @staticmethod
+    def omitted_mut(variant, meas):
+        """write_reports mutate hook: `variant`'s `op` reports omit `meas`."""
+        def mut(v, a, corners):
+            if v == variant and a == "op":
+                for c in corners:
+                    c["measurements"] = [m for m in c["measurements"] if m["name"] != meas]
+        return mut
+
+    @staticmethod
+    def s21_delta_mut(variant, value):
+        """write_reports mutate hook: `variant`'s s21_db_mid differs from
+        `ideal`, so its compare row carries a nonzero RF delta."""
+        def mut(v, a, corners):
+            if v == variant and a == "sp_band":
+                for c in corners:
+                    for m in c["measurements"]:
+                        if m["name"] == "s21_db_mid":
+                            m["value"] = value
+        return mut
+
+    @staticmethod
+    def run_all(d, grid, req_variants):
+        """run_summ plus the artifacts read back from `d`: (rc, cov, err,
+        {artifact: written}, headline text, summary rows, compare rows)."""
+        rc, cov, err = run_summ(d, grid=grid, variants=req_variants)
+        d = Path(d)
+        written = {n: (d / n).exists() for n in ("s.csv", "c.csv", "h.md", "cov.json")}
+        with open(d / "s.csv") as f:
+            srows = list(csv.DictReader(f))
+        with open(d / "c.csv") as f:
+            crows = list(csv.DictReader(f))
+        return rc, cov, err, written, (d / "h.md").read_text(), srows, crows
+
+    @staticmethod
+    def section(md, variant):
+        i = md.index(f"### Variant `{variant}`")
+        j = md.find("### Variant `", i + 1)
+        return md[i: j if j != -1 else len(md)]
+
+    @classmethod
+    def lift(cls, md, variant):
+        """The variant's `DC emitter lift v(e1) [mV]` headline row."""
+        return "\n".join(l for l in cls.section(md, variant).splitlines()
+                         if l.startswith("- DC emitter lift"))
+
+    @classmethod
+    def expected_bias_deltas(cls, blank):
+        """{compare column: cell} for the untouched smoke fixture, where every
+        reading equals `ideal`'s, with the column `blank` left empty."""
+        kept = {c: "0.00000" for _, c in cls.COLUMNS}
+        kept[blank] = ""
+        return kept
+
+    def test_unusable_unrequested_column_keeps_every_artifact_and_complete_coverage(self):
+        # issue #593: le_q20's reading is unusable while only `ideal` is
+        # requested. The unrequested variant's bias reading is not a coverage
+        # issue: exit 0, all four artifacts written, complete coverage, and
+        # its compare row keeps the nonzero RF delta, the current fields and
+        # the other two bias deltas with just the one delta blank. Text is
+        # the crash; a numeric string, NaN, inf and a bool follow the rule.
+        cell = self.smoke_cell()
+        lift_kept = f"- DC emitter lift v(e1) [mV]: min 1000.000 @ {cell}, max 1000.000 @ {cell}"
+        for meas, blank in self.COLUMNS:
+            for value in self.UNUSABLE:
+                with self.subTest(measurement=meas, value=value):
+                    def mut(v, a, corners):
+                        self.s21_delta_mut("le_q20", 1.5)(v, a, corners)
+                        self.bad_value_mut("le_q20", meas, value)(v, a, corners)
+                    with tempfile.TemporaryDirectory() as d:
+                        write_reports(d, variants=("ideal", "le_q20"), grid=V.GRID_SMOKE, mutate=mut)
+                        rc, cov, err, written, md, srows, crows = self.run_all(d, V.GRID_SMOKE, "ideal")
+                    self.assertEqual(rc, 0)
+                    self.assertEqual(written, self.ALL_WRITTEN)
+                    self.assertEqual((cov["coverage"], cov["issues"]), ("complete", []))
+                    self.assertNotIn("COVERAGE INCOMPLETE", err)
+                    self.assertNotIn("non_finite_value", err)
+                    self.assertEqual(len(crows), 1)
+                    row = crows[0]
+                    self.assertEqual(row["variant"], "le_q20")
+                    self.assertEqual({c: row[c] for _, c in self.COLUMNS}, self.expected_bias_deltas(blank))
+                    self.assertEqual((row["d_s21_db"], row["d_ic1_a"], row["ic1_pct"]),
+                                     ("0.50000", "0.00000", "+0.00"))
+                    self.assertEqual(self.lift(md, "le_q20"), self.LIFT_NA if meas == "ve1" else lift_kept)
+                    self.assertEqual(self.lift(md, "ideal"), lift_kept)
+                    sec = self.section(md, "le_q20")
+                    self.assertIn(f"- I_C1 [mA]: min 1000.0000 @ {cell}, max 1000.0000 @ {cell}", sec)
+                    self.assertIn("at every cell -- the deltas above are inductor loss, not a bias shift.", sec)
+                    self.assertEqual(next(r for r in srows if r["variant"] == "le_q20")[meas], "")
+                    self.assertEqual(next(r for r in srows if r["variant"] == "ideal")[meas], "1.0")
+
+    def test_unusable_requested_column_writes_every_artifact_then_exits_2(self):
+        # issue #593: the malformed variant is requested, so its diagnostic
+        # names kind, variant, analysis, cell and measurement in the coverage
+        # JSON, the headline and stderr -- and every artifact is written
+        # before the exit 2, the one blank delta included.
+        cell = self.smoke_cell()
+        for meas, blank in self.COLUMNS:
+            for value in self.UNUSABLE:
+                with self.subTest(measurement=meas, value=value):
+                    def mut(v, a, corners):
+                        self.s21_delta_mut("le_q20", 1.5)(v, a, corners)
+                        self.bad_value_mut("le_q20", meas, value)(v, a, corners)
+                    with tempfile.TemporaryDirectory() as d:
+                        write_reports(d, variants=("ideal", "le_q20"), grid=V.GRID_SMOKE, mutate=mut)
+                        rc, cov, err, written, md, _, crows = self.run_all(d, V.GRID_SMOKE, "ideal,le_q20")
+                    self.assertEqual(rc, 2)
+                    self.assertEqual(written, self.ALL_WRITTEN)
+                    self.assertEqual(cov["coverage"], "incomplete")
+                    self.assertEqual(cov["issues"], [{"kind": "non_finite_value", "variant": "le_q20", "analysis": "op",
+                                                      "cell": cell, "measurement": meas, "detail": f"value={value!r}"}])
+                    text = (f"non_finite_value variant=le_q20 analysis=op cell={cell} "
+                            f"measurement={meas} value={value!r}")
+                    self.assertIn("COVERAGE INCOMPLETE", md)
+                    self.assertIn("## Validation issues\n\n- " + text, md)
+                    self.assertIn("COVERAGE INCOMPLETE", err)
+                    self.assertIn("summarize: " + text, err)
+                    row = crows[0]
+                    self.assertEqual({c: row[c] for _, c in self.COLUMNS}, self.expected_bias_deltas(blank))
+                    self.assertEqual((row["d_s21_db"], row["d_ic1_a"], row["ic1_pct"]),
+                                     ("0.50000", "0.00000", "+0.00"))
+
+    def test_unusable_ideal_side_column_blanks_the_delta_on_either_side(self):
+        # issue #593: the malformed reading is on the `ideal` side. The
+        # variant's own finite reading has nothing to subtract from: that
+        # one delta is blank, the others stand, and the requested `ideal`
+        # diagnostic names `ideal`. For ve1 the `ideal` emitter lift is n/a
+        # while the variant's own span still prints.
+        cell = self.smoke_cell()
+        lift_kept = f"- DC emitter lift v(e1) [mV]: min 1000.000 @ {cell}, max 1000.000 @ {cell}"
+        for meas, blank in self.COLUMNS:
+            for bad in ("ideal", "le_q20"):
+                with self.subTest(measurement=meas, malformed=bad):
+                    def mut(v, a, corners, bad=bad):
+                        self.s21_delta_mut("le_q20", 1.5)(v, a, corners)
+                        self.bad_value_mut(bad, meas, "N/A")(v, a, corners)
+                    with tempfile.TemporaryDirectory() as d:
+                        write_reports(d, variants=("ideal", "le_q20"), grid=V.GRID_SMOKE, mutate=mut)
+                        rc, cov, _, written, md, _, crows = self.run_all(d, V.GRID_SMOKE, "")
+                    self.assertEqual(rc, 2)
+                    self.assertEqual(written, self.ALL_WRITTEN)
+                    self.assertEqual([(i["kind"], i["variant"], i["analysis"], i["cell"], i["measurement"])
+                                      for i in cov["issues"]],
+                                     [("non_finite_value", bad, "op", cell, meas)])
+                    row = crows[0]
+                    self.assertEqual({c: row[c] for _, c in self.COLUMNS}, self.expected_bias_deltas(blank))
+                    self.assertEqual((row["d_s21_db"], row["d_ic1_a"], row["ic1_pct"]),
+                                     ("0.50000", "0.00000", "+0.00"))
+                    if meas == "ve1":
+                        self.assertEqual(self.lift(md, bad), self.LIFT_NA)
+                        self.assertEqual(self.lift(md, "le_q20" if bad == "ideal" else "ideal"), lift_kept)
+
+    def test_unusable_ve1_with_opposite_omitted_reaches_the_span_without_crashing(self):
+        # issue #593: with the opposite ve1 omitted the compare-row
+        # subtraction is skipped, and the headline span formatter then met
+        # the text value. Either side may be the malformed one; both spans
+        # come out n/a -- the omitted reading and the unusable one are both
+        # missing -- and both diagnostics are reported.
+        for bad in ("ideal", "le_q20"):
+            with self.subTest(malformed=bad):
+                other = "le_q20" if bad == "ideal" else "ideal"
+
+                def mut(v, a, corners, bad=bad, other=other):
+                    self.omitted_mut(other, "ve1")(v, a, corners)
+                    self.bad_value_mut(bad, "ve1", "N/A")(v, a, corners)
+                with tempfile.TemporaryDirectory() as d:
+                    write_reports(d, variants=("ideal", "le_q20"), grid=V.GRID_SMOKE, mutate=mut)
+                    rc, cov, _, written, md, _, crows = self.run_all(d, V.GRID_SMOKE, "")
+                self.assertEqual(rc, 2)
+                self.assertEqual(written, self.ALL_WRITTEN)
+                self.assertEqual(sorted((i["kind"], i["variant"]) for i in cov["issues"]),
+                                 [("missing_measurement", other), ("non_finite_value", bad)])
+                self.assertEqual(crows[0]["d_ve1_v"], "")
+                for v in ("ideal", "le_q20"):
+                    self.assertEqual(self.lift(md, v), self.LIFT_NA)
+
+    def test_emitter_lift_is_na_when_every_ve1_of_a_variant_is_unusable(self):
+        # issue #593: usable I_C1 at every cell, so the bias block prints;
+        # with no usable ve1 for the variant its emitter lift is n/a rather
+        # than a span over garbage, while the other variant's span stands.
+        # `ideal` is always a requested variant, so its own unusable readings
+        # are also coverage issues; the unrequested le_q10's are not.
+        cells = V.expected_grid()
+        for bad in ("ideal", "le_q10"):
+            with self.subTest(malformed=bad):
+
+                def mut(v, a, corners, bad=bad):
+                    if v == bad and a == "op":
+                        for i, c in enumerate(corners):
+                            for m in c["measurements"]:
+                                if m["name"] == "ve1":
+                                    m["value"] = self.UNUSABLE[i % len(self.UNUSABLE)]
+                with tempfile.TemporaryDirectory() as d:
+                    write_reports(d, variants=("ideal", "le_q10"), mutate=mut)
+                    rc, cov, _, written, md, _, crows = self.run_all(d, V.GRID_FULL, "ideal")
+                self.assertEqual(rc, 2 if bad == "ideal" else 0)
+                self.assertEqual(written, self.ALL_WRITTEN)
+                self.assertEqual([(i["kind"], i["variant"], i["analysis"], i["measurement"]) for i in cov["issues"]],
+                                 [("non_finite_value", "ideal", "op", "ve1")] * len(cells) if bad == "ideal" else [])
+                self.assertEqual(self.lift(md, bad), self.LIFT_NA)
+                self.assertIn(f"- I_C1 [mA]: min 1000.0000 @ {V.cell_text(cells[0])}, "
+                              f"max 1000.0000 @ {V.cell_text(cells[0])}", self.section(md, bad))
+                other = "le_q10" if bad == "ideal" else "ideal"
+                self.assertEqual(self.lift(md, other),
+                                 f"- DC emitter lift v(e1) [mV]: min 1000.000 @ {V.cell_text(cells[0])}, "
+                                 f"max 1000.000 @ {V.cell_text(cells[0])}")
+                self.assertEqual([r["d_ve1_v"] for r in crows], [""] * len(cells))
+
+    def test_emitter_lift_mixed_readings_spans_the_finite_values_only(self):
+        # issue #593 on the 45-cell grid: le_q10's ve1 rises with the cell
+        # index, then cell 44 (the maximum) is text, cell 0 (the minimum) a
+        # bool, cells 20 and 30 NaN and inf, and cell 10 a finite zero. The
+        # span reports the zero as its minimum and the largest surviving
+        # reading as its maximum, each at the cell that holds it; a truthiness
+        # test would drop the zero and a bare isinstance() would keep the bool.
+        cells = V.expected_grid()
+        special = {0: True, 10: 0.0, 20: float("nan"), 30: float("inf"), 44: "N/A"}
+
+        def mut(v, a, corners):
+            if v == "le_q10" and a == "op":
+                for i, c in enumerate(corners):
+                    for m in c["measurements"]:
+                        if m["name"] == "ve1":
+                            m["value"] = special.get(i, 1.0 + i * 1e-6)
+        with tempfile.TemporaryDirectory() as d:
+            write_reports(d, variants=("ideal", "le_q10"), mutate=mut)
+            rc, cov, _, written, md, _, crows = self.run_all(d, V.GRID_FULL, "ideal")
+        self.assertEqual(rc, 0)
+        self.assertEqual(written, self.ALL_WRITTEN)
+        self.assertEqual(cov["issues"], [])
+        self.assertEqual(self.lift(md, "le_q10"),
+                         f"- DC emitter lift v(e1) [mV]: min 0.000 @ {V.cell_text(cells[10])}, "
+                         f"max 1000.043 @ {V.cell_text(cells[43])}")
+        self.assertEqual({i for i, r in enumerate(crows) if r["d_ve1_v"] == ""}, set(special) - {10})
+        # every usable reading still pairs with `ideal`'s 1.0: the zero as
+        # -1.00000, the largest as 0.00004
+        self.assertEqual(crows[10]["d_ve1_v"], "-1.00000")
+        self.assertEqual(crows[43]["d_ve1_v"], "0.00004")
+        self.assertEqual(sum(1 for r in crows if r["d_ve1_v"] == ""), 4)
+        self.assertEqual({r["d_ic1_a"] for r in crows}, {"0.00000"})
+
+    def test_headline_file_is_closed_after_writing(self):
+        # issue #593: the headline write left its file handle to the garbage
+        # collector, a ResourceWarning under `unittest -W`. With every
+        # warning recorded, a valid run emits none for the headline.
+        with warnings.catch_warnings(record=True) as seen:
+            warnings.simplefilter("always")
+            with tempfile.TemporaryDirectory() as d:
+                write_reports(d, variants=("ideal", "le_q20"), grid=V.GRID_SMOKE)
+                rc, _, _ = run_summ(d, grid=V.GRID_SMOKE, variants="")
+                gc.collect()
+            self.assertEqual(rc, 0)
+        self.assertEqual([str(w.message) for w in seen
+                          if issubclass(w.category, ResourceWarning) and "h.md" in str(w.message)], [])
 
 
 # ---------------------------------------------------------------------------

@@ -48,6 +48,7 @@ import math
 import os
 import re
 import sys
+from functools import cache
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -662,9 +663,11 @@ def le_sweep_text(tag: str, title: str) -> str:
     return "\n".join(sweep)
 
 
-def parse_le_sweep(log: Path, tag: str):
+def parse_le_sweep(log: Path, tag: str, *, text: str | None = None):
+    if text is None:
+        text = Path(log).read_text()
     sweep = []
-    for line in Path(log).read_text().splitlines():
+    for line in text.splitlines():
         if line.startswith(tag + " "):
             vals = [float(x) for x in line.split()[1:]]
             if len(vals) != len(LESWEEP_FIELDS) or not all(math.isfinite(v) for v in vals):
@@ -675,8 +678,10 @@ def parse_le_sweep(log: Path, tag: str):
     return sweep
 
 
-def parse_op(log: Path) -> dict:
-    m = re.search(r"^OP ic1 (\S+) ic2 (\S+) idd (\S+)", Path(log).read_text(), re.M)
+def parse_op(log: Path, *, text: str | None = None) -> dict:
+    if text is None:
+        text = Path(log).read_text()
+    m = re.search(r"^OP ic1 (\S+) ic2 (\S+) idd (\S+)", text, re.M)
     if not m:
         raise ValueError(f"{log}: no OP line")
     return dict(zip(["ic1", "ic2", "idd"], (float(x) for x in m.groups())))
@@ -743,7 +748,8 @@ def char_deck(a, le_nh: float = LE_NH, char_cases=None, le_sweep: bool = True) -
 # Characterization data -> solver inputs
 # ===========================================================================
 
-def load_char(cdir: Path, require_feed: bool = True, char_cases=None, require_sweep: bool = True):
+def load_char(cdir: Path, require_feed: bool = True, char_cases=None, require_sweep: bool = True,
+              *, char_log_text: str | None = None):
     """Read a characterization directory. `require_feed=False` (issue #193)
     skips the R3b-choked what-if probe (char_feed.log), for characterization
     directories of a different feed variant that have no such probe."""
@@ -771,16 +777,24 @@ def load_char(cdir: Path, require_feed: bool = True, char_cases=None, require_sw
     for g in EM_GEOMS:
         zs = [complex(r, i) for r, i in zip(em[f"real(v({g}_b))"], em[f"imag(v({g}_b))"])]
         data["em"][g] = zs
-    logs = ("char.log", "char_feed.log") if require_feed else ("char.log",)
-    for log in logs:
-        if not re.search(r"^BENCH_COMPLETE", (cdir / log).read_text(), re.M):
-            raise ValueError(f"{log}: no BENCH_COMPLETE marker")
+
+    def complete_log(log, text=None):
+        if text is None:
+            text = log.read_text()
+        if not re.search(r"^BENCH_COMPLETE", text, re.M):
+            raise ValueError(f"{log.name}: no BENCH_COMPLETE marker")
+        return text
+
+    log = cdir / "char.log"
+    char_log_text = complete_log(log, char_log_text)
     if require_sweep:
-        data["le_sweep"] = parse_le_sweep(cdir / "char.log", "LESWEEP")
-    data["op"] = parse_op(cdir / "char.log")
+        data["le_sweep"] = parse_le_sweep(log, "LESWEEP", text=char_log_text)
+    data["op"] = parse_op(log, text=char_log_text)
     if require_feed:
-        data["feed_sweep"] = parse_le_sweep(cdir / "char_feed.log", "FEEDSWEEP")
-        data["feed_op"] = parse_op(cdir / "char_feed.log")
+        log = cdir / "char_feed.log"
+        feed_text = complete_log(log)
+        data["feed_sweep"] = parse_le_sweep(log, "FEEDSWEEP", text=feed_text)
+        data["feed_op"] = parse_op(log, text=feed_text)
     return data
 
 
@@ -1021,8 +1035,9 @@ def stem_of(entry) -> str:
 # Reduction
 # ===========================================================================
 
-def parse_log(path: Path) -> dict:
-    text = Path(path).read_text()
+def parse_log(path: Path, *, text: str | None = None) -> dict:
+    if text is None:
+        text = Path(path).read_text()
     if not re.search(r"^BENCH_COMPLETE", text, re.M):
         raise ValueError(f"{path}: no BENCH_COMPLETE marker")
     out = {}
@@ -1040,7 +1055,7 @@ def parse_log(path: Path) -> dict:
     return out
 
 
-def classify_convergence(path: Path) -> dict:
+def classify_convergence(path: Path, *, text: str | None = None) -> dict:
     """Classify the operating-point convergence of one ngspice log.
 
     BENCH_COMPLETE alone is NOT convergence evidence: the historical floating-
@@ -1048,7 +1063,8 @@ def classify_convergence(path: Path) -> dict:
     if it shows no singular-matrix warning, no failed gmin/source stepping and
     no transient-op fallback.
     """
-    text = Path(path).read_text()
+    if text is None:
+        text = Path(path).read_text()
     n_singular = len(re.findall(r"singular matrix", text, re.I))
     flags = {
         "singular_matrix": n_singular,
@@ -1100,7 +1116,8 @@ def reduce_stab_table(cdir: Path, stem: str) -> dict:
     }
 
 
-def reduce_one(cdir: Path, stem: str, nf_npts: int) -> dict:
+def reduce_one(cdir: Path, stem: str, nf_npts: int, *, log_text: str | None = None,
+               with_convergence: bool = False) -> dict:
     freqs = band_freqs()
     _, ib = columns(cdir / f"{stem}.inband.dat", N_BAND, freqs)
     s = {n: cplx(ib, n) for n in ("s_1_1", "s_2_1", "s_1_2", "s_2_2")}
@@ -1114,10 +1131,13 @@ def reduce_one(cdir: Path, stem: str, nf_npts: int) -> dict:
                      "mu": mu, "k": k, "delta": d})
     bb = reduce_stab_table(cdir, stem)
     nfq = nf_freqs(nf_npts)
-    nfname, nf = columns(cdir / f"{stem}.nf290.dat", nf_npts, nfq)
+    _, nf = columns(cdir / f"{stem}.nf290.dat", nf_npts, nfq)
     nf290 = nf["nf290"]
     inf = max(range(nf_npts), key=lambda i: nf290[i])
-    op = parse_log(cdir / f"{stem}.log")
+    log = cdir / f"{stem}.log"
+    if log_text is None:
+        log_text = log.read_text()
+    op = parse_log(log, text=log_text)
     m = {
         "s11_db_worst": max(b["s11_db"] for b in band),
         "s22_db_worst": max(b["s22_db"] for b in band),
@@ -1138,6 +1158,8 @@ def reduce_one(cdir: Path, stem: str, nf_npts: int) -> dict:
         "gt_minus_s21_db_mid": op["gt_mid_db"] - band[MID]["s21_db"],
         **op,
     }
+    if with_convergence:
+        m["convergence"] = classify_convergence(log, text=log_text)
     return {"metrics": m, "band": band}
 
 
@@ -1214,19 +1236,29 @@ def mu_verdict(base: float, new: float, f_base: float, f_new: float, finite_q: b
 def sensitivity_rows(doc: dict, cdir: Path, base_dir: Path) -> tuple[list, list]:
     rows, problems = [], []
     nf_npts = doc["nf_npts"]
+
+    @cache
+    def baseline(stem):
+        # Report a bad baseline for every dependent candidate after reading it once.
+        try:
+            return reduce_one(base_dir, stem, nf_npts, with_convergence=True)["metrics"], None
+        except (OSError, ValueError, KeyError) as ex:
+            return None, str(ex)
+
     for e in doc["candidates"]:
         rdc = e.get("xout_rdc_ohm")
         if rdc is None or e.get("infeasible"):
             continue
         key = f"{e['candidate']}/{e['qcase']}/rdc{rdc:g}"
         try:
-            new = reduce_one(cdir, e["stem"], nf_npts)["metrics"]
-            base = reduce_one(base_dir, e["base_stem"], nf_npts)["metrics"]
-            cn = classify_convergence(cdir / f"{e['stem']}.log")
-            cb = classify_convergence(base_dir / f"{e['base_stem']}.log")
+            new = reduce_one(cdir, e["stem"], nf_npts, with_convergence=True)["metrics"]
+            base, error = baseline(e["base_stem"])
+            if error is not None:
+                raise ValueError(error)
         except (OSError, ValueError, KeyError) as ex:
             problems.append(f"{key}: {ex}")
             continue
+        cn, cb = new["convergence"], base["convergence"]
         finite_q = e["q"] is not None or bool(e["lc_em"])
         r = {
             "candidate": e["candidate"], "qcase": e["qcase"], "xout_rdc_ohm": rdc,

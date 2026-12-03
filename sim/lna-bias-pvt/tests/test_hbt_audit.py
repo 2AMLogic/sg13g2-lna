@@ -15,6 +15,7 @@ HERE = Path(__file__).resolve().parent
 BIAS = HERE.parent
 REPO = BIAS.parent.parent
 NETLIST = REPO / "design" / "netlist" / "lna.spice"
+LEGACY_RECORDS = ("20260921-132025-d6da30a", "20260921-173552-2aeafef")
 
 _spec = importlib.util.spec_from_file_location("hbt_audit",
                                                BIAS / "hbt_audit.py")
@@ -247,16 +248,18 @@ class LegacyRecords(unittest.TestCase):
         for r in by.values():
             self.assertEqual(r[-1], "UNASSESSED")
 
-    def test_committed_records_lack_hbt_audit(self):
-        logs = sorted((BIAS / "corners").glob("*/op_*.log"))
-        self.assertTrue(logs)
-        for p in logs:
-            self.assertNotIn("HBTAUDIT", p.read_text(errors="replace"))
-        # Only the deterministic op-grid records (dirs holding op_*.log);
-        # corners/ also holds the issue-#90 Monte Carlo campaign's dirs.
-        for rec in sorted({p.parent for p in logs}):
+    def assert_legacy_records_unaudited(self, corners):
+        for rec in LEGACY_RECORDS:
+            logs = sorted((corners / rec).glob("op_*.log"))
+            self.assertTrue(logs, "%s: no op_*.log" % rec)
+            for p in logs:
+                self.assertNotIn("HBTAUDIT", p.read_text(errors="replace"),
+                                 str(p))
             with self.assertRaises(ha.ReductionError):
-                ha.reduce_dir(str(rec), NETLIST.read_text())
+                ha.reduce_dir(str(corners / rec), NETLIST.read_text())
+
+    def test_committed_records_lack_hbt_audit(self):
+        self.assert_legacy_records_unaudited(BIAS / "corners")
 
 
 if __name__ == "__main__":

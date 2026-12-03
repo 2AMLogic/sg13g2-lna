@@ -1101,12 +1101,14 @@ def cmd_summarize(a):
         for key, cell in cmap.items():
             k = (variant,) + key
             values = dict(cell["values"])
-            # I_C1 reaches the numeric reductions (d_ic1_a, the I_C1 span and
-            # the attribution pair) only as a finite number (issue #589): an
+            # ic1, ve1, vce1 and idd reach the numeric reductions (the compare
+            # row's bias deltas, the I_C1 and emitter-lift spans, and the
+            # attribution pair) only as finite numbers (issues #589, #593): an
             # unusable reading is missing here, while the raw report stays
             # available to collect_reports for its diagnostic.
-            if "ic1" in values and not is_finite_number(values["ic1"]):
-                values["ic1"] = None
+            for n in ("ic1", "ve1", "vce1", "idd"):
+                if n in values and not is_finite_number(values[n]):
+                    values[n] = None
             rows.setdefault(k, {}).update(values)
             status.setdefault(k, {})[analysis] = cell["status"]
             if analysis == "noise" and cell.get("valid"):
@@ -1288,7 +1290,7 @@ def cmd_summarize(a):
         for i in issues:
             lines.append("- " + _issue_text(i))
         lines.append("")
-    open(a.headlines_md, "w").write("\n".join(lines) + "\n")
+    Path(a.headlines_md).write_text("\n".join(lines) + "\n")
     print(f"summarize: wrote {a.headlines_md}")
     cj = getattr(a, "coverage_json", "")
     if cj:
