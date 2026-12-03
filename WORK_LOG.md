@@ -8,6 +8,16 @@
 
 ### 2026-12-03
 
+- **PR #615**: fix: refuse failed KLayout version probes before the version parser
+- **PR #613**: fix: report non-string manifest entry kinds instead of raising TypeError
+- **PR #603**: fix: verify netlist coverage before writing the layout envelope
+- **PR #604**: fix: filter non-finite I_C1 readings in variant campaign summary
+- **PR #608**: fix: reuse signoff inputs and report malformed evidence
+- **Issue #614** (closed): Native DRC accepts a silent KLayout version probe when its path contains a version number
+- **Issue #610** (closed): Report a manifest entry diagnostic for array and object kind values
+- **Issue #599** (closed): Enforce lvs_reference netlist partition in item2_envelope and deduplicate layout test loaders
+- **Issue #589** (closed): Report a nonnumeric operating-point current without losing the variant campaign outputs
+- **Issue #600** (closed): Read signoff and hygiene checker inputs once, drop dead MANIFEST binding, and guard malformed JSON
 - **PR #609**: fix: index record IDs, cache scope reads, and guard malformed inputs
 - **PR #607**: fix: validate envelope inputs before writing snapshots and verdicts
 - **PR #576**: refactor: cache validated tables/logs in LNA sweep & drop dead flags
