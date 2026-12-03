@@ -3,8 +3,8 @@
 
 Reads the ratified row limits from ``spec/ratified-rows.json`` (never
 retyped into this script) and the committed matched-DUT benches from a
-reference ``netlist-snapshots`` record, then emits, into a NEW snapshot
-directory (refused if any target exists -- ``sim/`` is append-only):
+reference ``netlist-snapshots`` record, then emits into a snapshot directory
+that is new, empty, or contains only identical decks (``sim/`` is append-only):
 
 ===========================  =========================================
 request                      ratified rows graded (measurement, limits)
@@ -48,9 +48,11 @@ Exit 0 on success, 1 on any validation or refusal.
 """
 
 import argparse
+import copy
 import json
+import math
 import sys
-from decimal import Decimal
+from decimal import Decimal, DecimalException
 from pathlib import Path
 
 # Analysis stem -> [(measurement name, ratified row id, spec_row tag or None,
@@ -93,41 +95,73 @@ UNIT_SCALE = {
 }
 
 
+def read_object(path):
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise SystemExit(f"{path}: {exc}")
+    if not isinstance(data, dict):
+        raise SystemExit(f"{path}: expected a JSON object")
+    return data
+
+
+def index_entries(entries, key, label):
+    if not isinstance(entries, list):
+        raise SystemExit(f"{label}: expected an array")
+    indexed = {}
+    for entry in entries:
+        if not isinstance(entry, dict) or not isinstance(entry.get(key), str):
+            raise SystemExit(f"{label}: expected an object with a string {key}")
+        indexed[entry[key]] = entry
+    return indexed
+
+
 def load_ratified(root):
     """spec/ratified-rows.json -> {row_id: row dict}."""
     path = root / "spec" / "ratified-rows.json"
-    data = json.loads(path.read_text(encoding="utf-8"))
-    return {row["id"]: row for row in data["rows"]}
+    return index_entries(read_object(path).get("rows"), "id", f"{path}: rows")
 
 
 def limits_for(row):
     """Ratified comparator/limit/unit -> (klt sim limits dict, measurement unit)."""
-    comparator, limit, unit = row["comparator"], Decimal(row["limit"]), row["unit"]
+    comparator, unit = row.get("comparator"), row.get("unit")
+    if not isinstance(unit, str) or unit not in UNIT_SCALE:
+        raise SystemExit(f"ratified row {row['id']}: unsupported unit {unit!r}")
     scale, measured_unit = UNIT_SCALE[unit]
-    value = limit * scale
+    try:
+        value = float(Decimal(str(row.get("limit"))) * scale)
+    except DecimalException:
+        raise SystemExit(f"ratified row {row['id']}: invalid limit {row.get('limit')!r}")
+    if not math.isfinite(value):
+        raise SystemExit(f"ratified row {row['id']}: non-finite limit {row.get('limit')!r}")
     if comparator == ">":
         key = "min"
     elif comparator in ("<", "≤"):
         key = "max"
     else:
         raise SystemExit(f"ratified row {row['id']}: unsupported comparator {comparator!r}")
-    return {"limits": {key: float(value)}}, measured_unit
+    return {"limits": {key: value}}, measured_unit
 
 
 def build_request(ref_req, rows, stem):
     """One reference request -> the envelope request (validated, deep-copied)."""
-    req = json.loads(json.dumps(ref_req))
-    process = {p["name"]: p for p in ref_req["corners"]["process"]}
+    req = copy.deepcopy(ref_req)
+    source = f"{stem}.request.json"
+    if not isinstance(req, dict) or not isinstance(req.get("corners"), dict):
+        raise SystemExit(f"{source}: expected a corners object")
+    process = index_entries(req["corners"].get("process"), "name", f"{source}: corners.process")
     missing = [n for n in PROCESS_NAMES if n not in process]
     if missing:
         raise SystemExit(f"reference request lacks ratified process corners: {missing}")
     req["corners"] = {
-        "process": [json.loads(json.dumps(process[n])) for n in PROCESS_NAMES],
+        "process": [process[n] for n in PROCESS_NAMES],
         "supply_v": {"vdd": list(SUPPLY_V)},
         "temperature_c": list(TEMPERATURE_C),
     }
-    by_name = {m["name"]: m for m in req["measurements"]}
+    by_name = index_entries(req.get("measurements"), "name", f"{source}: measurements")
     for meas_name, row_id, tag, expect_unit in GRADED[stem]:
+        if row_id not in rows:
+            raise SystemExit(f"ratified-rows.json: missing row {row_id}")
         row = rows[row_id]
         if row.get("status") != "ratified":
             raise SystemExit(f"row {row_id}: not ratified, refusing to grade it")
@@ -150,17 +184,7 @@ def build_request(ref_req, rows, stem):
     return req
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--ref-dir", required=True,
-                    help="reference netlist-snapshots record dir (committed matched decks+requests)")
-    ap.add_argument("--out-dir", required=True,
-                    help="new netlist-snapshots record dir to write (must be empty or absent)")
-    args = ap.parse_args()
-
-    root = Path(__file__).resolve().parents[2]
-    ref = Path(args.ref_dir)
-    out = Path(args.out_dir)
+def generate(root, ref, out):
     if not ref.is_dir():
         raise SystemExit(f"ref dir not found: {ref}")
     expected = {f"{s}.spice" for s in REQUEST_STEMS} | {f"{s}.request.json" for s in REQUEST_STEMS}
@@ -168,34 +192,47 @@ def main():
         strays = sorted(p.name for p in out.iterdir() if p.name not in expected)
         if strays:
             raise SystemExit(f"refusing out dir {out}: unrelated entries {strays} (sim/ is append-only)")
-        for stem in REQUEST_STEMS:
-            deck, request = out / f"{stem}.spice", out / f"{stem}.request.json"
-            if request.exists():
-                raise SystemExit(f"refusing to overwrite {request} (sim/ is append-only)")
-            if deck.exists() and deck.read_bytes() != (ref / f"{stem}.spice").read_bytes():
-                raise SystemExit(f"refusing to replace non-identical deck {deck}")
     rows = load_ratified(root)
-
-    ref_requests = {}
-    built = {}
+    new_decks = {}
+    requests = {}
     for stem in REQUEST_STEMS:
-        path = ref / f"{stem}.request.json"
-        ref_requests[stem] = json.loads(path.read_text(encoding="utf-8"))
-        built[stem] = build_request(ref_requests[stem], rows, stem)
+        deck, request = out / f"{stem}.spice", out / f"{stem}.request.json"
+        if request.exists() or request.is_symlink():
+            raise SystemExit(f"refusing to overwrite {request} (sim/ is append-only)")
+        deck_bytes = (ref / deck.name).read_bytes()
+        if deck.exists() or deck.is_symlink():
+            if deck.read_bytes() != deck_bytes:
+                raise SystemExit(f"refusing to replace non-identical deck {deck}")
+        else:
+            new_decks[deck] = deck_bytes
+        requests[request] = build_request(read_object(ref / request.name), rows, stem)
 
     out.mkdir(parents=True, exist_ok=True)
-    for stem in REQUEST_STEMS:
-        # Decks are copied byte-identical from the reference record: the
-        # envelope benches ARE the committed matched-DUT benches.
-        (out / f"{stem}.spice").write_bytes((ref / f"{stem}.spice").read_bytes())
-        path = out / f"{stem}.request.json"
-        path.write_text(json.dumps(built[stem], indent=2) + "\n", encoding="utf-8")
+    for path, deck_bytes in new_decks.items():
+        with path.open("xb") as deck_file:
+            deck_file.write(deck_bytes)
+    for path, req in requests.items():
+        with path.open("x", encoding="utf-8") as request_file:
+            request_file.write(json.dumps(req, indent=2) + "\n")
         print(f"wrote {path}")
 
     n_cells = len(PROCESS_NAMES) * len(SUPPLY_V) * len(TEMPERATURE_C)
     print(f"corner box: {len(PROCESS_NAMES)} process x {len(SUPPLY_V)} supply x "
           f"{len(TEMPERATURE_C)} temperature = {n_cells} cells per analysis")
     print("limits source: spec/ratified-rows.json (validated, not retyped)")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--ref-dir", required=True, type=Path,
+                    help="reference netlist-snapshots record dir (committed matched decks+requests)")
+    ap.add_argument("--out-dir", required=True, type=Path,
+                    help="new snapshot directory (may contain identical decks)")
+    args = ap.parse_args()
+    try:
+        generate(Path(__file__).resolve().parents[2], args.ref_dir, args.out_dir)
+    except OSError as exc:
+        raise SystemExit(str(exc))
     return 0
 
 

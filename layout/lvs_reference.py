@@ -31,8 +31,8 @@ from __future__ import annotations
 
 import hashlib
 import json
-import re
 import sys
+from itertools import takewhile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -74,41 +74,107 @@ def _params(tokens: list[str]) -> dict[str, str]:
     return out
 
 
-def parse_netlist(path: Path) -> dict[str, list[str]]:
+def parse_netlist(path: Path, in_scope: dict | None = None) -> dict[str, list[str]]:
+    return parse_netlist_text(Path(path).read_text(), in_scope)
+
+
+def _subcircuit_kind(tokens: list[str], in_scope: dict) -> str:
+    """Use the drawn device class, or the model for cards without a realization."""
+    instance = tokens[0]
+    if instance in in_scope:
+        device = PCELL_CLASS[in_scope[instance]["pcell"]]
+        return device[0] if device is not None else "X"
+    # For a subcircuit call the last positional argument is the model.
+    fields = list(takewhile(lambda t: "=" not in t, tokens[1:]))
+    model = fields[-1].lower() if fields else ""
+    return {"npn13g2": "Q", "sg13_hv_pmos": "M", "sg13_hv_nmos": "M"}.get(model, "X")
+
+
+def _check_card(tokens: list[str], in_scope: dict) -> None:
+    """Check the required fields of the device cards emitted by the schematic."""
+    instance = tokens[0]
+    kind = instance[0].upper()
+    if kind == "X":
+        kind = _subcircuit_kind(tokens, in_scope)
+    elif kind not in ("R", "C", "L"):
+        return
+    if kind in ("R", "C", "L"):
+        count, expected = 3, "two nodes and a value"
+        if len(tokens) > 3:
+            key, _, value = tokens[3].partition("=")
+            if key.upper() == kind and value:
+                count = 2  # With a named value, only the two nodes are positional.
+    elif kind in ("Q", "M"):
+        count, expected = 5, "four nodes and a model"
+    else:
+        count, expected = 1, "a subcircuit name"
+
+    fields = tokens[1:1 + count]
+    if len(fields) < count or any("=" in field for field in fields):
+        raise SystemExit(f"lvs_reference: {instance}: expected {expected}")
+    params = _params(tokens[1 + count:])
+    for key, value in params.items():
+        if not value:
+            raise SystemExit(f"lvs_reference: {instance}: missing value for {key}")
+    if kind == "M" and not {"w", "l"} <= params.keys():
+        raise SystemExit(f"lvs_reference: {instance}: expected MOS parameters w and l")
+
+
+def parse_netlist_text(text: str, in_scope: dict | None = None) -> dict[str, list[str]]:
     cards: dict[str, list[str]] = {}
-    for raw in path.read_text().splitlines():
-        line = raw.strip()
-        if not line or line.startswith("*") or line.startswith("."):
+    if in_scope is None:
+        in_scope = {}
+    for raw in text.splitlines():
+        # Inline comments cannot supply a missing value, model, or parameter.
+        code = raw.partition("//")[0].partition(";")[0]
+        toks = list(takewhile(lambda t: not t.startswith("$"), code.split()))
+        if not toks or toks[0].startswith(("*", ".")):
             continue
-        toks = line.split()
         if toks[0] in cards:
             raise SystemExit(f"lvs_reference: duplicate instance {toks[0]}")
+        _check_card(toks, in_scope)
         cards[toks[0]] = toks
     return cards
+
+
+def partition_diff(rz: dict, cards: dict) -> tuple[list[str], list[str], list[str]]:
+    """Instance names in multiple groups, unassigned, or absent from the netlist."""
+    in_scope = rz["in_scope"]
+    modeled = rz.get("modeled_in_device", {})
+    out_scope = rz["out_of_scope"]
+    if not isinstance(in_scope, dict) or not isinstance(modeled, dict):
+        raise ValueError("realization.json in_scope and modeled_in_device must be objects")
+    if not isinstance(out_scope, (dict, list)):
+        raise ValueError("realization.json out_of_scope must be an object or list")
+    drawn, losses, omitted = set(in_scope), set(modeled), set(out_scope)
+    both = (drawn & losses) | (drawn & omitted) | (losses & omitted)
+    assigned = drawn | losses | omitted
+    return sorted(both), sorted(cards.keys() - assigned), sorted(assigned - cards.keys())
+
+
+def check_partition(rz: dict, cards: dict) -> None:
+    both, missing, stale = partition_diff(rz, cards)
+    if both or missing or stale:
+        raise ValueError(
+            "realization.json does not partition the netlist: "
+            f"in both={both} unassigned={missing} not-in-netlist={stale}"
+        )
 
 
 def build(cell_dir: Path, repo: Path = REPO) -> Path:
     """``repo`` is the root ``realization.json``'s ``netlist`` resolves against
     (overridable so unit tests can point at a temp netlist)."""
     rz = json.loads((cell_dir / "realization.json").read_text())
-    netlist = repo / rz["netlist"]
-    cards = parse_netlist(netlist)
+    raw = (repo / rz["netlist"]).read_bytes()
+    cards = parse_netlist_text(raw.decode(), rz["in_scope"])
+    try:
+        check_partition(rz, cards)
+    except ValueError as exc:
+        raise SystemExit(f"lvs_reference: {exc}") from exc
 
     in_scope = rz["in_scope"]
     modeled = rz.get("modeled_in_device", {})
-    out_scope = rz["out_of_scope"]
-    # exactly one of the three lists per instance (#347)
-    lists = (in_scope, modeled, out_scope)
-    both = {n for i, a in enumerate(lists) for b in lists[i + 1 :] for n in set(a) & set(b)}
-    missing = set(cards) - set(in_scope) - set(modeled) - set(out_scope)
-    stale = (set(in_scope) | set(modeled) | set(out_scope)) - set(cards)
-    if both or missing or stale:
-        raise SystemExit(
-            "lvs_reference: realization.json does not partition the netlist: "
-            f"in both={sorted(both)} unassigned={sorted(missing)} not-in-netlist={sorted(stale)}"
-        )
-
-    sha = hashlib.sha256(netlist.read_bytes()).hexdigest()
+    sha = hashlib.sha256(raw).hexdigest()
     out_lines = [
         f"* {rz['top_cell']} LVS reference -- GENERATED by layout/lvs_reference.py; do not edit.",
         f"* source: {rz['netlist']} sha256:{sha}",

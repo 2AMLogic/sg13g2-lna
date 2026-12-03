@@ -761,9 +761,26 @@ class RunnerTest(IdentityFixtureTest):
         self.assertEqual(self.pair_exists(), (False, False))
 
     def test_silent_version_probe_is_class_4(self):
-        r = self.run_runner(env_extra={"STUB_KLAYOUT_V": ""})
-        self.assertEqual(r.returncode, 4)
-        self.assertIn("produced no output", r.stderr)
+        # issue #614: the empty-probe refusal carried the executable path
+        # into the version parser, which searches the whole string for a
+        # dotted number — a stub under a directory named 603.9 parsed as
+        # version 603.9 and passed the 0.29.0 gate. The fixture owns that
+        # directory, so the case holds whatever the caller's TMPDIR is
+        # called; the refusal must land before klt is ever invoked.
+        for stub_dir in ("plain", "603.9"):
+            with self.subTest(stub_dir=stub_dir):
+                silent = self.root / stub_dir / "klayout"
+                silent.parent.mkdir(exist_ok=True)
+                shutil.copyfile(self.stub_klayout, silent)
+                os.chmod(silent, 0o755)
+                self.stub_record.unlink(missing_ok=True)
+                r = self.run_runner(klayout_exe=False, env_extra={
+                    "KLAYOUT_EXE": str(silent), "STUB_KLAYOUT_V": ""})
+                self.assertEqual(r.returncode, 4, r.stderr)
+                self.assertIn("produced no output", r.stderr)
+                self.assertIn(str(silent), r.stderr)
+                self.assertFalse(self.stub_record.exists())
+                self.assertEqual(self.pair_exists(), (False, False))
 
     def test_below_minimum_version_is_class_5(self):
         r = self.run_runner(

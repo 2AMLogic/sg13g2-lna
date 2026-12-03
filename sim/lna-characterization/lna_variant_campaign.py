@@ -75,6 +75,7 @@ import os
 import re
 import shutil
 import sys
+from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -642,18 +643,23 @@ def _parse_amps(spec: str, what: str) -> list[float]:
     return amps
 
 
+def _parse_iip3_levels(amps: str, amps_nominal_only: str) -> tuple[list[float], list[float]]:
+    grid_amps = _parse_amps(amps, "--amps")
+    extra_amps = _parse_amps(amps_nominal_only, "--amps-nominal-only") if amps_nominal_only else []
+    clash = sorted(set(grid_amps) & set(extra_amps))
+    if clash:
+        raise SystemExit(f"--amps and --amps-nominal-only: level(s) {clash} declared both per-cell and nominal-only")
+    return grid_amps, extra_amps
+
+
 def cmd_gen_iip3(a):
-    out = Path(a.outdir)
-    out.mkdir(parents=True, exist_ok=True)
     names = a.variants.split(",") if a.variants else ["matched"]
     for v in names:
         if v not in VARIANTS:
             raise SystemExit(f"unknown variant {v}")
-    grid_amps = _parse_amps(a.amps, "--amps")
-    extra_amps = _parse_amps(a.amps_nominal_only, "--amps-nominal-only") if a.amps_nominal_only else []
-    clash = sorted(set(grid_amps) & set(extra_amps))
-    if clash:
-        raise SystemExit(f"gen-iip3: level(s) {clash} declared both per-cell and nominal-only")
+    grid_amps, extra_amps = _parse_iip3_levels(a.amps, a.amps_nominal_only)
+    out = Path(a.outdir)
+    out.mkdir(parents=True, exist_ok=True)
     n = 0
     for v in names:
         if a.op:
@@ -802,13 +808,17 @@ def validate_report_cells(corners, expected_keys, expected_measurements, emit, c
     `cell` is the normalized key tuple, or a "corners[N]" string for
     malformed_cell. Returns (cells, valid_count), where cells maps each
     expected key present in the report to its first occurrence
-    {values, status, ok, dup_meas, artifacts[, valid]}.
+    {values, status, ok, duplicate, dup_meas, artifacts[, valid]}.
     """
     keyset = set(expected_keys)
-    cells, dups = {}, set()
+    occurrences = Counter()
+    cells = {}
     for idx, c in enumerate(corners):
         try:
             key = norm_key(*corner_key(c))
+            # A second identifiable cell makes the key ambiguous even if its measurements are malformed.
+            if key in keyset:
+                occurrences[key] += 1
             values = corner_values(c)
         except Exception as e:  # noqa: BLE001
             emit("malformed_cell", cell=f"corners[{idx}]", detail=str(e))
@@ -817,14 +827,16 @@ def validate_report_cells(corners, expected_keys, expected_measurements, emit, c
             emit("unexpected_cell", cell=key)
             continue
         if key in cells:
-            dups.add(key)
             continue
         names = [m.get("name") for m in c.get("measurements", [])]
         cells[key] = {"values": values, "status": c.get("status"), "ok": cell_status_ok(c),
                       "dup_meas": sorted({n for n in names if names.count(n) > 1}),
                       "artifacts": c.get("artifacts") or {}}
     for key in expected_keys:
-        if key in dups:
+        if key not in cells:
+            continue
+        cells[key]["duplicate"] = occurrences[key] > 1
+        if cells[key]["duplicate"]:
             emit("duplicate_cell", cell=key,
                  detail="cell appears more than once; excluded from reduction")
     valid_count = 0
@@ -857,7 +869,7 @@ def validate_report_cells(corners, expected_keys, expected_measurements, emit, c
             good = False
         if good and check_cell is not None and not check_cell(key, cell["values"], emit):
             good = False
-        if key in dups:
+        if cell["duplicate"]:
             good = False
         cell["valid"] = good
         valid_count += good
@@ -1088,7 +1100,16 @@ def cmd_summarize(a):
     for (variant, analysis), cmap in cells.items():
         for key, cell in cmap.items():
             k = (variant,) + key
-            rows.setdefault(k, {}).update(cell["values"])
+            values = dict(cell["values"])
+            # ic1, ve1, vce1 and idd reach the numeric reductions (the compare
+            # row's bias deltas, the I_C1 and emitter-lift spans, and the
+            # attribution pair) only as finite numbers (issues #589, #593): an
+            # unusable reading is missing here, while the raw report stays
+            # available to collect_reports for its diagnostic.
+            for n in ("ic1", "ve1", "vce1", "idd"):
+                if n in values and not is_finite_number(values[n]):
+                    values[n] = None
+            rows.setdefault(k, {}).update(values)
             status.setdefault(k, {})[analysis] = cell["status"]
             if analysis == "noise" and cell.get("valid"):
                 f_w, _ = nf_worst_frequency(cell["values"], nf_npts)
@@ -1110,6 +1131,28 @@ def cmd_summarize(a):
             st = ";".join(f"{an}={s}" for an, s in sorted(status[key].items()))
             w.writerow([key[0], key[1], int(key[2]), f"{key[3]:.2f}"] + [r.get(c, "") for c in allcols] + [st])
     print(f"summarize: wrote {a.summary_csv} ({len(rows)} rows)")
+
+    def op_currents(variant):
+        """Unique finite I_C1 readings from successful operating-point cells.
+        Attribution includes reports outside the requested coverage set."""
+        return {key: cell["values"]["ic1"]
+                for key, cell in cells.get((variant, "op"), {}).items()
+                if cell["ok"][0] and not cell["duplicate"] and "ic1" not in cell["dup_meas"]
+                and is_finite_number(cell["values"].get("ic1"))}
+
+    # Keep the unrounded shift for both the CSV and the headline threshold.
+    base_ic1 = op_currents("ideal")
+    ic1_shift = {}
+    for v in variants:
+        if v == "ideal":
+            continue
+        for key, current in op_currents(v).items():
+            baseline = base_ic1.get(key)
+            if baseline is None or baseline == 0:
+                continue
+            pct = 100.0 * (current - baseline) / baseline
+            if is_finite_number(pct):
+                ic1_shift[(v,) + key] = pct
 
     # ideal-vs-variant comparison, one row per (variant != ideal, cell)
     cmp_cols = [("s21_db_mid", "d_s21_db"), ("nf290_db_mid", "d_nf290_db"),
@@ -1143,15 +1186,10 @@ def cmd_summarize(a):
                 x = dct.get(n)
                 return "" if x is None else f"{x:.6g}"
 
-            def pct(n):
-                x, y = r.get(n), base.get(n)
-                if x is None or y is None or not y:
-                    return ""
-                return f"{100.0 * (x - y) / y:+.2f}"
-
+            p = ic1_shift.get(key)
             w.writerow([key[0], key[1], int(key[2]), f"{key[3]:.2f}"]
                        + [d(n) for n, _ in cmp_cols]
-                       + [pct("ic1"),
+                       + ["" if p is None else f"{p:+.2f}",
                           g(base, "mu_min"), g(r, "mu_min"), g(base, "n_mu_lt1"), g(r, "n_mu_lt1"),
                           g(base, "s22_mag_max"), g(r, "s22_mag_max"),
                           g(base, "n_s22_gt1"), g(r, "n_s22_gt1")])
@@ -1198,36 +1236,39 @@ def cmd_summarize(a):
         # Bias attribution (issue #56, #186/#188 note): state I_C1 and the DC
         # emitter lift, and whether this variant's RF deltas are confounded by a
         # bias shift rather than being inductor loss alone.
-        if agg(v, "ic1"):
+        has_ic1 = bool(agg(v, "ic1"))
+        if has_ic1:
             lines.append(f"- I_C1 [mA]: {span_scaled(v, 'ic1', 1e3, 4)}")
+        if has_ic1 or agg(v, "ve1"):
             lines.append(f"- DC emitter lift v(e1) [mV]: {span_scaled(v, 've1', 1e3, 3)}")
-            if v != "ideal":
-                base_ic1 = [r["ic1"] for k, r in rows.items()
-                            if k[0] == "ideal" and r.get("ic1") is not None]
-                mine = [(r["ic1"], k) for k, r in rows.items()
-                        if k[0] == v and r.get("ic1") is not None]
-                pcts = []
-                for val, k in mine:
-                    b = rows.get(("ideal",) + k[1:], {}).get("ic1")
-                    if b:
-                        pcts.append((100.0 * (val - b) / b, k))
-                if pcts:
-                    worst = max(pcts, key=lambda t: abs(t[0]))
-                    if abs(worst[0]) < IC1_ATTRIB_PCT:
-                        lines.append(f"- Bias attribution: I_C1 within +/-{IC1_ATTRIB_PCT} % of `ideal` at every cell "
-                                     "-- the deltas above are inductor loss, not a bias shift.")
-                    else:
-                        lines.append(
-                            f"- Bias attribution: **I_C1 shifts up to {worst[0]:+.2f} % vs `ideal`** "
-                            f"(worst {worst[1][1]}/{worst[1][2]:g}C/{worst[1][3]:.2f}V). The RF deltas "
-                            "above are NOT inductor loss alone -- this variant's loss resistor is in "
-                            "series with Le and carries Q1's DC emitter current, adding real emitter "
-                            "degeneration. See README 'Bias confound'.")
-                elif base_ic1:
-                    lines.append("- Bias attribution: no per-cell `ideal` I_C1 to compare against.")
+        if v != "ideal":
+            pcts = [(p, k) for k, p in ic1_shift.items() if k[0] == v]
+            n_grid = len(expected_grid(grid))
+            if pcts:
+                worst = max(pcts, key=lambda t: abs(t[0]))
+                if abs(worst[0]) >= IC1_ATTRIB_PCT:
+                    lines.append(
+                        f"- Bias attribution: **I_C1 shifts up to {worst[0]:+.2f} % vs `ideal`** "
+                        f"(worst {worst[1][1]}/{worst[1][2]:g}C/{worst[1][3]:.2f}V). The RF deltas "
+                        "above are NOT inductor loss alone -- this variant's loss resistor is in "
+                        "series with Le and carries Q1's DC emitter current, adding real emitter "
+                        "degeneration. See README 'Bias confound'.")
+                elif len(pcts) < n_grid:
+                    lines.append(
+                        f"- Bias attribution: {len(pcts)} of {n_grid} cells comparable -- I_C1 within "
+                        f"+/-{IC1_ATTRIB_PCT} % of `ideal` at all {len(pcts)}; {n_grid - len(pcts)} "
+                        "cell(s) have no comparable I_C1 pair. Full-grid bias attribution unavailable.")
                 else:
-                    lines.append("- Bias attribution: I_C1 not computed -- no `ideal` `op` I_C1 "
-                                 "to attribute against; the RF deltas above are unattributed.")
+                    lines.append(f"- Bias attribution: I_C1 within +/-{IC1_ATTRIB_PCT} % of `ideal` at every cell "
+                                 "-- the deltas above are inductor loss, not a bias shift.")
+            elif any(base_ic1.values()):
+                lines.append(f"- Bias attribution: 0 of {n_grid} cells comparable -- no comparable I_C1 pair. "
+                             "Full-grid bias attribution unavailable.")
+            elif base_ic1:
+                lines.append("- Bias attribution: no per-cell `ideal` I_C1 to compare against.")
+            else:
+                lines.append("- Bias attribution: I_C1 not computed -- no usable `ideal` `op` I_C1 "
+                             "to attribute against; the RF deltas above are unattributed.")
         lines.append("")
     complete = not issues
     banner = []
@@ -1251,7 +1292,7 @@ def cmd_summarize(a):
         for i in issues:
             lines.append("- " + _issue_text(i))
         lines.append("")
-    open(a.headlines_md, "w").write("\n".join(lines) + "\n")
+    Path(a.headlines_md).write_text("\n".join(lines) + "\n")
     print(f"summarize: wrote {a.headlines_md}")
     cj = getattr(a, "coverage_json", "")
     if cj:
@@ -1359,9 +1400,7 @@ def _resolve_iip3_log(recorded, corners_dir):
 def cmd_summarize_iip3(a):
     cdir = Path(a.corners_dir)
     variant = a.variant
-    grid_amps = _parse_amps(a.amps, "--amps")
-    extra_amps = (_parse_amps(a.amps_nominal_only, "--amps-nominal-only")
-                  if a.amps_nominal_only else [])
+    grid_amps, extra_amps = _parse_iip3_levels(a.amps, a.amps_nominal_only)
     grid = getattr(a, "grid", GRID_FULL)
     grid_keys = expected_grid(grid)
     issues: list = []

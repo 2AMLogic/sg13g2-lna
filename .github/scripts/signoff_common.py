@@ -210,8 +210,12 @@ def run_item_check(argv, *, item, inventory, envelope, build, envelope_for,
             old = json.loads(committed.decode())
         except ValueError:
             old = {}
+        if not isinstance(old, dict):
+            old = {}
         for sect in sections:
             oldf, newf = old.get(sect, {}), inv[sect]
+            if not isinstance(oldf, dict):
+                oldf = {}
             for p in sorted(set(oldf) | set(newf)):
                 if oldf.get(p) != newf.get(p):
                     print("STALE: %s: inventory has %s, tree has %s"

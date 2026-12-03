@@ -48,7 +48,8 @@ mk() {
 expect() { # <label> <want-rc> <root> [args...]
   label="$1"; want="$2"; r="$3"; shift 3
   python3 -I "$TOOL" "$@" --root "$r" >/dev/null 2>"$TMP/err"; got=$?
-  if [ "$got" -eq "$want" ]; then echo "PASS: $label"; pass=$((pass+1))
+  if [ "$got" -eq "$want" ] && { [ "$want" -ne 1 ] || grep -q '^design-source-audit: FAIL:' "$TMP/err"; }; then
+    echo "PASS: $label"; pass=$((pass+1))
   else echo "FAIL: $label (got $got, wanted $want)"; sed 's/^/    /' "$TMP/err"; fail=$((fail+1)); fi
 }
 # repin <root>: rewrite the audit so its outer binding follows the current
@@ -96,6 +97,22 @@ mk pdk; sed -i 's/"release_tag": "v0.3.0"/"release_tag": "v0.4.0"/' "$TMP/pdk/si
 expect "PDK pin drift" 1 "$TMP/pdk" check
 mk chk; printf '# edited\n' >> "$TMP/chk/.github/scripts/check-netlist-regen"
 expect "regen-check script drift" 1 "$TMP/chk" check
+
+while read -r path value; do
+  mk malformed
+  printf '%s\n' "$value" > "$TMP/malformed/$path"
+  expect "reject $value in $path" 1 "$TMP/malformed" check
+done <<'CASES'
+signoff/design-source/inventory.json []
+signoff/design-source/inventory.json {"sources":1}
+signoff/design-source/inventory.json {"sources":[1]}
+signoff/design-source/inventory.json {"sources":[{"path":[]}]}
+signoff/design-source/audit.json []
+signoff/design-source/audit.json {"provenance":[1]}
+signoff/design-source/audit.json {"kind":"generic","status":"pass","t1_item":1,"provenance":{"input":[1]}}
+sim/pdk.json []
+sim/pdk.json {"release_tag":null}
+CASES
 
 # write: stub regeneration gate (reads XSCHEM_VERSION/PDK_VARIANT like the real one)
 stub() { # <root> <exit-code>
