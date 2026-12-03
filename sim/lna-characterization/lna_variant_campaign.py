@@ -1101,12 +1101,12 @@ def cmd_summarize(a):
         for key, cell in cmap.items():
             k = (variant,) + key
             values = dict(cell["values"])
-            # ve1, vce1 and idd reach the numeric reductions (the compare
-            # row's bias deltas and the headline's emitter-lift span) only as
-            # finite numbers (issue #593): an unusable reading is missing
-            # here, while the raw report stays available to collect_reports
-            # for its diagnostic.
-            for n in ("ve1", "vce1", "idd"):
+            # ic1, ve1, vce1 and idd reach the numeric reductions (the compare
+            # row's bias deltas, the I_C1 and emitter-lift spans, and the
+            # attribution pair) only as finite numbers (issues #589, #593): an
+            # unusable reading is missing here, while the raw report stays
+            # available to collect_reports for its diagnostic.
+            for n in ("ic1", "ve1", "vce1", "idd"):
                 if n in values and not is_finite_number(values[n]):
                     values[n] = None
             rows.setdefault(k, {}).update(values)
@@ -1236,8 +1236,10 @@ def cmd_summarize(a):
         # Bias attribution (issue #56, #186/#188 note): state I_C1 and the DC
         # emitter lift, and whether this variant's RF deltas are confounded by a
         # bias shift rather than being inductor loss alone.
-        if agg(v, "ic1"):
+        has_ic1 = bool(agg(v, "ic1"))
+        if has_ic1:
             lines.append(f"- I_C1 [mA]: {span_scaled(v, 'ic1', 1e3, 4)}")
+        if has_ic1 or agg(v, "ve1"):
             lines.append(f"- DC emitter lift v(e1) [mV]: {span_scaled(v, 've1', 1e3, 3)}")
         if v != "ideal":
             pcts = [(p, k) for k, p in ic1_shift.items() if k[0] == v]
