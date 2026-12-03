@@ -211,23 +211,45 @@ class TestGen(Base):
         self.assertEqual(set(reads), expected)
 
 
+#: Attributes of `klayout_tools.sim` that `validate()` may touch, bounded to one
+#: klt release line so that any other access raises AttributeError as it would on
+#: the real module (a bare Mock would auto-create it). The lists differ only where
+#: the releases do: 0.9.2 exposes the corner expander as `_expand_corners` and
+#: re-exports `_validate_expr_names_unique`; 0.9.3+ promotes the expander to public
+#: `expand_corners` and drops both private names.
+KSIM_COMMON = ("SimError", "validate_request_shape", "_validate_monte_carlo_spec",
+               "_validate_mc_statistics_spec", "_validate_measurement_forms",
+               "_validate_ngspice_init", "_expand_monte_carlo")
+KSIM_092 = KSIM_COMMON + ("_expand_corners", "_validate_expr_names_unique")
+KSIM_093 = KSIM_COMMON + ("expand_corners",)
+
+
 class TestValidate(Base):
-    def setUp(self):
-        super().setUp()
-        # Stand in for KLT's validators and seed expansion in the stdlib suite.
-        self.ksim = mock.Mock()
-        self.ksim.SimError = RuntimeError
-        self.ksim.load_request.side_effect = lambda path: json.loads(Path(path).read_text())
-        self.ksim._validate_monte_carlo_spec.side_effect = (
+    def use_ksim(self, names):
+        """Patch in `klayout_tools.sim` exposing exactly `names`, with stand-ins
+        for KLT's seed expansion that need no PDK, netlist or simulator."""
+        ksim = mock.Mock(spec=names)
+        ksim.SimError = RuntimeError
+
+        def expand(corners, exclude):
+            return [SimpleNamespace(
+                process_sections=[s["section"] for s in corners["process"][0]["sections"]])]
+
+        expander = "expand_corners" if "expand_corners" in names else "_expand_corners"
+        ksim._validate_monte_carlo_spec.side_effect = (
             lambda spec: (spec["n"], spec["seed"], spec["vary"]))
-        self.ksim._expand_corners.side_effect = lambda corners, exclude: [SimpleNamespace(
-            process_sections=[s["section"] for s in corners["process"][0]["sections"]])]
-        self.ksim._expand_monte_carlo.side_effect = lambda points, spec: (
+        getattr(ksim, expander).side_effect = expand
+        ksim._expand_monte_carlo.side_effect = lambda points, spec: (
             [SimpleNamespace(mc_seed={"rndseed": i}) for i in range(spec["n"])], {})
         modules = mock.patch.dict(sys.modules, {
-            "klayout_tools": SimpleNamespace(sim=self.ksim, __version__="fixture")})
+            "klayout_tools": SimpleNamespace(sim=ksim, __version__="fixture")})
         modules.start()
         self.addCleanup(modules.stop)
+        self.ksim = ksim
+
+    def setUp(self):
+        super().setUp()
+        self.use_ksim(KSIM_093)
 
     def test_validate_reads_each_snapshot_file_once(self):
         with trace_read_opens() as reads:
@@ -237,6 +259,20 @@ class TestValidate(Base):
         self.assertCountEqual(reads, [self.snap / name for name in (
             "campaign-manifest.json", "bench_mc.spice",
             "mc_mismatch.request.json", "negctl_nominal.request.json")])
+
+    def test_validate_prefers_public_expand_corners_on_klt_093(self):
+        result = mc.validate(self.snap)
+        self.assertEqual(result["problems"], [])
+        self.assertEqual(set(result["requests"]), set(mc.REQUESTS))
+        self.assertEqual(self.ksim.expand_corners.call_count, len(mc.REQUESTS))
+
+    def test_validate_falls_back_to_private_expand_corners_on_klt_092(self):
+        self.use_ksim(KSIM_092)
+        result = mc.validate(self.snap)
+        self.assertEqual(result["problems"], [])
+        self.assertEqual(set(result["requests"]), set(mc.REQUESTS))
+        self.assertEqual(self.ksim._expand_corners.call_count, len(mc.REQUESTS))
+        self.ksim._validate_expr_names_unique.assert_not_called()
 
     def test_validate_cli_records_bad_request_and_checks_its_sibling(self):
         path = self.snap / "mc_mismatch.request.json"
