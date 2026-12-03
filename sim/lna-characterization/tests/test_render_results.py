@@ -539,6 +539,28 @@ class TestCommittedRecord(unittest.TestCase):
         self.assertEqual(self.doc["inputs"]["summary_csv"]["path"],
                          "sim/lna-characterization/records/20260926-122301-088c734-summary.csv")
 
+    def test_load_stability_opens_table_once(self):
+        import builtins
+        path = ROOT / rr.DAT_DIR.format(rec=rr.RECORD_ID) / f"{NOM}.stability.dat"
+        target = os.path.realpath(path)
+        opens = 0
+        real_open = builtins.open
+
+        def tracked(file, *args, **kwargs):
+            nonlocal opens
+            if isinstance(file, (str, os.PathLike)) and os.path.realpath(os.fspath(file)) == target:
+                opens += 1
+            return real_open(file, *args, **kwargs)
+
+        builtins.open = tracked
+        try:
+            raw = rr.load_stability(str(path), psw)
+        finally:
+            builtins.open = real_open
+        self.assertEqual(opens, 1)
+        self.assertIn("mu_min", raw)
+        self.assertIn("s22_max", raw)
+
 
 class TestNfmin290Narrative(unittest.TestCase):
     """Issue #187: the current 290 K reachability prose tracks the derived view.
