@@ -558,9 +558,9 @@ of these hold**:
    characterization record, cite its entry under `sim/<experiment>/records/`
    and the table or report containing the figure. For a T1 item-5 verdict,
    cite the report listed for that row in [the signoff manifest](../../signoff/manifest.json)
-   under `evidence["5"]`, the measurement and its bound. These reports live
-   under `netlist-snapshots/<record-id>/reports/`; the snapshot's committed
-   per-row verdict names the binding corner. A derived figure may
+   under `evidence["5"]`, the measurement and any applicable bound. The
+   reports live under `netlist-snapshots/<record-id>/reports/`. The snapshot's
+   committed per-row verdict names the binding corner. A derived figure may
    be quoted only if the record gives its inputs, method and result for the
    same DUT and conditions. For example, the gain cell calculates headroom
    from S-parameters, and the S22 cell counts excursions in full-precision
@@ -570,15 +570,18 @@ of these hold**:
    the whole cell to the operator.
 3. **A change in status requires an explicit verdict for that row.** A
    Builder may strengthen a status only when the cited record checks the
-   ratified bound under all of the row's binding conditions and states that
-   verdict. For an envelope, verify the row-to-measurement mapping and the
-   measurement's verdict against a recognised, non-null `min` or `max`
-   matching the ratified limit in the measurement's units. Before quoting
-   any pass, convert each required measurement's committed worst value to
-   the row's units at full reported precision and apply the row's ratified
-   comparator. Equality fails a strict `<` or `>` limit even when the envelope
-   reports `pass`. If the reported precision cannot establish a pass, retain
-   the weaker disclosure or refer the cell to the operator.
+   ratified limits under all of the row's binding conditions and states that
+   verdict. For an envelope, verify each graded measurement's verdict and
+   its non-null `min` or `max` against the corresponding ratified limit in
+   the measurement's units. Before quoting a pass for any numeric requirement,
+   convert the committed worst value to the target units at full reported
+   precision and apply that requirement's comparator. Equality
+   fails a strict `<` or `>` limit even when the envelope reports `pass`.
+   Also check that the cited evidence reports each required companion
+   quantity across the binding conditions, including quantities for which
+   the row sets no limit. If a companion is missing or the precision cannot
+   establish a pass, quote the supported measurements and retain the weaker
+   row status, or refer the cell to the operator.
 
    A run-level `pass`, a count of completed corners or an observation with
    null limits can support a measurement disclosure only. Quote a partial
@@ -591,9 +594,12 @@ of these hold**:
    and analyses produced it; and every gap against that row's binding
    conditions (a mixed engine build across slices, an analysis missing from
    a slice, a missing or non-comparable `models_lib_comparison`,
-   a corner box not fully covered). A figure assembled from
-   slices that differ in engine or provenance is cited per slice, not as one
-   undifferentiated pass count. A cell may not read stronger than its
+   a corner box not fully covered). Disclose solver warnings with the
+   affected corners and their recorded outcomes. If the solver recovered,
+   quote the measurement and its verdict with the warning. If it failed
+   to return a required measurement, count that corner as a coverage gap.
+   Cite each contributing slice separately when their engines or model
+   provenance differ. A cell may not read stronger than its
    record's bench supports; a refresh whose record does not state this
    provenance is not Builder work and stays an operator act.
 5. **The cited record characterizes the committed DUT.** State the DUT
@@ -657,8 +663,20 @@ record must tie each refreshed figure and its verdict to its contributing
 slices, analysis, column, engine build and model provenance, including the
 gaps above. Until then the refresh stays with the operator. The original
 [#27 verdict](../../sim/lna-characterization/records/issue-27-matched-pvt-verdict.md)
-sets the following limits on what those measurements support.
+and the later benches support the following disclosures.
 
+- **Gain, S11 and S22.** The [item-5 matched_sp_band report](../../sim/lna-characterization/netlist-snapshots/20261117-054141-bdebb4d/reports/matched_sp_band.report.json)
+  grades 11 in-band frequencies at 50 Ω with the matched network's modeled
+  inductor losses (Q ≈ 10). Over its 27 typ/bcs/wcs corners, `s21_db_min`
+  reaches **18.7162981 dB > 15 dB**, while `s11_db_worst` and `s22_db_worst`
+  reach **−11.11244 dB** and **−14.965332 dB**, each **< −10 dB**. Quote these
+  passes for that box only. The [matched RF request](../../sim/lna-characterization/netlist-snapshots/20261116-023212-eacd53a/matched_sp_band.request.json)
+  uses `hbt_typ` for typ/sf/fs but selects `mos_tt`, `mos_sf` and
+  `mos_fs`, respectively. A full-row status change requires a committed
+  verdict for that RF measurement over all 45 cells, including sf/fs,
+  with the row's binding conditions and the per-slice provenance above.
+  Vendor benchmarks describe their published bench conditions. Cite the
+  matched DUT's own measurements for achieved gain and return loss.
 - The **stability row keeps its condition in the cell**: met at **45/45 at
   numerical resolution**, **conditional on the Q ≈ 10 inductor-loss model**,
   and **any inductor re-model re-runs the stability gate**. The 45 cells are
@@ -667,12 +685,24 @@ sets the following limits on what those measurements support.
   coverage statement](../target-spec.md#statistical-coverage-t1-item-6--no-statistical-evidence-exists-yet)
   records the T1 item 6 gap for the RF rows. Each refreshed RF cell must
   retain that gap until a statistical campaign covers its row.
+
+  The [item-5 matched_sp_stab report](../../sim/lna-characterization/netlist-snapshots/20261117-054141-bdebb4d/reports/matched_sp_stab.report.json)
+  covers 27 corners from 10 MHz to 30 GHz. Its three bounded results are
+  minimum μ **1.00000037 > 1**, maximum |S11| **0.998995826 < 1** and
+  maximum |S22| **0.999999631 < 1**. The row also requires Rollett's k
+  and |Δ| to be reported. The report gives `k_min` without a limit and
+  omits |Δ|. Quote those measurements individually and retain the weaker
+  row status when using this report. The conditional 45/45 result comes from #27.
 - The **NF row stays FAILING (0/45)**. The matched 290 K noise bench
   (`nf290_db_worst`, worst sampled in-band point per cell) gives
-  **2.5691–4.3779 dB** against the ratified **< 1.5 dB**. The record attributes
-  the shortfall to the device/bias floor plus **0.68 dB** of nominal finite-Q
-  input-match loss. Any claim of competitive achieved NF needs separate
-  evidence.
+  **2.5691–4.3779 dB** against the ratified **< 1.5 dB**. At the nominal corner,
+  #27 reports a rise in worst sampled in-band NF from **2.6559 dB** before
+  matching to **3.3355 dB** after matching (about **0.68 dB**). It cites
+  the device/bias noise floor and finite-Q input loss as contributors.
+  Matching also changes the source impedance seen by Q1. Assigning the
+  increase specifically to input loss requires a committed noise comparison
+  on the same matched network with only that loss varied. Disposition of
+  the measured NF failure stays with the operator.
 - **Power (P_dc) and bias current.** The #27 slices measured matched
   `op` at 30 corners (−40 and 27 °C, maximum **9.7611 mW**). The
   **9.7683 mW** hot-corner value in `20260926-122301-088c734` is pre-match.
@@ -694,6 +724,14 @@ sets the following limits on what those measurements support.
   Both report `models_lib_comparison` as `not_comparable`
   (`runner_hash_unavailable`). Neither bench exercised mismatch or passive
   tolerance.
+
+  At 1.62 V and −40 °C, each of the four [item-5 reports](../../sim/lna-characterization/netlist-snapshots/20261117-054141-bdebb4d/reports)
+  records a `nonconvergence` warning at 3/27 corners. The #337 operating-point
+  report records it at 5/45. Its [typical-process log](../../sim/lna-characterization/corners/20261117-040629-30d1235a/set/matched_op/typ_1p620V_n40C/ngspice.log)
+  shows dynamic and true gmin stepping failed, then source stepping
+  completed. All warned corners returned measurements. The item-5 power,
+  in-band S-parameter and stability bounds passed there, the noise bound
+  failed, and #337's power and bias observations had no limits.
 - **IIP3 stays DRAFT / unbound.** The three #27 slices have no two-tone
   result. The [subsequent #337 two-tone record](../../sim/lna-characterization/records/20261117-040629-30d1235a.md)
   reports the matched measurement under the ratified protocol. Binding a
@@ -708,14 +746,15 @@ against the committed record digit for digit** before merge. For a derived
 figure, the Judge reproduces the quoted result from the cited inputs and
 method at the precision the record reports.
 For each figure, the Judge compares the bench with the row's binding
-conditions and verifies that the cell carries the record's coverage gaps,
-including any distinction between corner and statistical evidence. A
+conditions and verifies that the cell carries the solver warnings and
+coverage gaps, including any distinction between corner and statistical evidence. A
 status change requires the row verdict and coverage in condition 3. For each
-claimed pass, the Judge independently converts the committed worst value of
-each required measurement to the row's units at full reported precision and
-compares it with the limit using the ratified comparator. If the comparison
-fails or the precision is insufficient, the Judge requires the weaker
-disclosure or refers the cell to the operator. For an item-5 citation the
-Judge also verifies the manifest row, measurement bound and both the deck
-and DUT identities under condition 5.
+numeric requirement claimed as passing, the Judge independently converts the
+committed worst value to the target units at full reported precision and
+applies that requirement's comparator. For a full-row pass, the Judge also
+locates every required companion quantity in the cited evidence across
+the binding conditions. A missing companion, failed comparison or
+insufficient precision requires the weaker disclosure or operator review.
+For an item-5 citation the Judge also verifies the manifest row, any
+applicable measurement bound, and the deck and DUT identities under condition 5.
 This delegation takes effect only when the operator ratifies the amendment.
