@@ -12,7 +12,6 @@ Run from the repo root:
 
 from __future__ import annotations
 
-import importlib.util
 import os
 import sys
 import tempfile
@@ -23,12 +22,7 @@ from unittest import mock
 LAYOUT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(LAYOUT))
 import pcell_env  # noqa: E402
-
-_spec = importlib.util.spec_from_file_location(
-    "lna_core_generate_under_test", LAYOUT / "lna_core" / "generate.py"
-)
-generate = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(generate)
+from lna_core import generate  # noqa: E402
 
 LIB_REL = Path("libs.tech") / "klayout" / "python" / "sg13g2_pycell_lib"
 

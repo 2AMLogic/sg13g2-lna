@@ -7,18 +7,13 @@ or: python3 -I -m unittest discover -s layout/tests -p 'test_router_pin_collisio
 
 from __future__ import annotations
 
-import importlib.util
 import sys
 import unittest
 from pathlib import Path
 
 LAYOUT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(LAYOUT))
-_spec = importlib.util.spec_from_file_location(
-    "lna_core_generate_router_test", LAYOUT / "lna_core" / "generate.py"
-)
-generate = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(generate)
+from lna_core import generate  # noqa: E402
 
 
 class _Canvas:

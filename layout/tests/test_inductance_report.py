@@ -44,10 +44,7 @@ class TestGateCopy(unittest.TestCase):
 
     def test_gate_copy_matches_over_realization_geometries(self):
         root = Path(__file__).resolve().parent.parent.parent
-        spec = importlib.util.spec_from_file_location(
-            "inductance_lowfreq", root / ".github" / "scripts" / "inductance_lowfreq.py")
-        gate = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(gate)
+        gate = self._gate()
         rz = json.loads((root / "layout" / "lna_core" / "realization.json").read_text())
         n = 0
         for spec_ in rz["in_scope"].values():

@@ -28,7 +28,7 @@ issue #201 supplies one; a one-sided pair is not.
 Stdlib only: no klayout, klt or PDK. Run tests with
     python3 -I -m unittest discover -s layout/tests -v
 """
-import argparse, hashlib, importlib.util, json, os, sys
+import argparse, importlib.util, json, os, sys
 from pathlib import Path
 
 LAYOUT_DIR = Path(__file__).resolve().parent
