@@ -2,7 +2,9 @@
 # PDK-free tests for the installed-PDK identity preflight (issue #118).
 # Fixture PDK trees and a stub ngspice live in a mktemp dir; no real PDK,
 # network or simulator is used. With klt installed, its real validator also
-# checks both campaign requests before a recording stub stops the submission.
+# checks both campaign requests before a recording stub stops the submission;
+# without a resolvable klt interpreter those two cases SKIP, unless
+# SIM_REQUIRE_KLT is set (the CI step), which makes that SKIP a FAIL (#588).
 # Set TMPDIR to an executable filesystem if /tmp is mounted noexec.
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -205,6 +207,9 @@ if [[ -n "$klt_py" ]]; then
   check_batch_submission without-ngspice unavailable
   ln -s "$STUBS/ngspice" "$BIN/ngspice" || exit 1
   check_batch_submission with-ngspice "ngspice-46 stub"
+elif [[ -n "${SIM_REQUIRE_KLT:-}" ]]; then
+  klt_seen="$(command -v klt || echo none)"
+  bad "SIM_REQUIRE_KLT is set but no klt interpreter could be resolved (klt on PATH: $klt_seen); batch request validation and submission checks did not run"
 else
   echo "SKIP: batch request validation and submission checks require the installed klt interpreter"
 fi
