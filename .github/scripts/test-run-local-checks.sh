@@ -9,7 +9,7 @@
 #
 # Block-scalar steps (`run: |` / `run: >`) are matched by step name and each
 # one must be handled explicitly below; an unknown one FAILS loudly:
-#   - "Install pinned ShellCheck 0.10.0": an install, never mirrored.
+#   - "Install pinned ShellCheck 0.10.0" / "Install pinned klt": CI installs.
 #   - "Install xschem" / "Fetch pinned IHP-Open-PDK v0.3.0": installs, never
 #     mirrored (the runner probes for xschem + the PDK and SKIPs when absent).
 #   - "Installed ShellCheck is exactly 0.10.0": runner must probe the same
@@ -133,6 +133,7 @@ check() {
         inlint=0; insim=0; insign=0
         case "$name" in
           "Install pinned ShellCheck 0.10.0") ;;
+          "Install pinned klt") ;;
           "Install xschem") ;;
           "Fetch pinned IHP-Open-PDK v0.3.0") ;;
           "Installed ShellCheck is exactly 0.10.0")

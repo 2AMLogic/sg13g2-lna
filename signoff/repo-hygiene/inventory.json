@@ -129,9 +129,9 @@
       "sha256": "sha256:a6988ba7366c365b9d623c459d1ec11f89f752e709849725c0502ce7f8a8fa6c"
     },
     ".github/scripts/test-run-local-checks.sh": {
-      "bytes": 14477,
+      "bytes": 14520,
       "role": "script of a declared CI command",
-      "sha256": "sha256:41f9497d2cb50f53f0222bce369732ff61910e9742e2fcf6f2afcb14ac34a987"
+      "sha256": "sha256:1edd87a80d7af91904363925618e32a619ca342a173b8ce92dcff03f66dd1ca7"
     },
     "sim/models/check_sources.sh": {
       "bytes": 1830,
@@ -312,9 +312,9 @@
       "sha256": "sha256:013735fb8639281dfda3b43aa85432cb8057af582fd74abb019dee84dd627a81"
     },
     ".github/workflows/signoff.yml": {
-      "bytes": 32297,
+      "bytes": 32923,
       "role": "CI workflow",
-      "sha256": "sha256:322a6cf2a415a1c1123020fe2e3a6408d453bb9f6bf891f7be4c2b061c4331d5"
+      "sha256": "sha256:16af66e7f1edc6fb99d0d2eb77d531d67c039335210743fd3008d7771542d979"
     },
     "LICENSE": {
       "bytes": 11358,
