@@ -11,6 +11,8 @@
 #   8. unknown entry field                              -> FAILS
 #   9. an arn:aws: string in a summary                  -> FAILS
 #  10. invalid JSON                                     -> FAILS
+#  11. kind is a list ([])                              -> FAILS
+#  12. kind is an object ({})                           -> FAILS
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 CHECKER="$HERE/check-artifact-manifests.py"
@@ -64,6 +66,21 @@ mk c7 "artifact:evidence/o__r/$SHA"; rm "$d/manifests/artifacts/b-r.summary.md";
 mk c8 "artifact:evidence/o__r/$SHA" ',"extra":1'; run "unknown field" 1
 mk c9 "artifact:evidence/o__r/$SHA"; echo "arn:aws:s3:::x" >> "$d/manifests/artifacts/b-r.summary.md"; run "storage location in summary" 1
 mk c10 "artifact:evidence/o__r/$SHA"; echo "{" > "$d/manifests/artifacts/b-r.manifest.json"; run "invalid JSON" 1
+
+mk_kind() { # mk_kind <name> <kind-json>; the valid fixture with only entries[0].kind replaced; sets $d
+  mk "$1" "artifact:evidence/o__r/$SHA"
+  python3 -I - "$d/$manifest" "$2" <<'PY'
+from pathlib import Path
+import json, sys
+p = Path(sys.argv[1])
+m = json.loads(p.read_bytes())
+m["entries"][0]["kind"] = json.loads(sys.argv[2])
+p.write_bytes(json.dumps(m).encode("utf-8") + b"\n")
+PY
+}
+kind_diag="^FAIL: $manifest: entries\[0\]: kind must be one of evidence, log, pdk, transcript\$"
+mk_kind c11 '[]'; run "kind is a list" 1 "$kind_diag"
+mk_kind c12 '{}'; run "kind is an object" 1 "$kind_diag"
 
 echo "pass=$pass fail=$fail"
 [ "$fail" -eq 0 ]

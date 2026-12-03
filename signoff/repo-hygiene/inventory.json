@@ -59,9 +59,9 @@
       "sha256": "sha256:0b7d258840b72ffbe93f3db88f9e3b17504a3907dbf8d7fd5806739dc744a1f7"
     },
     ".github/scripts/test-check-artifact-manifests.sh": {
-      "bytes": 3458,
+      "bytes": 4186,
       "role": "script of a declared CI command",
-      "sha256": "sha256:6e5f160bbca5c1a85708aebef83c1ffce9eb491adfb33c0a1cde4039841a382a"
+      "sha256": "sha256:fbff13dbdf1391e1ad9a9e8ed4d309cb2954611dff27ba67f4ec8340ae654652"
     },
     ".github/scripts/test-check-floating-nodes.sh": {
       "bytes": 1465,

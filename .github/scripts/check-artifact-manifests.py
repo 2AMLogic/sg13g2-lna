@@ -64,7 +64,8 @@ def entry_problems(e):
     size = e.get("size")
     if not isinstance(size, int) or isinstance(size, bool) or size < 1:
         p.append("size must be a positive integer")
-    if e.get("kind") not in KINDS:
+    kind = e.get("kind")
+    if not isinstance(kind, str) or kind not in KINDS:
         p.append("kind must be one of " + ", ".join(sorted(KINDS)))
     pr = e.get("producer")
     if not isinstance(pr, dict) or set(pr) != PRODUCER:
