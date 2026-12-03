@@ -8,6 +8,12 @@
 
 ### 2026-12-03
 
+- **PR #595**: fix: resolve renamed klt sim helpers in mc_campaign validate()
+- **PR #596**: fix: blank non-finite ve1, vce1 and idd in the variant campaign summary
+- **PR #598**: test: pin legacy HBT audit test to the two pre-probe record IDs
+- **Issue #590** (closed): mc_campaign.validate() fails against klayout-tools 0.9.3.dev private helper renames
+- **Issue #593** (closed): Variant campaign summary still crashes on a nonnumeric ve1, vce1 or idd
+- **Issue #591** (closed): Limit the legacy HBT audit test to the two pre-probe bias records
 - **PR #594**: ci: require the batch Monte Carlo regression in the identity suite's CI step
 - **PR #578**: refactor(sim): reuse matching-study logs, baselines and solved Q-map cells
 - **PR #579**: refactor(sim): single-pass snapshot reads and tallies in mc_campaign

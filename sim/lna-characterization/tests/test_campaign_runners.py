@@ -165,7 +165,7 @@ elif sys.argv[1] in ("summarize", "summarize-iip3"):
     def test_serial(self):
         for runner in RUNNERS:
             for rc, first_report, stops in [(0, REMOTE, False), (3, REMOTE, False),
-                                            (4, '{"corners":[]}', True), (4, "{", True)]:
+                                            (4, '{"corners":[]}', True), (4, "{", True), (4, "[]", True)]:
                 with self.subTest(runner=runner, rc=rc, first_report=first_report):
                     root, result, calls = self.run_fixture(runner, "local", {"a.1": (rc, first_report), "b": (0, LOCAL)})
                     corners = root / "corners"
@@ -189,8 +189,22 @@ elif sys.argv[1] in ("summarize", "summarize-iip3"):
                                       b"  - `a.1`: job `job-a`, c6i, runner klt `0.7`, state `done`, status `pass`, 1 corners\n"
                                       b"  - `b`: job `None`, None, runner klt `None`, state `None`, status `pass`, 2 corners\n"
                                       b"- **Failed requests**:", record)
-                    elif first_report == "{":
+                    elif first_report in ("{", "[]"):
                         self.assertIn(b"  Jobs (klt `environment.remote`):\n\n- **Failed requests**:", record)
+
+    def test_job_bullets_skip_malformed_reports(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            reports = (REMOTE, "[]", '{"environment": [1]}', '{"environment": {"remote": [1]}}', LOCAL)
+            for i, contents in enumerate(reports):
+                (Path(tmp) / f"{i}.report.json").write_text(contents)
+            result = subprocess.run(
+                ["bash", "-euo", "pipefail", "-c", 'source "$1"; lna_job_bullets "$2"', "bash",
+                 str(LNA / "campaign_requests.sh"), tmp], check=False, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.splitlines(), [
+                "  - `0`: job `job-a`, c6i, runner klt `0.7`, state `done`, status `pass`, 1 corners",
+                "  - `4`: job `None`, None, runner klt `None`, state `None`, status `pass`, 2 corners",
+            ])
 
     def test_option_shaped_banner_stops_before_generation(self):
         # `klt --version` printing `--help` must reach the real check-client

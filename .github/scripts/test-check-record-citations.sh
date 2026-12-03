@@ -5,6 +5,8 @@
 #   2. dangling citation                                  -> FAILS
 #   3. dangling citation listed in allowlist              -> passes
 #   4. allowlist entry without a reason                   -> FAILS
+#   5. truncated 7-char prefix of an 8-char record id     -> FAILS
+#   6. --root / --allowlist without argument              -> exit 2
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 CHECKER="$HERE/check-record-citations"
@@ -35,6 +37,22 @@ git -C "$TMP/allowed" add -A; run "allowlisted citation" 0 "$TMP/allowed"
 mk noreason "$DANGLE"
 echo "$DANGLE" > "$TMP/noreason/.github/record-citation-allowlist.txt"
 git -C "$TMP/noreason" add -A; run "allowlist entry without reason" 1 "$TMP/noreason"
+
+d="$TMP/prefix"; mkdir -p "$d/sim/x/records" "$d/.github"
+: > "$d/sim/x/records/20260101-120000-abcdef12.md"
+echo "See record 20260101-120000-abcdef1 for evidence." > "$d/doc.md"
+git -C "$d" init -q
+git -C "$d" add -A
+run "truncated 7-char prefix of 8-char record id rejected" 1 "$d"
+
+run_rc() { # run_rc <name> <expect-rc> <args...>
+  name="$1"; expect="$2"; shift 2
+  "$CHECKER" "$@" >/dev/null 2>&1; got=$?
+  if [ "$got" -eq "$expect" ]; then echo "PASS: $name"; pass=$((pass+1))
+  else echo "FAIL: $name (exit $got, wanted $expect)"; fail=$((fail+1)); fi
+}
+run_rc "--root without argument exits 2" 2 --root
+run_rc "--allowlist without argument exits 2" 2 --allowlist
 
 echo "$pass passed, $fail failed"
 [ "$fail" -eq 0 ]
