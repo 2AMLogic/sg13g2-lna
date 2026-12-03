@@ -1333,11 +1333,13 @@ class BiasAttribution(unittest.TestCase):
         # its compare row keeps the nonzero RF delta with both current fields
         # blank. The text value is the crash; NaN, inf, a bool and a numeric
         # string follow the same rule.
+        smoke_cell = V.expected_grid(V.GRID_SMOKE)[0]
         for value in ("N/A", "1.0", float("nan"), float("inf"), True):
             with self.subTest(value=value):
                 def mut(v, a, corners):
                     self.s21_offset_mut("le_q20", 1.5)(v, a, corners)
-                    self.bad_ic1_mut("le_q20", (0,), value)(v, a, corners)
+                    if v == "le_q20" and a == "op":
+                        corners[0] = synth_cell(smoke_cell, a, {"ic1": value, "ve1": 0.015})
                 with tempfile.TemporaryDirectory() as d:
                     write_reports(d, variants=("ideal", "le_q20"), grid=V.GRID_SMOKE, mutate=mut)
                     rc, cov, err, written, md, srows, crows = self.run_artifacts(d, V.GRID_SMOKE, "ideal")
@@ -1351,7 +1353,10 @@ class BiasAttribution(unittest.TestCase):
                 self.assertEqual((crows[0]["variant"], crows[0]["d_s21_db"],
                                   crows[0]["d_ic1_a"], crows[0]["ic1_pct"]),
                                  ("le_q20", "0.50000", "", ""))
-                self.assertNotIn("I_C1 [mA]", self.section(md, "le_q20"))
+                section = self.section(md, "le_q20")
+                self.assertNotIn("I_C1 [mA]", section)
+                cell = V.cell_text(smoke_cell)
+                self.assertIn(f"- DC emitter lift v(e1) [mV]: min 15.000 @ {cell}, max 15.000 @ {cell}", section)
                 attr = self.attribution(md, "le_q20")
                 self.assertIn("0 of 1 cells comparable -- no comparable I_C1 pair", attr)
                 self.assertNotIn("at every cell", attr)
