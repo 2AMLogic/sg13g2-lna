@@ -465,10 +465,14 @@ def validate(snapshot_dir: Path) -> dict:
                 problems.append(f"{stem}: unexpected options {extra_opts}")
             n, seed, vary = ksim._validate_monte_carlo_spec(req["monte_carlo"])
             ksim._validate_mc_statistics_spec(req["monte_carlo"])
+            # Expression-name uniqueness is checked inside _validate_measurement_forms
+            # in klt 0.9.2 and 0.9.3+ alike; 0.9.3+ no longer re-exports it on `sim`.
             ksim._validate_measurement_forms(req["measurements"])
-            ksim._validate_expr_names_unique(req["measurements"])
             ksim._validate_ngspice_init(req["options"]["ngspice_init"])
-            points = ksim._expand_corners(req["corners"], req.get("exclude") or [])
+            # 0.9.3+ promotes the corner expander to public `expand_corners`;
+            # 0.9.2 (the CI pin) exposes only `_expand_corners`.
+            expand_corners = getattr(ksim, "expand_corners", None) or ksim._expand_corners
+            points = expand_corners(req["corners"], req.get("exclude") or [])
             sampled, _ = ksim._expand_monte_carlo(points, req["monte_carlo"])
         except (ksim.SimError, KeyError, TypeError, ValueError, AttributeError, IndexError) as exc:
             problems.append(f"{stem}: {exc}")
