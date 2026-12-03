@@ -573,10 +573,16 @@ of these hold**:
    ratified bound under all of the row's binding conditions and states that
    verdict. For an envelope, verify the row-to-measurement mapping and the
    measurement's verdict against a recognised, non-null `min` or `max`
-   matching the ratified limit in the measurement's units. A run-level
-   `pass`, a count of completed corners or an observation with null limits
-   can support a measurement disclosure only. Quote a partial pass with
-   its measured coverage and retain the row's weaker status and qualifiers.
+   matching the ratified limit in the measurement's units. Before quoting
+   any pass, convert each required measurement's committed worst value to
+   the row's units at full reported precision and apply the row's ratified
+   comparator. Equality fails a strict `<` or `>` limit even when the envelope
+   reports `pass`. If the reported precision cannot establish a pass, retain
+   the weaker disclosure or refer the cell to the operator.
+
+   A run-level `pass`, a count of completed corners or an observation with
+   null limits can support a measurement disclosure only. Quote a partial
+   pass with its measured coverage and retain the row's weaker status and qualifiers.
    Carry forward an explicit failure, including the corner that missed the
    bound. Refer any status that requires interpretation to the operator.
 4. **The cell states what the record's bench does and does not cover.** For
@@ -678,9 +684,9 @@ sets the following limits on what those measurements support.
 
   The [item-5 matched_op report](../../sim/lna-characterization/netlist-snapshots/20261117-054141-bdebb4d/reports/matched_op.report.json)
   grades both limits over **27 corners** (typ/bcs/wcs, three supplies, three
-  temperatures). For the **< 10 mW** power row, `pdc` passes with a worst
-  value of **0.0097681213 W** at bcs/1.980 V/125 °C. For **I_C ≤ 4.5 mA**,
-  `ic1` passes with a worst value of **0.00415097376 A** at bcs/1.980 V/−40 °C.
+  temperatures). At bcs/1.980 V/125 °C, `pdc` peaks at **0.0097681213 W**
+  (**9.7681213 mW < 10 mW**). At bcs/1.980 V/−40 °C, `ic1` peaks at
+  **0.00415097376 A** (**4.15097376 mA ≤ 4.5 mA**).
   The graded box omits the `sf` and `fs` labels. The 45-corner observation
   cannot extend those verdicts to the omitted corners. Both reports name
   ngspice-47 (binary SHA-256 `39ca1adb82666032…`) and IHP SG13G2
@@ -704,7 +710,12 @@ method at the precision the record reports.
 For each figure, the Judge compares the bench with the row's binding
 conditions and verifies that the cell carries the record's coverage gaps,
 including any distinction between corner and statistical evidence. A
-status change requires the row verdict and coverage in condition 3. For an
-item-5 citation the Judge also verifies the manifest row, measurement bound
-and both the deck and DUT identities under condition 5.
+status change requires the row verdict and coverage in condition 3. For each
+claimed pass, the Judge independently converts the committed worst value of
+each required measurement to the row's units at full reported precision and
+compares it with the limit using the ratified comparator. If the comparison
+fails or the precision is insufficient, the Judge requires the weaker
+disclosure or refers the cell to the operator. For an item-5 citation the
+Judge also verifies the manifest row, measurement bound and both the deck
+and DUT identities under condition 5.
 This delegation takes effect only when the operator ratifies the amendment.
