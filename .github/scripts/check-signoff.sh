@@ -96,7 +96,7 @@ rc=$?
 # Report payload gates before drift comparison: a failing manifest whose
 # fresh render accidentally matches a stale committed record must still
 # fail.
-python3 - "$tmp" <<'PY' || payload_rc=1
+python3 -I - "$tmp" <<'PY' || payload_rc=1
 import json, sys
 
 with open(sys.argv[1]) as f:
@@ -143,7 +143,7 @@ compare_regression() {
   # A merge base without signoff/README.md simply has no acknowledgement
   # entries; every entry the candidate carries is then new.
   git show "$MB:$README_REL" >"$base_read" 2>/dev/null || : >"$base_read"
-  python3 - "$base_rep" "$tmp" "$README_REL" "$base_read" "${MB:0:12}" "$BASE" <<'PY' || return 1
+  python3 -I - "$base_rep" "$tmp" "$README_REL" "$base_read" "${MB:0:12}" "$BASE" <<'PY' || return 1
 import json, re, sys
 
 base_rep, cand_rep, readme_now, readme_base, mb, base_ref = sys.argv[1:7]
@@ -153,13 +153,15 @@ def die(msg):
     sys.exit(1)
 
 try:
-    base = json.load(open(base_rep))
+    with open(base_rep) as f:
+        base = json.load(f)
 except ValueError as e:
     die(f"FAIL: baseline signoff/t1-report.json at merge base {mb} of "
         f"'{base_ref}' did not parse as JSON ({e}) — a required baseline "
         "that cannot be read is a failure, not a skip")
 try:
-    cand = json.load(open(cand_rep))  # already validated by the payload gates
+    with open(cand_rep) as f:
+        cand = json.load(f)  # already validated by the payload gates
 except ValueError as e:  # pragma: no cover — the payload gate read it first
     die(f"FAIL: fresh render did not parse ({e})")
 
@@ -181,7 +183,8 @@ ACK_ENTRY = re.compile(r"^[-*] +T1 item (?P<item>[0-9]+)(?: +\(.+?\))?\s*:(?P<re
 def ack_entries(path):
     """Acknowledgement entry lines under the heading; a missing file has none."""
     try:
-        lines = open(path).read().splitlines()
+        with open(path) as f:
+            lines = f.read().splitlines()
     except OSError:
         return set()
     out, under = set(), False
@@ -241,9 +244,16 @@ if cmp -s "$tmp" "$RECORD"; then
   if [ -n "$BASE" ]; then
     compare_regression || exit 1
   fi
-  met="$(python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); print(r["t1_met_count"])' "$RECORD")"
-  count="$(python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); print(r["t1_item_count"])' "$RECORD")"
-  echo "OK: signoff/t1-report.json matches the fresh klt render (T1: $met/$count items met; tier: $(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["tier"])' "$RECORD"))"
+  python3 -I - "$RECORD" <<'PY' || fail "failed to read $RECORD summary"
+import json, sys
+
+with open(sys.argv[1]) as f:
+    r = json.load(f)
+print(
+    f"OK: signoff/t1-report.json matches the fresh klt render "
+    f"(T1: {r['t1_met_count']}/{r['t1_item_count']} items met; tier: {r['tier']})"
+)
+PY
   exit 0
 fi
 

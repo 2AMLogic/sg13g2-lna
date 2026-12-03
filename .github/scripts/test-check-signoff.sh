@@ -46,6 +46,8 @@
 #  22. baseline report unparsable             -> FAILS, diagnostic
 #  23. unresolvable --base ref                -> FAILS, diagnostic
 #  24. empty --base (malformed event payload) -> FAILS, diagnostic
+#  25. non-object JSON inputs to check-signoff-scope.py -> FAILS cleanly
+#      with signoff-scope diagnostic (no Python traceback)
 
 set -u
 
@@ -508,6 +510,51 @@ run_base "unresolvable --base ref fails closed" 1 \
 
 # 24. An empty --base (malformed event payload) fails closed.
 run_base "empty --base fails closed" 1 "$t" "" "non-empty ref"
+
+# 25. Valid non-object JSON inputs to check-signoff-scope.py fail cleanly
+#     with a signoff-scope: diagnostic and no Python traceback.
+run_scope_bad() {
+  name="$1"; tree="$2"
+  out="$(python3 -I "$HERE/check-signoff-scope.py" --root "$tree" \
+    --manifest signoff/manifest.json --report "$tree/signoff/t1-report.json" 2>&1 >/dev/null)"; rc=$?
+  ok=1
+  [ "$rc" -eq 1 ] || ok=0
+  printf '%s' "$out" | grep -q -- "signoff-scope:" || ok=0
+  if printf '%s' "$out" | grep -q -- "Traceback"; then ok=0; fi
+  if [ "$ok" -eq 1 ]; then
+    echo "PASS: $name"; pass=$((pass + 1))
+  else
+    echo "FAIL: $name (rc=$rc; wanted exit 1, signoff-scope:, no Traceback)" >&2
+    printf '%s\n' "$out" >&2; fail=$((fail + 1))
+  fi
+}
+
+t="$(fresh_tree)"; printf '[]\n' > "$t/signoff/t1-report.json"
+run_scope_bad "scope guard: array t1-report.json fails cleanly" "$t"; rm -rf "$t"
+
+t="$(fresh_tree)"; printf '{"items": [1]}\n' > "$t/signoff/t1-report.json"
+run_scope_bad "scope guard: non-object report item fails cleanly" "$t"; rm -rf "$t"
+
+t="$(fresh_tree)"; printf '[]\n' > "$t/signoff/manifest.json"
+run_scope_bad "scope guard: array manifest.json fails cleanly" "$t"; rm -rf "$t"
+
+t="$(fresh_tree)"; printf '{"evidence": []}\n' > "$t/signoff/manifest.json"
+run_scope_bad "scope guard: array manifest.evidence fails cleanly" "$t"; rm -rf "$t"
+
+t="$(fresh_tree)"; printf '[]\n' > "$t/layout/lna_core/lvs_full_report.json"
+run_scope_bad "scope guard: array cited report fails cleanly" "$t"; rm -rf "$t"
+
+t="$(fresh_tree)"; printf '{"provenance": [1]}\n' > "$t/layout/lna_core/lvs_full_report.json"
+run_scope_bad "scope guard: non-object report.provenance fails cleanly" "$t"; rm -rf "$t"
+
+t="$(fresh_tree)"; printf '{"provenance": {"input": [1]}}\n' > "$t/layout/lna_core/lvs_full_report.json"
+run_scope_bad "scope guard: non-object report.provenance.input fails cleanly" "$t"; rm -rf "$t"
+
+t="$(fresh_tree)"; printf '[]\n' > "$t/layout/lna_core/realization.json"
+run_scope_bad "scope guard: array realization.json fails cleanly" "$t"; rm -rf "$t"
+
+t="$(fresh_tree)"; printf '[]\n' > "$t/layout/lna_core/lna_core.provenance.json"
+run_scope_bad "scope guard: array provenance.json fails cleanly" "$t"; rm -rf "$t"
 
 echo "self-test: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
