@@ -296,6 +296,41 @@ class IdentityRecordTest(IdentityFixtureTest):
         self.assertEqual(doc["argv"], self.argv)
         self.assertFalse((self.cd / "native_drc_inputs.json.tmp").exists())
 
+    def test_digest_binds_the_inspected_bytes_not_a_later_replacement(self):
+        # issue #626: record() used to read the published report twice, once
+        # for _report_facts and again for report_sha256, so a replacement
+        # between the two reads was inspected as one report and hashed as
+        # another. Replace the report (atomically, same status, GDS pin, deck
+        # and PDK; only the violation count differs) immediately after the
+        # first read has been inspected: the digest must be of the inspected
+        # bytes, and the validator must then name the replacement.
+        self.write_report()
+        rep_path = self.cd / "native_drc_report.json"
+        first_bytes = rep_path.read_bytes()
+        replaced = json.loads(first_bytes)
+        replaced["violation_count"] = 2
+        replacement = self.cd / "replacement.json"
+        replacement.write_text(json.dumps(replaced, indent=2) + "\n")
+        real_facts = native_drc_identity._report_facts
+        inspected = []
+
+        def swap_after_inspection(rep_bytes, gds_sha):
+            facts = real_facts(rep_bytes, gds_sha)
+            inspected.append(rep_bytes)
+            os.replace(replacement, rep_path)
+            return facts
+
+        native_drc_identity._report_facts = swap_after_inspection
+        self.addCleanup(setattr, native_drc_identity, "_report_facts",
+                        real_facts)
+        doc = self.record()
+        self.assertEqual(inspected, [first_bytes])
+        self.assertEqual(doc["report_sha256"], sha(first_bytes))
+        self.assertNotEqual(doc["report_sha256"], sha(rep_path.read_bytes()))
+        problems = self.validate()
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("report changed since this native run", problems[0])
+
     def test_refuses_report_pinning_other_bytes(self):
         self.write_report(input_hash="sha256:" + "0" * 64)
         with self.assertRaises(ValueError) as cm:
