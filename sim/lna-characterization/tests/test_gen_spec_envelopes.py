@@ -12,13 +12,17 @@ Run from the repo root (single process):
 
     python3 -I -m unittest discover -s sim/lna-characterization/tests
 """
+import contextlib
 import importlib.util
+import io
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 LNA = HERE.parent
@@ -185,14 +189,80 @@ class BuildRequest(unittest.TestCase):
             self.assertIn("already graded", str(cm.exception))
 
 
-def run_gen(out_dir, ref_dir=REF):
+def run_gen(out_dir, ref_dir=REF, generator=GEN):
     return subprocess.run(
-        [sys.executable, "-I", str(GEN), "--ref-dir", str(ref_dir), "--out-dir", str(out_dir)],
+        [sys.executable, "-I", str(generator), "--ref-dir", str(ref_dir), "--out-dir", str(out_dir)],
         capture_output=True, text=True)
 
 
 class GeneratorMain(unittest.TestCase):
     """main() end-to-end (subprocess, python3 -I, temp out-dirs only)."""
+
+    def assert_refusal(self, proc, diagnostic):
+        self.assertEqual(proc.returncode, 1, proc.stderr)
+        self.assertNotIn("Traceback", proc.stderr)
+        self.assertIn(diagnostic, proc.stderr)
+
+    def test_missing_last_deck_leaves_output_untouched(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ref = shutil.copytree(REF, Path(tmp) / "ref")
+            (ref / "matched_noise.spice").unlink()
+            out = Path(tmp) / "out"
+            proc = run_gen(out, ref)
+            self.assertFalse(out.exists())
+            self.assert_refusal(proc, "matched_noise.spice")
+
+            out.mkdir()
+            deck = out / "matched_op.spice"
+            shutil.copy(ref / deck.name, deck)
+            proc = run_gen(out, ref)
+            self.assertEqual(list(out.iterdir()), [deck])
+            self.assertEqual(deck.read_bytes(), (ref / deck.name).read_bytes())
+            self.assert_refusal(proc, "matched_noise.spice")
+
+    def test_reference_decks_read_once_with_identical_existing_deck(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            shutil.copy(REF / "matched_op.spice", out)
+            argv = [str(GEN), "--ref-dir", str(REF), "--out-dir", str(out)]
+            with mock.patch.object(sys, "argv", argv), contextlib.redirect_stdout(io.StringIO()), \
+                    mock.patch.object(Path, "open", autospec=True, side_effect=Path.open) as opens:
+                self.assertEqual(G.main(), 0)
+            deck_reads = [path for (path, *_), _ in opens.call_args_list
+                          if path.parent == REF and path.suffix == ".spice"]
+            self.assertCountEqual(deck_reads, [REF / f"{stem}.spice" for stem in G.REQUEST_STEMS])
+
+    def test_bad_request_inputs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ref = shutil.copytree(REF, Path(tmp) / "ref")
+            request = ref / "matched_noise.request.json"
+            out = Path(tmp) / "out"
+            request.unlink()
+            for contents in (None, "{", "[]", '{"corners": []}'):
+                with self.subTest(contents=contents):
+                    if contents is not None:
+                        request.write_text(contents)
+                    self.assert_refusal(run_gen(out, ref), request.name)
+                    self.assertFalse(out.exists())
+
+    def test_bad_ratified_inputs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            generator = root / GEN.relative_to(REPO)
+            generator.parent.mkdir(parents=True)
+            shutil.copy(GEN, generator)
+            path = root / "spec" / "ratified-rows.json"
+            path.parent.mkdir()
+            rows = real_rows()
+            rows["power"]["unit"] = "furlong"
+            bad_unit = json.dumps({"rows": list(rows.values())})
+            for contents in (None, "{", "[]", '{"rows": {}}', bad_unit):
+                with self.subTest(contents=contents):
+                    if contents is not None:
+                        path.write_text(contents)
+                    proc = run_gen(root / "out", generator=generator)
+                    self.assert_refusal(proc, "furlong" if contents == bad_unit else path.name)
+                    self.assertFalse((root / "out").exists())
 
     def test_writes_fresh_snapshot_into_temp_dir(self):
         with tempfile.TemporaryDirectory(prefix="gen-env-tests-") as tmp:

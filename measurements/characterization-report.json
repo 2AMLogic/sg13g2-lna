@@ -65,7 +65,7 @@
     },
     "reducer": {
       "path": "sim/lna-characterization/reduce_spec_envelopes.py",
-      "sha256": "sha256:7c0cd8867fd4b1d191582a9e1613a2651e19bd4188fdd0a5263a6b971542506f"
+      "sha256": "sha256:5245764ee0a42e9a20fca6c638beb10e0451b6076e2d7eadf90a659ce1485c04"
     }
   },
   "record": "20261117-054141-bdebb4d",

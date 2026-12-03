@@ -107,7 +107,10 @@ def parse_netlist(path):
             subckt = s.split()[2:]  # [0]=**.subckt, [1]=cell name
             continue
         if s.startswith("*.iopin"):
-            iopins.append(s.split()[1])
+            parts = s.split()
+            if len(parts) < 2:
+                raise Bad(f"{path}: truncated *.iopin line: {ln!r}")
+            iopins.append(parts[1])
             continue
         if not s or s.startswith("*") or s.startswith("."):
             continue
@@ -118,13 +121,16 @@ def parse_netlist(path):
             # find the model token: first token after name that is not a node;
             # nodes are 4 for all devices handled here.
             nodes = SYMBOLS_BY_PREFIX_NODES
+            if len(tok) < 2 + nodes:
+                raise Bad(f"{path}: truncated X card {card!r}: {ln!r}")
             model, params = tok[1 + nodes], tok[2 + nodes:]
             typ, rest = "model:" + model, {}
             for t in params:
                 k, _, v = t.partition("=")
                 rest[k] = v
         elif first in "RCL":
-            typ = None  # resolved against the schematic symbol below
+            if len(tok) < 4:
+                raise Bad(f"{path}: truncated {first} card {card!r}: {ln!r}")
             value, params = tok[3], tok[4:]
             rest = {"value": value}
             for t in params:

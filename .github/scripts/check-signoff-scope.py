@@ -62,20 +62,51 @@ def main():
     root = Path(a.root).resolve()
     errs = []
 
-    manifest, e = jload(root / a.manifest)
-    report, e2 = jload(Path(a.report))
+    json_cache = {}
+
+    def jload_cached(path):
+        if path not in json_cache:
+            json_cache[path] = jload(path)
+        return json_cache[path]
+
+    manifest, e = jload_cached(root / a.manifest)
+    report, e2 = jload_cached(Path(a.report))
     if manifest is None or report is None:
         print(f"signoff-scope: cannot read manifest/report ({e or e2})", file=sys.stderr)
         return 1
-    status = {str(i.get("id")): i.get("status") for i in report.get("items", [])}
+    if not isinstance(manifest, dict):
+        print("signoff-scope: manifest is not a JSON object", file=sys.stderr)
+        return 1
+    if not isinstance(report, dict):
+        print("signoff-scope: report is not a JSON object", file=sys.stderr)
+        return 1
+    items = report.get("items", [])
+    if not isinstance(items, list) or not all(isinstance(i, dict) for i in items):
+        print("signoff-scope: report items must be a list of JSON objects", file=sys.stderr)
+        return 1
+    evidence = manifest.get("evidence", {})
+    if not isinstance(evidence, dict):
+        print("signoff-scope: manifest evidence is not a JSON object", file=sys.stderr)
+        return 1
+    status = {str(i.get("id")): i.get("status") for i in items}
     parse_netlist = load_parse_netlist()
+    netlist_cache = {}
+
+    def load_netlist(path):
+        if path not in netlist_cache:
+            try:
+                netlist_cache[path] = (parse_netlist(path), None)
+            except (OSError, SystemExit) as ex:
+                netlist_cache[path] = (None, ex)
+        return netlist_cache[path]
+
     remediation = (
         "remediation: withdraw the partial-layout citation from signoff/manifest.json "
         "(and refresh the record), or supply evidence for the complete block "
         "(see signoff/README.md, 'Layout scope guard')"
     )
 
-    for item, entry in manifest.get("evidence", {}).items():
+    for item, entry in evidence.items():
         if item not in LAYOUT_ITEMS:
             continue
         for ev in entry if isinstance(entry, list) else [entry]:
@@ -85,35 +116,49 @@ def main():
             tag = f"item {item} ({LAYOUT_ITEMS[item]}) cites {rel}"
             n0 = len(errs)
             cdir = (root / rel).parent
-            rep, err = jload(root / rel)
+            rep, err = jload_cached(root / rel)
             if rep is None:
                 errs.append(f"{tag}: cited report unreadable ({err})")
                 continue
-            rz, err = jload(cdir / "realization.json")
+            if not isinstance(rep, dict):
+                errs.append(f"{tag}: cited report is not a JSON object")
+                continue
+            rz, err = jload_cached(cdir / "realization.json")
             if rz is None:
                 errs.append(f"{tag}: missing/invalid scope metadata {cdir.name}/realization.json ({err}); "
                             "scope is never assumed full")
                 continue
-            prov, err = jload(
-                cdir / f"{rz.get('top_cell', cdir.name)}.provenance.json")
+            if not isinstance(rz, dict):
+                errs.append(f"{tag}: invalid scope metadata {cdir.name}/realization.json "
+                            "(expected JSON object); scope is never assumed full")
+                continue
+            top_cell = rz.get("top_cell", cdir.name)
+            if not isinstance(top_cell, str) or not top_cell:
+                errs.append(f"{tag}: realization.json top_cell is not a non-empty string")
+                continue
+            prov_name = f"{top_cell}.provenance.json"
+            prov, err = jload_cached(cdir / prov_name)
             if prov is None:
                 errs.append(f"{tag}: missing/invalid scope input hash file "
-                            f"{cdir.name}/{rz.get('top_cell', cdir.name)}.provenance.json ({err})")
+                            f"{cdir.name}/{prov_name} ({err})")
+                continue
+            if not isinstance(prov, dict):
+                errs.append(f"{tag}: invalid scope input hash file "
+                            f"{cdir.name}/{prov_name} (expected JSON object)")
                 continue
             ins, outs, nl = rz.get("in_scope"), rz.get("out_of_scope"), rz.get("netlist")
             if not (isinstance(ins, dict) and isinstance(outs, dict) and isinstance(nl, str)):
                 errs.append(f"{tag}: realization.json lacks netlist/in_scope/out_of_scope")
                 continue
-            try:
-                cards = parse_netlist(root / nl)
-            except (OSError, SystemExit) as ex:
-                errs.append(f"{tag}: cannot parse declared netlist {nl} ({ex})")
+            cards, nl_err = load_netlist(root / nl)
+            if nl_err is not None:
+                errs.append(f"{tag}: cannot parse declared netlist {nl} ({nl_err})")
                 continue
             mod = rz.get("modeled_in_device", {})  # issue #347: loss elements with no device
             if not isinstance(mod, dict):
                 errs.append(f"{tag}: realization.json modeled_in_device is not an object")
                 continue
-            both = sorted({n for a, b in ((ins, outs), (ins, mod), (mod, outs)) for n in set(a) & set(b)})
+            both = sorted({n for left, right in ((ins, outs), (ins, mod), (mod, outs)) for n in set(left) & set(right)})
             missing = sorted(set(cards) - set(ins) - set(outs) - set(mod))
             stale = sorted((set(ins) | set(outs) | set(mod)) - set(cards))
             if both or missing or stale:
@@ -121,15 +166,19 @@ def main():
                             f"unassigned={missing} not-in-netlist={stale}")
                 continue
             # input-hash binding
-            rin = (rep.get("provenance") or {}).get("input") or {}
-            rhash, mhash = rin.get("content_hash"), ev.get("content_hash")
-            shash = prov.get("gds_sha256")
-            shash = f"sha256:{shash}" if isinstance(shash, str) and not shash.startswith("sha256:") else shash
-            if rin.get("role") != "layout" or not rhash:
+            rprov = rep.get("provenance")
+            rin = rprov.get("input") if isinstance(rprov, dict) else None
+            if not isinstance(rin, dict):
                 errs.append(f"{tag}: report has no provenance.input (role layout + content_hash)")
-            elif not mhash or not shash or not (rhash == mhash == shash):
-                errs.append(f"{tag}: input hash disagreement: report={rhash} manifest={mhash} "
-                            f"scope(provenance gds_sha256)={shash}")
+            else:
+                rhash, mhash = rin.get("content_hash"), ev.get("content_hash")
+                shash = prov.get("gds_sha256")
+                shash = f"sha256:{shash}" if isinstance(shash, str) and not shash.startswith("sha256:") else shash
+                if rin.get("role") != "layout" or not rhash:
+                    errs.append(f"{tag}: report has no provenance.input (role layout + content_hash)")
+                elif not mhash or not shash or not (rhash == mhash == shash):
+                    errs.append(f"{tag}: input hash disagreement: report={rhash} manifest={mhash} "
+                                f"scope(provenance gds_sha256)={shash}")
             if len(errs) > n0:
                 continue
             drawn, total = len(ins), len(cards)
