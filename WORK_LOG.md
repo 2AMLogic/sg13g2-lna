@@ -6,8 +6,28 @@
 
 ## Entries
 
+### 2026-12-03
+
+- **PR #594**: ci: require the batch Monte Carlo regression in the identity suite's CI step
+- **PR #578**: refactor(sim): reuse matching-study logs, baselines and solved Q-map cells
+- **PR #579**: refactor(sim): single-pass snapshot reads and tallies in mc_campaign
+- **PR #569**: fix: gate the all-cell bias-attribution claim on comparable-cell count
+- **Issue #588** (closed): Run the batch Monte Carlo submission regression with klt in CI
+- **Issue #565** (closed): Reuse log reads, sensitivity baselines, and qmap rows in lna-matching-feasibility
+- **Issue #592** (closed): mc_campaign.py validate depends on a private klt helper that dev builds no longer ship
+- **Issue #572** (closed): Read snapshot files once and deduplicate value tallies in mc_campaign.py
+- **Issue #563** (closed): Compute bias shift once so the campaign headline counts comparable cells
+
 ### 2026-12-02
 
+- **PR #584**: fix: read characterization inputs once and report malformed evidence
+- **PR #587**: fix(sim): allow batch Monte Carlo submission without local ngspice
+- **PR #586**: fix(sim): reject IIP3 levels shared by grid and nominal-only runs
+- **PR #574**: refactor: index tracked paths once and cache reads in item-9 checker
+- **Issue #575** (closed): Read characterization-report inputs once, drop dead bindings, and guard malformed JSON
+- **Issue #495** (closed): Remove the local ngspice requirement from the fleet Monte Carlo runner
+- **Issue #583** (closed): Share IIP3 drive-level validation so replay rejects overlapping lists
+- **Issue #567** (closed): Index tracked paths once and reuse file reads and evidence lookups in check-testbench-inventory.py
 - **PR #582**: fix: stop inventory and hygiene self-tests when fixture setup fails
 - **PR #570**: fix(sim): reject a repeated drive level within one IIP3 amplitude list
 - **Issue #577** (closed): Stop inventory and hygiene self-tests when temporary fixture creation fails
