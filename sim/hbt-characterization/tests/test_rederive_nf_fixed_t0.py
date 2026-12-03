@@ -324,18 +324,48 @@ class FixtureEndToEnd(unittest.TestCase):
 
     def test_main_rejects_flag_mismatch(self):
         # Record 20260918's committed validity_flags column is a guard: a
-        # disagreeing row must abort the derivation.
-        def bad_flag(src, path):
-            if src != SRC_B:
-                return
-            text = path.read_text().replace(
-                "1.276670,\n", "1.276670,ic_high\n")
-            self.assertNotEqual(text, path.read_text())
-            path.write_text(text)
-        with tempfile.TemporaryDirectory() as d:
-            d = Path(d)
-            with self.assertRaises(AssertionError):
-                run_main(fixture_repo(d, bad_flag), d / "out")
+        # disagreeing row must abort the derivation before writing either
+        # output, in both directions (bogus flag added to an in-box row, or
+        # committed flag cleared on an out-of-box row).
+        cases = (
+            ("added_flag", "1.276670,\n", "1.276670,ic_high\n",
+             ("FLAG MISMATCH nx8_bcs_-40c_vce1.2v: committed 'ic_high' vs "
+              "derived ''")),
+            ("cleared_flag", "56.162300,vbe_low\n", "56.162300,\n",
+             ("FLAG MISMATCH nx1_typ_-40c_vce0.6v: committed '' vs "
+              "derived 'vbe_low'")),
+            ("whitespace_cleared_flag", "56.162300,vbe_low\n",
+             "56.162300,   \n",
+             ("FLAG MISMATCH nx1_typ_-40c_vce0.6v: committed '' vs "
+              "derived 'vbe_low'")),
+        )
+        for label, before, after, want_err in cases:
+            with self.subTest(case=label), tempfile.TemporaryDirectory() as d:
+                d = Path(d)
+
+                def mutate_flag(src, path, before=before, after=after):
+                    if src != SRC_B:
+                        return
+                    orig = path.read_text()
+                    text = orig.replace(before, after, 1)
+                    self.assertNotEqual(text, orig)
+                    path.write_text(text)
+
+                pts = d / "out" / "corrected.csv"
+                summ = d / "out" / "summary.csv"
+                argv = ["rederive_nf_fixed_t0.py", "--record-id", "test",
+                        "--record-id-csv", str(pts),
+                        "--summary-csv", str(summ),
+                        "--repo-root", str(fixture_repo(d, mutate_flag))]
+                err = io.StringIO()
+                with mock.patch("sys.argv", argv), \
+                        contextlib.redirect_stdout(io.StringIO()), \
+                        contextlib.redirect_stderr(err), \
+                        self.assertRaises(AssertionError):
+                    R.main()
+                self.assertIn(want_err, err.getvalue())
+                self.assertFalse(pts.exists())
+                self.assertFalse(summ.exists())
 
 
 class AppendOnlyOutputs(unittest.TestCase):

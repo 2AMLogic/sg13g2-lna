@@ -102,27 +102,39 @@ lna_run_requests "${BACKEND_OVERRIDE}" "${MAX_IN_FLIGHT}" "${CAPACITY_RETRIES}"
 S11_CSV_DEFAULT="${RECORDS_DIR}/20261106-054735-64b37ae-summary.csv,${RECORDS_DIR}/20261116-022647-eacd53a-summary.csv,${RECORDS_DIR}/20261116-023212-eacd53a-summary.csv"
 S11_CSV="${LNA_IIP3_S11_CSV:-${S11_CSV_DEFAULT}}"
 
+# The grid flags are read once and handed to BOTH summarize-iip3 and
+# describe-grid, so the record's grid description is the reducer's own
+# expected cells (issue #557) and cannot drift from what is checked.
+GRID_ARGS=(--grid full)
+[[ -n "${LNA_IIP3_SMOKE:-}" ]] && GRID_ARGS=(--grid smoke)
+[[ -n "${LNA_IIP3_TEMPS:-}" ]] && GRID_ARGS+=(--temps "${LNA_IIP3_TEMPS}")
 SUMMARIZE_ARGS=(--corners-dir "${CORNERS_OUT}"
   --variant "${VARIANT}"
   --iip3-csv "${RECORDS_DIR}/${RECORD_ID}-iip3.csv"
   --summary-csv "${RECORDS_DIR}/${RECORD_ID}-iip3-summary.csv"
   --headlines-md "${CORNERS_OUT}/iip3-headlines.md"
   --op-report "${CORNERS_OUT}/${VARIANT}_op.report.json"
-  --s11-csv "${S11_CSV}")
-[[ -n "${LNA_IIP3_SMOKE:-}" ]] && SUMMARIZE_ARGS+=(--grid smoke)
-[[ -n "${LNA_IIP3_TEMPS:-}" ]] && SUMMARIZE_ARGS+=(--temps "${LNA_IIP3_TEMPS}")
+  --s11-csv "${S11_CSV}"
+  "${GRID_ARGS[@]}")
 SUMMARIZE_RC=0
 python3 "${SCRIPT_DIR}/lna_variant_campaign.py" summarize-iip3 "${SUMMARIZE_ARGS[@]}" || SUMMARIZE_RC=$?
 if (( SUMMARIZE_RC != 0 )); then
-  echo "run_lna_iip3.sh: reduction FAILED (exit ${SUMMARIZE_RC}); coverage incomplete -- see ${CORNERS_OUT}/iip3-headlines.md" >&2
+  echo "run_lna_iip3.sh: reduction FAILED (exit ${SUMMARIZE_RC}); coverage incomplete" >&2
 fi
+
+# What was SELECTED, independent of whether reduction succeeded: the cells the
+# generator picked and the reducer checks, from the reducer's own expected grid.
+# A pure function of GRID_ARGS, so it is available even when summarize-iip3
+# exited before writing headlines.
+GRID_TEXT="$(python3 -I "${SCRIPT_DIR}/lna_variant_campaign.py" describe-grid "${GRID_ARGS[@]}")"
 
 JOBS="$(lna_job_bullets "${CORNERS_OUT}")"
 
 NGSPICE_VER="$(python3 -I - "${CORNERS_OUT}/${VARIANT}_op.report.json" <<'PYEOF'
 import json, sys
 try:
-    d = json.load(open(sys.argv[1]))
+    with open(sys.argv[1]) as fh:
+        d = json.load(fh)
     print(d["environment"].get("engine_version") or "unknown")
 except Exception:
     print("unknown")
@@ -133,14 +145,11 @@ PYEOF
   echo "# Record ${RECORD_ID}"
   echo
   echo "- **Experiment**: lna-characterization, matched-DUT two-tone IIP3 (issue #337)."
-  echo "- **Claim**: the post-match IIP3 re-measure issue #27's Test Plan owes: the"
-  echo "  RATIFIED two-tone protocol of \`testbench/tb_lna_iip3.spice.tmpl\` (template"
-  echo "  unchanged) on the committed matched DUT, across the 45-cell PVT box,"
-  echo "  at two drive levels per cell (3:1 IM3 slope CHECKED per cell) plus the"
-  echo "  nominal cell's extra levels. Supplies the number \`spec/target-spec.md\`"
-  echo "  line 171 binds; the IIP3 numeric row itself stays **DRAFT** -- binding it"
-  echo "  (or relaxing it) requires a decision record of its own, which this record"
-  echo "  deliberately is not."
+  echo "- **Protocol**: issue #27 calls for a post-match IIP3 measurement using the"
+  echo "  ratified two-tone bench in \`testbench/tb_lna_iip3.spice.tmpl\`. The protocol"
+  echo "  specifies two drive levels per selected grid cell to check the 3:1 IM3 slope,"
+  echo "  with extra drive levels at the nominal cell. The numeric IIP3 target in"
+  echo "  \`spec/target-spec.md\` stays **DRAFT** pending a separate decision record."
   echo "- **DUT**: \`design/netlist/lna.spice\` sha256 \`${DESIGN_NETLIST_SHA}\`, inlined"
   echo "  verbatim in every deck (byte-identical to the matched-DUT verdict's DUT;"
   echo "  verified at generation time by the header stamp and at record time here)."
@@ -150,12 +159,11 @@ PYEOF
   echo "  sentinels at bins 636/646. FFT: tstep = 4 ps, N = 65536, rectangular"
   echo "  window, df = 3.814697265625 MHz, tstart = 1 us discarded. 50 Ohm ports;"
   echo "  input power = AVAILABLE source power per tone A^2/(8*Rs); output"
-  echo "  V_peak^2/(2*RL); IIP3 = Pin + (Pout - PIM3)/2. Two extractions per"
-  echo "  point: ngspice \`fft\` (primary) and the template's independent"
-  echo "  coherent-DFT projection (\`iip3_dbm_dft_crosscheck\`), agreement committed"
-  echo "  per point (\`dft_fft_iip3_agreement_db\`; README: ~0.01 dB)."
-  echo "- **PVT grid**: process (typ/bcs/wcs/sf/fs) x T (-40/27/125 C) x VDD"
-  echo "  (1.62/1.80/1.98 V) -- 45 cells, the same box as the matched-DUT verdict."
+  echo "  V_peak^2/(2*RL); IIP3 = Pin + (Pout - PIM3)/2. The protocol calls for"
+  echo "  comparing ngspice \`fft\` with the independent coherent-DFT projection"
+  echo "  (\`iip3_dbm_dft_crosscheck\`) at each point using \`dft_fft_iip3_agreement_db\`"
+  echo "  (README reference agreement ~0.01 dB)."
+  echo "- **PVT grid (selected; the cells the reducer expects)**: ${GRID_TEXT}"
   echo "- **PDK**: \`${PDK}\` at \`${PDK_ROOT}\`; HBT sections from \`cornerHBT.lib\`, MOS"
   echo "  from \`cornerMOShv.lib\` (same label->section map as \`run_lna_sweep.sh\`);"
   echo "  ngspice ${NGSPICE_VER} (fleet runner; version/build in each report's \`environment\`)."
@@ -168,21 +176,24 @@ PYEOF
   else
     echo "- **Failed requests**: none."
   fi
+  # The grid line above says what was SELECTED; this line alone says what
+  # became of it. It reads only the reducer's exit status -- never the
+  # LNA_IIP3_TEMPS flag, which smoke ignores (issue #557).
   if (( SUMMARIZE_RC != 0 )); then
-    echo "- **Reduction**: FAILED (exit ${SUMMARIZE_RC}) -- **coverage incomplete**; not a complete-grid result."
-  elif [[ -n "${LNA_IIP3_TEMPS:-}" ]]; then
-    echo "- **Reduction**: ok over the TEMPERATURE SLICE ${LNA_IIP3_TEMPS} only -- partial grid, NOT the full 45-cell PVT box."
+    echo "- **Reduction**: FAILED (exit ${SUMMARIZE_RC}) -- **coverage incomplete**; the grid above is NOT covered by this record."
   else
-    echo "- **Reduction**: ok (expected grid complete, all measurements finite)."
+    echo "- **Reduction**: ok (every cell of the grid above reduced; all measurements finite)."
   fi
   echo "- **Headlines (machine-generated)**:"
   echo
-  cat "${CORNERS_OUT}/iip3-headlines.md" 2>/dev/null || echo "(none -- summarize-iip3 found no reports)"
+  if [[ ! -s "${CORNERS_OUT}/iip3-headlines.md" ]] || ! cat "${CORNERS_OUT}/iip3-headlines.md"; then
+    echo "No reduction headlines available. This record claims no verified coverage."
+  fi
   echo
   echo "- **Links**: decks+requests \`netlist-snapshots/${RECORD_ID}/\`; klt reports and"
-  echo "  per-corner decks/logs (the OP/DFT echoes) \`corners/${RECORD_ID}/\`;"
-  echo "  \`records/${RECORD_ID}-iip3.csv\` (every cell x drive level);"
-  echo "  \`records/${RECORD_ID}-iip3-summary.csv\` (per-cell intercepts, IM3 slope"
+  echo "  per-corner decks/logs (the OP/DFT echoes) \`corners/${RECORD_ID}/\`."
+  echo "  Reducer outputs, when written, are \`records/${RECORD_ID}-iip3.csv\` (per point)"
+  echo "  and \`records/${RECORD_ID}-iip3-summary.csv\` (per-cell intercepts, IM3 slope"
   echo "  check, mismatch term, device-plane figures, bias point)."
   echo "- **Timestamp / author**: $(date -u +%Y-%m-%dT%H:%M:%SZ), Loom Builder (agent), issue #337."
 } > "${RECORDS_DIR}/${RECORD_ID}.md"

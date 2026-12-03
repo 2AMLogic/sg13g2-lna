@@ -9,7 +9,6 @@ committed derived CSV. Stdlib only; no PDK, no ngspice, no network.
 Exit codes: 0 match, 1 differs, 2 derivation failed / missing input.
 """
 import argparse
-import difflib
 import subprocess
 import sys
 import tempfile
@@ -36,21 +35,18 @@ def check(script: Path, committed: Path, extra_args=()) -> int:
         if not out.is_file():
             print(f"FAIL: derivation wrote no output at {out}", file=sys.stderr)
             return 2
-        got = out.read_text().splitlines()
-        want = committed.read_text().splitlines()
+        got, want = out.read_bytes(), committed.read_bytes()
     if got == want:
-        print(f"OK: replayed derivation matches {committed.name} ({len(want)} lines)")
+        print(f"OK: replayed derivation matches {committed.name} ({len(want)} bytes)")
         return 0
-    n = next((i for i, (a, b) in enumerate(zip(want, got)) if a != b),
-             min(len(want), len(got)))
+    gl, wl = got.splitlines(keepends=True), want.splitlines(keepends=True)
+    n = next((i for i, (a, b) in enumerate(zip(wl, gl)) if a != b), min(len(wl), len(gl)))
     print(f"FAIL: replay differs from {committed.name}; first difference at line {n + 1} "
-          f"(committed {len(want)} lines, replayed {len(got)} lines)", file=sys.stderr)
-    diff = difflib.unified_diff(want, got, "committed", "replayed", n=1, lineterm="")
-    for i, line in enumerate(diff):
-        if i >= 40:
-            print("... (diff truncated)", file=sys.stderr)
-            break
-        print(line, file=sys.stderr)
+          f"(committed {len(wl)} lines, replayed {len(gl)} lines)", file=sys.stderr)
+    c_row = repr(wl[n]) if n < len(wl) else "<missing: committed ends here>"
+    r_row = repr(gl[n]) if n < len(gl) else "<missing: replayed ends here>"
+    print(f"  committed: {c_row}", file=sys.stderr)
+    print(f"  replayed:  {r_row}", file=sys.stderr)
     print("If the change is an intentional scientific correction, mint a NEW evidence "
           "record; do not replace the historical output (sim/README.md, append-only).",
           file=sys.stderr)

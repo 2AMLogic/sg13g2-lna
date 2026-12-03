@@ -24,24 +24,24 @@
       "sha256": "sha256:7d57d28c7ca557e7c7a03f4e8dc4e49681a12cdb36268f1081078a1ef3e70f8d"
     },
     ".github/scripts/check-netlist-freshness": {
-      "bytes": 7635,
+      "bytes": 7907,
       "role": "script of a declared CI command",
-      "sha256": "sha256:0ceb76eaad2adb6a3fb87aa5f5241002eb6eda9639de502ffe19947ba1c07e3a"
+      "sha256": "sha256:1fb0cb409301f0f202499cfbd6e8a9c75c4e7b0fd148aa52fda3419070ef00af"
     },
     ".github/scripts/check-record-citations": {
-      "bytes": 2580,
+      "bytes": 2827,
       "role": "script of a declared CI command",
-      "sha256": "sha256:4628509ddbcb3f0a1c9cd255c25aff6d9aada63607981a1072cceac0f26e3269"
+      "sha256": "sha256:ad391977e549ee49057d1c163ac7ae4f121b8f83646d33019afc2cbf8cdbe5f7"
     },
     ".github/scripts/check-repo-hygiene.py": {
-      "bytes": 12641,
+      "bytes": 12912,
       "role": "script of a declared CI command",
-      "sha256": "sha256:ed1ed23e3049b460f22e872c6775440a6bfda69d492a2549ef2fb944ede5be5b"
+      "sha256": "sha256:35e635fabbf4b68e10f1c7709aa890d8a9b52edccfeefc7c62b1e59a78849456"
     },
     ".github/scripts/check-signoff.sh": {
-      "bytes": 11548,
+      "bytes": 11515,
       "role": "script of a declared CI command",
-      "sha256": "sha256:1c9fb56846ac8b07b5b39bdc02f2e1facecfb3261cdefa6ff6df7ae84e8524c7"
+      "sha256": "sha256:fdcea3dda95949a0ffc5d6dfcabf2da1aacfa36802b8c54c6b7b46ca9e19c572"
     },
     ".github/scripts/check-sim-append-only": {
       "bytes": 2915,
@@ -49,19 +49,19 @@
       "sha256": "sha256:02754a5332cbcb1f087fbf1e59ff15f2626cf1478431dd93ea49724511637bc3"
     },
     ".github/scripts/check-testbench-inventory.py": {
-      "bytes": 27874,
+      "bytes": 29634,
       "role": "script of a declared CI command",
-      "sha256": "sha256:456c4a8f4ffc14b62b3f9003b9ee60c3b2493923359fe404f49e998b643948bf"
+      "sha256": "sha256:dbf6f5e539fbeb25d2a6cdf4e2545b1392fd8343b05bc14f2c08e70049291662"
     },
     ".github/scripts/test-characterization-report.sh": {
-      "bytes": 13306,
+      "bytes": 21812,
       "role": "script of a declared CI command",
-      "sha256": "sha256:479308bba17b2625767c814cf642e82a5c21ea5d15eb849e797b2169da46c786"
+      "sha256": "sha256:0b7d258840b72ffbe93f3db88f9e3b17504a3907dbf8d7fd5806739dc744a1f7"
     },
     ".github/scripts/test-check-artifact-manifests.sh": {
-      "bytes": 2793,
+      "bytes": 4186,
       "role": "script of a declared CI command",
-      "sha256": "sha256:fb448b6dc07f54ce2be25f99475fd350b4050cd35af91b31d25f1ee95ac9c6f7"
+      "sha256": "sha256:fbff13dbdf1391e1ad9a9e8ed4d309cb2954611dff27ba67f4ec8340ae654652"
     },
     ".github/scripts/test-check-floating-nodes.sh": {
       "bytes": 1465,
@@ -84,9 +84,9 @@
       "sha256": "sha256:240fe2dd44724bb609b0abf22227686cceb29fcabdf521e4a10e81a708927098"
     },
     ".github/scripts/test-check-netlist-freshness.sh": {
-      "bytes": 1691,
+      "bytes": 2305,
       "role": "script of a declared CI command",
-      "sha256": "sha256:081be3cf469df98434db59716e9a56323806521bc7d4e177ca898cc775261004"
+      "sha256": "sha256:e1c217c95606aeaf0b754dbdb4d8aa13ad2f3f647da7641a1b59518000336715"
     },
     ".github/scripts/test-check-netlist-regen.sh": {
       "bytes": 7639,
@@ -94,19 +94,19 @@
       "sha256": "sha256:f47b32e3d1b3ff703a690cdc63adacb84398c5d794dc706625b4986c35894994"
     },
     ".github/scripts/test-check-record-citations.sh": {
-      "bytes": 1700,
+      "bytes": 2507,
       "role": "script of a declared CI command",
-      "sha256": "sha256:d41d09cb72bc80e8776053b4f95cbbdff9ad6e5c267228511369963350f4cef9"
+      "sha256": "sha256:4287c92f6e2e3287a572a8fbd6aa6e00ada550dab9799c6e2bb5985f1f45930c"
     },
     ".github/scripts/test-check-repo-hygiene.sh": {
-      "bytes": 9738,
+      "bytes": 10224,
       "role": "script of a declared CI command",
-      "sha256": "sha256:1259e1a2a8b169204c5f6400d86d50a3f52a1a17a4e8f98939b801bf2d34d7cf"
+      "sha256": "sha256:ccec72aa63ae169af098a1238e3bb336d5cadb71621a642dffafae4fadc715fe"
     },
     ".github/scripts/test-check-signoff.sh": {
-      "bytes": 22508,
+      "bytes": 24840,
       "role": "script of a declared CI command",
-      "sha256": "sha256:6ceb78cfade0dae09c76807cff7f44848ed6c229e28c674bf218ed8176bf1b2d"
+      "sha256": "sha256:34372b6bf11c37ae1dc4c963ad2f2dcf86460fdba7d2f4a7e49bca76e1ad8196"
     },
     ".github/scripts/test-check-sim-append-only.sh": {
       "bytes": 4539,
@@ -114,19 +114,24 @@
       "sha256": "sha256:970bbfd6af7a115fa843b1b62c68462aac0ed7ddfcfbfae35e87eace466c1ba4"
     },
     ".github/scripts/test-check-testbench-inventory.sh": {
-      "bytes": 18474,
+      "bytes": 22354,
       "role": "script of a declared CI command",
-      "sha256": "sha256:95f02207f9a55548555d57aafd4ae40fd72c37e25b43f92eeadea3ff1d495d50"
+      "sha256": "sha256:3857bee1ece49030d77a08156e4fd0a0d5b9a64e7af5d6f7fb612a7ff02b5838"
     },
     ".github/scripts/test-design-source-audit.sh": {
-      "bytes": 9563,
+      "bytes": 10272,
       "role": "script of a declared CI command",
-      "sha256": "sha256:02bd227d242c6b9287310ffbbfd5956c4f35ea9d4eadceef614f041f7e060fd1"
+      "sha256": "sha256:71556b95433ebd048ecf9a55352baa63eb2208ee5c4919c46b249a23a66f16ec"
+    },
+    ".github/scripts/test-fixture-setup-failure.sh": {
+      "bytes": 2397,
+      "role": "script of a declared CI command",
+      "sha256": "sha256:a6988ba7366c365b9d623c459d1ec11f89f752e709849725c0502ce7f8a8fa6c"
     },
     ".github/scripts/test-run-local-checks.sh": {
-      "bytes": 14477,
+      "bytes": 14520,
       "role": "script of a declared CI command",
-      "sha256": "sha256:41f9497d2cb50f53f0222bce369732ff61910e9742e2fcf6f2afcb14ac34a987"
+      "sha256": "sha256:1edd87a80d7af91904363925618e32a619ca342a173b8ce92dcff03f66dd1ca7"
     },
     "sim/models/check_sources.sh": {
       "bytes": 1830,
@@ -262,6 +267,12 @@
       "script": ".github/scripts/test-run-local-checks.sh"
     },
     {
+      "command": ".github/scripts/test-fixture-setup-failure.sh",
+      "job": "repo-hygiene",
+      "keeps_valid": "fixture allocation failure self-test",
+      "script": ".github/scripts/test-fixture-setup-failure.sh"
+    },
+    {
       "command": ".github/scripts/test-check-repo-hygiene.sh",
       "job": "repo-hygiene",
       "keeps_valid": "this audit's self-test",
@@ -276,9 +287,9 @@
   ],
   "files": {
     ".github/scripts/check-repo-hygiene.py": {
-      "bytes": 12641,
+      "bytes": 12912,
       "role": "this audit",
-      "sha256": "sha256:ed1ed23e3049b460f22e872c6775440a6bfda69d492a2549ef2fb944ede5be5b"
+      "sha256": "sha256:35e635fabbf4b68e10f1c7709aa890d8a9b52edccfeefc7c62b1e59a78849456"
     },
     ".github/scripts/inductance_lowfreq.py": {
       "bytes": 1862,
@@ -291,19 +302,19 @@
       "sha256": "sha256:5d67689f7178cb83988f4be820fe72a8cdedddc6629ebf6d62bbcaa141876d7e"
     },
     ".github/scripts/signoff_common.py": {
-      "bytes": 10623,
+      "bytes": 10751,
       "role": "shared helpers this audit and the item-9 audit load",
-      "sha256": "sha256:3d94ddeb0278f6db024ee4cdd659eda2cf7a92ccabcec0e54c1b5ffea52efdaf"
+      "sha256": "sha256:5209ca0e3c5d9acb41e508801259233adb8706322b4c07e357dd7af51f88f22d"
     },
     ".github/scripts/test-check-repo-hygiene.sh": {
-      "bytes": 9738,
+      "bytes": 10224,
       "role": "this audit's self-test",
-      "sha256": "sha256:1259e1a2a8b169204c5f6400d86d50a3f52a1a17a4e8f98939b801bf2d34d7cf"
+      "sha256": "sha256:ccec72aa63ae169af098a1238e3bb336d5cadb71621a642dffafae4fadc715fe"
     },
     ".github/workflows/signoff.yml": {
-      "bytes": 32155,
+      "bytes": 32923,
       "role": "CI workflow",
-      "sha256": "sha256:e66ec711b64507d056895a35ed6197b99aaa32fca957104c9ae0f2fb6eb06ce8"
+      "sha256": "sha256:16af66e7f1edc6fb99d0d2eb77d531d67c039335210743fd3008d7771542d979"
     },
     "LICENSE": {
       "bytes": 11358,

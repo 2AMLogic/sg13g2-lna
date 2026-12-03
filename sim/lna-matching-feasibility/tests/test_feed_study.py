@@ -19,6 +19,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 EXP = HERE.parent
@@ -38,6 +39,27 @@ PLAN = json.loads((EXP / "netlist-snapshots" / RID / "feed_plan.json").read_text
 ARGS = SimpleNamespace(models_lib="/m/cornerHBT.lib", mos_lib="/m/cornerMOShv.lib", osdi_dir="/o",
                        cap_lib="/m/cornerCAP.lib", outdir="/c", nf_npts=21, snapdir="/s", deckdir="/s",
                        relative_em=False)
+
+
+def rebase_recorded_deck(deck: str, *, stem: str, models_lib: str, mos_lib: str, osdi_dir: str,
+                         outdir: str, em_model: str, cap_lib: str | None = None) -> str:
+    """Rebase a committed deck's recorded environment paths onto the exact
+    paths supplied to a replay, so the generated deck can be compared byte for
+    byte without normalizing away the generated output."""
+    def sub(pat: str, rep: str, text: str, *, required: bool = True) -> str:
+        out, n = re.subn(pat, lambda m: f"{m.group(1)}{rep}{m.group(2)}", text, flags=re.MULTILINE)
+        if required and n == 0:
+            raise AssertionError(f"recorded deck missing expected directive: {pat}")
+        return out
+
+    deck = sub(r'(^\.lib ")[^"]+(" hbt_typ$)', models_lib, deck)
+    deck = sub(r'(^\.lib ")[^"]+(" mos_tt$)', mos_lib, deck)
+    if cap_lib is not None:
+        deck = sub(r'(^\.lib ")[^"]+(" cap_typ$)', cap_lib, deck, required=False)
+    deck = sub(r'(^\.include ")[^"]+/sg13g2_inductor_em\.spice(")$', em_model, deck, required=False)
+    deck = sub(r'(^pre_osdi ).+(/[^/\n]+\.osdi$)', osdi_dir, deck)
+    deck = sub(rf'(^wrdata ).+(/{re.escape(stem)}\.[^/\s]+\.dat )', outdir, deck)
+    return deck
 
 
 class Declaration(unittest.TestCase):
@@ -325,6 +347,56 @@ class ReplayAndRejection(unittest.TestCase):
             self.assertEqual(Path(td, "m.csv").read_bytes(), (EXP / "records" / f"{RID}-match.csv").read_bytes())
             self.assertEqual(Path(td, "m.md").read_bytes(), (corn / "match_headlines.md").read_bytes())
             self.assertEqual(rec.read_bytes(), (EXP / "corners" / RID / "recommendation.json").read_bytes())
+
+    def test_committed_match_solve_replays_only_the_declared_pair(self):
+        committed = EXP / "netlist-snapshots" / RID
+        feeds = [e["feed_variant"] for e in json.loads((committed / "match_plan.json").read_text())["candidates"]]
+        synth, reads = [], []
+        real_synth, real_cols = ms.synthesize, ms.columns
+
+        def spy_synth(data, *args, **kw):
+            out = real_synth(data, *args, **kw)
+            synth.append(([(e["candidate"], e["qcase"]) for e in out[0]],
+                          set(kw.get("candidates") or {}), set(kw.get("qcases") or {}),
+                          set(kw.get("char_cases") or {})))
+            return out
+
+        def spy_cols(path, *args, **kw):
+            reads.append(Path(path).name)
+            return real_cols(path, *args, **kw)
+
+        with tempfile.TemporaryDirectory() as td:
+            snap, corn = self._copy(td)
+            decks = sorted(p.name for p in snap.glob("match_*.spice"))
+            for p in snap.glob("match_*.spice"):
+                p.unlink()
+            (snap / "match_plan.json").unlink()
+            with mock.patch.object(ms, "synthesize", spy_synth), mock.patch.object(ms, "columns", spy_cols):
+                rc = fs.main(["match-solve", "--models-lib", ARGS.models_lib, "--mos-lib", ARGS.mos_lib,
+                              "--osdi-dir", ARGS.osdi_dir, "--cap-lib", ARGS.cap_lib,
+                              "--snapdir", str(snap), "--outdir", str(corn), "--corners", str(corn)])
+            self.assertEqual(rc, 0)
+            self.assertEqual((snap / "match_plan.json").read_bytes(), (committed / "match_plan.json").read_bytes())
+            self.assertEqual(decks, sorted(f"match_{n}_{fs.MATCH_CANDIDATE}_{fs.SOURCE_Q_CASE}.spice" for n in feeds))
+            for name in decks:
+                expected = rebase_recorded_deck(
+                    (committed / name).read_bytes().decode("utf-8"),
+                    stem=Path(name).stem,
+                    models_lib=ARGS.models_lib,
+                    mos_lib=ARGS.mos_lib,
+                    osdi_dir=ARGS.osdi_dir,
+                    cap_lib=ARGS.cap_lib,
+                    outdir=str(corn),
+                    em_model=str(ms.EM_MODEL),
+                ).encode("utf-8")
+                self.assertEqual((snap / name).read_bytes(), expected, name)
+        self.assertEqual([s[0] for s in synth], [[(fs.MATCH_CANDIDATE, fs.SOURCE_Q_CASE)]] * len(feeds))
+        for _, cands, qcases, char_cases in synth:
+            self.assertEqual((cands, qcases, char_cases),
+                             ({fs.MATCH_CANDIDATE}, {fs.SOURCE_Q_CASE}, {fs.SOURCE_Q_CASE}))
+        self.assertEqual(set(reads), {f"char_{fs.SOURCE_Q_CASE}_twoport.dat", f"char_{fs.SOURCE_Q_CASE}_choke.dat",
+                                      "char_em.dat"})
+        self.assertEqual(len(reads), 3 * len(feeds))
 
     def test_committed_evidence_honors_the_declared_policy(self):
         doc = json.loads((EXP / "corners" / RID / "scan_summary.json").read_text())

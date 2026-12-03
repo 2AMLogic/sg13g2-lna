@@ -4,8 +4,8 @@
 T1 item 1 ("Design sources") has no `klt` verb. The pinned klt 0.9.2 grades
 it through an artifact-anchored generic envelope (signoff/design-evidence-
 tiers.md, "Not every item has a tool behind it"): the envelope declares
-`"t1_item": 1` and pins the audited artifact by path + content hash, and the
-manifest pins the same hash. This script owns that artifact and envelope:
+`"t1_item": 1` and pins the audited artifact by path + content hash.
+This script owns that artifact and envelope:
 
   signoff/design-source/inventory.json  the audited artifact: sha256 + size of
                                         the schematic, symbol, xschemrc and
@@ -27,8 +27,7 @@ Modes:
                                inventory and envelope from the checkout and
                                requires the committed files to equal them, so
                                a changed source/netlist/config byte, a missing
-                               or unlisted input, a stale outer binding (the
-                               envelope's hash, the manifest's hash) all fail
+                               or unlisted input, or a stale envelope hash fails
                                with a specific message. --live-tools also
                                requires the running xschem and the installed
                                PDK to be exactly the identity the inventory
@@ -56,7 +55,6 @@ import sys
 
 INVENTORY = "signoff/design-source/inventory.json"
 AUDIT = "signoff/design-source/audit.json"
-MANIFEST = "signoff/manifest.json"
 REGEN_CHECK = ".github/scripts/check-netlist-regen"
 NETLIST_CMD = "xschem -n -x -q -r --rcfile ./xschemrc -o ./netlist ./lna.sch"
 SOURCES = [
@@ -89,23 +87,32 @@ def dumps(obj):
     return (json.dumps(obj, indent=2, sort_keys=True) + "\n").encode()
 
 
+def json_object(value, label):
+    if not isinstance(value, dict):
+        raise Stale(f"{label} must be a JSON object")
+    return value
+
+
 def identity(root):
     """Generation-procedure identity, derived only from committed files."""
-    chk = read(root, REGEN_CHECK).decode()
+    raw = read(root, REGEN_CHECK)
+    chk = raw.decode()
     m = re.search(r'^XSCHEM_VERSION = "([^"]+)"', chk, re.M)
     v = re.search(r'^PDK_VARIANT = "([^"]+)"', chk, re.M)
     if not m or not v:
         raise Stale(f"cannot read XSCHEM_VERSION/PDK_VARIANT from {REGEN_CHECK}")
     try:
-        pdk = json.loads(read(root, "sim/pdk.json"))["release_tag"]
-    except (ValueError, KeyError) as e:
-        raise Stale(f"sim/pdk.json has no release_tag: {e}")
+        pdk = json_object(json.loads(read(root, "sim/pdk.json")), "sim/pdk.json")
+    except ValueError as e:
+        raise Stale(f"sim/pdk.json is not valid JSON: {e}")
+    if not isinstance(pdk.get("release_tag"), str):
+        raise Stale("sim/pdk.json must contain a string release_tag")
     return {
         "netlist_command": NETLIST_CMD,
-        "pdk_release_tag": pdk,
+        "pdk_release_tag": pdk["release_tag"],
         "pdk_variant": v.group(1),
         "regen_check": REGEN_CHECK,
-        "regen_check_sha256": sha(chk.encode()),
+        "regen_check_sha256": sha(raw),
         "xschem_version": m.group(1),
     }
 
@@ -197,7 +204,10 @@ def live_tools(root, inv):
         raise Stale(f"--live-tools: xschem {m.group(1) if m else 'unknown'} != inventory {g['xschem_version']}")
     pdk_root = os.environ.get("PDK_ROOT", "")
     marker = os.path.join(pdk_root, g["pdk_variant"], ".fetched-version")
-    have = open(marker).read().strip() if os.path.isfile(marker) else None
+    have = None
+    if os.path.isfile(marker):
+        with open(marker) as f:
+            have = f.read().strip()
     if have != g["pdk_release_tag"].lstrip("v"):
         raise Stale(f"--live-tools: PDK at {pdk_root!r} is {have!r}, inventory records {g['pdk_release_tag']}")
 
@@ -207,24 +217,30 @@ def cmd_check(root, live):
         committed_inv_b = read(root, INVENTORY)
         committed_aud_b = read(root, AUDIT)
         try:
-            c_inv = json.loads(committed_inv_b)
-            c_aud = json.loads(committed_aud_b)
+            c_inv = json_object(json.loads(committed_inv_b), INVENTORY)
+            c_aud = json_object(json.loads(committed_aud_b), AUDIT)
         except ValueError as e:
             raise Stale(f"committed source audit is not valid JSON: {e}")
         # 1. every listed input still has the recorded bytes, every source listed.
-        listed = {s.get("path"): s for s in c_inv.get("sources", [])}
-        for role, path in SOURCES:
+        sources = c_inv.get("sources")
+        if not isinstance(sources, list) or not all(
+                isinstance(s, dict) and isinstance(s.get("path"), str) for s in sources):
+            raise Stale(f"{INVENTORY} must list source objects with string paths")
+        listed = {s["path"]: s for s in sources}
+        inv, exp_inv_b, exp_aud_b = expected(root)
+        for source in inv["sources"]:
+            path = source["path"]
             if path not in listed:
                 raise Stale(f"{INVENTORY} does not list {path}")
-        for path, ent in listed.items():
-            data = read(root, path)
-            if ent.get("sha256") != sha(data) or ent.get("bytes") != len(data):
+            ent = listed[path]
+            if ent.get("sha256") != source["sha256"] or ent.get("bytes") != source["bytes"]:
                 raise Stale(f"stale inventory: {path} changed since the audit "
-                            f"(recorded {ent.get('sha256')}, now {sha(data)}); regenerate with "
+                            f"(recorded {ent.get('sha256')}, now {source['sha256']}); regenerate with "
                             "'.github/scripts/design-source-audit write' after check-netlist-regen passes")
         # 2. outer binding: envelope -> inventory.
         inv_hash = sha(committed_inv_b)
-        inp = (c_aud.get("provenance") or {}).get("input") or {}
+        provenance = json_object(c_aud.get("provenance"), f"{AUDIT} provenance")
+        inp = json_object(provenance.get("input"), f"{AUDIT} provenance.input")
         if c_aud.get("t1_item") != 1 or c_aud.get("kind") != "generic" or c_aud.get("status") != "pass":
             raise Stale(f"{AUDIT} is not a passing generic t1_item=1 envelope")
         if inp.get("path") != INVENTORY or inp.get("content_hash") != inv_hash:
@@ -232,7 +248,6 @@ def cmd_check(root, live):
                         f"but {INVENTORY} hashes to {inv_hash}")
         # 3. byte-for-byte equal to a rebuild: catches identity drift (xschem
         # pin, PDK pin, regen-check script edits) and hand edits to either file.
-        _, exp_inv_b, exp_aud_b = expected(root)
         if committed_inv_b != exp_inv_b:
             raise Stale(f"{INVENTORY} differs from a rebuild from the checkout (generation identity "
                         "or format drift); regenerate it")
