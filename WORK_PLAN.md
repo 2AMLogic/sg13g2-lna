@@ -1,7 +1,7 @@
 # Work Plan
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-02T22:42:37Z (snapshot; compare against live labels)_
+_Generated: 2026-12-03T01:48:07Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -9,6 +9,7 @@ Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human 
 - **#381**: docs(spec): propose DR-0004 amendment making narrow disclosure-cell refreshes Builder work *(held: champion ratification hold)*
 - **#530**: chore(loom): resync installed Loom to v0.20.70 *(held: champion merge-risk hold)*
 - **#542**: refactor(sim): share one report-envelope reader between the core-envelope gate and reducer *(held: champion merge-risk hold)*
+- **#580**: perf(layout): cache freshness inputs and fixtures and fix malformed-JSON handling *(held: champion merge-risk hold)*
 
 ## Very Important
 
@@ -26,7 +27,7 @@ _None._
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-- **#583**: Share IIP3 drive-level validation so replay rejects overlapping lists
+_None._
 
 ## Issues with Open PRs (Not Dispatchable)
 
@@ -41,23 +42,18 @@ Issues currently being built (`loom:building`).
 - **#336**: operator: refresh spec/target-spec.md disclosure cells (Gain/NF/S11/S22/Stability rows + open-work list) once #27 closes
 - **#539**: Share report-envelope parsing between core_envelope_campaign and reduce_core_envelope_campaign and drop dead helpers
 - **#562**: Reuse validated tables and logs in parse_lna_sweep and render_results, and drop unused CLI flags
-- **#563**: Compute bias shift once so the campaign headline counts comparable cells
-- **#565**: Reuse log reads, sensitivity baselines, and qmap rows in lna-matching-feasibility
-- **#567**: Index tracked paths once and reuse file reads and evidence lookups in check-testbench-inventory.py
-- **#572**: Read snapshot files once and deduplicate value tallies in mc_campaign.py
 - **#573**: Cache layout-freshness inputs and fixtures and fix malformed-JSON diagnostics
-- **#575**: Read characterization-report inputs once, drop dead bindings, and guard malformed JSON
+- **#589**: Report a nonnumeric operating-point current without losing the variant campaign outputs
+- **#590**: mc_campaign.validate() fails against klayout-tools 0.9.3.dev private helper renames
+- **#591**: Limit the legacy HBT audit test to the two pre-probe bias records
+- **#593**: Variant campaign summary still crashes on a nonnumeric ve1, vce1 or idd
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
-- **#569**: fix: gate the all-cell bias-attribution claim on comparable-cell count
-- **#574**: refactor: index tracked paths once and cache reads in item-9 checker
-- **#578**: refactor(sim): reuse matching-study logs, baselines and solved Q-map cells
-- **#579**: refactor(sim): single-pass snapshot reads and tallies in mc_campaign
-- **#580**: perf(layout): cache freshness inputs and fixtures and fix malformed-JSON handling
-- **#584**: fix: read characterization inputs once and report malformed evidence
+- **#595**: fix: resolve renamed klt sim helpers in mc_campaign validate()
+- **#596**: fix: blank non-finite ve1, vce1 and idd in the variant campaign summary
 
 ## Approved (Awaiting Merge)
 
@@ -66,6 +62,8 @@ PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-me
 - **#381**: docs(spec): propose DR-0004 amendment making narrow disclosure-cell refreshes Builder work — closes #336 *(held: champion ratification hold)*
 - **#530**: chore(loom): resync installed Loom to v0.20.70 *(held: champion merge-risk hold)*
 - **#542**: refactor(sim): share one report-envelope reader between the core-envelope gate and reducer — closes #539 *(held: champion merge-risk hold)*
+- **#576**: refactor: cache validated tables/logs in LNA sweep & drop dead flags — closes #562
+- **#580**: perf(layout): cache freshness inputs and fixtures and fix malformed-JSON handling — closes #573 *(held: champion merge-risk hold)*
 
 ## Proposed
 
@@ -76,11 +74,13 @@ Issues carrying `loom:curated`.
 - **#201**: Worker capability request: compatible standalone KLayout for native PDK evidence *(curated)* *(held)*
 - **#227**: Live verification: klt artifact verify against the real broker with SIM_ARTIFACT_STORE=1 (follow-up to PR #223) *(curated)* *(held)*
 - **#336**: operator: refresh spec/target-spec.md disclosure cells (Gain/NF/S11/S22/Stability rows + open-work list) once #27 closes *(curated)*
+- **#589**: Report a nonnumeric operating-point current without losing the variant campaign outputs *(curated)*
+- **#590**: mc_campaign.validate() fails against klayout-tools 0.9.3.dev private helper renames *(curated)*
+- **#593**: Variant campaign summary still crashes on a nonnumeric ve1, vce1 or idd *(curated)*
 
 ## Proposed (Architect / Hermit)
 
 - **#68**: sim: Monte Carlo on the DR-0003 bias core and an explicit statistical-row classification (T1 item 6) *(architect)* *(held)*
-- **#495**: Remove the local ngspice requirement from the fleet Monte Carlo runner *(hermit)* *(held)*
 
 ## Epics
 
@@ -90,15 +90,15 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 3 |
+| Operator merge-risk holds | 4 |
 | Very important | 0 |
 | Important | 0 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 1 |
-| In Progress (`loom:building`) | 9 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
+| In Progress (`loom:building`) | 8 |
 | Held, no other bucket | 7 |
-| PRs awaiting review | 6 |
-| Approved PRs awaiting merge | 3 |
-| Curated | 5 |
-| Architect / Hermit proposals | 2 |
+| PRs awaiting review | 2 |
+| Approved PRs awaiting merge | 5 |
+| Curated | 8 |
+| Architect / Hermit proposals | 1 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
