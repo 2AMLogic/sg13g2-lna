@@ -185,6 +185,11 @@ class Item2Envelope(unittest.TestCase):
             "XQ1 casc b1 e1 vss Nx=8",
             "XQ1 casc b1 e1 vss npn13G2 Nx=",
             "XMa nc_a nc_b vdd vdd sg13_hv_pmos w=10u $ l=1u",
+            "R3b bref b1 // missing value",
+            "Cin xin b1// missing value",
+            "Le e1 vss // 1n",
+            "XQ1 casc b1 e1 vss // npn13G2 Nx=8",
+            "XMa nc_a nc_b vdd vdd sg13_hv_pmos w=10u // l=1u",
         ):
             instance = card.split()[0]
             with self.subTest(card=card):
@@ -198,6 +203,17 @@ class Item2Envelope(unittest.TestCase):
                 self.assertTrue(result.stderr.startswith("item2_envelope:"), result.stderr)
                 self.assertIn(instance, result.stderr)
                 self.assertEqual(out.read_bytes(), b"prior envelope\n")
+
+    def test_renamed_mos_still_requires_dimensions(self):
+        rz = _rz()
+        rz["in_scope"]["XQcustom"] = rz["in_scope"].pop("XMa")
+        (self.cell / "realization.json").write_text(json.dumps(rz))
+        lines = self.netlist.read_text().splitlines()
+        for i, line in enumerate(lines):
+            if line.startswith("XMa "):
+                lines[i] = line.replace("XMa ", "XQcustom ").replace(" l=1u", "")
+        self.netlist.write_text("\n".join(lines) + "\n")
+        self.assert_refuses("XQcustom: expected MOS parameters w and l")
 
     def test_summary_names_the_declared_netlist(self):
         rz = _rz()

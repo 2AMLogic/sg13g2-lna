@@ -74,20 +74,36 @@ def _params(tokens: list[str]) -> dict[str, str]:
     return out
 
 
-def parse_netlist(path: Path) -> dict[str, list[str]]:
-    return parse_netlist_text(Path(path).read_text())
+def parse_netlist(path: Path, in_scope: dict | None = None) -> dict[str, list[str]]:
+    return parse_netlist_text(Path(path).read_text(), in_scope)
 
 
-def _check_card(tokens: list[str]) -> None:
+def _subcircuit_kind(tokens: list[str], in_scope: dict) -> str:
+    """Use the drawn device class, or the model for cards without a realization."""
+    instance = tokens[0]
+    if instance in in_scope:
+        device = PCELL_CLASS[in_scope[instance]["pcell"]]
+        return device[0] if device is not None else "X"
+    # For a subcircuit call the last positional argument is the model.
+    fields = list(takewhile(lambda t: "=" not in t, tokens[1:]))
+    model = fields[-1].lower() if fields else ""
+    return {"npn13g2": "Q", "sg13_hv_pmos": "M", "sg13_hv_nmos": "M"}.get(model, "X")
+
+
+def _check_card(tokens: list[str], in_scope: dict) -> None:
     """Check the required fields of the device cards emitted by the schematic."""
     instance = tokens[0]
-    kind = instance.upper()
-    if kind.startswith(("R", "C", "L")):
+    kind = instance[0].upper()
+    if kind == "X":
+        kind = _subcircuit_kind(tokens, in_scope)
+    elif kind not in ("R", "C", "L"):
+        return
+    if kind in ("R", "C", "L"):
         count, expected = 3, "two nodes and a value"
-    elif kind.startswith(("XQ", "XM")):
+    elif kind in ("Q", "M"):
         count, expected = 5, "four nodes and a model"
     else:
-        return
+        count, expected = 1, "a subcircuit name"
 
     fields = tokens[1:1 + count]
     if len(fields) < count or any("=" in field for field in fields):
@@ -96,20 +112,23 @@ def _check_card(tokens: list[str]) -> None:
     for key, value in params.items():
         if not value:
             raise SystemExit(f"lvs_reference: {instance}: missing value for {key}")
-    if kind.startswith("XM") and not {"w", "l"} <= params.keys():
+    if kind == "M" and not {"w", "l"} <= params.keys():
         raise SystemExit(f"lvs_reference: {instance}: expected MOS parameters w and l")
 
 
-def parse_netlist_text(text: str) -> dict[str, list[str]]:
+def parse_netlist_text(text: str, in_scope: dict | None = None) -> dict[str, list[str]]:
     cards: dict[str, list[str]] = {}
+    if in_scope is None:
+        in_scope = {}
     for raw in text.splitlines():
         # Inline comments cannot supply a missing value, model, or parameter.
-        toks = list(takewhile(lambda t: not t.startswith("$"), raw.partition(";")[0].split()))
+        code = raw.partition("//")[0].partition(";")[0]
+        toks = list(takewhile(lambda t: not t.startswith("$"), code.split()))
         if not toks or toks[0].startswith(("*", ".")):
             continue
         if toks[0] in cards:
             raise SystemExit(f"lvs_reference: duplicate instance {toks[0]}")
-        _check_card(toks)
+        _check_card(toks, in_scope)
         cards[toks[0]] = toks
     return cards
 
@@ -143,7 +162,7 @@ def build(cell_dir: Path, repo: Path = REPO) -> Path:
     (overridable so unit tests can point at a temp netlist)."""
     rz = json.loads((cell_dir / "realization.json").read_text())
     raw = (repo / rz["netlist"]).read_bytes()
-    cards = parse_netlist_text(raw.decode())
+    cards = parse_netlist_text(raw.decode(), rz["in_scope"])
     try:
         check_partition(rz, cards)
     except ValueError as exc:

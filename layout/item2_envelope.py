@@ -48,7 +48,7 @@ def main(argv: list[str]) -> int:
         if not isinstance(rz["out_of_scope"], dict):
             raise ValueError("realization.json out_of_scope must be an object")
         netlist = rz["netlist"]
-        check_partition(rz, parse_netlist(root / netlist))
+        check_partition(rz, parse_netlist(root / netlist, rz["in_scope"]))
     except (OSError, ValueError, KeyError, TypeError, SystemExit) as exc:
         print(f"item2_envelope: {exc}", file=sys.stderr)
         return 1

@@ -815,7 +815,7 @@ def draw(pya, nx: int, realization: dict) -> Canvas:
     terms = draw_matching(cv, rz)
     netlist = HERE.parent.parent / realization["netlist"]
     netlist_text = netlist.read_text()
-    cards = parse_netlist_text(netlist_text)
+    cards = parse_netlist_text(netlist_text, rz)
     bias_terms, tracks = draw_bias(cv, rz, cards)
     for net, pins in bias_terms.items():
         terms.setdefault(net, []).extend(pins)
