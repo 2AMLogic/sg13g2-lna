@@ -51,7 +51,6 @@ TUNE_PER_DEC = 200
 CMIM_CJ = 1.5e-15          # cornerCAP.lib cap_typ: cap_carea [F per (m-as-um)^2]
 CMIM_CJSW = 40e-18         # capacitors_mod.lib cmim_core CJSW
 CMIM_SIZE_TOL = 0.005      # realised-C tolerance vs. the tuned target
-WINDOW = (ms.F_LO, ms.F_HI)
 
 # --- bench policy (declared before the run; NOT ratified) -------------------
 IC1_SHIFT_FLAG = 0.01      # |IC1/IC1_committed - 1| above this is a DC bias shift
@@ -280,8 +279,9 @@ def assert_feed_dc_path(text: str) -> None:
 DC_KEYS = ["ic1", "ic2", "ib1", "vb1", "ve1", "vcasc", "voutn", "vb2", "vbref", "idd", "pdc"]
 
 
-def parse_dc_audit(log: Path) -> dict:
-    text = Path(log).read_text()
+def parse_dc_audit(log: Path, *, text: str | None = None) -> dict:
+    if text is None:
+        text = Path(log).read_text()
     if not re.search(r"^BENCH_COMPLETE", text, re.M):
         raise ValueError(f"{log}: no BENCH_COMPLETE marker")
     m = re.search(r"^DC (.*)$", text, re.M)
@@ -477,8 +477,10 @@ def reduce_scan_variant(cdir: Path, name: str, nf_npts: int) -> dict:
     m11, m22 = stab["m11"], stab["m22"]
     ik = min(range(len(sf)), key=lambda i: ks[i])
     k_lt1 = [sf[i] for i in range(len(sf)) if ks[i] < 1.0]
-    audit = parse_dc_audit(cdir / f"{stem}.log")
-    conv = ms.classify_convergence(cdir / f"{stem}.log")
+    log = cdir / f"{stem}.log"
+    text = log.read_text()
+    audit = parse_dc_audit(log, text=text)
+    conv = ms.classify_convergence(log, text=text)
     i11 = max(range(len(sf)), key=lambda i: m11[i])
     i22 = max(range(len(sf)), key=lambda i: m22[i])
     summ = {
@@ -912,9 +914,7 @@ def cmd_match_reduce(a):
     rows, mets, problems = [], {}, []
     for e in doc["candidates"]:
         n = e["feed_variant"]
-        r = ms.reduce_one(Path(a.corners), e["stem"], doc["nf_npts"])
-        m = r["metrics"]
-        m["convergence"] = ms.classify_convergence(Path(a.corners) / f"{e['stem']}.log")
+        m = ms.reduce_one(Path(a.corners), e["stem"], doc["nf_npts"], with_convergence=True)["metrics"]
         if not m["convergence"]["normal"]:
             problems.append(f"{n}: verification OP convergence fallback/warning")
         if abs(m["gt_minus_s21_db_mid"]) > 1e-3:

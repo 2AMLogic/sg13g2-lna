@@ -529,9 +529,9 @@ def cmd_control_check(a):
 def point_result(corners: Path, e: dict, base_audit: dict | None, nf_npts: int) -> dict:
     """Verified metrics + DC audit + flags for one verification stem."""
     log = corners / f"{e['stem']}.log"
-    m = ms.reduce_one(corners, e["stem"], nf_npts)["metrics"]
-    m["convergence"] = ms.classify_convergence(log)
-    audit = fs.parse_dc_audit(log)
+    text = log.read_text()
+    m = ms.reduce_one(corners, e["stem"], nf_npts, log_text=text, with_convergence=True)["metrics"]
+    audit = fs.parse_dc_audit(log, text=text)
     return {"match": m, "audit": audit,
             "dc_flags": fs.dc_flags(audit, base_audit) if base_audit is not None else []}
 
@@ -540,16 +540,17 @@ def collect(snapdir, corners) -> tuple:
     """Every verified point: {'feed','le_nh','status','scan','match',...}."""
     doc = _load(snapdir, "le_match_plan.json")
     corners = Path(corners)
-    by_pid = {e["point"]: e for e in doc["candidates"]}
     base_pid = point_id("committed", CONTROL_LE_NH)
-    if base_pid not in by_pid:
+    if not any(e["point"] == base_pid for e in doc["candidates"]):
         raise ValueError(f"DC reference point {base_pid} was not verified")
-    base_audit = fs.parse_dc_audit(corners / f"{by_pid[base_pid]['stem']}.log")
+    results = {e["point"]: point_result(corners, e, None, doc["nf_npts"]) for e in doc["candidates"]}
+    base_audit = results[base_pid]["audit"]
     pts = {}
     for e in doc["candidates"]:
-        r = point_result(corners, e, base_audit, doc["nf_npts"])
+        r = results[e["point"]]
         conv_char = ms.classify_convergence(corners / "charset" / e["point"] / "char.log")
-        scan = {"dc_flags": r["dc_flags"], "nfmin290_worst_db": e["char"]["q10"]["nfmin290_worst_db"],
+        scan = {"dc_flags": fs.dc_flags(r["audit"], base_audit),
+                "nfmin290_worst_db": e["char"]["q10"]["nfmin290_worst_db"],
                 "convergence": {"normal": conv_char["normal"], "char": conv_char}}
         pts[e["point"]] = {"feed": e["feed_variant"], "le_nh": e["le_nh"], "role": e["role"],
                            "control": e["control"], "status": "verified", "entry": e, "scan": scan,
@@ -561,7 +562,7 @@ def collect(snapdir, corners) -> tuple:
 
 
 def cmd_shortlist(a):
-    doc, pts, _ = collect(a.snapdir, a.corners)
+    _, pts, _ = collect(a.snapdir, a.corners)
     pid, how = shortlist(pts)
     brackets = []
     if pid is not None:
