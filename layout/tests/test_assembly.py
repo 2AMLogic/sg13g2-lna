@@ -19,43 +19,26 @@ Covers the three things the assembly could get silently wrong:
 from __future__ import annotations
 
 import hashlib
-import importlib.util
+import io
 import json
 import shutil
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stderr
 from pathlib import Path
 
 LAYOUT = Path(__file__).resolve().parent.parent
 REPO = LAYOUT.parent
-sys.path.insert(0, str(LAYOUT))
-
-
-def _load(name: str, path: Path):
-    spec = importlib.util.spec_from_file_location(name, path)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
-
-
-generate = _load("lna_core_generate_assembly_test", LAYOUT / "lna_core" / "generate.py")
-item2 = _load("lna_core_item2_envelope_test", LAYOUT / "item2_envelope.py")
+sys.path[:0] = [str(LAYOUT), str(LAYOUT / "tests")]
+import item2_envelope as item2  # noqa: E402
+import lvs_reference  # noqa: E402
+from lna_core import generate  # noqa: E402
+from test_router_pin_collision import _Canvas  # noqa: E402
 
 
 def _rz() -> dict:
     return json.loads((LAYOUT / "lna_core" / "realization.json").read_text())
-
-
-class _Canvas:
-    def __init__(self):
-        self.calls = 0
-
-    def box(self, *a, **k):
-        self.calls += 1
-
-    def pcell(self, *a, **k):
-        self.calls += 1
 
 
 class Ports(unittest.TestCase):
@@ -70,19 +53,10 @@ class Ports(unittest.TestCase):
 class Partition(unittest.TestCase):
     def test_partition_is_exact_and_scope_is_full(self):
         rz = _rz()
-        cards = generate.parse_netlist(REPO / rz["netlist"])
-        ins, mod, outs = (
-            set(rz["in_scope"]),
-            set(rz.get("modeled_in_device", {})),
-            set(rz["out_of_scope"]),
-        )
-        self.assertEqual(ins & mod, set())
-        self.assertEqual(ins & outs, set())
-        self.assertEqual(mod & outs, set())
-        self.assertEqual(set(cards) - ins - mod - outs, set())
-        self.assertEqual((ins | mod | outs) - set(cards), set())
+        cards = lvs_reference.parse_netlist(REPO / rz["netlist"])
+        self.assertEqual(lvs_reference.partition_diff(rz, cards), ([], [], []))
         # full scope: the item-2 / item-3 / item-4 scope guard's precondition
-        self.assertEqual(outs, set())
+        self.assertFalse(rz["out_of_scope"])
 
     def test_modeled_entries_name_their_device_and_reason(self):
         for name, entry in _rz()["modeled_in_device"].items():
@@ -130,11 +104,6 @@ class AssemblyChannel(unittest.TestCase):
         _, rt = self._router([("a", 0.0), ("a", 50.0)])
         rt.route()
 
-    def test_single_pin_net_still_rejected(self):
-        _, rt = self._router([("a", 0.0)])
-        with self.assertRaises(SystemExit):
-            rt.route()
-
     def test_landing_guard_window_covers_measured_via_pads(self):
         # 2x2 via_stack pads measured +-1.93 um on TopMetal1/TopMetal2
         self.assertGreaterEqual(generate._LANDING_HALF, 1.93)
@@ -155,10 +124,22 @@ class Item2Envelope(unittest.TestCase):
         cell.mkdir(parents=True)
         for name in ("lna_core.gds", "lna_core.provenance.json", "realization.json"):
             shutil.copy(LAYOUT / "lna_core" / name, cell / name)
+        netlist = Path(_rz()["netlist"])
+        self.netlist = self.tmp / netlist
+        self.netlist.parent.mkdir(parents=True)
+        shutil.copy(REPO / netlist, self.netlist)
         self.cell = cell
 
     def tearDown(self):
         shutil.rmtree(self.tmp)
+
+    def assert_refuses(self, reason=None):
+        with redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(item2.main(["item2_envelope.py", str(self.tmp)]), 1)
+        self.assertRegex(err.getvalue(), r"^item2_envelope: \S")
+        if reason is not None:
+            self.assertIn(reason, err.getvalue())
+        self.assertFalse((self.cell / "item2.envelope.json").exists())
 
     def test_envelope_pins_the_committed_gds(self):
         self.assertEqual(item2.main(["item2_envelope.py", str(self.tmp)]), 0)
@@ -177,15 +158,52 @@ class Item2Envelope(unittest.TestCase):
         prov = json.loads((self.cell / "lna_core.provenance.json").read_text())
         prov["gds_sha256"] = "0" * 64
         (self.cell / "lna_core.provenance.json").write_text(json.dumps(prov))
-        self.assertEqual(item2.main(["item2_envelope.py", str(self.tmp)]), 1)
-        self.assertFalse((self.cell / "item2.envelope.json").exists())
+        self.assert_refuses("re-hashes")
 
     def test_partial_scope_refuses_and_writes_nothing(self):
         rz = json.loads((self.cell / "realization.json").read_text())
-        rz["out_of_scope"] = {"XSomething": {"reason": "test"}}
+        rz["out_of_scope"]["XQ1"] = rz["in_scope"].pop("XQ1")
         (self.cell / "realization.json").write_text(json.dumps(rz))
-        self.assertEqual(item2.main(["item2_envelope.py", str(self.tmp)]), 1)
-        self.assertFalse((self.cell / "item2.envelope.json").exists())
+        self.assert_refuses("1 out_of_scope")
+
+    def test_unassigned_netlist_instance(self):
+        with self.netlist.open("a") as f:
+            f.write("Rextra a b 1k\n")
+        self.assert_refuses("unassigned=['Rextra']")
+
+    def test_stale_and_overlapping_realization_entries(self):
+        rz = _rz()
+        rz["modeled_in_device"].update({"Rgone": {}, "XQ1": {}})
+        (self.cell / "realization.json").write_text(json.dumps(rz))
+        self.assert_refuses("in both=['XQ1'] unassigned=[] not-in-netlist=['Rgone']")
+
+    def test_missing_input(self):
+        for path in (self.netlist, self.cell / "lna_core.gds",
+                     self.cell / "realization.json", self.cell / "lna_core.provenance.json"):
+            backup = path.rename(path.with_suffix(".bak"))
+            with self.subTest(path=path.name):
+                self.assert_refuses(path.name)
+            backup.rename(path)
+
+    def test_invalid_json_inputs(self):
+        for name in ("realization.json", "lna_core.provenance.json"):
+            path = self.cell / name
+            for invalid in ("{", "null", "{}"):
+                with self.subTest(name=name, invalid=invalid):
+                    path.write_text(invalid)
+                    self.assert_refuses()
+            shutil.copy(LAYOUT / "lna_core" / name, path)
+
+    def test_malformed_scope(self):
+        rz = _rz()
+        rz["out_of_scope"] = ""
+        (self.cell / "realization.json").write_text(json.dumps(rz))
+        self.assert_refuses("out_of_scope")
+
+    def test_duplicate_netlist_instance(self):
+        with self.netlist.open("a") as f:
+            f.write("Rle a b 1k\n")
+        self.assert_refuses("duplicate instance Rle")
 
 
 if __name__ == "__main__":

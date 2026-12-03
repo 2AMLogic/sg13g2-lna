@@ -76,7 +76,7 @@ atomically only after the report has been validated against the GDS hash.
 No native verdict exists in this tree until issue #201 runs this on an
 evidence host; see layout/README.md for scope and honest-status caveats.
 """
-import argparse, hashlib, importlib.util, json, os, shlex, shutil, subprocess, sys, time
+import argparse, importlib.util, json, os, shlex, shutil, subprocess, sys, time
 from pathlib import Path
 
 LAYOUT_DIR = Path(__file__).resolve().parent
@@ -290,7 +290,7 @@ def run_gate(args, cd, gds):
         die(E_RUN, f"klt exited {rc} but wrote no report")
 
     # --- validate the staged report before publishing its binding ---
-    gds_sha = hashlib.sha256(gds.read_bytes()).hexdigest()
+    gds_sha = native_drc_pair.sha(gds)
     try:
         rep = json.loads(out_path.read_bytes())
     except ValueError as e:

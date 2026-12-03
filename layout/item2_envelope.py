@@ -31,25 +31,33 @@ import json
 import sys
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parent.parent
+LAYOUT = Path(__file__).resolve().parent
+REPO = LAYOUT.parent
+sys.path.insert(0, str(LAYOUT))
+from lvs_reference import check_partition, parse_netlist  # noqa: E402
 
 
 def main(argv: list[str]) -> int:
     root = Path(argv[1]).resolve() if len(argv) > 1 else REPO
     cell = root / "layout" / "lna_core"
     gds = cell / "lna_core.gds"
-    prov = json.loads((cell / "lna_core.provenance.json").read_text())
-    rz = json.loads((cell / "realization.json").read_text())
+    try:
+        gds_sha = hashlib.sha256(gds.read_bytes()).hexdigest()
+        prov_sha = json.loads((cell / "lna_core.provenance.json").read_text())["gds_sha256"]
+        rz = json.loads((cell / "realization.json").read_text())
+        check_partition(rz, parse_netlist(root / rz["netlist"]))
+    except (OSError, ValueError, KeyError, TypeError, SystemExit) as exc:
+        print(f"item2_envelope: {exc}", file=sys.stderr)
+        return 1
 
-    gds_sha = hashlib.sha256(gds.read_bytes()).hexdigest()
-    if gds_sha != prov.get("gds_sha256"):
+    if gds_sha != prov_sha:
         print(
             f"item2_envelope: {gds.name} re-hashes to {gds_sha} but provenance records "
-            f"{prov.get('gds_sha256')}; regenerate both together (layout/run_flow.sh)",
+            f"{prov_sha}; regenerate both together (layout/run_flow.sh)",
             file=sys.stderr,
         )
         return 1
-    if rz.get("out_of_scope"):
+    if rz["out_of_scope"]:
         print(
             f"item2_envelope: realization.json still lists {len(rz['out_of_scope'])} "
             "out_of_scope instances; a partial layout cannot back item 2",

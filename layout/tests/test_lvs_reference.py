@@ -47,7 +47,7 @@ class Base(unittest.TestCase):
         self.cell.mkdir()
 
     def run_build(self, netlist=NETLIST, in_scope=None, out_of_scope=(), spec=None, modeled=()):
-        (self.repo / "n.spice").write_text(netlist)
+        (self.repo / "n.spice").write_bytes(netlist.encode())
         names = list(SPEC) if in_scope is None else in_scope
         spec = spec or SPEC
         rz = {
@@ -65,8 +65,9 @@ class Base(unittest.TestCase):
 
 class TestCards(Base):
     def test_minimal_cell_cards(self):
-        lines = self.run_build()
-        sha = hashlib.sha256(NETLIST.encode()).hexdigest()
+        netlist = NETLIST.replace("\n", "\r\n")  # source hash includes the original line endings
+        lines = self.run_build(netlist)
+        sha = hashlib.sha256(netlist.encode()).hexdigest()
         self.assertEqual(lines[1], f"* source: n.spice sha256:{sha}")
         self.assertEqual(
             lines[5:],
