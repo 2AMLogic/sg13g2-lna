@@ -41,8 +41,8 @@ _spec = importlib.util.spec_from_file_location(
     os.path.join(os.path.dirname(os.path.abspath(__file__)), "signoff_common.py"))
 _sc = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_sc)
-run_item_check, read_bytes, read_text, sha256_bytes, tracked = (
-    _sc.run_item_check, _sc.read_bytes, _sc.read_text, _sc.sha256_bytes, _sc.tracked)
+run_item_check, read_bytes, sha256_bytes, tracked = (
+    _sc.run_item_check, _sc.read_bytes, _sc.sha256_bytes, _sc.tracked)
 
 ITEM = 10
 INVENTORY = "signoff/repo-hygiene/inventory.json"
@@ -95,6 +95,7 @@ DECLARED_COMMANDS = [
     ("sim-append-only", ".github/scripts/test-check-sim-append-only.sh", "sim append-only gate self-test"),
     ("model-provenance", ".github/scripts/test-check-model-sources.sh", "model-provenance gate self-test"),
     ("local-checks-drift", ".github/scripts/test-run-local-checks.sh", "local runner mirrors the workflow"),
+    ("repo-hygiene", ".github/scripts/test-fixture-setup-failure.sh", "fixture allocation failure self-test"),
     ("repo-hygiene", ".github/scripts/test-check-repo-hygiene.sh", "this audit's self-test"),
     ("repo-hygiene", "python3 -I .github/scripts/check-repo-hygiene.py", "this audit"),
 ]
@@ -167,6 +168,7 @@ def has_spec_table(text):
 def build(root, audit):
     trk = tracked(root)
     files, scripts = {}, {}
+    contents = {}
 
     def hash_file(rel, why):
         if rel not in trk:
@@ -175,8 +177,11 @@ def build(root, audit):
         if not os.path.isfile(os.path.join(root, rel)):
             audit.err("%s is tracked but missing from the checkout (%s)" % (rel, why))
             return None
-        data = read_bytes(root, rel)
-        return {"sha256": sha256_bytes(data), "bytes": len(data), "role": why}
+        if rel not in contents:
+            raw = read_bytes(root, rel)
+            contents[rel] = (raw, sha256_bytes(raw))
+        data, digest = contents[rel]
+        return {"sha256": digest, "bytes": len(data), "role": why}
 
     for rel, why in sorted(HYGIENE_FILES.items()):
         rec = hash_file(rel, why)
@@ -184,21 +189,22 @@ def build(root, audit):
             files[rel] = rec
 
     if README in files:
-        text = read_text(root, README)
-        if BLOCK not in text.splitlines()[0]:
+        text = contents[README][0].decode()
+        lines = text.splitlines()
+        if not lines or BLOCK not in lines[0]:
             audit.err("README first line does not name the block %r" % BLOCK)
         if not re.search(r"^## Target specification\s*$", text, re.M) or "spec/target-spec.md" not in text:
             audit.err("README lacks a 'Target specification' section linking spec/target-spec.md")
         if not re.search(r"^## Reproducing the results\s*$", text, re.M):
             audit.err("README lacks a 'Reproducing the results' section")
-    if SPEC in files and not has_spec_table(read_text(root, SPEC)):
+    if SPEC in files and not has_spec_table(contents[SPEC][0].decode()):
         audit.err("%s contains no markdown table (header, separator, data row)" % SPEC)
-    if LICENSE in files and not read_text(root, LICENSE).strip():
+    if LICENSE in files and not contents[LICENSE][0].decode().strip():
         audit.err("LICENSE is empty")
 
     jobs = {}
     if WORKFLOW in files:
-        jobs = workflow_runs(read_text(root, WORKFLOW))
+        jobs = workflow_runs(contents[WORKFLOW][0].decode())
     commands = []
     for job, cmd, keeps in DECLARED_COMMANDS:
         script = next(t for t in cmd.split() if t.startswith((".github/", "sim/")))

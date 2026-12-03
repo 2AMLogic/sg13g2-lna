@@ -83,10 +83,13 @@ PY
 # fixture tables are 2 in-band / 3 broadband rows, so a thin shim drops the
 # declared-grid and reference-summary args (covered by the parser unit tests)
 # and forwards everything else, including --require-all-points, unchanged.
+# The real parser path-loads sim/lna-characterization/parse_lna_sweep.py for
+# its raw-log contract, so that sibling comes along into the scratch tree.
 realparser() {
   local d="$TMP/$1/sim/lna-core-envelope"
   cp "$REPO/sim/lna-core-envelope/parse_core_envelope.py" "$d/parse_real.py"
   cp "$REPO/sim/lna-core-envelope/envelope_rf.py" "$d/"
+  cp "$REPO/sim/lna-characterization/parse_lna_sweep.py" "$TMP/$1/sim/lna-characterization/"
   cat > "$d/parse_core_envelope.py" <<'PY'
 import os, subprocess, sys
 a, out, i = sys.argv[1:], [], 0

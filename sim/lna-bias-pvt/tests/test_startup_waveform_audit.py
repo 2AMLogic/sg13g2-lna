@@ -1,4 +1,5 @@
-"""PDK-free tests for the startup waveform settling audit (issue #154).
+"""PDK-free tests for the startup waveform settling audit (issue #154), and
+the single-pass validated load behind `main --waveform-audit-csv` (#560).
 
 Synthetic waveforms plus a replay of the retained record
 20260921-173552-2aeafef into scratch outputs only (nothing under sim/ is
@@ -11,9 +12,11 @@ import contextlib
 import importlib.util
 import io
 import os
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 BIAS = Path(__file__).resolve().parent.parent
 _spec = importlib.util.spec_from_file_location(
@@ -30,6 +33,19 @@ def wave(step=1e-9, tstop=1.2e-5, fn=None):
     t = [i * step for i in range(n + 1)]
     y = [fn(x) if fn else OP for x in t]
     return t, y
+
+
+def strip_audit_keys(path):
+    """Rewrite one op log in place without its four DR-0003 audit keys."""
+    out = []
+    for ln in Path(path).read_text().splitlines():
+        if ln.startswith("BIASOP "):
+            tok = ln.split()
+            keep = [t for kv in zip(tok[1::2], tok[2::2]) for t in kv
+                    if kv[0] not in rb.OP_AUDIT]
+            ln = " ".join(["BIASOP"] + keep)
+        out.append(ln)
+    Path(path).write_text("\n".join(out) + "\n")
 
 
 class AuditTests(unittest.TestCase):
@@ -161,6 +177,58 @@ class ReplayTests(unittest.TestCase):
                               "--startup-csv", os.path.join(d, "u"),
                               "--waveform-audit-csv", w])
             self.assertEqual(rc, 4)
+
+
+class SinglePassLoadTests(unittest.TestCase):
+    """`main --waveform-audit-csv` validates the record once (#560): the
+    inventory is listed once and each of the 48 logs is read once, with the
+    three .dat waveforms read once each on top, instead of a second full
+    validation pass for the audit. All three entry points share that one
+    validated load, so they agree on what they reject."""
+
+    def test_main_reads_each_log_once(self):
+        with tempfile.TemporaryDirectory() as d:
+            outs = [os.path.join(d, n) for n in ("s", "u", "w")]
+            with mock.patch.object(rb, "check_inventory",
+                                   wraps=rb.check_inventory) as spy_inv, \
+                    mock.patch.object(rb, "read_text",
+                                      wraps=rb.read_text) as spy_rd, \
+                    contextlib.redirect_stderr(io.StringIO()):
+                rc = rb.main(["--corners-dir", str(RECORD),
+                              "--require-audit", "--summary-csv", outs[0],
+                              "--startup-csv", outs[1],
+                              "--waveform-audit-csv", outs[2]])
+            self.assertEqual(rc, 0)
+            self.assertEqual(spy_inv.call_count, 1)
+            read = [c.args[0] for c in spy_rd.call_args_list]
+            logs = [p for p in read if p.endswith(".log")]
+            dats = [p for p in read if p.endswith(".dat")]
+            self.assertEqual(len(logs), 48)
+            self.assertEqual(len(set(logs)), 48)
+            self.assertEqual(len(dats), 3)
+            self.assertEqual(spy_rd.call_count, 51)
+
+    def test_waveform_audit_all_rejects_mixed_audit_like_reduce_all(self):
+        # One op log without the DR-0003 keys: reduce_all rejects the set;
+        # waveform_audit_all takes the DC partner from the same rows and
+        # must not accept what reduce_all refuses, even with
+        # require_audit=False.
+        with tempfile.TemporaryDirectory() as d:
+            shutil.copytree(RECORD, d, dirs_exist_ok=True)
+            self.assertEqual(len(rb.waveform_audit_all(d).splitlines()), 4)
+            strip_audit_keys(os.path.join(d, "op_bcs_-40c_vdd1.62v.log"))
+            for fn in (rb.reduce_all, rb.waveform_audit_all):
+                with self.assertRaisesRegex(
+                        rb.ReductionError,
+                        "audit keys present at some op points but not "
+                        "others"):
+                    fn(d, require_audit=False)
+
+    def test_inventory_anchor_is_end_of_string(self):
+        # `$` also matches before a trailing newline, `\Z` does not: the
+        # biasop pattern now carries the same anchor as biasref's.
+        self.assertIsNone(rb.LOG_RE.match("op_stray.log\n"))
+        self.assertIsNotNone(rb.LOG_RE.match("op_stray.log"))
 
 
 if __name__ == "__main__":

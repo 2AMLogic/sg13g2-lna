@@ -1,18 +1,22 @@
 #!/usr/bin/env bash
 # PDK-free tests for the installed-PDK identity preflight (issue #118).
 # Fixture PDK trees and a stub ngspice live in a mktemp dir; no real PDK,
-# network or simulator is used. Runs sim_require_pdk in subshells.
+# network or simulator is used. With klt installed, its real validator also
+# checks both campaign requests before a recording stub stops the submission;
+# without a resolvable klt interpreter those two cases SKIP, unless
+# SIM_REQUIRE_KLT is set (the CI step), which makes that SKIP a FAIL (#588).
+# Set TMPDIR to an executable filesystem if /tmp is mounted noexec.
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ENV_SH="$(cd "$HERE/.." && pwd)/env.sh"
-TMP="$(mktemp -d)"
+TMP="$(mktemp -d)" || exit 1
 trap 'rm -rf "$TMP"' EXIT
 pass=0; fail=0
 ok() { echo "PASS: $1"; pass=$((pass+1)); }
 bad() { echo "FAIL: $1"; fail=$((fail+1)); }
 
 STUBS="$TMP/stubs"; mkdir -p "$STUBS"
-printf '#!/bin/sh\necho "stub"\necho "ngspice-46 stub"\n' > "$STUBS/ngspice"
+printf '#!/bin/sh\n[ "$1" = -v ] || exit 2\necho "stub"\necho "ngspice-46 stub"\n' > "$STUBS/ngspice"
 chmod +x "$STUBS/ngspice"
 
 # mkpdk <root>: fixture install with a transitive model include
@@ -97,17 +101,118 @@ echo 0.3.0 > "$R1/ihp-sg13g2/.fetched-version"
 out="$(run_full "$R1")"; rc=$?
 id="${out#ID }"
 side="$E/records/$id.pdk-provenance.json"
-if [[ $rc -eq 0 && -f "$side" ]] && python3 -I - "$side" <<'PY'
-import json, sys
+check_sidecar() {
+  python3 -I - "$1" <<'PY'
+import hashlib, json, sys
+from pathlib import Path
 d = json.load(open(sys.argv[1]))
-names = [m["path"].rsplit("/", 1)[-1] for m in d["model_inputs"]]
 assert d["verified"] and d["identity_route"] == "tarball-marker"
 assert d["installed_release_raw"] == "0.3.0"
-for n in ("cornerHBT.lib", "sg13g2_hbt_mod.lib", "extra.lib", "cornerMOShv.lib", "psp103.osdi"):
-    assert n in names, n
-assert all(len(m["sha256"]) == 64 for m in d["model_inputs"])
+assert {Path(m["path"]).name for m in d["model_inputs"]} == {
+    "cornerHBT.lib", "sg13g2_hbt_mod.lib", "extra.lib", "cornerMOShv.lib",
+    "psp103.osdi", "psp103_nqs.osdi", "mosvar.osdi",
+}
+for m in d["model_inputs"]:
+    assert hashlib.sha256(Path(m["path"]).read_bytes()).hexdigest() == m["sha256"], m["path"]
 PY
+}
+if [[ $rc -eq 0 && -f "$side" ]] && check_sidecar "$side"
 then ok "sidecar records verified identity and transitive model hashes"; else bad "sidecar rc=$rc"; fi
+
+# 7. Drive the actual runners in fresh experiment directories, even on hosts
+# with ngspice installed. Only the named host tools are visible on this PATH.
+SIM_SRC="$(dirname "$ENV_SH")"
+BIN="$TMP/bin"
+mkdir -p "$TMP/sim" "$BIN" || exit 1
+ln -s "$SIM_SRC"/{env.sh,pdk.json,tools} "$TMP/sim/" || exit 1
+for tool in awk bash basename date dirname git head mkdir python3 sed sha256sum; do
+  ln -s "$(command -v "$tool")" "$BIN/$tool" || exit 1
+done
+klt_py=""
+if klt_bin="$(command -v klt)"; then
+  # A Python entry point names its interpreter on line one. A relocatable
+  # uv launcher runs the Python executable beside the resolved entry point.
+  klt_bin="$(realpath "$klt_bin")"
+  for candidate in "$(sed -n '1s/^#!//p' "$klt_bin")" "${klt_bin%/*}/python"; do
+    if [[ -x "$candidate" ]] && "$candidate" -I -c 'import klayout_tools' >/dev/null 2>&1; then
+      klt_py="$candidate"
+      break
+    fi
+  done
+fi
+{
+  printf '#!%s\n' "${klt_py:-$(command -v python3)}"
+  cat <<'PY'
+import os, sys
+if sys.argv[1:] == ["--version"]:
+    print("klt submission stub")
+    sys.exit(0)
+with open(os.environ["CALLS"], "a") as log:
+    print(*sys.argv[1:], sep="\n", file=log)
+sys.exit(42)
+PY
+} > "$BIN/klt"
+chmod +x "$BIN/klt"
+
+run_fixture() {
+  local runner="$1" case_name="$2"
+  bench="$TMP/sim/$case_name"
+  mkdir "$bench" || exit 1
+  ln -s "$SIM_SRC/lna-bias-pvt/"{"$runner",mc_campaign.py} "$bench/" || exit 1
+  rc=0
+  PATH="$BIN" PDK_ROOT="$R1" PDK=ihp-sg13g2 MC_BACKEND=batch CALLS="$bench/calls" \
+    bash "$bench/$runner" > "$bench/log" 2>&1 || rc=$?
+}
+expect_preflight_failure() {
+  if [[ $rc -eq 3 && ! -e "$bench/calls" && ! -e "$bench/netlist-snapshots" &&
+        ! -e "$bench/corners" && ! -e "$bench/records" ]] && grep -Fq "$1" "$bench/log"; then
+    ok "${bench##*/} exits 3 before reserving a record or submitting"
+  else
+    bad "${bench##*/}: expected '$1', rc=$rc ($(cat "$bench/log"))"
+  fi
+}
+echo 0.3.1 > "$R1/ihp-sg13g2/.fetched-version"
+run_fixture run_mc_campaign.sh wrong-release
+expect_preflight_failure PDK_IDENTITY_MISMATCH
+echo 0.3.0 > "$R1/ihp-sg13g2/.fetched-version"
+osdi="$R1/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi"
+mv "$osdi" "$osdi.saved"
+run_fixture run_mc_campaign.sh missing-osdi
+expect_preflight_failure "$osdi not found"
+mv "$osdi.saved" "$osdi"
+run_fixture run_biasop_sweep.sh local-sweep
+expect_preflight_failure "run_biasop_sweep.sh: ngspice not on PATH."
+
+check_batch_submission() {
+  local version="$2" snapshots snap id corners
+  run_fixture run_mc_campaign.sh "$1"
+  snapshots=("$bench"/netlist-snapshots/*)
+  snap="${snapshots[0]}"; id="${snap##*/}"
+  corners="$bench/corners/$id"
+  if [[ $rc -eq 4 ]] &&
+     grep -Fxq "local_ngspice=$version (not used for any campaign unit)" "$corners/run-provenance.txt" &&
+     diff -u <(printf '%s\n' sim "$snap/mc_mismatch.request.json" --backend batch -o \
+                       "$corners/mc_mismatch.artifacts" --format json) "$bench/calls" &&
+     check_sidecar "$bench/records/$id.pdk-provenance.json" &&
+     python3 -I - "$snap/request-validation.json" <<'PY'
+import json, sys
+validation = json.load(open(sys.argv[1]))
+assert validation["problems"] == []
+assert set(validation["requests"]) == {"mc_mismatch", "negctl_nominal"}
+PY
+  then ok "batch validates both requests and submits with local_ngspice=$version"
+  else bad "batch with local_ngspice=$version: rc=$rc ($(cat "$bench/log"))"; fi
+}
+if [[ -n "$klt_py" ]]; then
+  check_batch_submission without-ngspice unavailable
+  ln -s "$STUBS/ngspice" "$BIN/ngspice" || exit 1
+  check_batch_submission with-ngspice "ngspice-46 stub"
+elif [[ -n "${SIM_REQUIRE_KLT:-}" ]]; then
+  klt_seen="$(command -v klt || echo none)"
+  bad "SIM_REQUIRE_KLT is set but no klt interpreter could be resolved (klt on PATH: $klt_seen); batch request validation and submission checks did not run"
+else
+  echo "SKIP: batch request validation and submission checks require the installed klt interpreter"
+fi
 
 echo "$pass passed, $fail failed"
 [ "$fail" -eq 0 ]

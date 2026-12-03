@@ -4,6 +4,105 @@
 
 - [2026-09](work_log/WORK_LOG_2026-09.md)
 
+## Entries
+
+### 2026-12-03
+
+- **PR #615**: fix: refuse failed KLayout version probes before the version parser
+- **PR #613**: fix: report non-string manifest entry kinds instead of raising TypeError
+- **PR #603**: fix: verify netlist coverage before writing the layout envelope
+- **PR #604**: fix: filter non-finite I_C1 readings in variant campaign summary
+- **PR #608**: fix: reuse signoff inputs and report malformed evidence
+- **Issue #614** (closed): Native DRC accepts a silent KLayout version probe when its path contains a version number
+- **Issue #610** (closed): Report a manifest entry diagnostic for array and object kind values
+- **Issue #599** (closed): Enforce lvs_reference netlist partition in item2_envelope and deduplicate layout test loaders
+- **Issue #589** (closed): Report a nonnumeric operating-point current without losing the variant campaign outputs
+- **Issue #600** (closed): Read signoff and hygiene checker inputs once, drop dead MANIFEST binding, and guard malformed JSON
+- **PR #609**: fix: index record IDs, cache scope reads, and guard malformed inputs
+- **PR #607**: fix: validate envelope inputs before writing snapshots and verdicts
+- **PR #576**: refactor: cache validated tables/logs in LNA sweep & drop dead flags
+- **Issue #601** (closed): Index record IDs in check-record-citations, cache signoff-scope inputs, and guard malformed inputs in signoff and netlist gates
+- **Issue #606** (closed): Load spec-envelope decks once before writing, index corner measurements, and guard campaign report JSON
+- **Issue #562** (closed): Reuse validated tables and logs in parse_lna_sweep and render_results, and drop unused CLI flags
+- **PR #595**: fix: resolve renamed klt sim helpers in mc_campaign validate()
+- **PR #596**: fix: blank non-finite ve1, vce1 and idd in the variant campaign summary
+- **PR #598**: test: pin legacy HBT audit test to the two pre-probe record IDs
+- **Issue #590** (closed): mc_campaign.validate() fails against klayout-tools 0.9.3.dev private helper renames
+- **Issue #593** (closed): Variant campaign summary still crashes on a nonnumeric ve1, vce1 or idd
+- **Issue #591** (closed): Limit the legacy HBT audit test to the two pre-probe bias records
+- **PR #594**: ci: require the batch Monte Carlo regression in the identity suite's CI step
+- **PR #578**: refactor(sim): reuse matching-study logs, baselines and solved Q-map cells
+- **PR #579**: refactor(sim): single-pass snapshot reads and tallies in mc_campaign
+- **PR #569**: fix: gate the all-cell bias-attribution claim on comparable-cell count
+- **Issue #588** (closed): Run the batch Monte Carlo submission regression with klt in CI
+- **Issue #565** (closed): Reuse log reads, sensitivity baselines, and qmap rows in lna-matching-feasibility
+- **Issue #592** (closed): mc_campaign.py validate depends on a private klt helper that dev builds no longer ship
+- **Issue #572** (closed): Read snapshot files once and deduplicate value tallies in mc_campaign.py
+- **Issue #563** (closed): Compute bias shift once so the campaign headline counts comparable cells
+
+### 2026-12-02
+
+- **PR #584**: fix: read characterization inputs once and report malformed evidence
+- **PR #587**: fix(sim): allow batch Monte Carlo submission without local ngspice
+- **PR #586**: fix(sim): reject IIP3 levels shared by grid and nominal-only runs
+- **PR #574**: refactor: index tracked paths once and cache reads in item-9 checker
+- **Issue #575** (closed): Read characterization-report inputs once, drop dead bindings, and guard malformed JSON
+- **Issue #495** (closed): Remove the local ngspice requirement from the fleet Monte Carlo runner
+- **Issue #583** (closed): Share IIP3 drive-level validation so replay rejects overlapping lists
+- **Issue #567** (closed): Index tracked paths once and reuse file reads and evidence lookups in check-testbench-inventory.py
+- **PR #582**: fix: stop inventory and hygiene self-tests when fixture setup fails
+- **PR #570**: fix(sim): reject a repeated drive level within one IIP3 amplitude list
+- **Issue #577** (closed): Stop inventory and hygiene self-tests when temporary fixture creation fails
+- **Issue #566** (closed): Handle repeated drive levels in standalone IIP3 generation and replay
+- **PR #564**: refactor(sim): share check_inventory in reducer_common, validate biasop logs once
+- **Issue #560** (closed): Share check_inventory in reducer_common and drop duplicate log reads in reduce_biasop
+- **PR #559**: fix: derive the IIP3 record's PVT-grid line from the reducer's expected cells
+- **PR #561**: fix(sim): derive the bias Monte Carlo DUT label from the netlist actually hashed
+- **PR #554**: fix: compare raw bytes in the core-envelope replay checker
+- **Issue #557** (closed): Remove the hard-coded 45-cell grid claim from IIP3 campaign records
+- **Issue #555** (closed): Derive the bias Monte Carlo DUT label from the selected netlist
+- **Issue #553** (closed): Drop newline normalization from the core-envelope replay comparison
+- **PR #556**: test(sim): run the bad-banner and IIP3 drive-level wrapper checks through the campaign-runner fixture
+- **Issue #552** (closed): Reuse the campaign-runner fixture for the bad-banner and IIP3 drive-level tests
+- **PR #546**: fix: reject duplicate results-table markers in --check via a shared bounds helper
+- **Issue #540** (closed): Share marker validation so the results-table check rejects duplicate tables
+- **PR #548**: refactor(sim): validate core-envelope logs via validate_sp_log, drop regex parser
+- **Issue #543** (closed): Reuse validate_sp_log in parse_core_envelope and drop duplicate regex log parser
+- **PR #544**: refactor(sim): narrow feed_study match-solve, reuse solver helpers
+- **Issue #538** (closed): Scope feed_study.py match-solve to lp_noise:q10 and reuse matching_solver helpers
+- **PR #536**: refactor(sim): validate fleet IIP3 logs via validate_iip3_log
+- **Issue #535** (closed): Reuse validate_iip3_log in summarize-iip3 and retire parse_iip3_log
+- **PR #534**: refactor(sim): delegate q_study control decks, synthesis and verify rows to le_study
+- **Issue #533** (closed): Reuse le_study helpers for control decks, synthesis, and verify checks in q_study.py
+- **PR #529**: refactor(sim): validate the core-envelope gate through the shared cell validator
+- **Issue #528** (closed): Reuse validate_report_cells in core_envelope_campaign.verify_gate and remove _problem_corner
+
+### 2026-12-01
+
+- **PR #525**: refactor(sim): validate summarize-iip3 reports through the shared cell validator
+- **Issue #524** (closed): Reuse validate_report_cells in summarize-iip3 and remove _load_klt_cells
+- **PR #522**: refactor(sim): share the matching-study preflight with the matching and DC-reference runners
+- **Issue #521** (closed): Share study_prelude.sh with run_matching_study.sh and run_dc_reference_study.sh
+- **PR #515**: chore(loom): resync installed Loom to v0.20.59
+
+### 2026-11-30
+
+- **PR #504**: chore: resync installed Loom surfaces
+- **Issue #507** (closed): WORK_PLAN.md's _Generated: stamp went stale while its plan-body region changed (PR #506)
+
+### 2026-11-29
+
+- **PR #514**: refactor(sim): render the fleet IIP3 control sequence from the bench template
+- **PR #512**: refactor(sim): share the corner-request builder between the LNA campaigns
+- **PR #510**: test: cover validate() on an unparseable min_klayout_version
+- **Issue #513** (closed): Generate the fleet IIP3 control sequence from the local bench template
+- **Issue #509** (closed): Share the corner-request builder between lna_variant_campaign.py and core_envelope_campaign.py
+- **Issue #269** (closed): Remove the inlined native-DRC validate copy in check-layout-freshness: call layout/native_drc_identity.py instead
+
+### 2026-11-28
+
+- **Issue #508** (closed): create-issue.sh exits 126 on this worker: defaults.json (208 KB) exceeds the 128 KB single-argv limit in config-resolver.sh
+
 ### 2026-11-26
 
 - **PR #498**: refactor(sim): share klt request execution and job bullets across LNA runners

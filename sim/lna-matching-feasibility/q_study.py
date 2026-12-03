@@ -102,10 +102,10 @@ THRESH_PLAN_DB = ms.ROW_NF_DB - fs.PVT_NF_MARGIN_DB  # 1.2 dB planning limit
 XOUT_RDC = fs.XOUT_RDC
 BUDGET_CHAR = 8
 BUDGET_VERIFY = 8
-CONTROL_TOL_DB = 1e-3        # NF290 / S-param dB quantities vs the retained record
-CONTROL_TOL_MU = 1e-9        # broadband mu minimum
-CONTROL_TOL_IC1_REL = 1e-5   # OP currents
-CONTROL_TOL_VAL_REL = 1e-6   # synthesized Lb / Cp, char S-params / impedances
+CONTROL_TOL_DB = ls.CONTROL_TOL_DB            # NF290 / S-param dB quantities vs the retained record
+CONTROL_TOL_MU = ls.CONTROL_TOL_MU            # broadband mu minimum
+CONTROL_TOL_IC1_REL = ls.CONTROL_TOL_IC1_REL  # OP currents
+CONTROL_TOL_VAL_REL = ls.CONTROL_TOL_VAL_REL  # synthesized Lb / Cp, char S-params / impedances
 CONTROL_TOL_Z_REL = 0.01     # probe control arm vs the retained-derived tank |Z|
 REPLAY_TOL_REL = 1e-9        # Q = 10 replay of the retained synthesis / predictions
 
@@ -129,11 +129,16 @@ _as_spec.loader.exec_module(_artifact_store)
 sha256 = _artifact_store.sha256_file
 
 
-def retained_entry(feed: str) -> dict:
+def retained_match_plan() -> dict:
+    return json.loads((RETAINED_SNAP / "le_match_plan.json").read_text())
+
+
+def retained_entry(feed: str, *, match_plan: dict | None = None) -> dict:
     """The retained #198 match-plan entry for one arm (input + output network
     and the per-frequency predictions at the retained Q = 10 convention)."""
-    doc = json.loads((RETAINED_SNAP / "le_match_plan.json").read_text())
-    return dict(next(e for e in doc["candidates"] if e["point"] == point_id(feed)))
+    if match_plan is None:
+        match_plan = retained_match_plan()
+    return dict(next(e for e in match_plan["candidates"] if e["point"] == point_id(feed)))
 
 
 def retained_plan() -> dict:
@@ -142,11 +147,12 @@ def retained_plan() -> dict:
 
 
 def retained_nf_npts() -> int:
-    return int(json.loads((RETAINED_SNAP / "le_match_plan.json").read_text())["nf_npts"])
+    return int(retained_match_plan()["nf_npts"])
 
 
-def load_char_dir(cdir: Path) -> dict:
-    return ms.load_char(cdir, require_feed=False, char_cases=CHAR_CASES_LE, require_sweep=False)
+def load_char_dir(cdir: Path, *, log_text: str | None = None) -> dict:
+    return ms.load_char(cdir, require_feed=False, char_cases=CHAR_CASES_LE, require_sweep=False,
+                        char_log_text=log_text)
 
 
 def retained_char(feed: str) -> dict:
@@ -206,14 +212,16 @@ def output_ylc(entry: dict) -> list:
     return [1 / ms.z_ind(entry["lc"], entry["r_lc"], f) for f in ms.band_freqs()]
 
 
-def map_rows() -> list:
+def map_rows(*, match_plan: dict | None = None) -> list:
     """One row per (arm, input Q). The q = 10 row is REPLAYED against the
     retained #198 entry (values and predictions must reproduce within
     REPLAY_TOL_REL) so a code or data drift cannot silently move the map."""
+    if match_plan is None:
+        match_plan = retained_match_plan()
     out = []
     for feed in ARMS:
         rows = retained_char(feed)["cases"]["q10"]
-        ent = retained_entry(feed)
+        ent = retained_entry(feed, match_plan=match_plan)
         ylc_f = output_ylc(ent)
         for tag, q_in in Q_IN_CASES:
             sol = synth_input(rows, q_in)
@@ -390,13 +398,6 @@ def check_bracket_deck(text: str, r: float) -> None:
         raise ValueError("bracket deck alters Rqbr")
     fs.assert_feed_dc_path(text)
     ls.check_le_deck(text, LE_STUDY_NH, "char")
-
-
-def check_ctl_char_deck(text: str, feed: str) -> None:
-    """The control char deck must be the RETAINED deck byte for byte (checked
-    by the caller); this check pins the structure independently."""
-    ls.check_le_deck(text, LE_STUDY_NH, "char")
-    fs.assert_feed_dc_path(text)
 
 
 def q_case_note_line() -> str:
@@ -656,21 +657,13 @@ def _wr(path, text):
 def _ns(a, outdir: str):
     return SimpleNamespace(models_lib=a.models_lib, mos_lib=a.mos_lib, osdi_dir=a.osdi_dir,
                            outdir=outdir, deckdir=a.snapdir, relative_em=False,
-                           nf_npts=getattr(a, "nf_npts", retained_nf_npts()))
-
-
-def _feed_plan():
-    return retained_plan()
+                           nf_npts=a.nf_npts if hasattr(a, "nf_npts") else retained_nf_npts())
 
 
 def render_ctl_char(a, feed: str) -> str:
     """The char control deck, path-normalized-checked against the retained file."""
     p = {"id": point_id(feed), "feed": feed, "le_nh": LE_STUDY_NH}
-    sub = str(Path(a.outdir) / "charset" / p["id"])
-    text = ms.char_deck(_ns(a, sub), le_nh=LE_STUDY_NH, char_cases=CHAR_CASES_LE, le_sweep=False)
-    text = fs.apply_feed(text, feed, _feed_plan(), a.cap_lib)
-    fs.assert_feed_dc_path(text)
-    check_ctl_char_deck(text, feed)
+    text = ls.render_char(a, p, retained_plan())
     want = (RETAINED_SNAP / f"char_{p['id']}.spice").read_text()
     if normalize_deck_paths(text) != normalize_deck_paths(want):
         raise ValueError(f"control char deck for {feed} is not identical (modulo checkout paths) to "
@@ -680,12 +673,9 @@ def render_ctl_char(a, feed: str) -> str:
 
 def render_bracket_char(a, r: float) -> str:
     p = {"id": f"bracket_{rpar_tag(r)}", "feed": "em5_cmim", "le_nh": LE_STUDY_NH}
-    sub = str(Path(a.outdir) / "charset" / p["id"])
-    text = ms.char_deck(_ns(a, sub), le_nh=LE_STUDY_NH, char_cases=CHAR_CASES_LE, le_sweep=False)
-    text = fs.apply_feed(text, "em5_cmim", _feed_plan(), a.cap_lib)
+    text = ls.render_char(a, p, retained_plan())
     cap_line = next(ln for ln in text.splitlines() if ln.startswith("XCfeed b1f b1 cap_cmim"))
     text = text.replace(cap_line, cap_line + f"\nRqbr b1f b1 {r:g}")
-    fs.assert_feed_dc_path(text)
     check_bracket_deck(text, r)
     return text
 
@@ -698,7 +688,7 @@ PROBE_V_AC = 1.0
 
 
 def render_probe(a) -> str:
-    plan = _feed_plan()
+    plan = retained_plan()
     s = plan["cmim_side_um"][TANK_GEOM]
     tag_r = {t: r for r, t in RPAR_TAG.items()}
     ports, vecs = [], []
@@ -756,25 +746,31 @@ def entry_for(feed: str, q_in, stem: str) -> dict:
     sol = synth_input(crows, q_in)
     if sol["status"] != "solved":
         raise ValueError(f"boundary point {feed} Q={q_in}: {sol['status']} ({sol.get('reason')})")
-    e = {"candidate": MATCH_CANDIDATE, "qcase": SOURCE_Q_CASE, "q": Q_LE_FIXED,
-         "input_topology": INPUT_TOPOLOGY, "target": "noise",
-         "input_values": sol["values"], "input_r": sol["input_r"],
-         "input_l": sol["values"][0] if INPUT_TOPOLOGY == "lowpass" else sol["values"][1],
-         "zs_target": sol["zs_target"],
-         "output": "O2", "lc": ent["lc"], "r_lc": ent["r_lc"],
-         "cp_out": ent["cp_out"], "cs_out": ent["cs_out"], "lc_em": None,
-         "le_nh": LE_STUDY_NH, "le_q": Q_LE_FIXED, "le_loss": "parallel",
-         "feed_variant": feed, "point": point_id(feed), "xout_rdc_ohm": XOUT_RDC,
-         "stem": stem, "q_in": q_in, "q_in_tag": next(t for t, x in Q_IN_CASES if x == q_in)}
+    tag = next(t for t, x in Q_IN_CASES if x == q_in)
+    e = _entry_from_solved(feed, q_in, tag, sol["values"], sol["input_r"], sol["zs_target"], ent, stem)
     e["char"] = ls.char_summary(data)
     e["char_op"] = data["op"]
     return e
 
 
-def render_verify(a, e: dict) -> str:
+def _entry_from_solved(feed, q_in, tag, values, input_r, zs_target, output, stem):
+    return {"candidate": MATCH_CANDIDATE, "qcase": SOURCE_Q_CASE, "q": Q_LE_FIXED,
+            "input_topology": INPUT_TOPOLOGY, "target": "noise",
+            "input_values": values, "input_r": input_r,
+            "input_l": values[0] if INPUT_TOPOLOGY == "lowpass" else values[1],
+            "zs_target": zs_target,
+            "output": "O2", "lc": output["lc"], "r_lc": output["r_lc"],
+            "cp_out": output["cp_out"], "cs_out": output["cs_out"], "lc_em": None,
+            "le_nh": LE_STUDY_NH, "le_q": Q_LE_FIXED, "le_loss": "parallel",
+            "feed_variant": feed, "point": point_id(feed), "xout_rdc_ohm": XOUT_RDC,
+            "stem": stem, "q_in": q_in, "q_in_tag": tag}
+
+
+def render_verify(a, e: dict, *, plan: dict | None = None) -> str:
     """Verification deck for a control or boundary entry, with the boundary
     note replacing the retained Q-case line when the input Q is a study input."""
-    plan = _feed_plan()
+    if plan is None:
+        plan = retained_plan()
     text = fs.apply_feed(ms.verify_deck(_ns(a, a.outdir), e, e["stem"]), e["feed_variant"],
                          plan, a.cap_lib)
     fs.assert_feed_dc_path(text)
@@ -877,7 +873,7 @@ def char_compare(fresh_dir: Path, ret_dir: Path) -> list:
 
 
 def cmd_control_check(a):
-    rows, problems = [], []
+    rows = []
     for feed in ARMS:
         pid = point_id(feed)
         rows += [(feed,) + r for r in char_compare(Path(a.corners) / "charset" / pid,
@@ -914,19 +910,8 @@ def ctl_verify_entries(a) -> list:
     for feed in ARMS:
         pid = point_id(feed)
         cdir = Path(a.corners) / "charset" / pid
-        data = load_char_dir(cdir)
-        cs = ls.char_summary(data)
-        entries, _ = ms.synthesize(data, le_nh=LE_STUDY_NH,
-                                   candidates={MATCH_CANDIDATE: ms.CANDIDATES[MATCH_CANDIDATE]},
-                                   qcases={SOURCE_Q_CASE: ms.QCASES[SOURCE_Q_CASE]},
-                                   char_cases=CHAR_CASES_LE)
-        e = dict(entries[0])
-        if e.get("infeasible"):
-            raise ValueError(f"control {feed}: {MATCH_CANDIDATE}:{SOURCE_Q_CASE} infeasible "
-                             f"({e['infeasible']})")
-        e.update({"le_nh": LE_STUDY_NH, "feed_variant": feed, "point": pid,
-                  "xout_rdc_ohm": XOUT_RDC, "stem": f"verify_ctl_{pid}",
-                  "char": cs, "char_op": data["op"], "control": True, "role": "control",
+        e, _ = ls.solve_point(cdir, {"id": pid, "feed": feed, "le_nh": LE_STUDY_NH})
+        e.update({"stem": f"verify_ctl_{pid}", "control": True, "role": "control",
                   "q_in": Q_LE_FIXED})
         out.append(e)
     return out
@@ -934,7 +919,6 @@ def ctl_verify_entries(a) -> list:
 
 def cmd_ctl_verify_gen(a):
     entries = ctl_verify_entries(a)
-    plan = _feed_plan()
     for e in entries:
         _wr(Path(a.snapdir) / f"{e['stem']}.spice", render_verify(a, e))
     _wr(Path(a.snapdir) / "qreq_ctl_verify.json", json.dumps(
@@ -946,10 +930,7 @@ def cmd_ctl_verify_gen(a):
 
 
 def _reduced(a, stem) -> dict:
-    log = Path(a.corners) / f"{stem}.log"
-    r = ms.reduce_one(Path(a.corners), stem, a.nf_npts)
-    r["metrics"]["convergence"] = ms.classify_convergence(log)
-    return r
+    return ms.reduce_one(Path(a.corners), stem, a.nf_npts, with_convergence=True)
 
 
 def cmd_ctl_verify_check(a):
@@ -965,20 +946,16 @@ def cmd_ctl_verify_check(a):
             missing.append(f"{stem}: {ex}")
             continue
         new = _reduced(a, e["stem"])["metrics"]
-        for k in ("nf290_db_worst", "nf290_db_mid", "s11_db_worst", "s22_db_worst", "s21_db_min"):
-            d = abs(new[k] - prior[k])
-            rows.append((feed, k, new[k], prior[k], d, CONTROL_TOL_DB, d <= CONTROL_TOL_DB))
-        d = abs(new["mu_bb_min"] - prior["mu_bb_min"])
-        rows.append((feed, "mu_bb_min", new["mu_bb_min"], prior["mu_bb_min"], d,
-                     CONTROL_TOL_MU, d <= CONTROL_TOL_MU))
-        d = abs(new["ic1"] / prior["ic1"] - 1.0)
-        rows.append((feed, "ic1_rel", new["ic1"], prior["ic1"], d, CONTROL_TOL_IC1_REL,
-                     d <= CONTROL_TOL_IC1_REL))
-        rent = retained_entry(feed)
-        for name, x, y in (("input_series", e["input_values"][0], rent["input_values"][0]),
-                           ("input_shunt", e["input_values"][1], rent["input_values"][1])):
-            d = abs(x / y - 1.0)
-            rows.append((feed, name + "_rel", x, y, d, CONTROL_TOL_VAL_REL, d <= CONTROL_TOL_VAL_REL))
+        # control_rows zips the two input lists and would silently drop a comparison for a
+        # missing value, so require both (series and shunt) from each side here.
+        new_vals, prior_vals = e["input_values"], retained_entry(feed)["input_values"]
+        short = [side for side, vals in (("this study", new_vals), ("retained", prior_vals))
+                 if len(vals) < 2]
+        if short:
+            missing.append(f"{stem}: {feed}: {' and '.join(short)} input_values lack the "
+                           "required series and shunt values")
+            continue
+        rows += ls.control_rows(feed, new, prior, new_vals, prior_vals)
     bad = [r for r in rows if not r[-1]]
     for r in bad:
         print(f"ctl-verify-check: {r[0]} {r[1]} {r[2]:.10g} vs retained {r[3]:.10g} "
@@ -993,31 +970,39 @@ def cmd_ctl_verify_check(a):
 
 
 def cmd_qmap(a):
-    rows = map_rows()
+    match_plan = retained_match_plan()
+    nf_npts = getattr(a, "nf_npts", None)
+    a.nf_npts = ms.check_nf_npts(int(match_plan["nf_npts"]) if nf_npts is None else nf_npts)
+    rows = map_rows(match_plan=match_plan)
     summary = {}
     for feed in ARMS:
         arm_rows = [r for r in rows if r["arm"] == feed]
         summary[feed] = {"arm_role": ARMS[feed], "le_nh": LE_STUDY_NH,
                          "crossings": crossings(arm_rows)}
     boundary = select_boundary(rows)
+    by_cell = {(r["arm"], r["q_in"]): r for r in rows}
+    plan = None
     entries = []
     for b in boundary:
         tag = b["tag"]
         stem = f"verify_bound_{tag}"
-        try:
-            e = entry_for(b["arm"], b["q_in"], stem)
-        except ValueError as ex:
-            entries.append({"tag": tag, "arm": b["arm"], "q_in": b["q_in"], "stem": stem,
-                            "status": "not_renderable", "reason": str(ex), "boundary": True})
+        feed, q_in = b["arm"], b["q_in"]
+        row = by_cell[feed, q_in]
+        if row["status"] != "solved":
+            reason = f"boundary point {feed} Q={q_in}: {row['status']} ({row.get('reason')})"
+            entries.append({"tag": tag, "arm": feed, "q_in": q_in, "stem": stem,
+                            "status": "not_renderable", "reason": reason, "boundary": True})
             continue
-        arm_row = next(r for r in rows if r["arm"] == b["arm"] and r["q_in"] == b["q_in"]
-                       and r["status"] == "solved")
+        e = _entry_from_solved(feed, q_in, row["q_in_tag"], row["input_values"], row["input_r"],
+                               row["zs_target"], row["output_reused"], stem)
         e["boundary"] = True
         e["boundary_tag"] = tag
-        e["pred_nf290_worst_db"] = arm_row["pred_nf290_worst_db"]
-        e["pred_nf290_mid_db"] = arm_row["pred_nf290_mid_db"]
-        _wr(Path(a.snapdir) / f"{stem}.spice", render_verify(a, e))
-        entries.append({k: v for k, v in e.items() if k not in ("char", "char_op", "predicted")})
+        e["pred_nf290_worst_db"] = row["pred_nf290_worst_db"]
+        e["pred_nf290_mid_db"] = row["pred_nf290_mid_db"]
+        if plan is None:
+            plan = retained_plan()
+        _wr(Path(a.snapdir) / f"{stem}.spice", render_verify(a, e, plan=plan))
+        entries.append(e)
     out = {"generator": "sim/lna-matching-feasibility/q_study.py qmap",
            "retained_record": RETAINED_RID, "le_study_nh": LE_STUDY_NH,
            "q_in_cases": {t: q for t, q in Q_IN_CASES},
@@ -1057,6 +1042,14 @@ def _g(x, nd=6):
     return "" if x is None else f"{x:.{nd}g}"
 
 
+def _isolation_char(cdir: Path) -> dict:
+    log = cdir / "char.log"
+    text = log.read_text()
+    return {"cs": ls.char_summary(load_char_dir(cdir, log_text=text)),
+            "audit": fs.parse_dc_audit(log, text=text),
+            "conv": ms.classify_convergence(log, text=text)}
+
+
 def cmd_reduce(a):
     corrected = getattr(a, "attribution", "corrected") == "corrected"
     problems = []
@@ -1065,21 +1058,12 @@ def cmd_reduce(a):
     probe = parse_probe(corners / "tank_y.dat")
     derived = derived_ytank(ms.band_freqs())
 
-    ctl_audit = fs.parse_dc_audit(corners / "charset" / point_id("em5_cmim") / "char.log")
-    ctl_data = load_char_dir(corners / "charset" / point_id("em5_cmim"))
-    iso_rows, iso_tables = [], {}
+    iso_rows = []
     for feed in ARMS:
         pid = point_id(feed)
-        data = load_char_dir(corners / "charset" / pid)
-        audit = fs.parse_dc_audit(corners / "charset" / pid / "char.log")
-        flags = fs.dc_flags(audit, ctl_audit)
-        conv = ms.classify_convergence(corners / "charset" / pid / "char.log")
-        cs = ls.char_summary(data)
         row = {"arm": feed, "role": ARMS[feed], "rpar_ohm": None, "status": "verified",
                "z_tank_mid_ohm": None, "z_tank_bandmin_ohm": None,
-               "cs": cs, "audit": audit, "dc_flags": flags, "conv": conv,
-               "dic1": audit["ic1"] / ctl_audit["ic1"] - 1.0,
-               "control": True}
+               "control": True, **_isolation_char(corners / "charset" / pid)}
         if corrected and feed != "em5_cmim":
             # ideal-choke control: different feed circuit, no finite-tank measurement
             row.update(arm=ARM_CHOKE_FRESH, role="diagnostic bound (fresh #200 control char)",
@@ -1097,18 +1081,13 @@ def cmd_reduce(a):
         tag = rpar_tag(r)
         cdir = corners / "charset" / f"bracket_{tag}"
         try:
-            data = load_char_dir(cdir)
-            cs = ls.char_summary(data)
-            audit = fs.parse_dc_audit(cdir / "char.log")
-            conv = ms.classify_convergence(cdir / "char.log")
-            flags = fs.dc_flags(audit, ctl_audit)
+            char = _isolation_char(cdir)
             y = probe[tag]
             iso_rows.append({"arm": f"bracket_{tag}", "role": "hypothetical requirement proxy",
                              "rpar_ohm": r, "status": "verified",
                              "z_tank_mid_ohm": abs(1 / y[ms.MID]),
                              "z_tank_bandmin_ohm": min(abs(1 / x) for x in y),
-                             "cs": cs, "audit": audit, "dc_flags": flags, "conv": conv,
-                             "dic1": audit["ic1"] / ctl_audit["ic1"] - 1.0,
+                             **char,
                              "control": False, "source": f"fresh_char_bracket_{tag}",
                              "isolation_source": ISO_SRC_TANK, "isolation_available": True,
                              "finite_curve_member": True})
@@ -1119,6 +1098,12 @@ def cmd_reduce(a):
                              "isolation_source": ISO_SRC_TANK, "isolation_available": False,
                              "finite_curve_member": False})
             problems.append(f"bracket_{tag}: unusable ({ex})")
+    phys = next(r for r in iso_rows if r["arm"] == "em5_cmim")
+    ctl_audit = phys["audit"]
+    for row in iso_rows:
+        if row["status"] == "verified":
+            row["dc_flags"] = fs.dc_flags(row["audit"], ctl_audit)
+            row["dic1"] = row["audit"]["ic1"] / ctl_audit["ic1"] - 1.0
     # ideal-choke anchor from the RETAINED record (diagnostic, no new deck)
     ck = ls.char_summary(retained_char("ideal_choke"))
     iso_rows.append({"arm": ARM_CHOKE_RETAINED if corrected else "ideal_choke",
@@ -1183,7 +1168,6 @@ def cmd_reduce(a):
     # campaign verdict: ONLY the unmodified-model em5_cmim control is a
     # physical candidate; everything else in this study is predictive,
     # diagnostic or a hypothetical proxy.
-    phys = next(r for r in iso_rows if r["arm"] == "em5_cmim")
     ctlv = next(e for e in json.loads((snap / "qreq_ctl_verify.json").read_text())["candidates"]
                 if e["feed_variant"] == "em5_cmim")
     scan = {"dc_flags": phys["dc_flags"],
@@ -1200,7 +1184,7 @@ def cmd_reduce(a):
     for feed in ARMS:
         s = mapdoc["summary"][feed]
         req[feed] = {"arm_role": s["arm_role"], "crossings": s["crossings"]}
-    zmid_ctl = next(r["z_tank_mid_ohm"] for r in iso_rows if r["arm"] == "em5_cmim")
+    zmid_ctl = phys["z_tank_mid_ohm"]
     req["isolation"] = {
         "metric": "|Ztank(f_mid)| of the retained em5_cmim tank",
         "current_ohm_measured": zmid_ctl,
@@ -1265,10 +1249,6 @@ def cmd_reduce(a):
                              corrected=corrected))
     print(f"reduce: campaign {rec['verdict']} (binding: {rec['binding']}); {len(problems)} problem(s)")
     return 1 if problems else 0
-
-
-def _fz(z):
-    return f"{z[0]:.1f}{z[1]:+.1f}j"
 
 
 def markdown(mapdoc, iso_rows, bnd, req, rec, probe, derived, problems, corrected=False) -> str:
@@ -1412,7 +1392,7 @@ def main(argv=None):
     r.add_argument("--recommendation-json", default=None,
                    help="write recommendation.json here instead of <corners>/recommendation.json")
     a = ap.parse_args(argv)
-    if a.cmd in ("ctl-verify-gen", "qmap", "reduce"):
+    if a.cmd in ("ctl-verify-gen", "reduce"):
         a.nf_npts = ms.check_nf_npts(a.nf_npts if a.nf_npts is not None else retained_nf_npts())
     return globals()[f"cmd_{a.cmd.replace('-', '_')}"](a)
 

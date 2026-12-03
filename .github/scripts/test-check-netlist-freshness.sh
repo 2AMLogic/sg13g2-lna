@@ -2,10 +2,13 @@
 # Self-test for check-netlist-freshness: prove the gate can fail (issue #88).
 # Cases (each on a throwaway copy of design/):
 #   1. pristine copy                       -> passes
-#   2. one schematic value mutated         -> FAILS
-#   3. one instance renamed in schematic   -> FAILS
-#   4. one instance removed from netlist   -> FAILS
-#   5. one model param mutated in netlist  -> FAILS
+#   2. one schematic value mutated         -> FAILS (exit 1)
+#   3. one instance renamed in schematic   -> FAILS (exit 1)
+#   4. one instance removed from netlist   -> FAILS (exit 1)
+#   5. one model param mutated in netlist  -> FAILS (exit 1)
+#   6. truncated *.iopin line              -> ERROR (exit 2)
+#   7. truncated X card                    -> ERROR (exit 2)
+#   8. truncated R card                    -> ERROR (exit 2)
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
@@ -29,6 +32,12 @@ mk rm; sed -i '/^Cbref /d' "$TMP/rm/design/netlist/lna.spice"
 run "netlist instance removed" 1 "$TMP/rm"
 mk par; sed -i 's/^XQ1 \(.*\) Nx=8/XQ1 \1 Nx=4/' "$TMP/par/design/netlist/lna.spice"
 run "netlist model param mutated" 1 "$TMP/par"
+mk bad_iopin; sed -i 's/^\*\.iopin .*/\*.iopin/' "$TMP/bad_iopin/design/netlist/lna.spice"
+run "truncated *.iopin line exits 2" 2 "$TMP/bad_iopin"
+mk bad_x; sed -i 's/^XQ1 .*/XQ1 n1 n2/' "$TMP/bad_x/design/netlist/lna.spice"
+run "truncated X card exits 2" 2 "$TMP/bad_x"
+mk bad_r; sed -i 's/^R2b .*/R2b n1 n2/' "$TMP/bad_r/design/netlist/lna.spice"
+run "truncated R card exits 2" 2 "$TMP/bad_r"
 
 echo "$pass passed, $fail failed"
 [ "$fail" -eq 0 ]

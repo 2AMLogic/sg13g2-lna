@@ -1,4 +1,4 @@
-"""Unit tests for sim/tools/reducer_common.py (issues #172, #280).
+"""Unit tests for sim/tools/reducer_common.py (issues #172, #280, #560).
 
 Stdlib only, headless, no ngspice, no PDK. Loads the module by explicit path
 exactly as the reducers do. Writes only into temp dirs.
@@ -108,6 +108,76 @@ class WriteExclusiveTests(_TmpDirCase):
         p = self.tmp / "out.txt"
         rc.write_exclusive(p, "a\nb\n")
         self.assertNotIn(b"\r", p.read_bytes())
+
+
+class CheckInventoryTests(_TmpDirCase):
+    """The directory-inventory check both reducers share (issue #560). `want`
+    is the set of expected log names and `log_re` the caller's compiled
+    extra-log pattern, injected so each reducer keeps its own grammar."""
+
+    LOG_RE = re.compile(r"(op|startup)_.*\.log\Z")
+    WANT = {"op_a.log", "startup_b.log"}
+
+    def touch(self, *names):
+        for n in names:
+            (self.tmp / n).write_text("x", encoding="utf-8")
+
+    def check(self, want=None, log_re=None):
+        return rc.check_inventory(self.tmp, self.WANT if want is None
+                                  else want, log_re or self.LOG_RE)
+
+    def test_exact_match_passes(self):
+        self.touch(*self.WANT)
+        self.assertIsNone(self.check())
+
+    def test_unreadable_dir_names_the_dir(self):
+        absent = self.tmp / "absent"
+        with self.assertRaisesRegex(
+                rc.ReductionError,
+                re.escape("%s: cannot list corners dir" % absent)):
+            rc.check_inventory(absent, self.WANT, self.LOG_RE)
+
+    def test_missing_logs_sorted_and_named(self):
+        self.touch("op_c.log")
+        with self.assertRaisesRegex(rc.ReductionError,
+                                    r"missing log\(s\): op_a\.log, "
+                                    r"startup_b\.log"):
+            self.check({"startup_b.log", "op_c.log", "op_a.log"})
+
+    def test_unexpected_matching_log_rejected(self):
+        self.touch(*self.WANT)
+        self.touch("op_stray.log")
+        with self.assertRaisesRegex(
+                rc.ReductionError,
+                r"unexpected log\(s\) outside the expected inventory: "
+                r"op_stray\.log"):
+            self.check()
+
+    def test_unexpected_logs_sorted(self):
+        self.touch(*self.WANT)
+        self.touch("startup_x.log", "op_x.log")
+        with self.assertRaisesRegex(rc.ReductionError,
+                                    r"inventory: op_x\.log, startup_x\.log"):
+            self.check()
+
+    def test_non_matching_files_ignored(self):
+        # Waveforms, netlists and a foreign reducer's log grammar are not
+        # this inventory's business.
+        self.touch(*self.WANT)
+        self.touch("startup_b.dat", "tb.spice",
+                   "servo_typ_27c_vdd1.80v.log", "core_typ_27c_vdd1.80v.log")
+        self.assertIsNone(self.check())
+
+    def test_extra_check_uses_the_injected_pattern(self):
+        # Same directory, the biasref grammar: its core log is the stray,
+        # while an op log the default pattern would flag is not this
+        # inventory's concern.
+        biasref_re = re.compile(
+            r"(mpa|core|startup|servo|servo_startup)_.*\.log\Z")
+        self.touch("servo_typ_27c_vdd1.80v.log", "core_x.log", "op_a.log")
+        with self.assertRaisesRegex(rc.ReductionError,
+                                    r"inventory: core_x\.log"):
+            self.check({"servo_typ_27c_vdd1.80v.log"}, biasref_re)
 
 
 class StartupIdTests(unittest.TestCase):

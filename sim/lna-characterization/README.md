@@ -983,7 +983,18 @@ This is why each variant now also has an `<v>_op` request. The record's
 beside the RF deltas, and the generated headlines print an explicit **bias
 attribution** line per variant: either "I_C1 within +/-0.05 % of `ideal` at
 every cell -- the deltas above are inductor loss" or "I_C1 shifts up to X % vs
-`ideal` ... the RF deltas above are NOT inductor loss alone".
+`ideal` ... the RF deltas above are NOT inductor loss alone". The `ic1_pct`
+column and headline use the same per-cell shift. Each side needs a successful,
+unique operating-point cell with one finite I_C1 measurement. The `ideal`
+current must also be nonzero and the percentage finite. These rules apply to
+every reported variant, regardless of which variants were selected for coverage.
+A cell without a comparable pair has a blank `ic1_pct`. A measured shift
+at or beyond +/-0.05 % still triggers the warning when other cells have blank
+percentages. If only part of the grid is comparable and every measured shift
+is within the bound, the headline gives the comparable-cell count and says
+"Full-grid bias attribution unavailable". If the ideal baseline is usable but
+there are no comparable pairs, the headline reports zero comparable cells
+(issue #563).
 
 **Consequence for reading this record**: `lc_em` changes `Lc`, which sits in the
 collector branch, and its loss resistance costs collector-branch DC headroom

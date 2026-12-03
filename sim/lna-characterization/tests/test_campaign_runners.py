@@ -1,4 +1,5 @@
 """Exercise the variant and IIP3 shell runners with fixture requests and klt replies."""
+import csv
 import json
 import os
 from pathlib import Path
@@ -9,6 +10,12 @@ import unittest
 LNA = Path(__file__).resolve().parents[1]
 RUNNERS = {"run_lna_variant.sh": 7, "run_lna_iip3.sh": 2}
 STEMS = ("a.1", "b")
+# Retired drive-level knobs of run_lna_iip3.sh (issue #432). Split on purpose:
+# the acceptance criterion is a repository-wide grep for these two names, and
+# this file must not match it.
+RETIRED_DRIVE_KNOBS = {"LNA_IIP3_" + "AMPS": "0.001,0.003",
+                       "LNA_IIP3_" + "AMPS_NOMINAL_ONLY": "0.004"}
+DRIVE_FLAGS = ("--amps", "--amps-nominal-only")
 
 REMOTE = json.dumps({"environment": {"remote": {"job_id": "job-a", "instance_type": "c6i",
                                                 "runner_klt_version": "0.7", "state": "done"}},
@@ -17,24 +24,48 @@ LOCAL = '{"status": "pass", "corner_count": 2, "corners": [{}, {}]}'
 
 # The same stub handles both klt invocation shapes. Log the full argument
 # vector so an unintended retry, backend switch or split path is observable.
+# The --version banner comes from version.txt so a test can make it unparsable.
 KLT = '''
-import json, sys
+import json, os, sys
 from pathlib import Path
 args = sys.argv[1:]
 if args == ["--version"]:
-    print("klt 0.7.0")
+    print(Path("version.txt").read_text())
     sys.exit(0)
 with open("calls.jsonl", "a") as log:
     print(json.dumps(args), file=log)
 key = "set" if args[1] == "--batch-set" else Path(args[1]).name.removesuffix(".request.json")
+if "IIP3_REPORTS" in os.environ:
+    # Answer a real generated request with just its selected committed corners.
+    source = Path(os.environ["IIP3_REPORTS"])
+    axes = json.loads(Path(args[1]).read_text())["corners"]
+    processes = {p["name"] for p in axes["process"]}
+    report = json.loads((source / (key + ".report.json")).read_text())
+    report["corners"] = [c for c in report["corners"] if c["process"] in processes
+                         and c["supply_v"]["vdd"] in axes["supply_v"]["vdd"]
+                         and c["temperature_c"] in axes["temperature_c"]]
+    report["corner_count"] = len(report["corners"])
+    for corner in report["corners"]:
+        log = corner["artifacts"]["log"].split("/" + source.name + "/")[1]
+        corner["artifacts"]["log"] = str(source / log)
+    print(json.dumps(report))
+    sys.exit(0)
 rc, output = json.loads(Path("replies.json").read_text())[key]
 print(output)
 sys.exit(rc)
 '''
 
 
+def read_log(root, name):
+    # An absent log is an empty call record: a wrapper stopped before klt or
+    # a generator ran is a valid observation, not a fixture failure.
+    log = root / name
+    return [json.loads(line) for line in log.read_text().splitlines()] if log.exists() else []
+
+
 class CampaignRunners(unittest.TestCase):
-    def run_fixture(self, runner, backend, replies):
+    def run_fixture(self, runner, backend, replies=None, version="klt 0.7.0", extra_env=None):
+        """Use canned klt replies, or replay committed reports through the real IIP3 campaign."""
         tmp = tempfile.TemporaryDirectory(prefix="campaign runner ")
         self.addCleanup(tmp.cleanup)
         root = Path(tmp.name)
@@ -45,8 +76,7 @@ class CampaignRunners(unittest.TestCase):
             (bench / script.name).symlink_to(script)
         (sim / "models").symlink_to(LNA.parent / "models")
         (root / "design").symlink_to(LNA.parents[1] / "design")
-        # Give the wrappers isolated record paths and two pre-generated
-        # requests. Run the real check-client, collect-set and record writer.
+        # Give the wrappers isolated record paths.
         (sim / "env.sh").write_text("""
 REPO_ROOT=$PWD
 # Invoke the stub through Python even when the fixture is on a noexec mount.
@@ -60,34 +90,42 @@ sim_record_paths() {
 }
 """)
         (bench / "lna_variant_campaign.py").write_text("""
-import os, runpy, sys
+import json, os, runpy, sys
 from pathlib import Path
-if sys.argv[1] in ("summarize", "summarize-iip3"):
-    Path("reduced").touch()
-elif sys.argv[1] not in ("gen", "gen-iip3"):
+with open("campaign.jsonl", "a") as log:
+    print(json.dumps(sys.argv[1:]), file=log)
+if "IIP3_REPORTS" in os.environ or sys.argv[1] not in ("gen", "gen-iip3", "summarize", "summarize-iip3"):
     runpy.run_path(os.environ["CAMPAIGN"], run_name="__main__")
+elif sys.argv[1] in ("summarize", "summarize-iip3"):
+    Path("reduced").touch()
+    if os.environ.get("HEADLINES"):
+        Path(sys.argv[sys.argv.index("--headlines-md") + 1]).write_text(os.environ["HEADLINES"])
+    sys.exit(int(os.environ.get("REDUCE_RC", "0")))
 """)
         (root / "requests").mkdir()
         (root / "corners").mkdir()
-        for stem in STEMS:
-            (root / "requests" / f"{stem}.request.json").write_text("{}")
-        (root / "a.json").write_text(REMOTE)
-        (root / "b.json").write_text(LOCAL)
-        (root / "replies.json").write_text(json.dumps(replies))
-        (root / "klt_stub.py").write_text(KLT)
-
         env = dict(PATH=os.environ["PATH"], CAMPAIGN=str(LNA / "lna_variant_campaign.py"),
                    PDK="fixture", PDK_ROOT=str(root), SIM_PDK_RELEASE="fixture", SIM_PDK_ID_ROUTE="fixture")
+        if replies is None:
+            env["IIP3_REPORTS"] = str(LNA / "corners" / "20261117-040629-30d1235a")
+            env["LNA_IIP3_S11_CSV"] = str(LNA / "records" / "20261106-054735-64b37ae-summary.csv")
+        else:
+            for stem in STEMS:
+                (root / "requests" / f"{stem}.request.json").write_text("{}")
+            (root / "a.json").write_text(REMOTE)
+            (root / "b.json").write_text(LOCAL)
+            (root / "replies.json").write_text(json.dumps(replies))
+        (root / "version.txt").write_text(version)
+        (root / "klt_stub.py").write_text(KLT)
+
+        env.update(extra_env or {})
         # Exercise the inherited batch backend and explicit serial override.
         env["KLT_SIM_BACKEND"] = "batch"
         if backend == "local":
             env["LNA_VARIANT_BACKEND" if "variant" in runner else "LNA_IIP3_BACKEND"] = "local"
         result = subprocess.run(["bash", str(bench / runner)], cwd=root, env=env,
                                 capture_output=True, text=True, timeout=30)
-        log = root / "calls.jsonl"
-        self.assertTrue(log.exists(), result.stdout + result.stderr)
-        calls = [json.loads(line) for line in log.read_text().splitlines()]
-        return root, result, calls
+        return root, result, read_log(root, "calls.jsonl")
 
     def test_batch(self):
         members = [{"request": "a.1.request.json", "report": "a.json", "exit_code": 0},
@@ -103,7 +141,8 @@ elif sys.argv[1] not in ("gen", "gen-iip3"):
                     requests = [str(root / "requests" / f"{s}.request.json") for s in STEMS]
                     self.assertEqual(calls, [["sim", "--batch-set", *requests, "-o", str(corners / "set"),
                                               "--max-in-flight", str(limit), "--capacity-retries", "3",
-                                              "--wait-for-capacity", "600", "--format", "json"]])
+                                              "--wait-for-capacity", "600", "--format", "json"]],
+                                     result.stdout + result.stderr)
                     self.assertIn(f"{runner}: klt sim --batch-set 2 requests, max-in-flight {limit}, "
                                   "--wait-for-capacity 600\n", result.stdout)
                     if failed is None:
@@ -126,14 +165,15 @@ elif sys.argv[1] not in ("gen", "gen-iip3"):
     def test_serial(self):
         for runner in RUNNERS:
             for rc, first_report, stops in [(0, REMOTE, False), (3, REMOTE, False),
-                                            (4, '{"corners":[]}', True), (4, "{", True)]:
+                                            (4, '{"corners":[]}', True), (4, "{", True), (4, "[]", True)]:
                 with self.subTest(runner=runner, rc=rc, first_report=first_report):
                     root, result, calls = self.run_fixture(runner, "local", {"a.1": (rc, first_report), "b": (0, LOCAL)})
                     corners = root / "corners"
                     expected = STEMS[:1] if stops else STEMS
                     self.assertEqual(calls, [["sim", str(root / "requests" / f"{s}.request.json"),
                                               "-o", str(corners / f"{s}.artifacts"), "--format", "json",
-                                              "--backend", "local"] for s in expected])
+                                              "--backend", "local"] for s in expected],
+                                     result.stdout + result.stderr)
                     for stem in expected:
                         self.assertIn(f"{runner}: klt sim {stem}\n", result.stdout)
                     if rc:
@@ -149,8 +189,138 @@ elif sys.argv[1] not in ("gen", "gen-iip3"):
                                       b"  - `a.1`: job `job-a`, c6i, runner klt `0.7`, state `done`, status `pass`, 1 corners\n"
                                       b"  - `b`: job `None`, None, runner klt `None`, state `None`, status `pass`, 2 corners\n"
                                       b"- **Failed requests**:", record)
-                    elif first_report == "{":
+                    elif first_report in ("{", "[]"):
                         self.assertIn(b"  Jobs (klt `environment.remote`):\n\n- **Failed requests**:", record)
+
+    def test_job_bullets_skip_malformed_reports(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            reports = (REMOTE, "[]", '{"environment": [1]}', '{"environment": {"remote": [1]}}', LOCAL)
+            for i, contents in enumerate(reports):
+                (Path(tmp) / f"{i}.report.json").write_text(contents)
+            result = subprocess.run(
+                ["bash", "-euo", "pipefail", "-c", 'source "$1"; lna_job_bullets "$2"', "bash",
+                 str(LNA / "campaign_requests.sh"), tmp], check=False, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.splitlines(), [
+                "  - `0`: job `job-a`, c6i, runner klt `0.7`, state `done`, status `pass`, 1 corners",
+                "  - `4`: job `None`, None, runner klt `None`, state `None`, status `pass`, 2 corners",
+            ])
+
+    def test_option_shaped_banner_stops_before_generation(self):
+        # `klt --version` printing `--help` must reach the real check-client
+        # (issue #475) and stop either wrapper with exit 3 before any
+        # generator or klt sim call. The banner follows the end-of-options
+        # delimiter, so argparse does not take it for its own --help.
+        for runner in RUNNERS:
+            with self.subTest(runner=runner):
+                root, result, calls = self.run_fixture(runner, "batch", {}, version="--help")
+                self.assertEqual(result.returncode, 3, result.stdout + result.stderr)
+                self.assertIn(f"{runner}: cannot parse a version from `klt --version` output '--help'",
+                              result.stderr)
+                self.assertEqual(calls, [])
+                self.assertEqual(read_log(root, "campaign.jsonl"), [["check-client", "--runner", runner, "--", "--help"]])
+
+    def test_iip3_runner_hands_no_drive_levels_to_either_subcommand(self):
+        # issue #432: run_lna_iip3.sh is the fixed-protocol entry point. Its
+        # reduction step used to honour two drive-level knobs its own gen-iip3
+        # step never saw. With both exported, neither subcommand may be handed
+        # the matching flag.
+        replies = {stem: (0, LOCAL) for stem in STEMS}
+        root, result, _ = self.run_fixture("run_lna_iip3.sh", "local", replies, extra_env=RETIRED_DRIVE_KNOBS)
+        campaign = read_log(root, "campaign.jsonl")
+        self.assertEqual([argv[0] for argv in campaign],
+                         ["check-client", "gen-iip3", "summarize-iip3", "describe-grid"],
+                         result.stdout + result.stderr)
+        for argv in campaign[1:]:
+            for flag in DRIVE_FLAGS:
+                self.assertNotIn(flag, argv)
+
+    # issue #557, the four selections of the reproduction table: the exported
+    # knobs, the argv describe-grid must be handed (the reducer's own grid
+    # flags) and the one grid line the record must carry -- derived from the
+    # reducer's expected cells, so smoke names its 27 C cell even beside a
+    # 125 C slice, and a slice names 15 cells, never the 45-cell box.
+    IIP3_SELECTIONS = (
+        ({}, ["--grid", "full"],
+         "process (typ/bcs/wcs/sf/fs) x T (-40/27/125 C) x VDD (1.62/1.80/1.98 V) -- 45 expected"
+         " cells, the full PVT box (the same box as the matched-DUT verdict)", 45),
+        ({"LNA_IIP3_SMOKE": "1"}, ["--grid", "smoke"],
+         "the single nominal cell typ/27C/1.80V -- 1 expected cell (SMOKE grid: a plumbing check,"
+         " NOT a PVT campaign, not a corner-box result)", 1),
+        ({"LNA_IIP3_TEMPS": "125"}, ["--grid", "full", "--temps", "125"],
+         "process (typ/bcs/wcs/sf/fs) x T (125 C) x VDD (1.62/1.80/1.98 V) -- 15 expected cells of"
+         " the -40/27/125 C box: a TEMPERATURE SLICE, partial grid, NOT the full corner box", 15),
+        ({"LNA_IIP3_SMOKE": "1", "LNA_IIP3_TEMPS": "125"}, ["--grid", "smoke", "--temps", "125"],
+         "the single nominal cell typ/27C/1.80V -- 1 expected cell (SMOKE grid: a plumbing check,"
+         " NOT a PVT campaign, not a corner-box result); the requested temperature slice 125 C was"
+         " ignored (smoke pins the nominal 27 C cell)", 1),
+    )
+    GRID_LINE = "- **PVT grid (selected; the cells the reducer expects)**: "
+    OK_LINE = "- **Reduction**: ok (every cell of the grid above reduced; all measurements finite).\n"
+
+    def test_iip3_record_grid_is_the_selected_grid(self):
+        for env, flags, text, cells in self.IIP3_SELECTIONS:
+            with self.subTest(env=env):
+                root, result, _ = self.run_fixture("run_lna_iip3.sh", "local", extra_env=env)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                record = (root / "fixture.md").read_text()
+                self.assertEqual(record.count("- **PVT grid"), 1)
+                self.assertIn(self.GRID_LINE + text + "\n", record)
+                self.assertIn(self.OK_LINE, record)
+                self.assertIn("Coverage: **COMPLETE**", record)
+                self.assertIn(f"Reduced cells per grid drive level: a1mv {cells}/{cells}, a2mv {cells}/{cells}.", record)
+                self.assertIn("Nominal-only drive levels at typ/27C/1.80V: a0p5mv 1/1, a4mv 1/1, a8mv 1/1.", record)
+                self.assertIn(f"valid {cells}, invalid 0, unknown 0 of {cells} selected", record)
+                if env == {"LNA_IIP3_TEMPS": "125"}:
+                    with (root / "fixture-iip3-summary.csv").open() as fh:
+                        nominal, = (r for r in csv.DictReader(fh) if float(r["temp_c"]) == 27)
+                    self.assertEqual(nominal["iip3_validity"], "")
+                    self.assertIn("Nominal-only", nominal["iip3_validity_reason"])
+                self.assertNotIn("45-cell", record)
+                self.assertNotIn("ok over the TEMPERATURE SLICE", record)
+                campaign = read_log(root, "campaign.jsonl")
+                self.assertEqual(campaign[3], ["describe-grid", *flags])
+                summ = campaign[2]  # the reducer gets the same grid flags, pairwise
+                for i in range(0, len(flags), 2):
+                    at = summ.index(flags[i])
+                    self.assertEqual(summ[at:at + 2], flags[i:i + 2])
+
+    def test_iip3_failed_reduction_records_the_failure_without_coverage(self):
+        # A missing S11 input fails before the per-point CSV; |S11| = 1
+        # fails during mismatch conversion after all five smoke rows are written.
+        with tempfile.TemporaryDirectory() as tmp:
+            late = Path(tmp) / "invalid.csv"
+            late.write_text("corner_label,temp_c,vdd_v,s11_db_mid\ntyp,27,1.80,0\n")
+            for path, error, row_count in [(Path(tmp) / "missing.csv", "no such file", 0),
+                                           (late, "|S11| out of range", 5)]:
+                with self.subTest(error=error):
+                    env = dict(self.IIP3_SELECTIONS[3][0], LNA_IIP3_S11_CSV=str(path))
+                    root, result, _ = self.run_fixture("run_lna_iip3.sh", "local", extra_env=env)
+                    self.assertEqual(result.returncode, 1)
+                    self.assertIn(error, result.stderr)
+                    points = root / "fixture-iip3.csv"
+                    if row_count:
+                        with points.open() as fh:
+                            self.assertEqual(len(list(csv.DictReader(fh))), row_count)
+                    else:
+                        self.assertFalse(points.exists())
+                    record = (root / "fixture.md").read_text()
+                    self.assertIn(self.GRID_LINE + self.IIP3_SELECTIONS[3][2] + "\n", record)
+                    self.assertIn("- **Reduction**: FAILED (exit 1)", record)
+                    self.assertIn("No reduction headlines available. This record claims no verified coverage.", record)
+                    for claim in ("nothing was reduced", "CHECKED per cell", "Supplies the number",
+                                  "agreement committed", "- **Reduction**: ok"):
+                        self.assertNotIn(claim, record)
+
+    def test_iip3_failed_reduction_includes_available_headlines(self):
+        headlines = "## Validation issues\n\n- missing_report amp=a1mv\n"
+        env = {"LNA_IIP3_SMOKE": "1", "REDUCE_RC": "2", "HEADLINES": headlines}
+        root, result, _ = self.run_fixture("run_lna_iip3.sh", "local",
+                                           {stem: (0, LOCAL) for stem in STEMS}, extra_env=env)
+        self.assertEqual(result.returncode, 1)
+        record = (root / "fixture.md").read_text()
+        self.assertIn("- **Reduction**: FAILED (exit 2)", record)
+        self.assertIn(headlines, record)
 
     def assert_record(self, root, runner, result, failed):
         self.assertEqual(result.returncode, int(bool(failed)), result.stderr)

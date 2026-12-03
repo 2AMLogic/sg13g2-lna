@@ -51,7 +51,13 @@ lna_run_requests() {
       if (( rc != 0 )); then
         echo "${SIM_SCRIPT_NAME}: ${stem} exited ${rc} (see ${errlog})" >&2
         FAILED+=("${stem}:${rc}")
-        if ! python3 -I -c "import json,sys; d=json.load(open(sys.argv[1])); sys.exit(0 if d.get('corners') else 1)" "${report}" 2>/dev/null; then
+        if ! python3 -I - "${report}" 2>/dev/null <<'PYEOF'
+import json, sys
+with open(sys.argv[1]) as fh:
+    report = json.load(fh)
+sys.exit(0 if isinstance(report, dict) and report.get("corners") else 1)
+PYEOF
+        then
           echo "${SIM_SCRIPT_NAME}: no usable report for ${stem}; stopping (no local fallback)." >&2
           break
         fi
@@ -66,10 +72,18 @@ lna_job_bullets() {
 import glob, json, sys
 for p in sorted(glob.glob(sys.argv[1] + "/*.report.json")):
     try:
-        d = json.load(open(p))
-    except Exception:
+        with open(p) as fh:
+            d = json.load(fh)
+    except (OSError, ValueError):
         continue
-    r = (d.get("environment") or {}).get("remote") or {}
+    if not isinstance(d, dict):
+        continue
+    env = d.get("environment", {})
+    if not isinstance(env, dict):
+        continue
+    r = env.get("remote", {})
+    if not isinstance(r, dict):
+        continue
     name = p.rsplit("/", 1)[-1][: -len(".report.json")]
     print("  - `%s`: job `%s`, %s, runner klt `%s`, state `%s`, status `%s`, %s corners" % (
         name, r.get("job_id"), r.get("instance_type"), r.get("runner_klt_version"),

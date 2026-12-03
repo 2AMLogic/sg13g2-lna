@@ -18,6 +18,11 @@ Companion to run_lna_variant.sh / run_lna_iip3.sh. Subcommands:
                 (`<stem> <exit_code>` per failed member, envelope order),
                 stderr the per-member diagnostics; exit 1 only when the
                 envelope itself cannot be read
+  describe-grid  print the one-line description of the expected cell grid
+                (issue #557) that run_lna_iip3.sh's record carries as its
+                **PVT grid** line: derived from expected_grid(), so smoke, a
+                temperature slice and smoke-with-a-slice each describe the
+                cells the generator selected and the reducer checks
   check-client  the klt client version-floor preflight shared by every
                 campaign runner (issue #475): exit nonzero, with the
                 runner-tagged floor/feature diagnostic, when `klt --version`
@@ -70,6 +75,7 @@ import os
 import re
 import shutil
 import sys
+from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -629,24 +635,31 @@ def _parse_amps(spec: str, what: str) -> list[float]:
             raise SystemExit(f"{what}: not a number: {tok!r}")
         if not 0 < v <= 0.1:
             raise SystemExit(f"{what}: {v!r} is not a plausible per-tone V peak (0, 0.1]")
+        if v in amps:
+            raise SystemExit(f"{what}: level {v!r} declared twice")
         amps.append(v)
     if not amps:
         raise SystemExit(f"{what}: at least one level is required")
     return amps
 
 
+def _parse_iip3_levels(amps: str, amps_nominal_only: str) -> tuple[list[float], list[float]]:
+    grid_amps = _parse_amps(amps, "--amps")
+    extra_amps = _parse_amps(amps_nominal_only, "--amps-nominal-only") if amps_nominal_only else []
+    clash = sorted(set(grid_amps) & set(extra_amps))
+    if clash:
+        raise SystemExit(f"--amps and --amps-nominal-only: level(s) {clash} declared both per-cell and nominal-only")
+    return grid_amps, extra_amps
+
+
 def cmd_gen_iip3(a):
-    out = Path(a.outdir)
-    out.mkdir(parents=True, exist_ok=True)
     names = a.variants.split(",") if a.variants else ["matched"]
     for v in names:
         if v not in VARIANTS:
             raise SystemExit(f"unknown variant {v}")
-    grid_amps = _parse_amps(a.amps, "--amps")
-    extra_amps = _parse_amps(a.amps_nominal_only, "--amps-nominal-only") if a.amps_nominal_only else []
-    clash = sorted(set(grid_amps) & set(extra_amps))
-    if clash:
-        raise SystemExit(f"gen-iip3: level(s) {clash} declared both per-cell and nominal-only")
+    grid_amps, extra_amps = _parse_iip3_levels(a.amps, a.amps_nominal_only)
+    out = Path(a.outdir)
+    out.mkdir(parents=True, exist_ok=True)
     n = 0
     for v in names:
         if a.op:
@@ -690,8 +703,15 @@ def corner_key(c: dict):
 
 
 def corner_values(c: dict) -> dict:
+    """-> {name: value}; raises ValueError on a non-list `measurements` or an
+    entry that is not a dict with a str "name" (issue #528)."""
+    ms = c.get("measurements", [])
+    if not isinstance(ms, list):
+        raise ValueError(f"'measurements' is not a list ({type(ms).__name__})")
     out = {}
-    for m in c.get("measurements", []):
+    for m in ms:
+        if not isinstance(m, dict) or not isinstance(m.get("name"), str):
+            raise ValueError(f"malformed measurement object {m!r}: 'name' must be a str")
         out[m["name"]] = m.get("value")
     return out
 
@@ -725,6 +745,35 @@ def cell_text(key):
     return f"{key[0]}/{key[1]:g}C/{key[2]:.2f}V"
 
 
+def expected_grid_text(grid: str = GRID_FULL) -> str:
+    """The record's ONE grid description (issue #557): the cells
+    expected_grid(grid) names -- the grid the generator selected and the
+    reducer checks -- so a smoke run names its single nominal cell and a slice
+    its own temperatures, never the 45-cell box the run_lna_iip3.sh header
+    used to claim for every selection. A slice requested alongside smoke is
+    disclosed as ignored: the smoke cell is 27 C regardless (issue #329)."""
+    keys = expected_grid(grid)
+    if grid == GRID_SMOKE:
+        text = (f"the single nominal cell {cell_text(keys[0])} -- {len(keys)} expected cell"
+                " (SMOKE grid: a plumbing check, NOT a PVT campaign, not a corner-box result)")
+        if TEMPS != TEMPS_ALL:
+            text += ("; the requested temperature slice "
+                     + "/".join(f"{t:g}" for t in TEMPS)
+                     + " C was ignored (smoke pins the nominal 27 C cell)")
+        return text
+    labels = [l for l in LABELS if any(k[0] == l for k in keys)]
+    shown_t = "/".join(f"{t:g}" for t in sorted({k[1] for k in keys}))
+    shown_v = "/".join(f"{v:.2f}" for v in sorted({k[2] for k in keys}))
+    text = (f"process ({'/'.join(labels)}) x T ({shown_t} C) x VDD ({shown_v} V)"
+            f" -- {len(keys)} expected cells")
+    if TEMPS != TEMPS_ALL:
+        text += (" of the " + "/".join(f"{t:g}" for t in TEMPS_ALL)
+                 + " C box: a TEMPERATURE SLICE, partial grid, NOT the full corner box")
+    else:
+        text += ", the full PVT box (the same box as the matched-DUT verdict)"
+    return text
+
+
 def is_finite_number(x):
     return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
 
@@ -741,8 +790,9 @@ def cell_status_ok(c: dict):
 
 def validate_report_cells(corners, expected_keys, expected_measurements, emit, check_cell=None):
     """Shared two-pass `klt sim` corner-report cell validator (issue #480);
-    used by this campaign's collect_reports and by the core-envelope
-    reducer's read_requests.
+    used by this campaign's collect_reports and cmd_summarize_iip3 (issue
+    #524), and by the core-envelope reducer's read_requests and the gate's
+    verify_gate (issue #528).
 
     Pass 1 indexes `corners` against set(expected_keys): malformed_cell (an
     unindexable corner, including a measurement without a "name"),
@@ -758,13 +808,17 @@ def validate_report_cells(corners, expected_keys, expected_measurements, emit, c
     `cell` is the normalized key tuple, or a "corners[N]" string for
     malformed_cell. Returns (cells, valid_count), where cells maps each
     expected key present in the report to its first occurrence
-    {values, status, ok, dup_meas[, valid]}.
+    {values, status, ok, duplicate, dup_meas, artifacts[, valid]}.
     """
     keyset = set(expected_keys)
-    cells, dups = {}, set()
+    occurrences = Counter()
+    cells = {}
     for idx, c in enumerate(corners):
         try:
             key = norm_key(*corner_key(c))
+            # A second identifiable cell makes the key ambiguous even if its measurements are malformed.
+            if key in keyset:
+                occurrences[key] += 1
             values = corner_values(c)
         except Exception as e:  # noqa: BLE001
             emit("malformed_cell", cell=f"corners[{idx}]", detail=str(e))
@@ -773,13 +827,16 @@ def validate_report_cells(corners, expected_keys, expected_measurements, emit, c
             emit("unexpected_cell", cell=key)
             continue
         if key in cells:
-            dups.add(key)
             continue
         names = [m.get("name") for m in c.get("measurements", [])]
         cells[key] = {"values": values, "status": c.get("status"), "ok": cell_status_ok(c),
-                      "dup_meas": sorted({n for n in names if names.count(n) > 1})}
+                      "dup_meas": sorted({n for n in names if names.count(n) > 1}),
+                      "artifacts": c.get("artifacts") or {}}
     for key in expected_keys:
-        if key in dups:
+        if key not in cells:
+            continue
+        cells[key]["duplicate"] = occurrences[key] > 1
+        if cells[key]["duplicate"]:
             emit("duplicate_cell", cell=key,
                  detail="cell appears more than once; excluded from reduction")
     valid_count = 0
@@ -812,7 +869,7 @@ def validate_report_cells(corners, expected_keys, expected_measurements, emit, c
             good = False
         if good and check_cell is not None and not check_cell(key, cell["values"], emit):
             good = False
-        if key in dups:
+        if cell["duplicate"]:
             good = False
         cell["valid"] = good
         valid_count += good
@@ -1043,7 +1100,16 @@ def cmd_summarize(a):
     for (variant, analysis), cmap in cells.items():
         for key, cell in cmap.items():
             k = (variant,) + key
-            rows.setdefault(k, {}).update(cell["values"])
+            values = dict(cell["values"])
+            # ic1, ve1, vce1 and idd reach the numeric reductions (the compare
+            # row's bias deltas, the I_C1 and emitter-lift spans, and the
+            # attribution pair) only as finite numbers (issues #589, #593): an
+            # unusable reading is missing here, while the raw report stays
+            # available to collect_reports for its diagnostic.
+            for n in ("ic1", "ve1", "vce1", "idd"):
+                if n in values and not is_finite_number(values[n]):
+                    values[n] = None
+            rows.setdefault(k, {}).update(values)
             status.setdefault(k, {})[analysis] = cell["status"]
             if analysis == "noise" and cell.get("valid"):
                 f_w, _ = nf_worst_frequency(cell["values"], nf_npts)
@@ -1065,6 +1131,28 @@ def cmd_summarize(a):
             st = ";".join(f"{an}={s}" for an, s in sorted(status[key].items()))
             w.writerow([key[0], key[1], int(key[2]), f"{key[3]:.2f}"] + [r.get(c, "") for c in allcols] + [st])
     print(f"summarize: wrote {a.summary_csv} ({len(rows)} rows)")
+
+    def op_currents(variant):
+        """Unique finite I_C1 readings from successful operating-point cells.
+        Attribution includes reports outside the requested coverage set."""
+        return {key: cell["values"]["ic1"]
+                for key, cell in cells.get((variant, "op"), {}).items()
+                if cell["ok"][0] and not cell["duplicate"] and "ic1" not in cell["dup_meas"]
+                and is_finite_number(cell["values"].get("ic1"))}
+
+    # Keep the unrounded shift for both the CSV and the headline threshold.
+    base_ic1 = op_currents("ideal")
+    ic1_shift = {}
+    for v in variants:
+        if v == "ideal":
+            continue
+        for key, current in op_currents(v).items():
+            baseline = base_ic1.get(key)
+            if baseline is None or baseline == 0:
+                continue
+            pct = 100.0 * (current - baseline) / baseline
+            if is_finite_number(pct):
+                ic1_shift[(v,) + key] = pct
 
     # ideal-vs-variant comparison, one row per (variant != ideal, cell)
     cmp_cols = [("s21_db_mid", "d_s21_db"), ("nf290_db_mid", "d_nf290_db"),
@@ -1098,15 +1186,10 @@ def cmd_summarize(a):
                 x = dct.get(n)
                 return "" if x is None else f"{x:.6g}"
 
-            def pct(n):
-                x, y = r.get(n), base.get(n)
-                if x is None or y is None or not y:
-                    return ""
-                return f"{100.0 * (x - y) / y:+.2f}"
-
+            p = ic1_shift.get(key)
             w.writerow([key[0], key[1], int(key[2]), f"{key[3]:.2f}"]
                        + [d(n) for n, _ in cmp_cols]
-                       + [pct("ic1"),
+                       + ["" if p is None else f"{p:+.2f}",
                           g(base, "mu_min"), g(r, "mu_min"), g(base, "n_mu_lt1"), g(r, "n_mu_lt1"),
                           g(base, "s22_mag_max"), g(r, "s22_mag_max"),
                           g(base, "n_s22_gt1"), g(r, "n_s22_gt1")])
@@ -1153,36 +1236,39 @@ def cmd_summarize(a):
         # Bias attribution (issue #56, #186/#188 note): state I_C1 and the DC
         # emitter lift, and whether this variant's RF deltas are confounded by a
         # bias shift rather than being inductor loss alone.
-        if agg(v, "ic1"):
+        has_ic1 = bool(agg(v, "ic1"))
+        if has_ic1:
             lines.append(f"- I_C1 [mA]: {span_scaled(v, 'ic1', 1e3, 4)}")
+        if has_ic1 or agg(v, "ve1"):
             lines.append(f"- DC emitter lift v(e1) [mV]: {span_scaled(v, 've1', 1e3, 3)}")
-            if v != "ideal":
-                base_ic1 = [r["ic1"] for k, r in rows.items()
-                            if k[0] == "ideal" and r.get("ic1") is not None]
-                mine = [(r["ic1"], k) for k, r in rows.items()
-                        if k[0] == v and r.get("ic1") is not None]
-                pcts = []
-                for val, k in mine:
-                    b = rows.get(("ideal",) + k[1:], {}).get("ic1")
-                    if b:
-                        pcts.append((100.0 * (val - b) / b, k))
-                if pcts:
-                    worst = max(pcts, key=lambda t: abs(t[0]))
-                    if abs(worst[0]) < IC1_ATTRIB_PCT:
-                        lines.append(f"- Bias attribution: I_C1 within +/-{IC1_ATTRIB_PCT} % of `ideal` at every cell "
-                                     "-- the deltas above are inductor loss, not a bias shift.")
-                    else:
-                        lines.append(
-                            f"- Bias attribution: **I_C1 shifts up to {worst[0]:+.2f} % vs `ideal`** "
-                            f"(worst {worst[1][1]}/{worst[1][2]:g}C/{worst[1][3]:.2f}V). The RF deltas "
-                            "above are NOT inductor loss alone -- this variant's loss resistor is in "
-                            "series with Le and carries Q1's DC emitter current, adding real emitter "
-                            "degeneration. See README 'Bias confound'.")
-                elif base_ic1:
-                    lines.append("- Bias attribution: no per-cell `ideal` I_C1 to compare against.")
+        if v != "ideal":
+            pcts = [(p, k) for k, p in ic1_shift.items() if k[0] == v]
+            n_grid = len(expected_grid(grid))
+            if pcts:
+                worst = max(pcts, key=lambda t: abs(t[0]))
+                if abs(worst[0]) >= IC1_ATTRIB_PCT:
+                    lines.append(
+                        f"- Bias attribution: **I_C1 shifts up to {worst[0]:+.2f} % vs `ideal`** "
+                        f"(worst {worst[1][1]}/{worst[1][2]:g}C/{worst[1][3]:.2f}V). The RF deltas "
+                        "above are NOT inductor loss alone -- this variant's loss resistor is in "
+                        "series with Le and carries Q1's DC emitter current, adding real emitter "
+                        "degeneration. See README 'Bias confound'.")
+                elif len(pcts) < n_grid:
+                    lines.append(
+                        f"- Bias attribution: {len(pcts)} of {n_grid} cells comparable -- I_C1 within "
+                        f"+/-{IC1_ATTRIB_PCT} % of `ideal` at all {len(pcts)}; {n_grid - len(pcts)} "
+                        "cell(s) have no comparable I_C1 pair. Full-grid bias attribution unavailable.")
                 else:
-                    lines.append("- Bias attribution: I_C1 not computed -- no `ideal` `op` I_C1 "
-                                 "to attribute against; the RF deltas above are unattributed.")
+                    lines.append(f"- Bias attribution: I_C1 within +/-{IC1_ATTRIB_PCT} % of `ideal` at every cell "
+                                 "-- the deltas above are inductor loss, not a bias shift.")
+            elif any(base_ic1.values()):
+                lines.append(f"- Bias attribution: 0 of {n_grid} cells comparable -- no comparable I_C1 pair. "
+                             "Full-grid bias attribution unavailable.")
+            elif base_ic1:
+                lines.append("- Bias attribution: no per-cell `ideal` I_C1 to compare against.")
+            else:
+                lines.append("- Bias attribution: I_C1 not computed -- no usable `ideal` `op` I_C1 "
+                             "to attribute against; the RF deltas above are unattributed.")
         lines.append("")
     complete = not issues
     banner = []
@@ -1206,7 +1292,7 @@ def cmd_summarize(a):
         for i in issues:
             lines.append("- " + _issue_text(i))
         lines.append("")
-    open(a.headlines_md, "w").write("\n".join(lines) + "\n")
+    Path(a.headlines_md).write_text("\n".join(lines) + "\n")
     print(f"summarize: wrote {a.headlines_md}")
     cj = getattr(a, "coverage_json", "")
     if cj:
@@ -1232,38 +1318,26 @@ def cmd_summarize(a):
 # record's per-point CSV, per-cell summary CSV and headline text.
 # ---------------------------------------------------------------------------
 
-IIP3_BIN_KEYS = ("tone1", "tone2", "im3l", "im3h", "im5l", "im5h", "src1", "src2")
-IIP3_LOG_OP_KEYS = ("ic1", "idd")
-IIP3_LOG_DFT_KEYS = ("tone1", "tone2", "im3l", "im3h", "src1")
 VARIANTS_ORDER = {v: i for i, v in enumerate(VARIANTS)}
 
 
-def _iip3_issue(issues: list, kind: str, cell=None, amp=None, detail=""):
+def _iip3_issue(issues: list, kind: str, cell=None, amp=None, measurement=None, detail=""):
     issues.append({"kind": kind,
                    "cell": cell_text(cell) if isinstance(cell, tuple) else (cell or ""),
-                   "amp": amp or "", "detail": detail})
+                   "amp": amp or "", "measurement": measurement or "", "detail": detail})
 
 
-def _load_klt_cells(path: Path):
-    """(report_doc, {norm_key: {"values","status","ok","artifacts"}},
-    [duplicate keys]) for one `klt sim` report; first occurrence per cell
-    wins, duplicates are returned so the caller can fail loudly rather than
-    silently prefer one."""
-    data = json.loads(path.read_text())
-    cells: dict = {}
-    dup: list = []
-    for c in data.get("corners", []):
-        try:
-            key = norm_key(*corner_key(c))
-        except Exception:
-            continue
-        if key in cells:
-            dup.append(key)
-            continue
-        cells[key] = {"values": corner_values(c), "status": c.get("status"),
-                      "ok": cell_status_ok(c),
-                      "artifacts": c.get("artifacts") or {}}
-    return data, cells, dup
+def _iip3_issue_text(i) -> str:
+    parts = [i["kind"]]
+    if i.get("cell"):
+        parts.append(f"cell={i['cell']}")
+    if i.get("amp"):
+        parts.append(f"amp={i['amp']}")
+    if i.get("measurement"):
+        parts.append(f"measurement={i['measurement']}")
+    if i.get("detail"):
+        parts.append(i["detail"])
+    return " ".join(parts)
 
 
 def _read_slice_s11_csvs(spec: str) -> dict:
@@ -1326,13 +1400,42 @@ def _resolve_iip3_log(recorded, corners_dir):
 def cmd_summarize_iip3(a):
     cdir = Path(a.corners_dir)
     variant = a.variant
-    grid_amps = _parse_amps(a.amps, "--amps")
-    extra_amps = (_parse_amps(a.amps_nominal_only, "--amps-nominal-only")
-                  if a.amps_nominal_only else [])
+    grid_amps, extra_amps = _parse_iip3_levels(a.amps, a.amps_nominal_only)
     grid = getattr(a, "grid", GRID_FULL)
     grid_keys = expected_grid(grid)
     issues: list = []
     rows: list = []
+    reduced_counts = dict.fromkeys(grid_amps + extra_amps, 0)
+
+    def emit_for(amp: str):
+        def emit(kind, cell=None, measurement=None, detail=""):
+            _iip3_issue(issues, kind, cell=cell, amp=amp, measurement=measurement, detail=detail)
+        return emit
+
+    def check_fft_df(key, values, emit_fn):
+        # the coherence witness, read only once the validator has confirmed
+        # all nine measurements present, finite and unduplicated
+        if abs(values["fft_df"] - IIP3_DF) > 1.0:
+            emit_fn("incoherent_fft_df", cell=key,
+                    detail=f"fft_df {values['fft_df']!r} != 1/(N*tstep) {IIP3_DF!r}")
+            return False
+        return True
+
+    def load_cells(path: Path, amp: str, expected_keys, expected_measurements, check_cell=None):
+        """One `klt sim` report through the shared validate_report_cells
+        (issue #480), its issues tagged `amp`; {} when the report is
+        unreadable (collect_reports' unreadable_report)."""
+        try:
+            data = load_report(path)
+            corners = data.get("corners", [])
+            if not isinstance(corners, list):
+                raise ValueError("'corners' is not a list")
+        except Exception as e:  # unreadable/malformed report
+            _iip3_issue(issues, "unreadable_report", amp=amp, detail=f"{path.name}: {e}")
+            return {}
+        cells, _valid = validate_report_cells(corners, expected_keys, expected_measurements,
+                                              emit_for(amp), check_cell=check_cell)
+        return cells
 
     # Per-cell DC bias from the variant's own op request -- the record carries
     # the bias point beside every IIP3 number.
@@ -1341,13 +1444,11 @@ def cmd_summarize_iip3(a):
         op_path = Path(a.op_report)
         if not op_path.is_file():
             raise SystemExit(f"summarize-iip3: --op-report: no such file: {a.op_report}")
-        _, opc, odup = _load_klt_cells(op_path)
-        for k in odup:
-            _iip3_issue(issues, "duplicate_op_cell", cell=k)
-        op_cells = opc
+        op_cells = load_cells(op_path, "op", grid_keys, [m[0] for m in OP_MEASUREMENTS])
 
     # Per-cell |S11| for the device-plane conversion.
     s11 = _read_slice_s11_csvs(a.s11_csv) if a.s11_csv else {}
+    iip3_names = [m["name"] for m in iip3_measurements()]
 
     for amp in grid_amps + extra_amps:
         label = iip3_amp_label(amp)
@@ -1356,48 +1457,26 @@ def cmd_summarize_iip3(a):
         if not path.is_file():
             _iip3_issue(issues, "missing_report", amp=label, detail=path.name)
             continue
-        _doc, cells, dup = _load_klt_cells(path)
-        for k in dup:
-            _iip3_issue(issues, "duplicate_cell", amp=label, cell=k)
+        cells = load_cells(path, label, expected_keys, iip3_names, check_cell=check_fft_df)
         for key in expected_keys:
-            if key not in cells:
-                _iip3_issue(issues, "missing_cell", amp=label, cell=key)
-                continue
-            cell = cells[key]
-            ok, okdetail = cell["ok"]
-            if not ok:
-                _iip3_issue(issues, "failed_cell", amp=label, cell=key, detail=okdetail)
+            # every invalid cell already carries its issue from the validator
+            cell = cells.get(key)
+            if cell is None or not cell.get("valid"):
                 continue
             vals = cell["values"]
-            bad = [n for n in IIP3_BIN_KEYS if not is_finite_number(vals.get(n))]
-            if bad:
-                _iip3_issue(issues, "missing_measurement", amp=label, cell=key,
-                            detail=f"non-finite or absent FFT bins: {','.join(bad)}")
-                continue
-            if abs(vals["fft_df"] - IIP3_DF) > 1.0:
-                _iip3_issue(issues, "incoherent_fft_df", amp=label, cell=key,
-                            detail=f"fft_df {vals['fft_df']!r} != 1/(N*tstep) {IIP3_DF!r}")
-                continue
             # The per-corner ngspice log keeps the template's OP/DFT echoes.
             # The report records it as an absolute path into the submitting
             # worktree; re-root onto --corners-dir when that path is gone.
             recorded_log = (cell["artifacts"] or {}).get("log")
             log_file = _resolve_iip3_log(recorded_log, cdir)
-            parsed_log = {}
-            npts = None
-            if log_file:
-                parsed_log = _sweep.parse_iip3_log(str(log_file))
-                npts = parsed_log.get("npts")
-            if not parsed_log:
+            if not log_file:
                 _iip3_issue(issues, "missing_log_echoes", amp=label, cell=key,
                             detail=f"OP/NPTS/DFT echoes unreadable ({recorded_log})")
                 continue
-            bad_log = [k for k in IIP3_LOG_OP_KEYS
-                       if not is_finite_number(parsed_log.get(k))]
-            bad_log += [f"dft_{k}" for k in IIP3_LOG_DFT_KEYS
-                        if not is_finite_number(parsed_log.get(f"dft_{k}"))]
-            if npts != IIP3_NFFT:
-                bad_log.append(f"npts={npts!r} (expected {IIP3_NFFT})")
+            parsed_log, bad_log = _sweep.validate_iip3_log(
+                str(log_file), require_fft=False)
+            if parsed_log is not None and parsed_log["npts"] != IIP3_NFFT:
+                bad_log = [f"npts={parsed_log['npts']!r} (expected {IIP3_NFFT})"]
             if bad_log:
                 _iip3_issue(issues, "invalid_log_echoes", amp=label, cell=key,
                             detail="; ".join(bad_log))
@@ -1417,6 +1496,7 @@ def cmd_summarize_iip3(a):
                     # intercepts as its inputs
                     row["dft_fft_iip3_agreement_db"] = f"{abs(iip3 - iip3_dft):.4f}"
             rows.append(row)
+            reduced_counts[amp] += 1
     # Extra (non-declared) reports present on disk are reported, not folded in.
     declared = {f"{variant}_iip3_{iip3_amp_label(x)}.report.json"
                 for x in grid_amps + extra_amps}
@@ -1425,6 +1505,16 @@ def cmd_summarize_iip3(a):
             _iip3_issue(issues, "unexpected_report", detail=rep.name)
 
     if not rows:
+        if issues:
+            # Nothing reduced, but the validation issues are the diagnosis:
+            # emit them and fail coverage (exit 2) instead of discarding them.
+            print("summarize-iip3: no IIP3 rows reduced; nothing to write",
+                  file=sys.stderr)
+            print(f"summarize-iip3: COVERAGE INCOMPLETE: {len(issues)} issue(s)",
+                  file=sys.stderr)
+            for i in issues:
+                print("summarize-iip3: " + _iip3_issue_text(i), file=sys.stderr)
+            return 2
         raise SystemExit("summarize-iip3: no IIP3 rows reduced; nothing to write")
 
     with open(a.iip3_csv, "w", newline="") as fh:
@@ -1445,9 +1535,13 @@ def cmd_summarize_iip3(a):
     summary: list = []
     for key in sorted(by_cell, key=lambda k: (LABELS.index(k[0]), float(k[1]), float(k[2]))):
         pts = sorted(by_cell[key], key=lambda r: float(r["amp_v_peak_per_tone"]))
-        validity, reason = _sweep.classify_iip3_cell(pts, tol)
+        if key in grid_keys:
+            validity, reason = _sweep.classify_iip3_cell(pts, tol)
+        else:
+            validity, reason = "", "Nominal-only drive levels outside the selected slope-check grid"
         row = {"variant": variant, "corner_label": key[0], "temp_c": key[1], "vdd_v": key[2]}
-        opv = (op_cells.get(norm_key(*key)) or {}).get("values") or {}
+        opc = op_cells.get(norm_key(*key))
+        opv = opc["values"] if opc and opc.get("valid") else {}
         for m in OP_MEASUREMENTS:
             v = opv.get(m[0])
             row[m[0]] = "" if v is None else f"{v:.6g}"
@@ -1491,14 +1585,20 @@ def cmd_summarize_iip3(a):
     lines.append("## Two-tone IIP3 reduction (issue #337)")
     lines.append("")
     complete = not issues
-    lines.append(f"- Coverage: **{'COMPLETE' if complete else 'INCOMPLETE'}** "
-                 f"({len(summary)} cells x {[iip3_amp_label(x) for x in grid_amps]} per-cell levels"
-                 + (f" + nominal-only {[iip3_amp_label(x) for x in extra_amps]}" if extra_amps else "")
-                 + f"; {len(issues)} validation issue(s))")
+    lines.append(f"- Coverage: **{'COMPLETE' if complete else 'INCOMPLETE'}** ({len(issues)} validation issue(s))")
+    grid_size = len(grid_keys)
+    grid_counts = ", ".join(f"{iip3_amp_label(a)} {reduced_counts[a]}/{grid_size}" for a in grid_amps)
+    lines.append(f"- Reduced cells per grid drive level: {grid_counts}.")
+    if extra_amps:
+        extra_counts = ", ".join(f"{iip3_amp_label(a)} {reduced_counts[a]}/1" for a in extra_amps)
+        lines.append(f"- Nominal-only drive levels at {cell_text(NOMINAL)}: {extra_counts}.")
+    # An expected cell with no reduced points has no summary row and an unknown slope.
+    unknown_count = grid_size - len(valid) - len(invalid)
     lines.append(f"- IM3 slope check (3 +/- {tol:g}, README policy): valid {len(valid)}, "
-                 f"invalid {len(invalid)}, unknown {len(unknown)} of {len(summary)} cells.")
-    if len(valid) == len(summary):
-        lines.append("- The 3:1 IM3 slope assumption holds at every cell; "
+                 f"invalid {len(invalid)}, unknown {unknown_count} of {grid_size} selected grid "
+                 f"{'cell' if grid_size == 1 else 'cells'}.")
+    if len(valid) == grid_size:
+        lines.append("- The 3:1 IM3 slope assumption holds at every cell of the selected grid; "
                      "every intercept below is accepted.")
     elif not valid:
         lines.append("- **No intercept accepted**: zero cells passed the slope check.")
@@ -1553,8 +1653,8 @@ def cmd_summarize_iip3(a):
     lines.append("- Ports: 50 Ohm at both ends (Rs = RL = 50 Ohm); input power is the AVAILABLE "
                  "source power per tone A^2/(8*Rs); output power per tone and per product is "
                  "V_peak^2/(2*RL); IIP3 = Pin + (Pout - PIM3)/2.")
-    lines.append(f"- Drive levels: {[iip3_amp_label(x) + f' ({x:g} V)' for x in grid_amps]} at every PVT cell; "
-                 + (f"nominal cell additionally {[iip3_amp_label(x) for x in extra_amps]}." if extra_amps else "no nominal-only extra levels."))
+    lines.append(f"- Drive levels: {[iip3_amp_label(x) + f' ({x:g} V)' for x in grid_amps]} per selected grid cell; "
+                 + (f"{[iip3_amp_label(x) for x in extra_amps]} at the nominal cell only." if extra_amps else "no nominal-only extra levels."))
     lines.append("- Extraction: the deck reproduces testbench/tb_lna_iip3.spice.tmpl's control sequence "
                  "verbatim (op -> OP echo -> tran -> linearize v(rfout) v(vin) -> NPTS -> coherent-DFT "
                  "projection -> DFT echo -> fft), carried as a klt sim request; the FFT bin magnitudes "
@@ -1582,28 +1682,14 @@ def cmd_summarize_iip3(a):
         lines.append("## Validation issues")
         lines.append("")
         for i in issues:
-            parts = [i["kind"]]
-            if i.get("cell"):
-                parts.append(f"cell={i['cell']}")
-            if i.get("amp"):
-                parts.append(f"amp={i['amp']}")
-            if i.get("detail"):
-                parts.append(i["detail"])
-            lines.append("- " + " ".join(parts))
+            lines.append("- " + _iip3_issue_text(i))
         lines.append("")
     open(a.headlines_md, "w").write("\n".join(lines) + "\n")
     print(f"summarize-iip3: wrote {a.headlines_md}")
     if issues:
         print(f"summarize-iip3: COVERAGE INCOMPLETE: {len(issues)} issue(s)", file=sys.stderr)
         for i in issues:
-            parts = [i["kind"]]
-            if i.get("cell"):
-                parts.append(f"cell={i['cell']}")
-            if i.get("amp"):
-                parts.append(f"amp={i['amp']}")
-            if i.get("detail"):
-                parts.append(i["detail"])
-            print("summarize-iip3: " + " ".join(parts), file=sys.stderr)
+            print("summarize-iip3: " + _iip3_issue_text(i), file=sys.stderr)
         return 2
     return 0
 
@@ -1686,6 +1772,15 @@ def cmd_collect_set(a):
     return 0
 
 
+def cmd_describe_grid(a):
+    """Print expected_grid_text for the record writer: run_lna_iip3.sh hands
+    this the same --grid/--temps it hands summarize-iip3, so the record's
+    grid description is the reducer's expected cells even when the reducer
+    itself fails before writing headlines (issue #557)."""
+    print(expected_grid_text(getattr(a, "grid", GRID_FULL)))
+    return 0
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     temps_help = ("temperature slice, e.g. --temps=125 (default: all of -40,27,125). Pass the same "
@@ -1727,6 +1822,13 @@ def main():
     cs.add_argument("--corners-out", required=True,
                     help="record corners dir to materialise <stem>.report.json into")
     cs.set_defaults(fn=cmd_collect_set)
+    dg = sub.add_parser("describe-grid",
+                        help="print the one-line description of the expected cell grid for a record "
+                             "(the cells gen/gen-iip3 select and summarize/summarize-iip3 check)")
+    dg.add_argument("--grid", choices=[GRID_FULL, GRID_SMOKE], default=GRID_FULL,
+                    help="expected grid: full 45-cell PVT box (default) or single nominal smoke cell")
+    dg.add_argument("--temps", default="", help=temps_help)
+    dg.set_defaults(fn=cmd_describe_grid)
     cc = sub.add_parser("check-client",
                         help="exit nonzero if `klt --version` text is below the floor "
                              "(sim/pdk.json klt_variant_campaign.min_version)")
@@ -1772,7 +1874,7 @@ def main():
     si.set_defaults(fn=cmd_summarize_iip3)
     a = p.parse_args()
     # collect-set reads no temperature slice; every temperature-aware
-    # subcommand (gen, gen-iip3, summarize, summarize-iip3) carries --temps.
+    # subcommand (gen, gen-iip3, summarize, summarize-iip3, describe-grid) carries --temps.
     apply_temps(getattr(a, "temps", ""))
     sys.exit(a.fn(a) or 0)
 

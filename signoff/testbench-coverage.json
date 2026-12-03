@@ -1234,7 +1234,8 @@
       ],
       "result_status": "published",
       "runners": [
-        "sim/lna-matching-feasibility/run_matching_study.sh"
+        "sim/lna-matching-feasibility/run_matching_study.sh",
+        "sim/lna-matching-feasibility/study_prelude.sh"
       ],
       "shared": [
         "runner-common",
@@ -1292,7 +1293,8 @@
       ],
       "result_status": "published",
       "runners": [
-        "sim/lna-matching-feasibility/run_dc_reference_study.sh"
+        "sim/lna-matching-feasibility/run_dc_reference_study.sh",
+        "sim/lna-matching-feasibility/study_prelude.sh"
       ],
       "shared": [
         "runner-common",

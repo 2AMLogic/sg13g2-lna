@@ -16,6 +16,8 @@ _spec = importlib.util.spec_from_file_location("core_envelope_campaign", EXP / "
 C = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(C)
 LVC = C.LVC
+STEM = "gate__s_fixi_a80__ideal__op"  # the report _first_corner mutates
+CELL = "typ/27C/1.80V"  # the gate's one nominal cell, as LVC.cell_text renders it
 
 
 def committed_lines():
@@ -296,23 +298,85 @@ class GateVerdict(unittest.TestCase):
         self._rewrite(go)
         return C.verify_gate(self.snap, self.cd, self.CLIENT)
 
+    def _kinds(self, v):
+        return [p.split(" ")[1] for p in v["problems"]]
+
     def test_wrong_corner_identity_fails(self):
-        for mutate in (lambda c: c.update(temperature_c=125.0),
-                       lambda c: c.update(process={"name": "ss"}),
-                       lambda c: c.update(supply_v={"vdd": 1.62}),
-                       lambda c: c.pop("temperature_c"),
-                       lambda c: c.pop("supply_v"),
-                       lambda c: c.pop("process")):
-            with self.subTest():
+        # Delegated to LVC.validate_report_cells (issue #528): a corner with
+        # another identity is unexpected_cell (malformed_cell when an identity
+        # field cannot be parsed) and the wanted cell is then missing.
+        for mutate, kind in ((lambda c: c.update(temperature_c=125.0), "unexpected_cell"),
+                             (lambda c: c.update(process={"name": "ss"}), "unexpected_cell"),
+                             (lambda c: c.update(supply_v={"vdd": 1.62}), "unexpected_cell"),
+                             (lambda c: c.pop("temperature_c"), "malformed_cell"),
+                             (lambda c: c.pop("supply_v"), "malformed_cell"),
+                             (lambda c: c.pop("process"), "unexpected_cell")):
+            with self.subTest(kind=kind):
                 v = self._first_corner(lambda d: mutate(d["corners"][0]))
                 self.assertFalse(v["pass"])
-                self.assertTrue(any("corner identity" in p for p in v["problems"]), v["problems"])
+                self.assertEqual(self._kinds(v), [kind, "missing_cell"], v["problems"])
+                self.assertEqual(v["problems"][-1], f"{STEM}: missing_cell cell={CELL}")
 
     def test_duplicate_measurement_fails(self):
         v = self._first_corner(lambda d: d["corners"][0]["measurements"].append(
             dict(d["corners"][0]["measurements"][0])))
         self.assertFalse(v["pass"])
-        self.assertTrue(any("duplicate measurement" in p for p in v["problems"]))
+        self.assertEqual(self._kinds(v), ["duplicate_measurement"], v["problems"])
+
+    def test_extra_corner_fails_as_unexpected_cell(self):
+        def add_other(d):
+            d["corners"].append(dict(d["corners"][0], temperature_c=125.0))
+        v = self._first_corner(add_other)
+        self.assertFalse(v["pass"])
+        self.assertEqual(v["problems"], [f"{STEM}: unexpected_cell cell=typ/125C/1.80V"])
+
+    def test_duplicate_corner_fails_as_duplicate_cell(self):
+        v = self._first_corner(lambda d: d["corners"].append(dict(d["corners"][0])))
+        self.assertFalse(v["pass"])
+        self.assertEqual(v["problems"], [f"{STEM}: duplicate_cell cell={CELL} cell appears more "
+                                         "than once; excluded from reduction"])
+
+    def test_empty_corners_fail_as_missing_cell(self):
+        v = self._first_corner(lambda d: d.update(corners=[]))
+        self.assertFalse(v["pass"])
+        self.assertEqual(v["problems"], [f"{STEM}: missing_cell cell={CELL}"])
+
+    def test_non_list_corners_is_a_problem_not_a_crash(self):
+        for bad in ({}, None, "x"):
+            with self.subTest(corners=bad):
+                v = self._first_corner(lambda d: d.update(corners=bad))
+                self.assertFalse(v["pass"])
+                self.assertEqual(v["problems"], [f"{STEM}: 'corners' is not a list"])
+
+    def test_malformed_measurements_shape_is_malformed_cell(self):
+        for bad in (5, "", {}, None, ["x", {"value": 1}], [{"name": 123, "value": 1}]):
+            with self.subTest(measurements=bad):
+                v = self._first_corner(lambda d: d["corners"][0].update(measurements=bad))
+                self.assertFalse(v["pass"])
+                self.assertEqual(self._kinds(v), ["malformed_cell", "missing_cell"], v["problems"])
+
+    def test_status_null_and_whitespace_are_ok_like_the_shared_validator(self):
+        for st in (None, " OK "):
+            with self.subTest(status=st):
+                v = self._first_corner(lambda d: d["corners"][0].update(status=st))
+                self.assertTrue(v["pass"], v["problems"])
+
+    def test_failed_status_is_failed_cell(self):
+        v = self._first_corner(lambda d: d["corners"][0].update(status="error"))
+        self.assertFalse(v["pass"])
+        self.assertEqual(v["problems"], [f"{STEM}: failed_cell cell={CELL} status='error'"])
+
+    def test_missing_and_non_finite_measurements_are_distinct_kinds(self):
+        for mutate, kind in (
+                (lambda d: d["corners"][0]["measurements"].pop(0), "missing_measurement"),
+                (lambda d: d["corners"][0]["measurements"][0].update(value=None), "missing_measurement"),
+                (lambda d: d["corners"][0]["measurements"][0].update(value=float("nan")),
+                 "non_finite_value"),
+                (lambda d: d["corners"][0]["measurements"][0].update(value="1.0"), "non_finite_value")):
+            with self.subTest(kind=kind):
+                v = self._first_corner(mutate)
+                self.assertFalse(v["pass"])
+                self.assertEqual(self._kinds(v), [kind], v["problems"])
 
     def test_malformed_shapes_fail_without_exception(self):
         cases = [

@@ -215,7 +215,19 @@ class Malformed(ParserCase):
     def test_no_op_line(self):
         log = self.corners / "p001.log"
         log.write_text("BENCH_COMPLETE\n")
-        self.assert_fails("no OP line")
+        self.assert_fails("invalid log: OP: missing block")
+
+    def test_nonfinite_op_echo_is_invalid_not_reduced(self):
+        # #543: `pdc nan` used to publish pdc_w="nan" with pdc_violates_10mw=0
+        # (int(nan >= 10e-3) is 0) -- a hidden violation, not a failed point.
+        log = self.corners / "p001.log"
+        log.write_text(log.read_text().replace("pdc 7.2e-03", "pdc nan"))
+        p = self.run_parser()
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("failed point p001: invalid log: OP: key pdc: non-finite",
+                      p.stderr)
+        self.assertNotIn("Traceback", p.stderr)
+        self.assertFalse((self.records / "rec.csv").exists())
 
     def test_empty_table(self):
         (self.corners / "p001.inband.dat").write_text("\n")
@@ -528,7 +540,111 @@ class PointRowUnit(ParserCase):
         log.write_text("BENCH_COMPLETE\n")
         with self.assertRaises(pce.PointError) as cm:
             self.row()
-        self.assertIn("no OP line", str(cm.exception))
+        # The reason is parse_lna_sweep.validate_sp_log's structured string.
+        self.assertIn("invalid log: OP: missing block", str(cm.exception))
+        self.assertIn("NF: missing key lo", str(cm.exception))
+        self.assertIn("GAIN: missing key lo", str(cm.exception))
+
+    # --- the raw-log contract is parse_lna_sweep's (#543) ------------------
+    # A complete-marked log that is missing, repeats or carries a non-finite
+    # echoed measurement is invalid evidence: a PointError carrying
+    # validate_sp_log's reason, never a NaN row, a KeyError or a ValueError.
+
+    def rewrite_log(self, fn):
+        log = self.corners / "p001.log"
+        log.write_text(fn(log.read_text()))
+
+    def assert_invalid_log(self, frag):
+        with self.assertRaises(pce.PointError) as cm:
+            self.row()
+        self.assertIn("invalid log: ", str(cm.exception))
+        self.assertIn(frag, str(cm.exception))
+
+    def test_nonfinite_op_echo_is_invalid_not_a_hidden_violation(self):
+        # `pdc nan` used to reduce to pdc_w="nan" with pdc_violates_10mw=0.
+        for bad in ("nan", "inf", "-inf"):
+            with self.subTest(pdc=bad):
+                self.setUp()
+                self.rewrite_log(lambda t: t.replace("pdc 7.2e-03", f"pdc {bad}"))
+                self.assert_invalid_log("OP: key pdc: non-finite")
+
+    def test_nonfinite_nf_echo_is_invalid_not_underreported(self):
+        # `NF hi nan 2.6` used to drop the band edge and report
+        # nf290_db_worst = 2.0 over lo/mid only, instead of 2.5 -- or rejecting.
+        self.rewrite_log(lambda t: t.replace("NF hi 2.5 2.6", "NF hi nan 2.6"))
+        self.assert_invalid_log("NF: malformed line 'NF hi nan 2.6'")
+
+    def test_non_numeric_op_echo_is_point_error_not_valueerror(self):
+        # `pdc bad` used to escape point_row as an uncaught ValueError.
+        self.rewrite_log(lambda t: t.replace("pdc 7.2e-03", "pdc bad"))
+        self.assert_invalid_log("OP: key pdc: non-finite or non-numeric value 'bad'")
+
+    def test_missing_ib1_is_invalid(self):
+        # ib1_a is a published column here, so this bench requires ib1 though
+        # parse_lna_sweep's own SP contract does not (extra_op_required).
+        self.rewrite_log(lambda t: t.replace(" ib1 1.0e-05", ""))
+        self.assert_invalid_log("OP: missing key ib1")
+
+    def test_missing_band_tags_are_invalid(self):
+        # A missing NF lo used to escape reduce_points as KeyError('lo'); a
+        # missing NF hi or GAIN lo was silently dropped from the worst-case.
+        for line, frag in (("NF lo 2.0 2.1\n", "NF: missing key lo"),
+                           ("NF hi 2.5 2.6\n", "NF: missing key hi"),
+                           ("GAIN lo 18.0\n", "GAIN: missing key lo"),
+                           ("GAIN mid 17.5\n", "GAIN: missing key mid")):
+            with self.subTest(removed=line.strip()):
+                self.setUp()
+                self.rewrite_log(lambda t, line=line: t.replace(line, ""))
+                self.assert_invalid_log(frag)
+
+    def test_duplicate_blocks_and_keys_are_invalid(self):
+        # A duplicate OP line used to keep the first match, duplicate NF/GAIN
+        # lines the last one; all three are now rejected.
+        text = (self.corners / "p001.log").read_text()
+        cases = ((next(ln for ln in text.splitlines() if ln.startswith("OP ")),
+                  "OP: duplicate block"),
+                 ("NF lo 2.0 2.1", "NF: duplicate key lo"),
+                 ("GAIN lo 18.0", "GAIN: duplicate key lo"))
+        for dup, frag in cases:
+            with self.subTest(duplicate=dup):
+                self.setUp()
+                self.rewrite_log(
+                    lambda t: t.replace("BENCH_COMPLETE\n", dup + "\nBENCH_COMPLETE\n"))
+                self.assert_invalid_log(frag)
+
+    def test_bench_complete_inside_a_comment_is_not_completion(self):
+        # The old substring check accepted `* note: BENCH_COMPLETE not reached`.
+        self.rewrite_log(lambda t: "* note: BENCH_COMPLETE not reached\n"
+                          + t.replace("BENCH_COMPLETE\n", ""))
+        with self.assertRaises(pce.PointError) as cm:
+            self.row()
+        self.assertIn("no BENCH_COMPLETE", str(cm.exception))
+
+    def test_reduce_points_records_invalid_logs_without_nan_rows(self):
+        # The four old escapes -- a NaN row, a KeyError, a ValueError and a
+        # silently under-reported NF -- all become failed-point entries and
+        # leave the intact point's row the only one reduced.
+        with open(self.manifest, "a") as fh:
+            for pid in ("p002", "p003", "p004", "p005"):
+                fh.write(f"{pid}|s_ctrl_a8|ctrl|2stage|1|1|1|1|8|2|typ|26.85|1.8\n")
+                for ext in ("log", "inband.dat", "stability.dat"):
+                    shutil.copy(self.corners / f"p001.{ext}",
+                                self.corners / f"{pid}.{ext}")
+        for pid, old, new in (("p002", "pdc 7.2e-03", "pdc nan"),
+                              ("p003", "NF lo 2.0 2.1\n", ""),
+                              ("p004", "pdc 7.2e-03", "pdc bad"),
+                              ("p005", "NF hi 2.5 2.6\n", "")):
+            path = self.corners / f"{pid}.log"
+            path.write_text(path.read_text().replace(old, new))
+        rows, failed = pce.reduce_points(self.manifest, self.corners, None, None)
+        self.assertEqual([r["point_id"] for r in rows], ["p001"])
+        self.assertEqual([p for p, _ in failed], ["p002", "p003", "p004", "p005"])
+        for _, why in failed:
+            self.assertTrue(why.startswith("invalid log: "), why)
+        self.assertEqual(rows[0]["pdc_w"], "7.200000e-03")
+        self.assertEqual(rows[0]["nf290_db_worst"], 2.5)
+        for v in rows[0].values():
+            self.assertFalse(isinstance(v, float) and not math.isfinite(v), v)
 
     def test_invalid_table_is_point_error_not_table_error(self):
         (self.corners / "p001.stability.dat").write_text("1e7 nan 1e7\n")

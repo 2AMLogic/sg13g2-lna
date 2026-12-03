@@ -72,7 +72,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
-from lvs_reference import parse_netlist  # noqa: E402
+from lvs_reference import parse_netlist_text  # noqa: E402
 from pcell_env import load_sg13_dev, pcell_lib_digest  # noqa: E402
 
 # GDS layer numbers, from ihp-sg13g2/libs.tech/klayout/tech/sg13g2.lyp.
@@ -540,12 +540,14 @@ _STACK_CHAIN_LD = {
 _LANDING_HALF = 2.5
 
 
-def _netlist_ports(path) -> list[str]:
+def _netlist_ports(path: Path, text: str | None = None) -> list[str]:
     """The port list of the design netlist: its ``*.iopin`` lines in order
     (xschem writes the ``.subckt`` wrapper itself, so the line sits in the
     file only as the commented ``**.subckt`` form)."""
     ports: list[str] = []
-    for line in path.read_text().splitlines():
+    if text is None:
+        text = path.read_text()
+    for line in text.splitlines():
         s = line.strip().lower()
         if s.startswith("*.iopin"):
             name = line.split()[1]
@@ -811,7 +813,9 @@ def draw(pya, nx: int, realization: dict) -> Canvas:
     cv.box(METAL1, xc0 - 0.5, -4.20, -23.00, -3.80)
 
     terms = draw_matching(cv, rz)
-    cards = parse_netlist(HERE.parent.parent / realization["netlist"])
+    netlist = HERE.parent.parent / realization["netlist"]
+    netlist_text = netlist.read_text()
+    cards = parse_netlist_text(netlist_text, rz)
     bias_terms, tracks = draw_bias(cv, rz, cards)
     for net, pins in bias_terms.items():
         terms.setdefault(net, []).extend(pins)
@@ -838,7 +842,7 @@ def draw(pya, nx: int, realization: dict) -> Canvas:
     for net, pins in core_terms.items():
         terms.setdefault(net, []).extend(pins)
 
-    ports = _netlist_ports(HERE.parent.parent / realization["netlist"])
+    ports = _netlist_ports(netlist, netlist_text)
     rz_ports = realization.get("ports", {}).get("list")
     if rz_ports is None:
         raise SystemExit("generate: realization.json has no ports.list for the assembly")

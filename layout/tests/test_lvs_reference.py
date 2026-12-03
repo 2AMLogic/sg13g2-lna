@@ -47,7 +47,7 @@ class Base(unittest.TestCase):
         self.cell.mkdir()
 
     def run_build(self, netlist=NETLIST, in_scope=None, out_of_scope=(), spec=None, modeled=()):
-        (self.repo / "n.spice").write_text(netlist)
+        (self.repo / "n.spice").write_bytes(netlist.encode())
         names = list(SPEC) if in_scope is None else in_scope
         spec = spec or SPEC
         rz = {
@@ -64,9 +64,16 @@ class Base(unittest.TestCase):
 
 
 class TestCards(Base):
+    def test_named_passive_values(self):
+        for card in ("R1 a b r=330 m=1", "C1 a b C=100p m=1", "L1 a b l=1n m=1"):
+            with self.subTest(card=card):
+                tokens = card.split()
+                self.assertEqual(lvs_reference.parse_netlist_text(card), {tokens[0]: tokens})
+
     def test_minimal_cell_cards(self):
-        lines = self.run_build()
-        sha = hashlib.sha256(NETLIST.encode()).hexdigest()
+        netlist = NETLIST.replace("\n", "\r\n")  # source hash includes the original line endings
+        lines = self.run_build(netlist)
+        sha = hashlib.sha256(netlist.encode()).hexdigest()
         self.assertEqual(lines[1], f"* source: n.spice sha256:{sha}")
         self.assertEqual(
             lines[5:],
@@ -95,6 +102,23 @@ class TestCards(Base):
     def test_nx_defaults_to_one(self):
         lines = self.run_build("XQ1 c b e s npn13G2\n", ["XQ1"])
         self.assertEqual(lines[5], "QQ1 c b e s npn13G2 NE=1")
+
+    def test_renamed_bjt_uses_its_declared_class(self):
+        nl = "XMIRROR c b e s npn13G2 Nx=8 // Nx=1\n"
+        lines = self.run_build(nl, ["XMIRROR"], spec={"XMIRROR": SPEC["XQ1"]})
+        self.assertEqual(lines[5], "QMIRROR c b e s npn13G2 NE=8")
+
+    def test_renamed_mos_requires_both_dimensions(self):
+        for name in ("Xamp", "XQcustom"):
+            nl = f"{name} d g s b sg13_hv_pmos w=1u\n"
+            with self.subTest(name=name), self.assertRaisesRegex(SystemExit, f"{name}: expected MOS parameters"):
+                self.run_build(nl, [name], spec={name: SPEC["XM1"]})
+
+    def test_parse_without_realization_uses_the_subcircuit_model(self):
+        nl = "XMIRROR c b e s NPN13G2 Nx=8\nXamp a b filter\n"
+        self.assertEqual(list(lvs_reference.parse_netlist_text(nl)), ["XMIRROR", "Xamp"])
+        with self.assertRaisesRegex(SystemExit, "Xamp: expected MOS parameters"):
+            lvs_reference.parse_netlist_text("Xamp d g s b SG13_HV_NMOS l=1u\n")
 
     def test_non_u_length_rejected(self):
         nl = "XM1 d g s b sg13_hv_pmos w=1m l=0.45u\n"

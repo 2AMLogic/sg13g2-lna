@@ -63,7 +63,6 @@ import argparse
 import os
 import csv
 import importlib.util
-import re
 import sys
 from pathlib import Path
 
@@ -77,6 +76,17 @@ _spec.loader.exec_module(_rf)
  ga_max_with_tank_q) = (
     _rf.INBAND_COLS, _rf.parse_table, _rf.db20, _rf.nf_reref,
     _rf.gain_in_match_db, _rf.ga_max_db, _rf.ga_max_with_tank_q)
+
+# The raw-log contract for the OP / GAIN / NF echoes (issue #150) is the
+# lna-characterization parser's; this bench echoes the same lines, so it
+# reuses that validator rather than keeping a second regex log parser.
+_pls_spec = importlib.util.spec_from_file_location(
+    "parse_lna_sweep",
+    Path(__file__).resolve().parent.parent / "lna-characterization" / "parse_lna_sweep.py")
+_pls = importlib.util.module_from_spec(_pls_spec)
+_pls_spec.loader.exec_module(_pls)
+is_complete, validate_sp_log, SP_TAGS = (
+    _pls.is_complete, _pls.validate_sp_log, _pls.SP_TAGS)
 
 # The broadband deck writes: kfacb mufacb mag(dltb) mag(s11) mag(s21) mag(s22)
 STAB_COLS = [
@@ -92,12 +102,6 @@ T0_IEEE = 290.0       # spec/target-spec.md's RATIFIED NF reference temperature
 # sim/hbt-characterization/README.md documents.
 VBE_MIN, VBE_MAX = 0.65, 0.96
 VCE_MIN, VCE_MAX = 0.4, 2.0
-
-
-OP_RE = re.compile(
-    r"OP ic1 (\S+) ic2 (\S+) ib1 (\S+) vce1 (\S+) vce2 (\S+) vbe1 (\S+) idd (\S+) pdc (\S+)")
-NF_RE = re.compile(r"NF (lo|mid|hi) (\S+) (\S+)")
-GAIN_RE = re.compile(r"GAIN (lo|mid|hi) (\S+)")
 
 # The control variant is the committed design/netlist/lna.spice, so its cells
 # must reproduce the reference record this bench claims to extend.
@@ -256,15 +260,21 @@ def point_row(fields, corners: Path, inband_grid, stab_grid) -> dict:
     stab = corners / f"{pid}.stability.dat"
     if not (log.exists() and inband.exists() and stab.exists()):
         raise PointError("missing output")
-    text = log.read_text()
-    if "BENCH_COMPLETE" not in text:
+    try:
+        complete = is_complete(str(log))
+    except OSError as exc:
+        raise PointError(f"unreadable log: {exc}") from None
+    if not complete:
         raise PointError("no BENCH_COMPLETE")
-    m = OP_RE.search(text)
-    if not m:
-        raise PointError("no OP line")
-    ic1, ic2, ib1, vce1, vce2, vbe1, idd, pdc = (float(x) for x in m.groups())
-    nf = {k: (float(a), float(b)) for k, a, b in NF_RE.findall(text)}
-    gain = {k: float(v) for k, v in GAIN_RE.findall(text)}
+    # ib1 is a published column here (ib1_a) though the characterization
+    # bench's own contract does not require it.
+    parsed, bad_log = validate_sp_log(str(log), extra_op_required=("ib1",))
+    if bad_log:
+        raise PointError("invalid log: " + "; ".join(bad_log))
+    ic1, ic2, ib1, vce1, vce2, vbe1, idd, pdc = (
+        parsed[k] for k in ("ic1", "ic2", "ib1", "vce1", "vce2", "vbe1",
+                            "idd", "pdc"))
+    nf290, nf30015, gain = parsed["nf290"], parsed["nf30015"], parsed["gain"]
 
     try:
         ib = parse_table(inband, INBAND_COLS,
@@ -332,9 +342,11 @@ def point_row(fields, corners: Path, inband_grid, stab_grid) -> dict:
         "nfmin290_db_at_band_lo": round(nfmin290[0], 4),
         "nfmin290_db_worst": round(max(nfmin290), 4),
         "nfmin_reref_delta_db": round(nfmin290[0] - nfmin_sp[0], 4),
-        "nf290_db_at_band_lo": round(nf["lo"][0], 4),
-        "nf290_db_worst": round(max(v[0] for v in nf.values()), 4),
-        "nf30015_db_at_band_lo": round(nf["lo"][1], 4),
+        "nf290_db_at_band_lo": round(nf290["lo"], 4),
+        # Over the required band tags, which validate_sp_log guarantees are
+        # all present; a stray fourth tag is not a band edge.
+        "nf290_db_worst": round(max(nf290[t] for t in SP_TAGS), 4),
+        "nf30015_db_at_band_lo": round(nf30015["lo"], 4),
         "gain_ac_db_at_band_lo": round(gain["lo"], 4),
         "k_inband_min": round(min(r["k"] for r in ib), 8),
         "mu_inband_min": round(min(r["mu"] for r in ib), 8),
