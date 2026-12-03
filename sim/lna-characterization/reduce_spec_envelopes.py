@@ -161,9 +161,9 @@ def reduce_snapshot(snap):
             reports[stem] = json.loads(path.read_text(encoding="utf-8"))
             summary[stem] = reduce_report(stem, reports[stem], rollups, rows)
         except KeyError as exc:
-            raise SystemExit(f"{path}: missing {exc}")
+            raise ValueError(f"{path}: missing {exc}") from exc
         except (OSError, ValueError, TypeError, OverflowError) as exc:
-            raise SystemExit(f"{path}: {exc}")
+            raise ValueError(f"{path}: {exc}") from exc
     return snap.name, reports, summary, rollups, rows
 
 
@@ -264,7 +264,10 @@ def main():
     args = ap.parse_args()
 
     snap = Path(args.snapshot_dir)
-    rec_id, reports, summary, rollups, rows = reduce_snapshot(snap)
+    try:
+        rec_id, reports, summary, rollups, rows = reduce_snapshot(snap)
+    except ValueError as exc:
+        raise SystemExit(str(exc))
     md = build_md(rec_id, reports, summary, rollups)
     csv_text = build_csv(rec_id, rollups, rows)
     md_path = snap / f"{rec_id}-envelope-verdict.md"
