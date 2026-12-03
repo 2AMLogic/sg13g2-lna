@@ -554,8 +554,13 @@ of these hold**:
    conditions are carried across verbatim; only the evidence cited in the
    disclosure column moves.
 2. **Every number is taken from a committed record and named with its
-   bench.** Each refreshed figure cites the `sim/<experiment>/records/`
-   record id and the analysis and column behind it. A derived figure may
+   bench.** Cite the record ID, analysis and measurement column. For a
+   characterization record, cite its entry under `sim/<experiment>/records/`
+   and the table or report containing the figure. For a T1 item-5 verdict,
+   cite the report listed for that row in [the signoff manifest](../../signoff/manifest.json)
+   under `evidence["5"]`, the measurement and its bound. These reports live
+   under `netlist-snapshots/<record-id>/reports/`; the snapshot's committed
+   per-row verdict names the binding corner. A derived figure may
    be quoted only if the record gives its inputs, method and result for the
    same DUT and conditions. For example, the gain cell calculates headroom
    from S-parameters, and the S22 cell counts excursions in full-precision
@@ -563,9 +568,17 @@ of these hold**:
    or dropping a caveat because it no longer fits requires operator review.
    If updating the quotes would leave a stale argument in the cell, refer
    the whole cell to the operator.
-3. **A row's status follows what that record says.** The status word in the
-   cell (met / failing / DRAFT / …) is whatever the cited record's verdict
-   is — including a row that stays failing.
+3. **A change in status requires an explicit verdict for that row.** A
+   Builder may strengthen a status only when the cited record checks the
+   ratified bound under all of the row's binding conditions and states that
+   verdict. For an envelope, verify the row-to-measurement mapping and the
+   measurement's verdict against a recognised, non-null `min` or `max`
+   matching the ratified limit in the measurement's units. A run-level
+   `pass`, a count of completed corners or an observation with null limits
+   can support a measurement disclosure only. Quote a partial pass with
+   its measured coverage and retain the row's weaker status and qualifiers.
+   Carry forward an explicit failure, including the corner that missed the
+   bound. Refer any status that requires interpretation to the operator.
 4. **The cell states what the record's bench does and does not cover.** For
    each refreshed figure the cell carries, from the record: the simulator
    engine build and the PDK/model provenance behind it; which slices, corners
@@ -577,19 +590,24 @@ of these hold**:
    undifferentiated pass count. A cell may not read stronger than its
    record's bench supports; a refresh whose record does not state this
    provenance is not Builder work and stays an operator act.
-5. **The cited record characterizes the committed DUT.** Being committed is
-   a git property, not a circuit-identity property. Every record the
-   refreshed cell cites must list, in its own DUT field, a sha256 equal to
-   `sha256sum design/netlist/lna.spice` at the refresh commit, and must be
-   `present-dut` in the register at
-   [`sim/lna-characterization/README.md`](../../sim/lna-characterization/README.md)
-   §"Which DUT each record describes". A `historical-dut` or
-   `variant-exploration` record, or a record whose DUT sha256 matches no
-   committed netlist, is not citable under this amendment. Nor is a record
-   the register marks "quote nothing from it" (coverage incomplete or
-   failed reduction), even when its DUT sha256 matches. Stating the DUT
-   sha256 beside the record id is part of the cell. If no qualifying record
-   exists, the refresh stays an operator act.
+5. **The cited record characterizes the committed DUT.** State the DUT
+   SHA-256 beside the record ID in the cell. For a characterization record,
+   match its DUT field to `sha256sum design/netlist/lna.spice` at the refresh
+   commit and verify its `present-dut` standing in the [characterization
+   register](../../sim/lna-characterization/README.md#which-dut-each-record-describes--read-this-before-quoting-any-number).
+   A historical DUT, a variant, or a record marked “quote nothing from it”
+   cannot supply a refreshed figure.
+
+   For an item-5 envelope, follow the deck provenance documented under
+   [Ratified-row signoff envelopes](../../sim/lna-characterization/README.md#ratified-row-signoff-envelopes-issue-231).
+   For each cited analysis, match the manifest and report
+   (`provenance.input.content_hash`) to the SHA-256 of the snapshot's whole
+   bench deck. Compare that deck byte for byte with the named source
+   record's matched deck and apply the characterization-record checks above
+   to that source. Check the deck's DUT stamp against the full SHA-256 of
+   the committed netlist.
+   For `20261117-054141-bdebb4d`, the source is `20261116-023212-eacd53a`.
+   A missing link or a hash mismatch leaves the refresh with the operator.
 
 ### What stays an operator act
 
@@ -620,7 +638,7 @@ summary names the analyses but omits the per-slice engine builds and runner
 model comparisons. Its ngspice-47 attribution describes a separate
 single-corner debug probe. The three grid slices have the following coverage
 in their committed `corners/<record-id>/matched_*.report.json` files. All
-three cite IHP SG13G2 0.3.0 in client provenance.
+three report IHP SG13G2 `fetched:0.3.0` in `provenance.pdk.version`.
 
 | Record ID | Temperature and cells | Engine | Matched analyses | Runner model-library comparison |
 |---|---|---|---|---|
@@ -649,20 +667,27 @@ sets the following limits on what those measurements support.
   the shortfall to the device/bias floor plus **0.68 dB** of nominal finite-Q
   input-match loss. Any claim of competitive achieved NF needs separate
   evidence.
-- **Power (P_dc) is under 10 mW across the full 45-cell box on the matched
-  DUT.** The #27 grid slices themselves lack matched `op` at 125 °C (its 27 °C
-  and −40 °C slices carry it: 30 cells, worst **9.7611 mW**), and the
-  **9.7683 mW** hot-corner value in the pre-match record
-  `20260926-122301-088c734` is pre-match. The record
-  [`20261117-040629-30d1235a`](../../sim/lna-characterization/records/20261117-040629-30d1235a.md),
-  which this amendment cites for IIP3, also ran `matched_op` on the committed
-  DUT (sha256 `151aec66ade8f052…`) over all 45 corners, including the 15 hot
-  ones: 45/45 pass, column `pdc` worst **9.7681 mW** (bcs/125 °C/1.98 V),
-  `ic1` **3.6573–4.1510 mA**, against the ratified **< 10 mW** and
-  `I_C ≤ 4.5 mA`. The margin is thin (0.23 mW). That `op` run is ngspice-47
-  with `models_lib_comparison` `not_comparable`
-  (`runner_hash_unavailable`), and mismatch and passive tolerance remain
-  unmeasured. A refreshed power cell cites this record with those limits.
+- **Power (P_dc) and bias current.** The #27 slices measured matched
+  `op` at 30 corners (−40 and 27 °C, maximum **9.7611 mW**). The
+  **9.7683 mW** hot-corner value in `20260926-122301-088c734` is pre-match.
+  The later [45-corner matched_op report for #337](../../sim/lna-characterization/corners/20261117-040629-30d1235a/matched_op.report.json)
+  includes 125 °C. Its `pdc.max` is **9.7681 mW** at bcs/1.98 V/125 °C,
+  and its `ic1.min` and `ic1.max` are **3.6573–4.1510 mA**. All 45 corners
+  completed with `coverage.measurements_with_limits = 0`. These observations
+  supply no graded power or bias verdict.
+
+  The [item-5 matched_op report](../../sim/lna-characterization/netlist-snapshots/20261117-054141-bdebb4d/reports/matched_op.report.json)
+  grades both limits over **27 corners** (typ/bcs/wcs, three supplies, three
+  temperatures). For the **< 10 mW** power row, `pdc` passes with a worst
+  value of **0.0097681213 W** at bcs/1.980 V/125 °C. For **I_C ≤ 4.5 mA**,
+  `ic1` passes with a worst value of **0.00415097376 A** at bcs/1.980 V/−40 °C.
+  The graded box omits the `sf` and `fs` labels. The 45-corner observation
+  cannot extend those verdicts to the omitted corners. Both reports name
+  ngspice-47 (binary SHA-256 `39ca1adb82666032…`) and IHP SG13G2
+  `fetched:0.3.0` for the matched DUT (`151aec66ade8f052…`).
+  Both report `models_lib_comparison` as `not_comparable`
+  (`runner_hash_unavailable`). Neither bench exercised mismatch or passive
+  tolerance.
 - **IIP3 stays DRAFT / unbound.** The three #27 slices have no two-tone
   result. The [subsequent #337 two-tone record](../../sim/lna-characterization/records/20261117-040629-30d1235a.md)
   reports the matched measurement under the ratified protocol. Binding a
@@ -679,6 +704,7 @@ method at the precision the record reports.
 For each figure, the Judge compares the bench with the row's binding
 conditions and verifies that the cell carries the record's coverage gaps,
 including any distinction between corner and statistical evidence. A
-stronger status requires a record whose bench covers the row's binding
-conditions. Otherwise, keep the weaker status or refer the cell to the operator.
+status change requires the row verdict and coverage in condition 3. For an
+item-5 citation the Judge also verifies the manifest row, measurement bound
+and both the deck and DUT identities under condition 5.
 This delegation takes effect only when the operator ratifies the amendment.
