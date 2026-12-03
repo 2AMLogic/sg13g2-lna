@@ -184,21 +184,27 @@ def resolve_exe(candidate):
 
 
 def probe_version(exe):
-    """Raw first line of `klayout -v`, or a refusal string."""
+    """(first stdout line of `klayout -v`, None), or (None, refusal) when
+    the probe failed, timed out, exited nonzero or printed nothing.
+
+    Only the first ever reaches the version parser (issue #614): a
+    refusal embeds the executable path, and a dotted number in that path
+    — a directory named 603.9 — parsed as a version and passed the gate.
+    The caller refuses on the refusal without parsing it."""
     try:
         r = subprocess.run([str(exe), "-v"], capture_output=True, text=True,
                            timeout=120)
     except OSError as e:
-        return f"could not execute {exe}: {e}"
+        return None, f"could not execute {exe}: {e}"
     except subprocess.TimeoutExpired:
-        return f"{exe} -v timed out"
+        return None, f"{exe} -v timed out"
     if r.returncode != 0:
-        return (f"{exe} -v exited {r.returncode}: "
-                f"{(r.stderr or r.stdout).strip()[:200]!r}")
+        return None, (f"{exe} -v exited {r.returncode}: "
+                      f"{(r.stderr or r.stdout).strip()[:200]!r}")
     line = (r.stdout or "").strip().splitlines()
     if not line:
-        return f"{exe} -v produced no output"
-    return line[0].strip()
+        return None, f"{exe} -v produced no output"
+    return line[0].strip(), None
 
 
 def klt_identity(klt_cmd):
@@ -241,7 +247,10 @@ def run_gate(args, cd, gds):
         die(E_NO_EXE, f"standalone KLayout executable not found "
                       f"({exe_req!r}; tried PATH and --klayout-exe/$KLAYOUT_EXE). "
                       f"Note: the pip `klayout` module is not this binary.")
-    ver_raw = probe_version(exe)
+    ver_raw, refusal = probe_version(exe)
+    if refusal is not None:
+        die(E_BAD_VERSION, f"cannot parse a version from {exe} -v: "
+                           f"{refusal!r}")
     if version_tuple(ver_raw) is None:
         die(E_BAD_VERSION, f"cannot parse a version from {exe} -v: {ver_raw!r}")
     if not version_at_least(ver_raw, args.min_klayout_version):
