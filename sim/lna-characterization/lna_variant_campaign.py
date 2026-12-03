@@ -1100,7 +1100,14 @@ def cmd_summarize(a):
     for (variant, analysis), cmap in cells.items():
         for key, cell in cmap.items():
             k = (variant,) + key
-            rows.setdefault(k, {}).update(cell["values"])
+            values = dict(cell["values"])
+            # I_C1 reaches the numeric reductions (d_ic1_a, the I_C1 span and
+            # the attribution pair) only as a finite number (issue #589): an
+            # unusable reading is missing here, while the raw report stays
+            # available to collect_reports for its diagnostic.
+            if "ic1" in values and not is_finite_number(values["ic1"]):
+                values["ic1"] = None
+            rows.setdefault(k, {}).update(values)
             status.setdefault(k, {})[analysis] = cell["status"]
             if analysis == "noise" and cell.get("valid"):
                 f_w, _ = nf_worst_frequency(cell["values"], nf_npts)
