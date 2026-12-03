@@ -64,6 +64,12 @@ class Base(unittest.TestCase):
 
 
 class TestCards(Base):
+    def test_named_passive_values(self):
+        for card in ("R1 a b r=330 m=1", "C1 a b C=100p m=1", "L1 a b l=1n m=1"):
+            with self.subTest(card=card):
+                tokens = card.split()
+                self.assertEqual(lvs_reference.parse_netlist_text(card), {tokens[0]: tokens})
+
     def test_minimal_cell_cards(self):
         netlist = NETLIST.replace("\n", "\r\n")  # source hash includes the original line endings
         lines = self.run_build(netlist)

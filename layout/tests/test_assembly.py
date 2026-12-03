@@ -181,6 +181,9 @@ class Item2Envelope(unittest.TestCase):
         for card in (
             "R3b", "Cin", "Le", "XQ1", "XMa",
             "Rle e1 vss m=1",
+            "R3b bref b1 r= m=1",
+            "Cin xin b1 r=100p",
+            "Le e1 m=1 l=1n",
             "Cin xin b1 ; missing value",
             "XQ1 casc b1 e1 vss Nx=8",
             "XQ1 casc b1 e1 vss npn13G2 Nx=",

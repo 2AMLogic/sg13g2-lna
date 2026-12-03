@@ -100,6 +100,10 @@ def _check_card(tokens: list[str], in_scope: dict) -> None:
         return
     if kind in ("R", "C", "L"):
         count, expected = 3, "two nodes and a value"
+        if len(tokens) > 3:
+            key, _, value = tokens[3].partition("=")
+            if key.upper() == kind and value:
+                count = 2  # With a named value, only the two nodes are positional.
     elif kind in ("Q", "M"):
         count, expected = 5, "four nodes and a model"
     else:
