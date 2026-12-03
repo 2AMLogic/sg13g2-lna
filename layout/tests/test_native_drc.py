@@ -88,6 +88,9 @@ rep = {
                   + ("0" * 64 if wrong else hashlib.sha256(data).hexdigest())},
     },
 }
+malformed = os.environ.get("STUB_PROVENANCE")
+if malformed is not None:
+    rep["provenance"] = json.loads(malformed)
 sys.stdout.write(json.dumps(rep, indent=2) + "\\n")
 raise SystemExit(int(os.environ.get("STUB_RC", "3")))
 """
@@ -145,6 +148,63 @@ class VersionHelpersTest(unittest.TestCase):
         self.assertFalse(at("KLayout 0.28.16 (x)", "0.29.0"))
         self.assertFalse(at("garbage", "0.29"))
         self.assertFalse(at("0.30", "garbage"))
+
+
+class InputPinTest(unittest.TestCase):
+    """The one input-pin check (native_drc_pair.check_input_pin, issue
+    #624) that check_pair and layout/run_native_drc.py both call: its
+    findings and its return value, pinned directly."""
+
+    GDS_SHA = "a" * 64
+
+    def pin(self, rep, gds_sha=GDS_SHA):
+        found = []
+        ok = run_native_drc.native_drc_pair.check_input_pin(
+            rep, gds_sha, lambda rel, msg: found.append((rel, msg)), "r.json")
+        return ok, found
+
+    def test_pinning_report_passes(self):
+        ok, found = self.pin({"provenance": {"input": {
+            "role": "layout", "content_hash": "sha256:" + self.GDS_SHA}}})
+        self.assertEqual((ok, found), (True, []))
+
+    def test_non_dict_provenance_or_input_is_missing_input(self):
+        reps = tuple({"provenance": v}
+                     for v in ("x", ["invalid"], 7, None, [])) + (
+            {}, {"provenance": {}}, {"provenance": {"input": "x"}},
+            {"provenance": {"input": None}}, [], "x", None)
+        for rep in reps:
+            with self.subTest(rep=rep):
+                self.assertEqual(
+                    self.pin(rep),
+                    (False, [("r.json", "missing provenance.input")]))
+
+    def test_role_and_hash_findings_are_each_named_and_all_reported(self):
+        ok, found = self.pin({"provenance": {"input": {
+            "role": "schematic", "content_hash": "sha256:" + "b" * 64}}})
+        self.assertFalse(ok)
+        self.assertEqual(found, [
+            ("r.json", "provenance.input.role is 'schematic', want 'layout'"),
+            ("r.json", "provenance.input.content_hash sha256:" + "b" * 64
+             + " != sha256:" + "a" * 64 + " (committed GDS)")])
+        for ch in (None, 7, "", "b" * 64, "md5:" + "b" * 32):
+            with self.subTest(content_hash=ch):
+                self.assertEqual(self.pin({"provenance": {"input": {
+                    "role": "layout", "content_hash": ch}}}), (False, [(
+                        "r.json", "provenance.input.content_hash missing or "
+                        f"malformed ({ch!r})")]))
+
+    def test_unavailable_gds_digest_skips_only_the_comparison(self):
+        # The freshness gate passes gds_sha=None when the GDS file is
+        # missing (it reports that separately): a well-formed content_hash
+        # is then accepted unchecked, and every other finding still fires.
+        ok, found = self.pin({"provenance": {"input": {
+            "role": "layout", "content_hash": "sha256:" + "b" * 64}}}, None)
+        self.assertEqual((ok, found), (True, []))
+        ok, found = self.pin({"provenance": {"input": {
+            "role": "x", "content_hash": "sha256:" + "b" * 64}}}, None)
+        self.assertEqual((ok, [m for _, m in found]), (False, [
+            "provenance.input.role is 'x', want 'layout'"]))
 
 
 class IdentityFixtureTest(unittest.TestCase):
@@ -774,6 +834,39 @@ class RunnerTest(IdentityFixtureTest):
         self.assertIn("does not pin this GDS", r.stderr)
         self.assertEqual(self.pair_exists(), (False, False))
         self.assertTrue((self.cd / "native_drc_report.json.tmp").is_file())
+
+    def test_malformed_provenance_rerun_is_class_6_and_segregates(self):
+        # issue #624: a completed-run report whose provenance is a non-empty
+        # list or string crashed the runner's own pin check with
+        # AttributeError — exit 1, no archival, the previous pair left in
+        # place as if fresh. The runner now asks the shared input-pin check
+        # (native_drc_pair.check_input_pin), so the rerun is a class-6
+        # refusal that names the finding, keeps the malformed staged bytes
+        # for inspection and archives both prior files byte for byte. The
+        # falsy variants never crashed; they pin that the shared check
+        # refuses them the same way.
+        for raw in ('["invalid"]', '"invalid"', "[]", '""', "7", "null"):
+            with self.subTest(provenance=raw):
+                r = self.run_runner()
+                self.assertEqual(r.returncode, 0, r.stderr)
+                old_report = (self.cd / "native_drc_report.json").read_bytes()
+                old_side = (self.cd / native_drc_identity.NAME).read_bytes()
+                r = self.run_runner(env_extra={"STUB_PROVENANCE": raw})
+                self.assertEqual(r.returncode, 6, r.stderr)
+                self.assertNotIn("Traceback", r.stderr)
+                self.assertIn("does not pin this GDS", r.stderr)
+                self.assertIn("missing provenance.input", r.stderr)
+                self.assertEqual(self.pair_exists(), (False, False))
+                staged = self.cd / "native_drc_report.json.tmp"
+                self.assertEqual(json.loads(staged.read_bytes())["provenance"],
+                                 json.loads(raw))
+                self.assertEqual(self.seg(),
+                                 ["native_drc_inputs.json",
+                                  "native_drc_report.json"])
+                kept = sorted((self.cd / "native_drc_stale").rglob("*"))
+                self.assertEqual({p.read_bytes() for p in kept if p.is_file()},
+                                 {old_report, old_side})
+                shutil.rmtree(self.cd / "native_drc_stale")
 
     def test_unknown_status_is_class_6_and_segregates(self):
         # An out-of-vocabulary status with a completed-run exit code is
