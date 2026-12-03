@@ -149,24 +149,22 @@ sim_grid_desc() {
 }
 
 sim_require_pdk() {
-  # sim_require_pdk <script-name> [--osdi]
+  # sim_require_pdk <script-name> [--osdi] [--optional-ngspice]
   #
-  # The PDK/ngspice preflight every runner shares. EVERY failure path here
-  # prints "<script-name>: <what is missing>" on stderr and exits 3 -- the
-  # documented per-runner contract (a missing PDK, a missing ngspice, or a
-  # missing cornerHBT.lib all exit 3, each named by the runner that asked).
-  # The <script-name> argument is what keeps that prefix per-runner rather
-  # than collapsing five guards into one generic message.
+  # A missing prerequisite prints "<script-name>: <what is missing>" on
+  # stderr and exits 3. The batch Monte Carlo runner uses --optional-ngspice
+  # to record NGSPICE_VERSION=unavailable on a submit host without ngspice.
   #
   # Sets, in the caller: SIM_SCRIPT_NAME, NGSPICE_VERSION, MODELS_LIB and --
   # with --osdi, for the benches that instantiate a MOS/PSP103 device --
   # MOS_LIB and OSDI_DIR, each checked to exist.
-  local want_osdi=0
+  local want_osdi=0 optional_ngspice=0
   SIM_SCRIPT_NAME="${1:?sim_require_pdk: <script-name> is required}"
   shift
   while (( $# > 0 )); do
     case "$1" in
       --osdi) want_osdi=1 ;;
+      --optional-ngspice) optional_ngspice=1 ;;
       *) echo "sim_require_pdk: unknown option '$1'" >&2; exit 2 ;;
     esac
     shift
@@ -177,12 +175,15 @@ sim_require_pdk() {
     exit 3
   fi
 
-  command -v ngspice >/dev/null 2>&1 || {
+  if command -v ngspice >/dev/null 2>&1; then
+    NGSPICE_VERSION="$(ngspice -v 2>&1 | sed -n '2p')"
+  elif (( optional_ngspice )); then
+    # shellcheck disable=SC2034  # consumed by the sourcing runner's record
+    NGSPICE_VERSION=unavailable
+  else
     echo "${SIM_SCRIPT_NAME}: ngspice not on PATH." >&2
     exit 3
-  }
-  # shellcheck disable=SC2034  # consumed by the sourcing runner's record
-  NGSPICE_VERSION="$(ngspice -v 2>&1 | sed -n '2p')"
+  fi
 
   # SG13G2_NGSPICE_MODELS is exported above by the same resolution the
   # guard just re-checked; the runners consume it from here instead of each

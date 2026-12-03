@@ -54,9 +54,9 @@
       "sha256": "sha256:dbf6f5e539fbeb25d2a6cdf4e2545b1392fd8343b05bc14f2c08e70049291662"
     },
     ".github/scripts/test-characterization-report.sh": {
-      "bytes": 13306,
+      "bytes": 21812,
       "role": "script of a declared CI command",
-      "sha256": "sha256:479308bba17b2625767c814cf642e82a5c21ea5d15eb849e797b2169da46c786"
+      "sha256": "sha256:0b7d258840b72ffbe93f3db88f9e3b17504a3907dbf8d7fd5806739dc744a1f7"
     },
     ".github/scripts/test-check-artifact-manifests.sh": {
       "bytes": 2793,
