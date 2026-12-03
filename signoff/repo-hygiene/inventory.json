@@ -34,9 +34,9 @@
       "sha256": "sha256:ad391977e549ee49057d1c163ac7ae4f121b8f83646d33019afc2cbf8cdbe5f7"
     },
     ".github/scripts/check-repo-hygiene.py": {
-      "bytes": 12752,
+      "bytes": 12912,
       "role": "script of a declared CI command",
-      "sha256": "sha256:ab3f0bff47c2720400d10266ce5a0b44ebfb1466b99121fa049172180462e80a"
+      "sha256": "sha256:35e635fabbf4b68e10f1c7709aa890d8a9b52edccfeefc7c62b1e59a78849456"
     },
     ".github/scripts/check-signoff.sh": {
       "bytes": 11515,
@@ -59,9 +59,9 @@
       "sha256": "sha256:0b7d258840b72ffbe93f3db88f9e3b17504a3907dbf8d7fd5806739dc744a1f7"
     },
     ".github/scripts/test-check-artifact-manifests.sh": {
-      "bytes": 2793,
+      "bytes": 3458,
       "role": "script of a declared CI command",
-      "sha256": "sha256:fb448b6dc07f54ce2be25f99475fd350b4050cd35af91b31d25f1ee95ac9c6f7"
+      "sha256": "sha256:6e5f160bbca5c1a85708aebef83c1ffce9eb491adfb33c0a1cde4039841a382a"
     },
     ".github/scripts/test-check-floating-nodes.sh": {
       "bytes": 1465,
@@ -99,9 +99,9 @@
       "sha256": "sha256:4287c92f6e2e3287a572a8fbd6aa6e00ada550dab9799c6e2bb5985f1f45930c"
     },
     ".github/scripts/test-check-repo-hygiene.sh": {
-      "bytes": 9831,
+      "bytes": 10224,
       "role": "script of a declared CI command",
-      "sha256": "sha256:013735fb8639281dfda3b43aa85432cb8057af582fd74abb019dee84dd627a81"
+      "sha256": "sha256:ccec72aa63ae169af098a1238e3bb336d5cadb71621a642dffafae4fadc715fe"
     },
     ".github/scripts/test-check-signoff.sh": {
       "bytes": 24840,
@@ -119,9 +119,9 @@
       "sha256": "sha256:3857bee1ece49030d77a08156e4fd0a0d5b9a64e7af5d6f7fb612a7ff02b5838"
     },
     ".github/scripts/test-design-source-audit.sh": {
-      "bytes": 9563,
+      "bytes": 10272,
       "role": "script of a declared CI command",
-      "sha256": "sha256:02bd227d242c6b9287310ffbbfd5956c4f35ea9d4eadceef614f041f7e060fd1"
+      "sha256": "sha256:71556b95433ebd048ecf9a55352baa63eb2208ee5c4919c46b249a23a66f16ec"
     },
     ".github/scripts/test-fixture-setup-failure.sh": {
       "bytes": 2397,
@@ -287,9 +287,9 @@
   ],
   "files": {
     ".github/scripts/check-repo-hygiene.py": {
-      "bytes": 12752,
+      "bytes": 12912,
       "role": "this audit",
-      "sha256": "sha256:ab3f0bff47c2720400d10266ce5a0b44ebfb1466b99121fa049172180462e80a"
+      "sha256": "sha256:35e635fabbf4b68e10f1c7709aa890d8a9b52edccfeefc7c62b1e59a78849456"
     },
     ".github/scripts/inductance_lowfreq.py": {
       "bytes": 1862,
@@ -302,14 +302,14 @@
       "sha256": "sha256:5d67689f7178cb83988f4be820fe72a8cdedddc6629ebf6d62bbcaa141876d7e"
     },
     ".github/scripts/signoff_common.py": {
-      "bytes": 10623,
+      "bytes": 10751,
       "role": "shared helpers this audit and the item-9 audit load",
-      "sha256": "sha256:3d94ddeb0278f6db024ee4cdd659eda2cf7a92ccabcec0e54c1b5ffea52efdaf"
+      "sha256": "sha256:5209ca0e3c5d9acb41e508801259233adb8706322b4c07e357dd7af51f88f22d"
     },
     ".github/scripts/test-check-repo-hygiene.sh": {
-      "bytes": 9831,
+      "bytes": 10224,
       "role": "this audit's self-test",
-      "sha256": "sha256:013735fb8639281dfda3b43aa85432cb8057af582fd74abb019dee84dd627a81"
+      "sha256": "sha256:ccec72aa63ae169af098a1238e3bb336d5cadb71621a642dffafae4fadc715fe"
     },
     ".github/workflows/signoff.yml": {
       "bytes": 32923,
