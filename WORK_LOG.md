@@ -8,6 +8,12 @@
 
 ### 2026-12-03
 
+- **PR #609**: fix: index record IDs, cache scope reads, and guard malformed inputs
+- **PR #607**: fix: validate envelope inputs before writing snapshots and verdicts
+- **PR #576**: refactor: cache validated tables/logs in LNA sweep & drop dead flags
+- **Issue #601** (closed): Index record IDs in check-record-citations, cache signoff-scope inputs, and guard malformed inputs in signoff and netlist gates
+- **Issue #606** (closed): Load spec-envelope decks once before writing, index corner measurements, and guard campaign report JSON
+- **Issue #562** (closed): Reuse validated tables and logs in parse_lna_sweep and render_results, and drop unused CLI flags
 - **PR #595**: fix: resolve renamed klt sim helpers in mc_campaign validate()
 - **PR #596**: fix: blank non-finite ve1, vce1 and idd in the variant campaign summary
 - **PR #598**: test: pin legacy HBT audit test to the two pre-probe record IDs
