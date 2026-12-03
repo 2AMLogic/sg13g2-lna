@@ -131,6 +131,9 @@ for f in README.md LICENSE spec/target-spec.md .github/workflows/signoff.yml \
 done
 
 # 4. content structure defects
+case_tree; : > "$T/README.md"
+expect "empty README fails the block-name check" 1 "$T" "AUDIT: README first line does not name the block"
+
 case_tree; edit "$T" README.md 's.replace("## Target specification", "## Specs")'
 expect "README without spec section fails" 1 "$T" "Target specification"
 run_check "$T" --write
@@ -186,6 +189,12 @@ case_tree; edit "$T" .github/workflows/signoff.yml 's + "\n# touched\n"'
 expect "changed workflow without refresh is stale" 1 "$T" "STALE: .github/workflows/signoff.yml"
 
 # 7. outer bindings
+for value in '[]' '{"files":[]}' '{"command_scripts":[]}'; do
+  case_tree
+  printf '%s\n' "$value" > "$T/signoff/repo-hygiene/inventory.json"
+  expect "malformed inventory $value is stale" 1 "$T" "FAIL: signoff/repo-hygiene/inventory.json is stale"
+done
+
 case_tree; edit "$T" signoff/repo-hygiene/envelope.json 's.replace("\"pass\"", "\"fail\"")'
 expect "stale envelope fails" 1 "$T" "stale envelope: field 'status' differs"
 

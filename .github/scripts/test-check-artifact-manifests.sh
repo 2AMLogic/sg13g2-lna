@@ -29,15 +29,33 @@ mk() { # mk <name> <uri> [extra-json-field]; sets $d
     echo "# summary" > "$d/manifests/artifacts/b-r.summary.md"
   fi
 }
-run() { # run <label> <expect: 0|1>
-  git -C "$d" init -q 2>/dev/null; git -C "$d" add -A
+check_index() { # <label> <expect: 0|1> [diagnostic regex]
   out="$(python3 -I "$CHECKER" --root "$d" 2>&1)"; rc=$?
-  if [ "$rc" -eq "$2" ]; then echo "PASS: $1"; pass=$((pass+1))
+  if [ "$rc" -eq "$2" ] && [[ "$out" =~ ${3:-.*} ]]; then echo "PASS: $1"; pass=$((pass+1))
   else echo "FAIL: $1 (exit $rc, wanted $2): $out"; fail=$((fail+1)); fi
+}
+run() {
+  git -C "$d" init -q 2>/dev/null; git -C "$d" add -A
+  check_index "$@"
 }
 
 mk c1; run "no manifests" 0
 mk c2 "artifact:evidence/o__r/$SHA"; run "valid manifest" 0
+manifest=manifests/artifacts/b-r.manifest.json
+python3 -I - "$d/$manifest" <<'PY'
+from pathlib import Path
+import sys
+p = Path(sys.argv[1])
+p.write_bytes(p.read_bytes().replace(b'b/r/a.log', b'b/r/\xff.log'))
+PY
+run "invalid UTF-8 in the entry name" 1 "^FAIL: $manifest: .*utf-8"
+
+mk missing "artifact:evidence/o__r/$SHA"; run "tracked manifest and summary" 0
+rm "$d/$manifest"
+check_index "missing tracked manifest" 1 "^FAIL: $manifest: unreadable:"
+if [ "$(grep -c '^FAIL:' <<< "$out")" -ne 1 ]; then
+  echo "FAIL: expected a single failure for $manifest: $out"; fail=$((fail+1))
+fi
 mk c3 "s3://bucket/$SHA"; run "s3 uri rejected" 1
 mk c4 "https://x.invalid/$SHA"; run "non-artifact uri rejected" 1
 mk c5 "artifact:evidence/o__r/$OTHER"; run "uri key not the sha256" 1

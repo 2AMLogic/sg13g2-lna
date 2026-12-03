@@ -93,27 +93,29 @@ def main(argv=None):
     root = os.path.abspath(ap.parse_args(argv).root)
     files = sorted(tracked(root))
     mine = [f for f in files if f.startswith("manifests/")]
-    manifests = [f for f in mine if f.startswith(DIR) and f.endswith(".manifest.json")]
-    summaries = [f for f in mine if f.startswith(DIR) and f.endswith(".summary.md")]
+    manifests = {f for f in mine if f.startswith(DIR) and f.endswith(".manifest.json")}
+    summaries = {f for f in mine if f.startswith(DIR) and f.endswith(".summary.md")}
     errors = []
+    shas = {}
 
     for f in mine:
+        if f in manifests and f.removesuffix(".manifest.json") + ".summary.md" not in summaries:
+            errors.append("%s: no matching .summary.md" % f)
+        if f in summaries and f.removesuffix(".summary.md") + ".manifest.json" not in manifests:
+            errors.append("%s: no matching .manifest.json" % f)
         try:
-            text = open(os.path.join(root, f), encoding="utf-8", errors="replace").read()
+            raw = _sc.read_bytes(root, f)
         except OSError as exc:
             errors.append("%s: unreadable: %s" % (f, exc))
             continue
-        if LOCATION_RE.search(text):
+        if LOCATION_RE.search(raw.decode("utf-8", errors="replace")):
             errors.append("%s: names a storage location (s3:// or arn:aws:)" % f)
 
-    shas = {}
-    for f in manifests:
-        stem = f[: -len(".manifest.json")]
-        if stem + ".summary.md" not in summaries:
-            errors.append("%s: no matching .summary.md" % f)
+        if f not in manifests:
+            continue
         try:
-            m = json.load(open(os.path.join(root, f), encoding="utf-8"))
-        except (OSError, ValueError) as exc:
+            m = json.loads(raw.decode("utf-8"))
+        except ValueError as exc:
             errors.append("%s: not valid JSON: %s" % (f, exc))
             continue
         if not isinstance(m, dict) or m.get("schema_version") != 1 or set(m) != {"schema_version", "entries"} \
@@ -125,9 +127,6 @@ def main(argv=None):
                 errors.append("%s: entries[%d]: %s" % (f, i, prob))
             if isinstance(e, dict) and isinstance(e.get("sha256"), str):
                 shas.setdefault(e["sha256"], []).append("%s entries[%d]" % (f, i))
-    for s in summaries:
-        if s[: -len(".summary.md")] + ".manifest.json" not in manifests:
-            errors.append("%s: no matching .manifest.json" % s)
 
     if shas:
         for f in files:
@@ -140,8 +139,9 @@ def main(argv=None):
             with open(path, "rb") as fh:
                 for chunk in iter(lambda: fh.read(1 << 20), b""):
                     h.update(chunk)
-            if h.hexdigest() in shas:
-                errors.append("%s is committed AND stored as %s" % (f, "; ".join(shas[h.hexdigest()])))
+            digest = h.hexdigest()
+            if digest in shas:
+                errors.append("%s is committed AND stored as %s" % (f, "; ".join(shas[digest])))
 
     if errors:
         for e in errors:
