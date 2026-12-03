@@ -133,7 +133,8 @@ JOBS="$(lna_job_bullets "${CORNERS_OUT}")"
 NGSPICE_VER="$(python3 -I - "${CORNERS_OUT}/${VARIANT}_op.report.json" <<'PYEOF'
 import json, sys
 try:
-    d = json.load(open(sys.argv[1]))
+    with open(sys.argv[1]) as fh:
+        d = json.load(fh)
     print(d["environment"].get("engine_version") or "unknown")
 except Exception:
     print("unknown")
