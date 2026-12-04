@@ -13,6 +13,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
 EXP = HERE.parent
@@ -337,6 +338,27 @@ class Rejections(Base):
         k = self.envelope_defect(lambda d: d["environment"].update(remote="not-a-dict"))
         self.assertIn(("unreadable_report", "grid__s_ctrl_a8__ideal__op.report.json: 'remote' is not a dict"), k)
 
+    def test_optional_metadata_distinguishes_null_from_omission(self):
+        self.build()
+        stem = "grid__s_ctrl_a8__ideal__op"
+        path = self.cd / f"{stem}.report.json"
+        report = json.loads(path.read_text())
+        del report["environment"]
+        for name, metadata, malformed in (
+                ("absent-environment", {}, None),
+                ("null-environment", {"environment": None}, "environment"),
+                ("absent-remote", {"environment": {}}, None),
+                ("null-remote", {"environment": {"remote": None}}, "remote")):
+            with self.subTest(name=name):
+                path.write_text(json.dumps({**report, **metadata}))
+                self.out = self.root / name
+                self.assertEqual(self.reduce(client_version="klt 0.7.0"), 2 if malformed else 0, self.err)
+                summary = self.summary()
+                self.assertEqual(summary["complete"], malformed is None)
+                issues = [(i["kind"], i["stem"], i["detail"]) for i in summary["issues"]]
+                self.assertEqual(issues, [("unreadable_report", stem, f"{path.name}: {malformed!r} is not a dict")]
+                                 if malformed else [])
+
     def test_absent_runner_version_is_optional_but_invalid_values_are_mismatches(self):
         self.build()
         stem = "grid__s_ctrl_a8__ideal__op"
@@ -382,6 +404,27 @@ class Rejections(Base):
         (self.cd / "grid__s_ctrl_a8__ideal__op.report.json").write_text("{not json")
         self.assertEqual(self.reduce(), 2)
         self.assertIn("unreadable_report", {i["kind"] for i in self.summary()["issues"]})
+
+    def test_malformed_synthetic_report_cannot_publish_under_records(self):
+        self.build()
+        for path in self.cd.glob("*.report.json"):
+            report = json.loads(path.read_text())
+            del report["synthetic_fixture"]
+            path.write_text(json.dumps(report))
+        path = self.cd / "grid__s_ctrl_a8__ideal__op.report.json"
+        report = json.loads(path.read_text())
+        report["synthetic_fixture"] = True
+        del report["corners"]
+
+        with patch.object(R, "HERE", self.root):
+            for name, fields in (("missing", {}), ("null", {"corners": None}), ("object", {"corners": {}})):
+                with self.subTest(corners=name):
+                    path.write_text(json.dumps({**report, **fields}))
+                    self.out = self.root / "records" / name
+                    self.out.mkdir(parents=True)
+                    self.assertEqual(self.reduce(), 2, self.err)
+                    self.assertEqual(list(self.out.iterdir()), [])
+                    self.assertIn("refusing to write synthetic-fixture output", self.err)
 
     def test_tampered_snapshot(self):
         self.build()

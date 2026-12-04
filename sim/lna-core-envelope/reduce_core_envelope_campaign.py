@@ -155,10 +155,10 @@ def read_requests(snapshot_dir: Path, corners_dir: Path, client_version: str | N
             else:
                 issue("unreadable_report", r, detail=f"{rep.name}: {env['detail']}")
             continue
+        synthetic = synthetic or env["synthetic"]
         if env["corners"] is None:
             issue("unreadable_report", r, detail=f"{rep.name}: 'corners' is not a list")
             continue
-        synthetic = synthetic or env["synthetic"]
         if env["malformed"]:
             issue("unreadable_report", r, detail=f"{rep.name}: {env['malformed']!r} is not a dict")
         remote = env["remote"]

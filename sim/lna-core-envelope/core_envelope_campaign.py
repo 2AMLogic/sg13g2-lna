@@ -429,7 +429,7 @@ def verify_snapshot(snapshot_dir: Path) -> list[str]:
 GATE_SCHEMA = "core-envelope-gate/2"
 
 
-def load_report_envelope(path) -> dict:
+def load_report_envelope(path: str | Path) -> dict:
     """Read the envelope of one `klt sim` report: the parts every report consumer
     must judge the same way, whoever reads it. verify_gate() and the reducer's
     read_requests() both delegate here so their defensive checks cannot drift
@@ -459,13 +459,13 @@ def load_report_envelope(path) -> dict:
         return env
     # Anything other than an absent/false flag is treated as synthetic.
     env["synthetic"] = doc.get("synthetic_fixture") not in (None, False)
-    environment = doc.get("environment")
-    remote = environment.get("remote") if isinstance(environment, dict) else None
-    if environment is not None and not isinstance(environment, dict):
+    environment = doc.get("environment", {})
+    if not isinstance(environment, dict):
         env["malformed"] = "environment"
-    elif remote is not None and not isinstance(remote, dict):
-        env["malformed"] = "remote"
+        environment = {}
+    remote = environment.get("remote", {})
     if not isinstance(remote, dict):
+        env["malformed"] = "remote"
         remote = {}
     env["remote"] = remote
     env["job"] = {k: remote.get(k) for k in ("job_id", "instance_type", "runner_klt_version", "state")}
