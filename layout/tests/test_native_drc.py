@@ -30,6 +30,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 LAYOUT = Path(__file__).resolve().parent.parent
@@ -543,6 +544,35 @@ class IdentityValidateTest(IdentityFixtureTest):
         rep_path.write_text(json.dumps(rep))
         problems = self.validate()
         self.assertTrue(any("committed GDS" in p for p in problems))
+
+    def test_check_pair_reads_report_once(self):
+        orig_open = Path.open
+        for mutate in (False, True):
+            with self.subTest(digest_mismatch=mutate):
+                self.seed_pair()
+                rep_path = (self.cd / "native_drc_report.json").resolve()
+                if mutate:
+                    with open(rep_path, "a") as f:
+                        f.write(" ")
+                reads = []
+
+                def counting_open(p, *args, **kwargs):
+                    if p.resolve() == rep_path:
+                        reads.append(p)
+                    return orig_open(p, *args, **kwargs)
+
+                with mock.patch.object(Path, "open", counting_open):
+                    problems = self.validate()
+                self.assertEqual(
+                    len(reads), 1,
+                    f"expected 1 read of {rep_path.name}, got {len(reads)}",
+                )
+                if mutate:
+                    self.assertEqual(len(problems), 1)
+                    self.assertIn("report changed since this native run",
+                                  problems[0])
+                else:
+                    self.assertEqual(problems, [])
 
     def test_malformed_and_missing_fields(self):
         self.seed_pair()

@@ -63,10 +63,12 @@ while [ $# -gt 0 ]; do
 done
 
 exec python3 -I - "$ROOT" "$CELL" "$HERE" <<'PY'
-import hashlib, importlib.util, json, os, shutil, subprocess, sys, tempfile
+import hashlib, importlib.util, json, os, subprocess, sys, tempfile
 from pathlib import Path
 
 root, cell = Path(sys.argv[1]).resolve(), sys.argv[2]
+if not cell or cell == ".." or Path(cell).name != cell:
+    sys.exit(f"layout-freshness: expected a single cell name, got {cell!r}")
 cd = root / "layout" / cell
 errs = []
 
@@ -103,22 +105,53 @@ netlist_values = _ind.netlist_values
 def fail(rel, msg):
     errs.append(f"layout-freshness: {rel}: {msg}")
 
-def load(p):
-    try:
-        return json.loads(p.read_text())
-    except Exception as e:
-        fail(p.relative_to(root), f"unreadable JSON ({e})")
+_bytes_cache = {}
+_sha_cache = {}
+_obj_cache = {}
+
+def raw_bytes(p):
+    key = Path(p).resolve()
+    if key not in _bytes_cache:
+        _bytes_cache[key] = key.read_bytes()
+    return _bytes_cache[key]
+
+def sha(p):
+    key = Path(p).resolve()
+    if key not in _sha_cache:
+        _sha_cache[key] = hashlib.sha256(raw_bytes(key)).hexdigest()
+    return _sha_cache[key]
+
+def load_obj(p, missing_msg="missing"):
+    key = Path(p).resolve()
+    if key in _obj_cache:
+        return _obj_cache[key]
+    rel = p.relative_to(root) if p.is_relative_to(root) else p
+    if not key.is_file():
+        fail(rel, missing_msg)
+        _obj_cache[key] = None
         return None
+    try:
+        data = json.loads(raw_bytes(key).decode("utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError) as e:
+        fail(rel, f"unreadable JSON ({e})")
+        _obj_cache[key] = None
+        return None
+    if not isinstance(data, dict):
+        fail(rel, f"expected a JSON object (got {type(data).__name__})")
+        _obj_cache[key] = None
+        return None
+    _obj_cache[key] = data
+    return data
 
 gds = cd / f"{cell}.gds"
 gds_sha = None
 if gds.is_file():
-    gds_sha = hashlib.sha256(gds.read_bytes()).hexdigest()
+    gds_sha = sha(gds)
 else:
     fail(gds.relative_to(root), "missing")
 
 # 1. GDS vs provenance
-prov = load(cd / f"{cell}.provenance.json")
+prov = load_obj(cd / f"{cell}.provenance.json")
 if prov is not None and gds_sha is not None:
     want = prov.get("gds_sha256")
     if want != gds_sha:
@@ -126,49 +159,82 @@ if prov is not None and gds_sha is not None:
              f"gds_sha256 {want!r} != sha256 of committed GDS {gds_sha}")
 
 # 2. regenerate the LVS reference in a temp repo-shaped copy
-committed = cd / f"{cell}.lvs_reference.spice"
-rz = load(cd / "realization.json")
-if rz is not None:
-    net_rel = rz.get("netlist")
-    srcs = {
-        "layout/lvs_reference.py": root / "layout" / "lvs_reference.py",
-        f"layout/{cell}/realization.json": cd / "realization.json",
-        str(net_rel): root / str(net_rel),
-    }
-    missing = [k for k, v in srcs.items() if not v.is_file()]
-    if not net_rel or missing or not committed.is_file():
-        fail(f"layout/{cell}", f"missing inputs for regeneration: "
-             f"{missing or [committed.name]}")
-    else:
-        with tempfile.TemporaryDirectory() as t:
-            t = Path(t)
-            for k, v in srcs.items():
-                (t / k).parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(v, t / k)
+def confined_path(directory, rel):
+    if rel.is_absolute():
+        raise ValueError(f"absolute path {str(rel)!r}; expected a relative path")
+    path = (directory / rel).resolve()
+    if not path.is_relative_to(directory):
+        raise ValueError(f"path {str(rel)!r} resolves outside {directory}")
+    return path
+
+script_rel = Path("layout/lvs_reference.py")
+realization_rel = Path("layout") / cell / "realization.json"
+reference_rel = realization_rel.with_name(f"{cell}.lvs_reference.spice")
+rz = netlist = None
+try:
+    realization = confined_path(root, realization_rel)
+    rz = load_obj(realization)
+    if rz is not None:
+        net_rel = rz.get("netlist")
+        if not isinstance(net_rel, str) or not net_rel:
+            raise ValueError("missing netlist path for regeneration")
+        netlist = confined_path(root, Path(net_rel))
+        # The generator names its output from top_cell in the copied realization.
+        if rz.get("top_cell") != cell:
+            raise ValueError(f"top_cell must match the requested cell {cell!r}")
+        sources = {script_rel: confined_path(root, script_rel),
+                   realization_rel: realization, Path(net_rel): netlist}
+        committed = confined_path(root, reference_rel)
+        inputs = {*sources.values(), committed}
+        missing = [str(p.relative_to(root)) for p in sorted(inputs) if not p.is_file()]
+        if missing:
+            raise ValueError(f"missing inputs for regeneration: {missing}")
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp).resolve()
+            dests = {rel: confined_path(t, rel) for rel in sources}
+            out = confined_path(t, reference_rel)
+            targets = {*dests.values(), out}
+            if targets & inputs or len(targets) != len(dests) + 1:
+                raise ValueError("regeneration destination overlaps an input or another destination")
+            # The generator opens realization["netlist"] as spelled, so the
+            # copy needs every directory that spelling traverses (e.g.
+            # design/netlist/../lna.spice). The spelling may never climb above
+            # the repository root, so these directories stay inside the copy.
+            depth = 0
+            for part in Path(net_rel).parts:
+                depth += -1 if part == ".." else (0 if part == "." else 1)
+                if depth < 0:
+                    raise ValueError(f"path {net_rel!r} resolves outside {t}")
+            (t / net_rel).parent.mkdir(parents=True, exist_ok=True)
+            for rel, dest in dests.items():
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                with dest.open("xb") as staged:
+                    staged.write(raw_bytes(sources[rel]))
             r = subprocess.run(
-                [sys.executable, "-I", str(t / "layout/lvs_reference.py"),
-                 str(t / "layout" / cell)],
+                [sys.executable, "-I", str(dests[script_rel]), str(out.parent)],
                 capture_output=True, text=True)
-            out = t / "layout" / cell / f"{cell}.lvs_reference.spice"
             if r.returncode != 0:
-                fail(f"layout/{cell}/{cell}.lvs_reference.spice",
-                     "regeneration failed against current netlist: "
+                fail(reference_rel, "regeneration failed against current netlist: "
                      + (r.stderr.strip() or r.stdout.strip()))
-            elif out.read_bytes() != committed.read_bytes():
-                fail(f"layout/{cell}/{cell}.lvs_reference.spice",
-                     f"stale: differs from regeneration of {net_rel}")
+            elif out.read_bytes() != raw_bytes(committed):
+                fail(reference_rel, f"stale: differs from regeneration of {net_rel}")
+except (OSError, ValueError, RuntimeError) as e:
+    fail(realization_rel, f"cannot regenerate LVS reference: {e}")
 
 # 3. report envelopes pinned to the committed GDS
 # (extraction / scoped LVS are pinned to the GDS only; they are not signoff
 # evidence. The extraction output digest is checked separately in step 5.)
+reports = {}
 for name in ("drc_report.json", "lvs_full_report.json",
              "extract_report.json", "lvs_report.json",
              "erc_report.json"):
     rel = f"layout/{cell}/{name}"
-    rep = load(cd / name)
+    rep = load_obj(cd / name)
+    reports[name] = rep
     if rep is None:
         continue
-    inp = (rep.get("provenance") or {}).get("input")
+    prov_obj = rep.get("provenance")
+    inp = prov_obj.get("input") if isinstance(prov_obj, dict) else None
     if not isinstance(inp, dict):
         fail(rel, "missing provenance.input")
         continue
@@ -185,9 +251,9 @@ for name in ("drc_report.json", "lvs_full_report.json",
 # byte for byte, to netlist_sha256.
 def check_extract_output():
     rel = f"layout/{cell}/extract_report.json"
-    rep = load(cd / "extract_report.json") if (cd / "extract_report.json").is_file() else None
-    if not isinstance(rep, dict):
-        return  # missing/unreadable already reported by step 3
+    rep = reports["extract_report.json"]
+    if rep is None:
+        return  # missing/unreadable/non-object already reported by step 3
     npath, nsha = rep.get("netlist_path"), rep.get("netlist_sha256")
     ok = True
     if not isinstance(npath, str) or not npath or "\0" in npath:
@@ -203,7 +269,7 @@ def check_extract_output():
         fail(rel, f"netlist_path {npath!r} escapes the repository"); return
     if not out.is_file():
         fail(rel, f"netlist_path {npath!r}: extraction output {out.relative_to(root)} missing"); return
-    got = hashlib.sha256(out.read_bytes()).hexdigest()
+    got = sha(out)
     if got != nsha:
         fail(rel, f"extraction output {out.relative_to(root)} sha256 {got} != "
              f"netlist_sha256 {nsha}; rerun layout/run_flow.sh")
@@ -221,12 +287,9 @@ def check_extract_connectivity():
     if cell != "lna_core":
         return  # expected merge groups are an lna_core assembly fact (#424)
     rel = f"layout/{cell}/extract_report.json"
-    p = cd / "extract_report.json"
-    if not p.is_file():
-        return  # missing report already reported by check 3
-    rep = load(p)
-    if not isinstance(rep, dict):
-        return  # unreadable JSON already reported
+    rep = reports["extract_report.json"]
+    if rep is None:
+        return  # missing/unreadable/non-object already reported by step 3
     splits = rep.get("split_net_labels")
     if not isinstance(splits, list):
         fail(rel, f"split_net_labels missing or malformed ({splits!r}); want a list")
@@ -270,16 +333,12 @@ def check_extract_connectivity():
 check_extract_connectivity()
 
 # 4. LVS input identity sidecar (written by layout/lvs_identity.py)
-def sha(p):
-    return hashlib.sha256(p.read_bytes()).hexdigest()
-
 side_rel = f"layout/{cell}/lvs_inputs.json"
-side = load(cd / "lvs_inputs.json") if (cd / "lvs_inputs.json").is_file() else None
-if side is None and not (cd / "lvs_inputs.json").is_file():
-    fail(side_rel, "missing (regenerate with layout/run_flow.sh)")
+side = load_obj(cd / "lvs_inputs.json",
+                missing_msg="missing (regenerate with layout/run_flow.sh)")
 if side is not None:
-    reps = side.get("reports") if isinstance(side, dict) else None
-    if not isinstance(side, dict) or side.get("schema") != "sg13g2-lna.lvs-inputs/1" \
+    reps = side.get("reports")
+    if side.get("schema") != "sg13g2-lna.lvs-inputs/1" \
             or not isinstance(reps, dict):
         fail(side_rel, "malformed (bad schema or reports)")
         reps = None
@@ -297,9 +356,11 @@ if side is not None:
         def cmp(what, recorded, path):
             if not path.is_file():
                 fail(rel, f"{what}: {path.relative_to(root) if path.is_relative_to(root) else path} missing")
-            elif sha(path) != recorded:
-                fail(rel, f"{what} changed since this LVS ran "
-                     f"(recorded {recorded[:12]}, now {sha(path)[:12]}); rerun layout/run_flow.sh")
+            else:
+                got = sha(path)
+                if got != recorded:
+                    fail(rel, f"{what} changed since this LVS ran "
+                         f"(recorded {recorded[:12]}, now {got[:12]}); rerun layout/run_flow.sh")
         if e["request"] != req_name:
             fail(rel, f"request is {e['request']!r}, want {req_name!r}")
         cmp(f"request {req_name}", e["request_sha256"], cd / req_name)
@@ -307,7 +368,7 @@ if side is not None:
         # reference / GDS: paths come from the committed request, and the
         # recorded paths must agree with them.
         try:
-            spec = json.loads((cd / req_name).read_bytes())
+            spec = json.loads(raw_bytes(cd / req_name))
             ref_p = (cd / spec["reference"]["netlist"]).resolve()
             gds_p = (cd / spec["layout"]["file"]).resolve()
         except Exception as ex:
@@ -339,14 +400,11 @@ check_pair(cd, root, f"layout/{cell}", gds, gds_sha, fail)
 # cannot leave the report stale with CI green.
 def check_inductance_report():
     rel = f"layout/{cell}/inductance_report.json"
-    p = cd / "inductance_report.json"
-    if not p.is_file():
-        fail(rel, "missing (regenerate with layout/run_flow.sh)")
-        return
-    rep = load(p)
+    rep = load_obj(cd / "inductance_report.json",
+                   missing_msg="missing (regenerate with layout/run_flow.sh)")
     if rep is None:
         return
-    rows = rep.get("inductors") if isinstance(rep, dict) else None
+    rows = rep.get("inductors")
     if not isinstance(rows, dict):
         fail(rel, "malformed (no 'inductors' object)")
         return
@@ -359,8 +417,8 @@ def check_inductance_report():
              f"realization.json {sorted(want)}; rerun layout/run_flow.sh")
     nl_rel = rz.get("netlist")
     nl_vals = {}
-    if isinstance(nl_rel, str) and nl_rel and (root / nl_rel).is_file():
-        nl_vals = netlist_values((root / nl_rel).read_text(), set(want))
+    if netlist is not None and netlist.is_file():
+        nl_vals = netlist_values(raw_bytes(netlist).decode("utf-8"), set(want))
     for inst in sorted(set(rows) & set(want)):
         row, par = rows[inst], want[inst].get("params") or {}
         try:
@@ -416,12 +474,12 @@ def check_erc_evidence():
     rep_rel = f"layout/{cell}/erc_report.json"
     spec_name, ctrl_name = "erc_spec.json", "erc_control.json"
     spec_rel, ctrl_rel = f"layout/{cell}/{spec_name}", f"layout/{cell}/{ctrl_name}"
-    rep = load(cd / "erc_report.json") if (cd / "erc_report.json").is_file() else None
+    rep = reports["erc_report.json"]
     if rep is None:
-        fail(rep_rel, "missing (regenerate with layout/run_flow.sh)")
-        return
-    spec = load(cd / spec_name)
-    ctrl = load(cd / ctrl_name) if (cd / ctrl_name).is_file() else None
+        return  # missing/unreadable/non-object already reported by step 3
+    spec = load_obj(cd / spec_name)
+    ctrl = load_obj(cd / ctrl_name,
+                    missing_msg="missing (regenerate with layout/run_flow.sh)")
     # paths the envelope names must be the repo-relative committed paths:
     # klt signoff's grader resolves them from the repo root
     f = rep.get("file")
@@ -431,19 +489,18 @@ def check_erc_evidence():
     if rep.get("spec") != f"layout/{cell}/{spec_name}":
         fail(rep_rel, f"spec is {rep.get('spec')!r}, want {spec_rel}")
     # the spec the run graded is the committed spec, byte for byte
-    sp = (rep.get("provenance") or {}).get("spec")
+    prov_obj = rep.get("provenance")
+    sp = prov_obj.get("spec") if isinstance(prov_obj, dict) else None
     if not isinstance(sp, dict):
         fail(rep_rel, "missing provenance.spec")
     else:
         ch = sp.get("content_hash")
         if not isinstance(ch, str) or not ch.startswith("sha256:"):
             fail(rep_rel, f"provenance.spec.content_hash malformed ({ch!r})")
-        elif isinstance(spec, dict) and ch[len("sha256:"):] != sha(cd / spec_name):
+        elif spec is not None and ch[len("sha256:"):] != sha(cd / spec_name):
             fail(rep_rel, f"provenance.spec.content_hash {ch} != sha256 of committed "
                  f"{spec_rel}; the spec changed after this run -- rerun layout/run_flow.sh")
-    if not isinstance(spec, dict):
-        fail(spec_rel, "expected a supply spec object")
-    else:
+    if spec is not None:
         nets = spec.get("nets")
         supplies = sorted(n.get("name") for n in nets
                           if isinstance(n, dict) and n.get("kind") == "supply") \
@@ -457,12 +514,12 @@ def check_erc_evidence():
         fail(rep_rel, f"erc_status is {rep.get('erc_status')!r}, want 'clean' "
              "(a violating committed run must not back the item-11 citation)")
     if ctrl is None:
-        fail(ctrl_rel, "missing (regenerate with layout/run_flow.sh)")
         return
     if ctrl.get("schema_version") != 1 or ctrl.get("rejected") is not True:
         fail(ctrl_rel, "malformed or not rejected: a control that did not flip the "
              "verdict cannot back the item-11 citation")
-    if (ctrl.get("committed_layout") or {}).get("erc_status") != "clean":
+    cl = ctrl.get("committed_layout")
+    if not isinstance(cl, dict) or cl.get("erc_status") != "clean":
         fail(ctrl_rel, "committed_layout.erc_status is not 'clean'")
     expected_controls = {
         "substrate_tie_severed": ("substrate_vss", "vss"),
