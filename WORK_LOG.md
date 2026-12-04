@@ -8,6 +8,11 @@
 
 ### 2026-12-03
 
+- **PR #627**: fix: hash the native DRC report bytes the recorder inspected
+- **Issue #626** (closed): Hash the native DRC report from the bytes the recorder already validated
+- **PR #625**: fix: share the native DRC input-pin check so malformed reruns archive the previous pair
+- **PR #611**: chore(loom): resync installed Loom to v0.20.78
+- **Issue #624** (closed): Share the native DRC input-pin check so a malformed rerun archives the previous report
 - **PR #617**: fix: compare blank validity_flags cells in fixed-T0 NF replay
 - **Issue #616** (closed): Remove the empty-value shortcut in the HBT validity flag check
 - **PR #615**: fix: refuse failed KLayout version probes before the version parser

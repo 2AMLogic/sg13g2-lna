@@ -297,9 +297,9 @@
       "sha256": "sha256:5cbce61d4bd53fb6e07154d2f6b1b3645f477860bffa71a7167ef65b595992e5"
     },
     ".github/scripts/native_drc_pair.py": {
-      "bytes": 9248,
+      "bytes": 10830,
       "role": "the one native-DRC pair check: loaded by path by the layout-freshness gate and the layout scripts (issue #359), so it is hashed like the gate that executes it",
-      "sha256": "sha256:5d67689f7178cb83988f4be820fe72a8cdedddc6629ebf6d62bbcaa141876d7e"
+      "sha256": "sha256:7f44dbe458eaa318db68dbeefcd2739fb971159bd57f34ba61562e3018f20013"
     },
     ".github/scripts/signoff_common.py": {
       "bytes": 10751,
