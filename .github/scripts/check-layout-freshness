@@ -67,6 +67,8 @@ import hashlib, importlib.util, json, os, subprocess, sys, tempfile
 from pathlib import Path
 
 root, cell = Path(sys.argv[1]).resolve(), sys.argv[2]
+if not cell or cell == ".." or Path(cell).name != cell:
+    sys.exit(f"layout-freshness: expected a single cell name, got {cell!r}")
 cd = root / "layout" / cell
 errs = []
 
@@ -157,37 +159,57 @@ if prov is not None and gds_sha is not None:
              f"gds_sha256 {want!r} != sha256 of committed GDS {gds_sha}")
 
 # 2. regenerate the LVS reference in a temp repo-shaped copy
-committed = cd / f"{cell}.lvs_reference.spice"
-rz = load_obj(cd / "realization.json")
-if rz is not None:
-    net_rel = rz.get("netlist")
-    srcs = {
-        "layout/lvs_reference.py": root / "layout" / "lvs_reference.py",
-        f"layout/{cell}/realization.json": cd / "realization.json",
-        str(net_rel): root / str(net_rel),
-    }
-    missing = [k for k, v in srcs.items() if not v.is_file()]
-    if not isinstance(net_rel, str) or not net_rel or missing or not committed.is_file():
-        fail(f"layout/{cell}", f"missing inputs for regeneration: "
-             f"{missing or [committed.name]}")
-    else:
-        with tempfile.TemporaryDirectory() as t:
-            t = Path(t)
-            for k, v in srcs.items():
-                (t / k).parent.mkdir(parents=True, exist_ok=True)
-                (t / k).write_bytes(raw_bytes(v))
+def confined_path(directory, rel):
+    if rel.is_absolute():
+        raise ValueError(f"absolute path {str(rel)!r}; expected a relative path")
+    path = (directory / rel).resolve()
+    if not path.is_relative_to(directory):
+        raise ValueError(f"path {str(rel)!r} resolves outside {directory}")
+    return path
+
+script_rel = Path("layout/lvs_reference.py")
+realization_rel = Path("layout") / cell / "realization.json"
+reference_rel = realization_rel.with_name(f"{cell}.lvs_reference.spice")
+rz = netlist = None
+try:
+    realization = confined_path(root, realization_rel)
+    rz = load_obj(realization)
+    if rz is not None:
+        net_rel = rz.get("netlist")
+        if not isinstance(net_rel, str) or not net_rel:
+            raise ValueError("missing netlist path for regeneration")
+        netlist = confined_path(root, Path(net_rel))
+        # The generator names its output from top_cell in the copied realization.
+        if rz.get("top_cell") != cell:
+            raise ValueError(f"top_cell must match the requested cell {cell!r}")
+        sources = {script_rel: confined_path(root, script_rel),
+                   realization_rel: realization, Path(net_rel): netlist}
+        committed = confined_path(root, reference_rel)
+        inputs = {*sources.values(), committed}
+        missing = [str(p.relative_to(root)) for p in sorted(inputs) if not p.is_file()]
+        if missing:
+            raise ValueError(f"missing inputs for regeneration: {missing}")
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp).resolve()
+            dests = {rel: confined_path(t, rel) for rel in sources}
+            out = confined_path(t, reference_rel)
+            targets = {*dests.values(), out}
+            if targets & inputs or len(targets) != len(dests) + 1:
+                raise ValueError("regeneration destination overlaps an input or another destination")
+            for rel, dest in dests.items():
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                with dest.open("xb") as staged:
+                    staged.write(raw_bytes(sources[rel]))
             r = subprocess.run(
-                [sys.executable, "-I", str(t / "layout/lvs_reference.py"),
-                 str(t / "layout" / cell)],
+                [sys.executable, "-I", str(dests[script_rel]), str(out.parent)],
                 capture_output=True, text=True)
-            out = t / "layout" / cell / f"{cell}.lvs_reference.spice"
             if r.returncode != 0:
-                fail(f"layout/{cell}/{cell}.lvs_reference.spice",
-                     "regeneration failed against current netlist: "
+                fail(reference_rel, "regeneration failed against current netlist: "
                      + (r.stderr.strip() or r.stdout.strip()))
             elif out.read_bytes() != raw_bytes(committed):
-                fail(f"layout/{cell}/{cell}.lvs_reference.spice",
-                     f"stale: differs from regeneration of {net_rel}")
+                fail(reference_rel, f"stale: differs from regeneration of {net_rel}")
+except (OSError, ValueError, RuntimeError) as e:
+    fail(realization_rel, f"cannot regenerate LVS reference: {e}")
 
 # 3. report envelopes pinned to the committed GDS
 # (extraction / scoped LVS are pinned to the GDS only; they are not signoff
@@ -385,8 +407,8 @@ def check_inductance_report():
              f"realization.json {sorted(want)}; rerun layout/run_flow.sh")
     nl_rel = rz.get("netlist")
     nl_vals = {}
-    if isinstance(nl_rel, str) and nl_rel and (root / nl_rel).is_file():
-        nl_vals = netlist_values(raw_bytes(root / nl_rel).decode("utf-8"), set(want))
+    if netlist is not None and netlist.is_file():
+        nl_vals = netlist_values(raw_bytes(netlist).decode("utf-8"), set(want))
     for inst in sorted(set(rows) & set(want)):
         row, par = rows[inst], want[inst].get("params") or {}
         try:

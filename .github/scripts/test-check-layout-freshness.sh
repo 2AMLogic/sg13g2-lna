@@ -508,6 +508,37 @@ done
 mk erc-oldbreak; ercmut erc-oldbreak 'd["controls"][0]["break_layer"] = "1/0"' control
 run erc-oldbreak 1 "substrate control removed diffusion instead of contacts"
 
+# Regeneration must reject unsafe paths before writing, even when rewriting
+# the same bytes would leave the netlist digest unchanged.
+mk regen-absolute
+netlist="$TMP/regen-absolute/design/netlist/lna.spice"
+python3 -I - "$TMP/regen-absolute/$C/realization.json" "$netlist" <<'PY'
+import json, sys
+from pathlib import Path
+realization = Path(sys.argv[1])
+data = json.loads(realization.read_bytes())
+data["netlist"] = str(Path(sys.argv[2]).resolve())
+realization.write_text(json.dumps(data))
+PY
+touch -t 200001010000 "$netlist" "$TMP/before-regen"
+run regen-absolute 1 "absolute regeneration netlist"
+named regen-absolute "realization.json.*absolute path"
+if cmp -s "$netlist" "$TMP/_base/design/netlist/lna.spice" && [[ ! "$netlist" -nt "$TMP/before-regen" ]]; then
+  echo "PASS: regeneration preserved netlist bytes and mtime"; pass=$((pass+1))
+else
+  echo "FAIL: regeneration rewrote the source netlist"; fail=$((fail+1))
+fi
+
+mk regen-symlink
+ln -sf "$TMP/_base/layout/lvs_reference.py" "$TMP/regen-symlink/layout/lvs_reference.py"
+run regen-symlink 1 "regeneration script resolves outside the fixture repository"
+named regen-symlink "lvs_reference.py.*resolves outside"
+
+mk regen-top
+sub 's/"top_cell": "lna_core"/"top_cell": "another_cell"/' "$TMP/regen-top/$C/realization.json"
+run regen-top 1 "regeneration output names a different cell"
+named regen-top "realization.json.*top_cell"
+
 # --- issue #573: single-open audit, single-diagnostic corrupt JSON, non-dict JSON ---
 if python3 -I - "$CHECKER" "$TMP/nat-ok" "$HERE" >/dev/null <<'PY'
 import collections, os, sys
