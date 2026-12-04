@@ -1,7 +1,7 @@
 # Work Plan
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-03T23:39:33Z (snapshot; compare against live labels)_
+_Generated: 2026-12-04T01:09:57Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -43,7 +43,6 @@ Issues currently being built (`loom:building`).
 - **#539**: Share report-envelope parsing between core_envelope_campaign and reduce_core_envelope_campaign and drop dead helpers
 - **#573**: Cache layout-freshness inputs and fixtures and fix malformed-JSON diagnostics
 - **#619**: Share fixture helpers across the variant campaign bias tests
-- **#626**: Hash the native DRC report from the bytes the recorder already validated
 
 ## PRs Awaiting Review
 
@@ -59,7 +58,6 @@ PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-me
 - **#542**: refactor(sim): share one report-envelope reader between the core-envelope gate and reducer — closes #539 *(held: champion merge-risk hold)*
 - **#580**: perf(layout): cache freshness inputs and fixtures and fix malformed-JSON handling — closes #573 *(held: champion merge-risk hold)*
 - **#623**: test: share fixture helpers across the variant campaign bias tests — closes #619
-- **#627**: fix: hash the native DRC report bytes the recorder inspected — closes #626
 
 ## Proposed
 
@@ -87,10 +85,10 @@ _None._
 | Very important | 0 |
 | Important | 2 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 5 |
+| In Progress (`loom:building`) | 4 |
 | Held, no other bucket | 7 |
 | PRs awaiting review | 0 |
-| Approved PRs awaiting merge | 5 |
+| Approved PRs awaiting merge | 4 |
 | Curated | 5 |
 | Architect / Hermit proposals | 1 |
 | Active epics | 0 |
