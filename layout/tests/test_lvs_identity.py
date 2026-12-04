@@ -1,8 +1,9 @@
 """Unit tests for layout/lvs_identity.py (issue #162).
 
-Pins the sidecar binding (sha256 fields, request-relative path resolution),
-the malformed-sidecar warning path, entry preservation across reports, the
-argument-count check and atomic publication. Stdlib only: no klt or PDK.
+Pins the sidecar binding (sha256 fields, request-relative path resolution,
+one read of the request for both), the malformed-sidecar warning path,
+entry preservation across reports, the argument-count check and atomic
+publication. Stdlib only: no klt or PDK.
 Fixtures are tiny stand-in files in a temp repo root laid out as
 <root>/layout/<cell>/ so that cell_dir.parent.parent is the repo root.
 
@@ -109,6 +110,60 @@ class LvsIdentityTest(unittest.TestCase):
         self.assertEqual(e["gds"], "layout/cell/sub/g.bin")
         self.assertEqual(e["reference_sha256"], sha(b"other-ref"))
         self.assertEqual(e["gds_sha256"], sha(b"other-gds"))
+
+    def test_request_replaced_after_first_read_binds_the_original_bytes(self):
+        # issue #637: the recorder used to read the request twice, once to
+        # resolve the reference and GDS paths and again for request_sha256,
+        # so a request replaced in between was recorded with the original's
+        # paths and the replacement's digest. Replace the request (a valid
+        # one naming other inputs) right after the first read: the paths and
+        # the digest must all describe the original bytes.
+        (self.cd / "sub").mkdir()
+        (self.cd / "sub" / "g.bin").write_bytes(b"other-gds")
+        (self.cd / "sub" / "r.txt").write_bytes(b"other-ref")
+        req_path = self.cd / "req.json"
+        original = req_path.read_bytes()
+        replacement = json.dumps({"reference": {"netlist": "sub/r.txt"},
+                                  "layout": {"file": "sub/g.bin"}}).encode()
+        real, reads = Path.read_bytes, []
+
+        def swap_after_first_read(path):
+            data = real(path)
+            if path == req_path:
+                reads.append(data)
+                if len(reads) == 1:
+                    req_path.write_bytes(replacement)
+            return data
+
+        Path.read_bytes = swap_after_first_read
+        self.addCleanup(setattr, Path, "read_bytes", real)
+        rc, _, err = self.run_main(str(self.cd), "req.json", "rep.json")
+        self.assertEqual((rc, err), (0, ""))
+        e = self.sidecar()["reports"]["rep.json"]
+        self.assertEqual(e["reference"], "ref/golden.txt")
+        self.assertEqual(e["gds"], "layout/cell/geom/odd_name.bin")
+        self.assertEqual(e["request_sha256"], sha(original))
+        self.assertNotEqual(e["request_sha256"], sha(replacement))
+        self.assertEqual(reads, [original])
+
+    def test_request_digest_covers_the_file_bytes(self):
+        # The freshness gate recomputes request_sha256 from the committed
+        # file, so the digest must cover the bytes as written even when the
+        # request is not in json.dumps form.
+        noncanonical = (
+            b'{\n   "layout": { "file": "geom/odd_name.bin" },\n'
+            b'\t"reference": {"netlist": "../../ref/golden.txt"}  }\n\n'
+        )
+        canonical = json.dumps(json.loads(noncanonical)).encode()
+        self.assertNotEqual(sha(canonical), sha(noncanonical))
+        (self.cd / "req.json").write_bytes(noncanonical)
+        rc, _, err = self.run_main(str(self.cd), "req.json", "rep.json")
+        self.assertEqual((rc, err), (0, ""))
+        e = self.sidecar()["reports"]["rep.json"]
+        self.assertEqual(e["reference"], "ref/golden.txt")
+        self.assertEqual(e["gds"], "layout/cell/geom/odd_name.bin")
+        self.assertEqual(e["request_sha256"], sha(noncanonical))
+        self.assertNotEqual(e["request_sha256"], sha(canonical))
 
     def test_adding_report_keeps_other_entries(self):
         (self.cd / "rep2.json").write_bytes(b"second")
