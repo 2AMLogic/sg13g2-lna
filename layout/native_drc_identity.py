@@ -28,7 +28,7 @@ issue #201 supplies one; a one-sided pair is not.
 Stdlib only: no klayout, klt or PDK. Run tests with
     python3 -I -m unittest discover -s layout/tests -v
 """
-import argparse, importlib.util, json, os, sys
+import argparse, hashlib, importlib.util, json, os, sys
 from pathlib import Path
 
 LAYOUT_DIR = Path(__file__).resolve().parent
@@ -105,12 +105,18 @@ def record(cell_dir, report_name, gds, klayout_exe, klayout_exe_resolved,
            klayout_exe_version, min_klayout_version, pdk, klt_version_json,
            argv):
     """Write the binding sidecar for a published native report. Returns the
-    sidecar doc; raises ValueError with the refusal reason."""
+    sidecar doc; raises ValueError with the refusal reason.
+
+    The published report is read once: the bytes _report_facts inspects are
+    the bytes report_sha256 digests, so a replacement of the published path
+    during recording is never bound as if it had been inspected (issue #626)
+    — the pair validator names it instead."""
     cd = Path(cell_dir)
     gds = Path(gds).resolve()
     gds_sha = sha(gds)
     rep_path = cd / report_name
-    facts = _report_facts(rep_path.read_bytes(), gds_sha)
+    rep_bytes = rep_path.read_bytes()
+    facts = _report_facts(rep_bytes, gds_sha)
     if isinstance(facts, str):
         raise ValueError(f"native_drc_identity: {facts}")
     status, deck, pdk_binding = facts
@@ -143,7 +149,7 @@ def record(cell_dir, report_name, gds, klayout_exe, klayout_exe_resolved,
     doc = {
         "schema": SCHEMA,
         "report": report_name,
-        "report_sha256": sha(rep_path),
+        "report_sha256": hashlib.sha256(rep_bytes).hexdigest(),
         "status": status,
         "gds": os.path.relpath(gds, root),
         "gds_sha256": gds_sha,

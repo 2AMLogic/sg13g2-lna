@@ -400,6 +400,60 @@ class GateVerdict(unittest.TestCase):
         self.assertFalse(v["pass"])
         self.assertTrue(any("runner klt" in p for p in v["problems"]))
 
+    def test_non_string_runner_version_is_a_mismatch_not_a_crash(self):
+        v = self._first_corner(lambda d: d["environment"]["remote"].update(runner_klt_version=123))
+        self.assertFalse(v["pass"])
+        self.assertIn(f"{STEM}: runner klt 123 != client klt {self.CLIENT}", v["problems"])
+
+    def test_unparseable_versions_never_match(self):
+        syn.write_reports(self.snap, self.cd, runner="garbage")
+        v = C.verify_gate(self.snap, self.cd, "no version")
+        self.assertFalse(v["pass"])
+        self.assertIn(f"{STEM}: runner klt garbage != client klt no version", v["problems"])
+        self.assertTrue(C.versions_match("klt 0.7.0+gabc", "0.7.0"))
+        self.assertFalse(C.versions_match("garbage", "garbage"))
+        self.assertFalse(C.versions_match(123, "0.7.0"))
+
+    def test_jobs_summary_carries_image_keys(self):
+        syn.write_reports(self.snap, self.cd)
+        self._rewrite(lambda n, d: d["environment"]["remote"].update(runner_image="img@sha:1"))
+        j = C.verify_gate(self.snap, self.cd, self.CLIENT)["jobs"][STEM]
+        self.assertEqual({k: j[k] for k in ("job_id", "instance_type", "runner_klt_version", "state")},
+                         {"job_id": "SYNTHETIC", "instance_type": "none", "runner_klt_version": "0.7.0",
+                          "state": "done"})
+        self.assertEqual(j["runner_image"], "img@sha:1")
+
+    def test_load_report_envelope_contract(self):
+        rep = self.cd / "x.report.json"
+        self.cd.mkdir(parents=True, exist_ok=True)
+        env = C.load_report_envelope(rep)
+        self.assertEqual((env["error"], env["detail"], env["corners"]), ("no_report", "", None))
+        rep.write_text("{not json")
+        env = C.load_report_envelope(rep)
+        self.assertEqual(env["error"], "unreadable_report")
+        self.assertIn("Expecting", env["detail"])
+        for bad in ("[1]", "null", "3"):
+            with self.subTest(doc=bad):
+                rep.write_text(bad)
+                env = C.load_report_envelope(rep)
+                self.assertEqual((env["error"], env["detail"]),
+                                 ("malformed_report", f"top level is {type(json.loads(bad)).__name__}"))
+        empty_job = {"job_id": None, "instance_type": None, "runner_klt_version": None, "state": None}
+        doc = {"synthetic_fixture": "", "corners": {}, "environment": {"remote": "bad"}}
+        rep.write_text(json.dumps(doc))
+        env = C.load_report_envelope(rep)
+        self.assertEqual((env["error"], env["synthetic"], env["corners"]), (None, True, None))
+        self.assertEqual((env["remote"], env["job"], env["malformed"]), ({}, empty_job, "remote"))
+        doc.update(synthetic_fixture=False, corners=[], environment={"remote": {"job_id": "j", "image_id": "img"}})
+        rep.write_text(json.dumps(doc))
+        env = C.load_report_envelope(rep)
+        self.assertEqual((env["synthetic"], env["corners"], env["malformed"]), (False, [], ""))
+        self.assertEqual(env["remote"], {"job_id": "j", "image_id": "img"})
+        self.assertEqual(env["job"], dict(empty_job, job_id="j"))
+        doc["environment"] = "x"
+        rep.write_text(json.dumps(doc))
+        self.assertEqual(C.load_report_envelope(rep)["malformed"], "environment")
+
     def test_nonfinite_fails(self):
         def ov(stem, case, an, cell, vals):
             if an == "noise":

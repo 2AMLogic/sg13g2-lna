@@ -1,6 +1,6 @@
 # 0004: The achievable (gain, NF, P_dc) envelope on `npn13G2`, and what the RATIFIED NF row costs
 
-- **Status**: ruled 2026-10-08 — Option A adopted (disclosure-note correction, no ratified value changes; issue [#57](https://github.com/2AMLogic/sg13g2-lna/issues/57)); Option C in progress ([#58](https://github.com/2AMLogic/sg13g2-lna/issues/58)); Options B and D not taken. Originally `proposed` 2026-09-26; analysis below unchanged.
+- **Status**: ruled 2026-10-08 — Option A adopted (disclosure-note correction, no ratified value changes; issue [#57](https://github.com/2AMLogic/sg13g2-lna/issues/57)); Option C in progress ([#58](https://github.com/2AMLogic/sg13g2-lna/issues/58)); Options B and D not taken. Originally `proposed` 2026-09-26; analysis below unchanged. **Amendment 2026-11-17 appended** (issue [#336](https://github.com/2AMLogic/sg13g2-lna/issues/336)): disclosure-cell-refresh delegation, `proposed` and **pending ratification** — until ratified it authorises nothing and disclosure-cell refreshes remain the operator's act (see [§Amendment 2026-11-17](#amendment-2026-11-17--the-narrow-disclosure-cell-refresh-becomes-builder-work)).
 - **Date**: 2026-09-26
 - **Decided by**: Builder (Loom), issue #52 — **drafted for the operator to
   rule on; this record decides nothing by itself**
@@ -518,3 +518,284 @@ and its market rationale.
   input-network NF budget).
 - IIP3 on any variant — this bench has no two-tone phase, and the DRAFT IIP3
   number is explicitly out of #52's scope.
+
+---
+
+## Amendment 2026-11-17 — the narrow disclosure-cell refresh becomes Builder work
+
+- **Status**: `proposed` — this amendment awaits ratification (two reviews,
+  then the operator). Until ratified it authorises nothing: a disclosure-cell
+  refresh remains an operator act, exactly as the 2026-10-08 ruling above has
+  it. **This amendment ratifies nothing and changes no ratified value.**
+- **Date**: 2026-11-17
+- **Driven by**: operator ruling (rjwalters, 2026-11-17, `/fleet:decide`
+  round 20261116-r15, q116, option 3) on issue
+  [#336](https://github.com/2AMLogic/sg13g2-lna/issues/336). The first
+  candidate refresh, [#380](https://github.com/2AMLogic/sg13g2-lna/issues/380),
+  requires both ratification and the evidence described below.
+
+### Scope of the amendment
+
+This amendment changes only *who may perform* the narrow, mechanical act
+defined below. It does not rewrite the 2026-10-08 ruling, the Options text
+or any Evidence section above; it changes no ratified threshold; and it is
+**not retroactive** — it authorises no `spec/` edit already made and no
+change outside the disclosure cells of `spec/target-spec.md`.
+
+### What becomes Builder work
+
+A **disclosure-cell refresh** in [`spec/target-spec.md`](../target-spec.md) —
+replacing, in one or more ratified rows' disclosure cells, the cited record,
+its quoted numbers, and the status stated with them, by those of a newer
+**committed** record — may be performed by the Builder **only when all five
+of these hold**:
+
+1. **No ratified threshold changes.** Every row's ratified value and binding
+   conditions are carried across verbatim; only the evidence cited in the
+   disclosure column moves.
+2. **Every number is taken from a committed record and named with its
+   bench.** Cite the record ID, analysis and measurement column. For a
+   characterization record, cite its entry under `sim/<experiment>/records/`
+   and the table or report containing the figure. For a T1 item-5 verdict,
+   cite the report listed for that row in [the signoff manifest](../../signoff/manifest.json)
+   under `evidence["5"]`, the measurement and any applicable bound. The
+   reports live under `netlist-snapshots/<record-id>/reports/`. The snapshot's
+   committed per-row verdict names the binding corner. A derived figure may
+   be quoted only if the record gives its inputs, method and result for the
+   same DUT and conditions. For example, the gain cell calculates headroom
+   from S-parameters, and the S22 cell counts excursions in full-precision
+   tables. Substituting new inputs in the old calculation, inferring a cause,
+   or dropping a caveat because it no longer fits requires operator review.
+   If updating the quotes would leave a stale argument in the cell, refer
+   the whole cell to the operator.
+3. **A change in status requires an explicit verdict for that row.** A
+   Builder may strengthen a status only when the cited record checks the
+   ratified limits under all of the row's binding conditions and states that
+   verdict. For an envelope, verify each graded measurement's verdict and
+   its non-null `min` or `max` against the corresponding ratified limit in
+   the measurement's units. Before quoting a pass for any numeric requirement,
+   convert the committed worst value to the target units at full reported
+   precision and apply that requirement's comparator. Equality
+   fails a strict `<` or `>` limit even when the envelope reports `pass`.
+   Also check that the cited evidence reports each required companion
+   quantity across the binding conditions, including quantities for which
+   the row sets no limit. If a companion is missing or the precision cannot
+   establish a pass, quote the supported measurements and retain the weaker
+   row status, or refer the cell to the operator.
+
+   A run-level `pass`, a count of completed corners or an observation with
+   null limits can support a measurement disclosure only. Quote a partial
+   pass with its measured coverage and retain the row's weaker status and qualifiers.
+   Carry forward an explicit failure, including the corner that missed the
+   bound. Refer any status that requires interpretation to the operator.
+4. **The cell states what the record's bench does and does not cover.** For
+   each refreshed figure the cell carries, from the record: the simulator
+   engine build and the PDK/model provenance behind it; which slices, corners
+   and analyses produced it; and every gap against that row's binding
+   conditions (a mixed engine build across slices, an analysis missing from
+   a slice, a missing or non-comparable `models_lib_comparison`,
+   a corner box not fully covered). Disclose solver warnings with the
+   affected corners and their recorded outcomes. If the solver recovered,
+   quote the measurement and its verdict with the warning. If it failed
+   to return a required measurement, count that corner as a coverage gap.
+   Cite each contributing slice separately when their engines or model
+   provenance differ. A cell may not read stronger than its
+   record's bench supports; a refresh whose record does not state this
+   provenance is not Builder work and stays an operator act.
+5. **The cited record characterizes the committed DUT.** State the DUT
+   SHA-256 beside the record ID in the cell. For a characterization record,
+   match its DUT field to `sha256sum design/netlist/lna.spice` at the refresh
+   commit and verify its `present-dut` standing in the [characterization
+   register](../../sim/lna-characterization/README.md#which-dut-each-record-describes--read-this-before-quoting-any-number).
+   A historical DUT, a variant, or a record marked “quote nothing from it”
+   cannot supply a refreshed figure.
+
+   For an item-5 envelope, follow the deck provenance documented under
+   [Ratified-row signoff envelopes](../../sim/lna-characterization/README.md#ratified-row-signoff-envelopes-issue-231).
+   For each cited analysis, match the manifest and report
+   (`provenance.input.content_hash`) to the SHA-256 of the snapshot's whole
+   bench deck. Compare that deck byte for byte with the named source
+   record's matched deck and apply the characterization-record checks above
+   to that source. Check the deck's DUT stamp against the full SHA-256 of
+   the committed netlist.
+   For `20261117-054141-bdebb4d`, the source is `20261116-023212-eacd53a`.
+   A missing link or a hash mismatch leaves the refresh with the operator.
+
+### What stays an operator act
+
+Anything beyond that narrow definition, specifically:
+
+- a **threshold change** in any ratified row;
+- a row **added to or removed from** the table;
+- asserting a **status or interpretation the cited record does not state**;
+- any **non-disclosure change** to `spec/target-spec.md` or any other
+  ratified document.
+
+This delegation is specific to the LNA and to the operator ruling on #336.
+For comparison, the GF180 PLL retained operator review for a refresh that
+combined measured block areas with an estimated overhead and a decision to
+hold the area limit. [GF180 PLL DR-017](https://github.com/2AMLogic/gf180-pll/blob/68e6524c28416e61b645a5f9a7926d5903e24005/spec/decision-records/DR-017-area-row-held-at-0.30-on-the-refreshed-measured-floor.md)
+
+### Non-loosening conditions — every refresh, not only the first
+
+**Every** refresh under this amendment must carry forward, in the cells
+themselves, each qualifier and non-passing status the prior cell stated, and
+may drop one only on a newer committed record whose own text removes it (for
+instance, a stability re-run after an inductor re-model). A refresh never
+turns a failing or conditional row into an unconditional pass on its own
+authority.
+
+**The #27 verdict alone does not qualify #380 for Builder work.** Its grid
+summary names the analyses but omits the per-slice engine builds and runner
+model comparisons. Its ngspice-47 attribution describes a separate
+single-corner debug probe. The three grid slices have the following coverage
+in their committed `corners/<record-id>/matched_*.report.json` files. All
+three report IHP SG13G2 `fetched:0.3.0` in `provenance.pdk.version`.
+
+| Record ID | Temperature and cells | Engine | Matched analyses | Runner model-library comparison |
+|---|---|---|---|---|
+| [`20261106-054735-64b37ae`](../../sim/lna-characterization/corners/20261106-054735-64b37ae) | 125 °C, 15 | ngspice-46 | noise, sp_band, sp_stab | Field absent |
+| [`20261116-022647-eacd53a`](../../sim/lna-characterization/corners/20261116-022647-eacd53a) | 27 °C, 15 | ngspice-47 | noise, sp_band, sp_stab, op | `not_comparable` (`runner_hash_unavailable`) |
+| [`20261116-023212-eacd53a`](../../sim/lna-characterization/corners/20261116-023212-eacd53a) | −40 °C, 15 | ngspice-47 | noise, sp_band, sp_stab, op | `not_comparable` (`runner_hash_unavailable`) |
+
+In the −40 °C slice, all four analyses flagged `nonconvergence` at 1.620 V
+for typ, bcs, wcs, sf and fs. Each returned every requested measurement at
+those five corners. The [typ stability log](../../sim/lna-characterization/corners/20261116-023212-eacd53a/set/matched_sp_stab.request/typ_1p620V_n40C/ngspice.log)
+shows that dynamic and true gmin stepping failed and source stepping completed.
+
+Before a Builder uses that verdict, a new, append-only characterization
+record must tie each refreshed figure and its verdict to its contributing
+slices, analysis, column, engine build and model provenance, including the
+gaps above. Until then the refresh stays with the operator. The original
+[#27 verdict](../../sim/lna-characterization/records/issue-27-matched-pvt-verdict.md)
+and the later benches support the following disclosures.
+
+- **Gain, S11 and S22.** The [item-5 matched_sp_band report](../../sim/lna-characterization/netlist-snapshots/20261117-054141-bdebb4d/reports/matched_sp_band.report.json)
+  grades 11 in-band frequencies at 50 Ω with the matched network's modeled
+  inductor losses (Q ≈ 10). Over its 27 typ/bcs/wcs corners, `s21_db_min`
+  reaches **18.7162981 dB > 15 dB**, while `s11_db_worst` and `s22_db_worst`
+  reach **−11.11244 dB** and **−14.965332 dB**, each **< −10 dB**. Quote these
+  passes for that box only. The [matched RF request](../../sim/lna-characterization/netlist-snapshots/20261116-023212-eacd53a/matched_sp_band.request.json)
+  uses `hbt_typ` for typ/sf/fs but selects `mos_tt`, `mos_sf` and
+  `mos_fs`, respectively. A full-row status change requires a committed
+  verdict for that RF measurement over all 45 cells, including sf/fs,
+  with the row's binding conditions and the per-slice provenance above.
+  Vendor benchmarks describe their published bench conditions. Cite the
+  matched DUT's own measurements for achieved gain and return loss.
+- The **stability row keeps its condition in the cell**. The #27 record
+  reports **μ > 1 at 45/45 corners at numerical resolution, conditional on
+  the Q ≈ 10 inductor-loss model**. **Any inductor re-model re-runs the
+  stability gate.** The three #27 `matched_sp_stab.report.json` slices
+  report `mu_min`, `k_min`, `s11_mag_max` and `s22_mag_max`. All three and
+  the verdict record omit the required |Δ|. Under condition 3, the row
+  stays FAILING-SPEC. The full-row verdict stays with the operator until
+  |Δ| is reported across the binding 10 MHz–30 GHz sweep at all 45 cells.
+  These are deterministic PVT corners. The cell must disclose that device mismatch
+  and passive tolerance remain unmeasured. The [target spec's statistical
+  coverage statement](../target-spec.md#statistical-coverage-t1-item-6--no-statistical-evidence-exists-yet)
+  records the T1 item 6 gap for the RF rows. Each refreshed RF cell must
+  retain that gap until a statistical campaign covers its row.
+
+  The [item-5 matched_sp_stab report](../../sim/lna-characterization/netlist-snapshots/20261117-054141-bdebb4d/reports/matched_sp_stab.report.json)
+  covers 27 corners from 10 MHz to 30 GHz. Maximum |S11| is
+  **0.998995826 < 1**. The report names `typ/1.620V/-40C`, one of its three
+  corners with a `nonconvergence` warning, for both minimum μ
+  **1.00000037 > 1** and maximum |S22| **0.999999631 < 1**. Both extrema
+  tie across all 27 corners at reported precision. The #27 record explains
+  their relation at the 10 MHz sweep floor. With reverse transmission near
+  −94 dB, μ equals 1/|S22| to printed precision. Both figures express the
+  same sub-ppm output margin. Refer a refresh that relies on this margin
+  to the operator, with the warning and the corner that produced it.
+  The report gives a minimum Rollett's k of **49.1460055** with no
+  bound on `k_min`. It omits |Δ|, so the full-row status stays FAILING-SPEC.
+- The **NF row stays FAILING (0/45)**. The #27 verdict compares each
+  matched corner's worst sampled in-band `nf290_db_worst` with the ratified
+  **< 1.5 dB at 290 K**. The `noise` bench uses noiseless 50 Ω terminations
+  and an analytic 290 K source reference. Even its best cell reaches
+  **2.5691 dB** (`bcs/1.980V/-40C`), and its worst reaches **4.3779 dB**
+  (`wcs/1.980V/125C`). The ratified row specifies 50 Ω `sp` ports. Their
+  raw `nf_sp_db_worst` uses the analysis temperature as its source reference.
+  The ranges below span the 15 corners in each #27 slice.
+
+  | Slice | Raw `sp` reference | `nf_sp_db_worst` (dB) | `noise` at 290 K, `nf290_db_worst` (dB) |
+  |---|---|---|---|
+  | 125 °C | 398.15 K | 3.14898249–3.55552986 | 3.91294021–4.37793746 |
+  | 27 °C | 300.15 K | 3.06547377–3.47772041 | 3.14176411–3.56071049 |
+  | −40 °C | 233.15 K | 3.01790882–3.44496931 | 2.56906577–2.95177919 |
+
+  Pairing `matched_sp_band.report.json` and `matched_noise.report.json` by
+  `corner_id` gives the largest absolute raw difference of **0.82240760 dB**
+  (4.37793746 − 3.55552986) at `wcs/1.980V/125C`. To compare at 290 K, convert
+  each raw `sp` value to linear noise factor `Fsp = 10^(nf_sp_db_worst/10)`,
+  then to `10 log10(1 + (Fsp − 1) × T/290)` dB using its reference `T` in
+  kelvin. Across the 45 pairs, the largest absolute difference from the
+  corresponding `nf290_db_worst` after conversion is below **0.000066 dB**.
+  A Builder citing `sp` for a 290 K verdict needs this common-reference
+  comparison and its per-slice provenance in a committed matched-DUT
+  characterization record.
+
+  At the nominal corner, #27 reports a rise in worst sampled in-band NF
+  on the 290 K `noise` bench from **2.6559 dB** before matching to
+  **3.3355 dB** after matching (about **0.68 dB**). It cites
+  the device/bias noise floor and finite-Q input loss as contributors.
+  Matching also changes the source impedance seen by Q1. Assigning the
+  increase specifically to input loss requires a committed noise comparison
+  on the same matched network with only that loss varied. Disposition of
+  the measured NF failure stays with the operator.
+- **Power (P_dc) and bias current.** The #27 slices measured matched
+  `op` at 30 corners (−40 and 27 °C, maximum **9.7611 mW**). The
+  **9.7683 mW** hot-corner value in `20260926-122301-088c734` is pre-match.
+  The later [45-corner matched_op report for #337](../../sim/lna-characterization/corners/20261117-040629-30d1235a/matched_op.report.json)
+  includes 125 °C. Its `pdc.max` is **9.7681 mW** at bcs/1.98 V/125 °C,
+  and its `ic1.min` and `ic1.max` are **3.6573–4.1510 mA**. All 45 corners
+  completed with `coverage.measurements_with_limits = 0`. These observations
+  supply no graded power or bias verdict.
+
+  The [item-5 matched_op report](../../sim/lna-characterization/netlist-snapshots/20261117-054141-bdebb4d/reports/matched_op.report.json)
+  grades both limits over **27 corners** (typ/bcs/wcs, three supplies, three
+  temperatures). At bcs/1.980 V/125 °C, `pdc` peaks at **0.0097681213 W**
+  (**9.7681213 mW < 10 mW**). At bcs/1.980 V/−40 °C, `ic1` peaks at
+  **0.00415097376 A** (**4.15097376 mA ≤ 4.5 mA**).
+  The graded box omits the `sf` and `fs` labels. The 45-corner observation
+  cannot extend those verdicts to the omitted corners. Both reports name
+  ngspice-47 (binary SHA-256 `39ca1adb82666032…`) and IHP SG13G2
+  `fetched:0.3.0` for the matched DUT (`151aec66ade8f052…`).
+  Both report `models_lib_comparison` as `not_comparable`
+  (`runner_hash_unavailable`). Neither bench exercised mismatch or passive
+  tolerance.
+
+  At 1.62 V and −40 °C, each of the four [item-5 reports](../../sim/lna-characterization/netlist-snapshots/20261117-054141-bdebb4d/reports)
+  records a `nonconvergence` warning at 3/27 corners. The #337 operating-point
+  report records it at 5/45. Its [typical-process log](../../sim/lna-characterization/corners/20261117-040629-30d1235a/set/matched_op/typ_1p620V_n40C/ngspice.log)
+  shows dynamic and true gmin stepping failed, then source stepping
+  completed. All warned corners returned measurements. The item-5 power,
+  in-band S-parameter and stability bounds passed there, the noise bound
+  failed, and #337's power and bias observations had no limits.
+- **IIP3 stays DRAFT / unbound.** The three #27 slices have no two-tone
+  result. The [subsequent #337 two-tone record](../../sim/lna-characterization/records/20261117-040629-30d1235a.md)
+  reports available-source-power-referred IIP3 at 50 Ω with
+  **7.62939453125 MHz** between tones. Comparisons must identify the power
+  reference and tone spacing of each bench. Binding a number still
+  requires a separate decision record.
+
+### Verification
+
+CI checks the table shape and validates the limits in `spec/ratified-rows.json`
+against the value and binding cells. Responsibility for the public disclosure
+in column five rests with the **Judge**, who **checks each refreshed cell
+against the committed record digit for digit** before merge. For a derived
+figure, the Judge reproduces the quoted result from the cited inputs and
+method at the precision the record reports.
+For each figure, the Judge compares the bench with the row's binding
+conditions and verifies that the cell carries the solver warnings and
+coverage gaps, including any distinction between corner and statistical evidence. A
+status change requires the row verdict and coverage in condition 3. For each
+numeric requirement claimed as passing, the Judge independently converts the
+committed worst value to the target units at full reported precision and
+applies that requirement's comparator. For a full-row pass, the Judge also
+locates every required companion quantity in the cited evidence across
+the binding conditions. A missing companion, failed comparison or
+insufficient precision requires the weaker disclosure or operator review.
+For an item-5 citation the Judge also verifies the manifest row, any
+applicable measurement bound, and the deck and DUT identities under condition 5.
+This delegation takes effect only when the operator ratifies the amendment.
