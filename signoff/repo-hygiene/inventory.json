@@ -19,9 +19,9 @@
   "block": "sg13g2-lna",
   "command_scripts": {
     ".github/scripts/check-layout-freshness": {
-      "bytes": 27255,
+      "bytes": 27878,
       "role": "script of a declared CI command",
-      "sha256": "sha256:ae8a4298d1e7711330f82453393fed76c68cb3677fd18c89f2c0b1da747d89eb"
+      "sha256": "sha256:1292dcdc538dbe2585b31e71f2ed2486701978507a172d931251e1606a756bc2"
     },
     ".github/scripts/check-netlist-freshness": {
       "bytes": 7907,
@@ -74,9 +74,9 @@
       "sha256": "sha256:a576f8514980726e84abbd67a4fd070790356251680167575a5e50f252e0dc92"
     },
     ".github/scripts/test-check-layout-freshness.sh": {
-      "bytes": 30095,
+      "bytes": 31792,
       "role": "script of a declared CI command",
-      "sha256": "sha256:2a41a308ebda9284dc8fd47ed5e183fe0ee6f958b08a9c1635ba1b6f324af8f9"
+      "sha256": "sha256:1c633d4b2062cc600668bc545dc7e56e3b371a8584cb4da1beead087b8e1d5d9"
     },
     ".github/scripts/test-check-model-sources.sh": {
       "bytes": 2891,
