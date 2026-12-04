@@ -337,9 +337,27 @@ class Rejections(Base):
         k = self.envelope_defect(lambda d: d["environment"].update(remote="not-a-dict"))
         self.assertIn(("unreadable_report", "grid__s_ctrl_a8__ideal__op.report.json: 'remote' is not a dict"), k)
 
-    def test_non_string_runner_version_is_a_mismatch_not_a_crash(self):
-        k = self.envelope_defect(lambda d: d["environment"]["remote"].update(runner_klt_version=123))
-        self.assertIn(("version_mismatch", "runner klt 123 != client klt klt 0.7.0"), k)
+    def test_absent_runner_version_is_optional_but_invalid_values_are_mismatches(self):
+        self.build()
+        stem = "grid__s_ctrl_a8__ideal__op"
+        path = self.cd / f"{stem}.report.json"
+        report = json.loads(path.read_text())
+        remote = report["environment"]["remote"]
+        del remote["runner_klt_version"]
+        path.write_text(json.dumps(report))
+        self.assertEqual(self.reduce(client_version="klt 0.7.0"), 0, self.err)
+        self.assertTrue(self.summary()["complete"])
+
+        for index, value in enumerate((False, 0, [], {}, "", None, 123)):
+            with self.subTest(runner_klt_version=value):
+                remote["runner_klt_version"] = value
+                path.write_text(json.dumps(report))
+                self.out = self.root / f"invalid-{index}"
+                self.assertEqual(self.reduce(client_version="klt 0.7.0"), 2, self.err)
+                summary = self.summary()
+                self.assertFalse(summary["complete"])
+                self.assertEqual([(i["kind"], i["stem"], i["detail"]) for i in summary["issues"]],
+                                 [("version_mismatch", stem, f"runner klt {value} != client klt klt 0.7.0")])
 
     def test_synthetic_flag_is_classified_identically_by_both_readers(self):
         gate = C.generate("g", "gate", self.root)

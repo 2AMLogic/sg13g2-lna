@@ -164,8 +164,9 @@ def read_requests(snapshot_dir: Path, corners_dir: Path, client_version: str | N
         remote = env["remote"]
         if remote:
             jobs[r["stem"]] = env["job"]
-            rv = remote.get("runner_klt_version")
-            if client_version and rv and not CAMP.versions_match(rv, client_version):
+        if client_version and "runner_klt_version" in remote:
+            rv = remote["runner_klt_version"]
+            if not CAMP.versions_match(rv, client_version):
                 issue("version_mismatch", r, detail=f"runner klt {rv} != client klt {client_version}")
 
         def emit(kind, cell=None, measurement=None, detail=""):
