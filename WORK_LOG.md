@@ -6,6 +6,13 @@
 
 ## Entries
 
+### 2026-12-04
+
+- **PR #542**: refactor(sim): share one report-envelope reader between the core-envelope gate and reducer
+- **PR #381**: docs(spec): propose DR-0004 amendment making narrow disclosure-cell refreshes Builder work
+- **Issue #539** (closed): Share report-envelope parsing between core_envelope_campaign and reduce_core_envelope_campaign and drop dead helpers
+- **Issue #336** (closed): operator: refresh spec/target-spec.md disclosure cells (Gain/NF/S11/S22/Stability rows + open-work list) once #27 closes
+
 ### 2026-12-03
 
 - **PR #627**: fix: hash the native DRC report bytes the recorder inspected
