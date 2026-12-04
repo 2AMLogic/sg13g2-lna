@@ -196,6 +196,16 @@ try:
             targets = {*dests.values(), out}
             if targets & inputs or len(targets) != len(dests) + 1:
                 raise ValueError("regeneration destination overlaps an input or another destination")
+            # The generator opens realization["netlist"] as spelled, so the
+            # copy needs every directory that spelling traverses (e.g.
+            # design/netlist/../lna.spice). The spelling may never climb above
+            # the repository root, so these directories stay inside the copy.
+            depth = 0
+            for part in Path(net_rel).parts:
+                depth += -1 if part == ".." else (0 if part == "." else 1)
+                if depth < 0:
+                    raise ValueError(f"path {net_rel!r} resolves outside {t}")
+            (t / net_rel).parent.mkdir(parents=True, exist_ok=True)
             for rel, dest in dests.items():
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 with dest.open("xb") as staged:

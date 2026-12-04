@@ -529,6 +529,35 @@ else
   echo "FAIL: regeneration rewrote the source netlist"; fail=$((fail+1))
 fi
 
+# A repository-relative netlist spelled through an intermediate directory
+# (design/extra/../netlist/lna.spice) is valid: the generator opens it as spelled and
+# records that spelling, so the staged copy must keep the traversed directories.
+mk regen-dotdot
+sub 's#"netlist": *"[^"]*"#"netlist": "design/extra/../netlist/lna.spice"#' "$TMP/regen-dotdot/$C/realization.json"
+mkdir "$TMP/regen-dotdot/design/extra"  # only so the generator can open the spelling
+python3 -I "$TMP/regen-dotdot/layout/lvs_reference.py" "$TMP/regen-dotdot/$C" >/dev/null
+rmdir "$TMP/regen-dotdot/design/extra"
+# Re-record the LVS identity of the regenerated reference.
+python3 -I - "$TMP/regen-dotdot" "$C" <<'PY'
+import hashlib, json, sys
+from pathlib import Path
+root, cell = Path(sys.argv[1]), Path(sys.argv[2])
+assert json.loads((root / cell / "realization.json").read_text())["netlist"] == "design/extra/../netlist/lna.spice"
+ident = root / cell / "lvs_inputs.json"
+d = json.loads(ident.read_text())
+ref = root / cell / f"{cell.name}.lvs_reference.spice"
+d["reports"]["lvs_report.json"]["reference_sha256"] = hashlib.sha256(ref.read_bytes()).hexdigest()
+ident.write_text(json.dumps(d, indent=2, sort_keys=True) + "\n")
+PY
+run regen-dotdot 0 "in-repository netlist spelled through an intermediate directory"
+not_named regen-dotdot "cannot regenerate"
+
+# The spelling may not climb out of the repository, even if it comes back in.
+mk regen-climb
+sub 's#"netlist": *"[^"]*"#"netlist": "../'"$(basename "$TMP")"'/regen-climb/design/netlist/lna.spice"#' "$TMP/regen-climb/$C/realization.json"
+run regen-climb 1 "netlist spelling leaves the repository and returns"
+named regen-climb "realization.json.*resolves outside"
+
 mk regen-symlink
 ln -sf "$TMP/_base/layout/lvs_reference.py" "$TMP/regen-symlink/layout/lvs_reference.py"
 run regen-symlink 1 "regeneration script resolves outside the fixture repository"
