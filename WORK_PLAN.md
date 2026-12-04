@@ -1,7 +1,7 @@
 # Work Plan
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-04T04:27:47Z (snapshot; compare against live labels)_
+_Generated: 2026-12-04T05:54:36Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -20,7 +20,7 @@ _None._
 
 - **#201**: Worker capability request: compatible standalone KLayout for native PDK evidence *(held)*
 - **#230**: T1 item 4 (LVS clean): LVS match with npn13G2 recognized via the PDK runset path *(held)*
-- **#380**: spec: refresh target-spec disclosure cells to the matched-DUT 45-cell verdict (after DR-0004 amendment ratified)
+- **#380**: spec: refresh target-spec disclosure cells to the matched-DUT 45-cell verdict (after DR-0004 amendment ratified) *(held)*
 
 ## Ready
 
@@ -38,7 +38,6 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-- **#573**: Cache layout-freshness inputs and fixtures and fix malformed-JSON diagnostics
 - **#619**: Share fixture helpers across the variant campaign bias tests
 
 ## PRs Awaiting Review
@@ -51,7 +50,6 @@ _None._
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-- **#580**: perf(layout): cache freshness inputs and fixtures and fix malformed-JSON handling — closes #573
 - **#623**: test: share fixture helpers across the variant campaign bias tests — closes #619
 
 ## Proposed
@@ -79,10 +77,10 @@ _None._
 | Very important | 0 |
 | Important | 3 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 2 |
+| In Progress (`loom:building`) | 1 |
 | Held, no other bucket | 5 |
 | PRs awaiting review | 0 |
-| Approved PRs awaiting merge | 2 |
+| Approved PRs awaiting merge | 1 |
 | Curated | 4 |
 | Architect / Hermit proposals | 1 |
 | Active epics | 0 |

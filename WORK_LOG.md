@@ -8,6 +8,9 @@
 
 ### 2026-12-04
 
+- **PR #580**: perf(layout): cache freshness inputs and fixtures and fix malformed-JSON handling
+- **Issue #573** (closed): Cache layout-freshness inputs and fixtures and fix malformed-JSON diagnostics
+- **Issue #483** (closed): spec: DR-0004 amendment 'Driven by' entry is the only place spec/ names an operator handle and a /fleet:decide round id
 - **PR #542**: refactor(sim): share one report-envelope reader between the core-envelope gate and reducer
 - **PR #381**: docs(spec): propose DR-0004 amendment making narrow disclosure-cell refreshes Builder work
 - **Issue #539** (closed): Share report-envelope parsing between core_envelope_campaign and reduce_core_envelope_campaign and drop dead helpers
