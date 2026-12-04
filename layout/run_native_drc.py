@@ -310,12 +310,18 @@ def run_gate(args, cd, gds):
         die(E_RUN, f"klt exited {rc} but the report has status {status!r}, "
                    f"not a completed-run token (one of {list(STATUSES)}); "
                    f"refusing to publish; raw output kept in {out_path}")
-    inp = (rep.get("provenance") or {}).get("input")
-    if not (isinstance(inp, dict) and inp.get("role") == "layout" \
-            and inp.get("content_hash") == f"sha256:{gds_sha}"):
+    # The pin check is the pair validator's (native_drc_pair.check_input_pin),
+    # not a runner-local copy: the copy indexed the provenance block without
+    # checking it was a JSON object, so a completed run with a malformed one
+    # raised AttributeError past this die() — exit 1 and no archival, the
+    # previous pair left published as if fresh (issue #624). Any finding is
+    # the same E_RUN refusal, with the validator's diagnostic attached.
+    findings = []
+    if not native_drc_pair.check_input_pin(
+            rep, gds_sha, lambda _rel, msg: findings.append(msg), REPORT_NAME):
         die(E_RUN, f"klt exited {rc} but the report does not pin this GDS "
-                   f"(sha256:{gds_sha[:12]}…); refusing to publish; "
-                   f"raw output kept in {out_path}")
+                   f"(sha256:{gds_sha[:12]}…): {'; '.join(findings)}; "
+                   f"refusing to publish; raw output kept in {out_path}")
 
     os.replace(out_path, cd / REPORT_NAME)
     count = rep.get("violation_count")
