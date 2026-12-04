@@ -49,7 +49,6 @@ directory (evidence and its request set are append-only).
 from __future__ import annotations
 
 import argparse
-import hashlib
 import importlib.util
 import json
 import math
@@ -156,17 +155,7 @@ SP_BAND_EXTRA = [
 ]
 
 
-def sha256_bytes(b: bytes) -> str:
-    return hashlib.sha256(b).hexdigest()
-
-
-# Shared file-digest helper, loaded by explicit path so `python3 -I` works
-# (isolated mode does not put the script directory on sys.path).
-_as_spec = importlib.util.spec_from_file_location(
-    "artifact_store", Path(__file__).resolve().parent.parent / "tools" / "artifact_store.py")
-_artifact_store = importlib.util.module_from_spec(_as_spec)
-_as_spec.loader.exec_module(_artifact_store)
-sha256_file = _artifact_store.sha256_file
+sha256_file = LVC.sha256
 
 
 # =============================================================================
@@ -380,6 +369,7 @@ def generate(record_id: str, which: str, root: Path | None = None, backend: str 
                 "expected_cells": [list(c) for c in case["cells"]],
                 "expected_measurements": measurement_names(an),
             })
+    pdk = json.loads(PDK_JSON.read_text())
     manifest = {
         "schema": SCHEMA, "record_id": record_id, "set": which,
         "status": "request-set-not-run",
@@ -389,8 +379,8 @@ def generate(record_id: str, which: str, root: Path | None = None, backend: str 
         "design_netlist_sha256": sha256_file(DESIGN_NETLIST),
         "em_model_sha256": sha256_file(EM_MODEL),
         "generator_sha256": sha256_file(Path(__file__)),
-        "pdk_pin": json.loads(PDK_JSON.read_text()).get("release_tag"),
-        "min_klt_version": json.loads(PDK_JSON.read_text())["klt_variant_campaign"]["min_version"],
+        "pdk_pin": pdk.get("release_tag"),
+        "min_klt_version": pdk["klt_variant_campaign"]["min_version"],
         "backend_field": backend or None,
         "grid": {"labels": LABELS, "temps_c": TEMPS, "vdds_v": VDDS, "n_cells": len(grid_cells())},
         "hot_cells": [list(c) for c in hot_cells()],
@@ -439,6 +429,51 @@ def verify_snapshot(snapshot_dir: Path) -> list[str]:
 GATE_SCHEMA = "core-envelope-gate/2"
 
 
+def load_report_envelope(path: str | Path) -> dict:
+    """Read the envelope of one `klt sim` report: the parts every report consumer
+    must judge the same way, whoever reads it. verify_gate() and the reducer's
+    read_requests() both delegate here so their defensive checks cannot drift
+    apart. Never raises on a bad file. Keys:
+
+      error      None | "no_report" | "unreadable_report" | "malformed_report"
+      detail     "" | the JSON parse error | "top level is <type>"
+      synthetic  True unless `synthetic_fixture` is absent or False
+      remote     environment.remote, or {} when absent or not a dict
+      malformed  "" | "environment" | "remote" -- present but not a dict
+      job        job_id / instance_type / runner_klt_version / state from remote
+      corners    the `corners` list, or None when it is not a list
+    """
+    env = {"error": None, "detail": "", "synthetic": False, "remote": {},
+           "malformed": "", "job": {}, "corners": None}
+    p = Path(path)
+    if not p.is_file():
+        env["error"] = "no_report"
+        return env
+    try:
+        doc = json.loads(p.read_text())
+    except Exception as e:  # noqa: BLE001
+        env.update(error="unreadable_report", detail=str(e))
+        return env
+    if not isinstance(doc, dict):
+        env.update(error="malformed_report", detail=f"top level is {type(doc).__name__}")
+        return env
+    # Anything other than an absent/false flag is treated as synthetic.
+    env["synthetic"] = doc.get("synthetic_fixture") not in (None, False)
+    environment = doc.get("environment", {})
+    if not isinstance(environment, dict):
+        env["malformed"] = "environment"
+        environment = {}
+    remote = environment.get("remote", {})
+    if not isinstance(remote, dict):
+        env["malformed"] = "remote"
+        remote = {}
+    env["remote"] = remote
+    env["job"] = {k: remote.get(k) for k in ("job_id", "instance_type", "runner_klt_version", "state")}
+    corners = doc.get("corners")
+    env["corners"] = corners if isinstance(corners, list) else None
+    return env
+
+
 def verify_gate(snapshot_dir: Path, corners_dir: Path, client_version: str) -> dict:
     """Judge the one-cell gate. Returns a verdict dict with `pass`, `problems` and
     `provenance` ('live' | 'synthetic' | 'mixed' | 'unknown'). A pass establishes
@@ -448,30 +483,20 @@ def verify_gate(snapshot_dir: Path, corners_dir: Path, client_version: str) -> d
     if m["set"] != "gate":
         problems.append(f"manifest set is {m['set']!r}, not 'gate'")
     for r in m["requests"]:
-        rep = Path(corners_dir) / f"{r['stem']}.report.json"
-        if not rep.is_file():
-            problems.append(f"{r['stem']}: no report")
+        env = load_report_envelope(Path(corners_dir) / f"{r['stem']}.report.json")
+        if env["error"]:
+            what = {"no_report": "no report", "unreadable_report": "unreadable report",
+                    "malformed_report": "malformed report"}[env["error"]]
+            problems.append(f"{r['stem']}: {what}" + (f" ({env['detail']})" if env["detail"] else ""))
             continue
-        try:
-            d = json.loads(rep.read_text())
-        except Exception as e:  # noqa: BLE001
-            problems.append(f"{r['stem']}: unreadable report ({e})")
-            continue
-        if not isinstance(d, dict):
-            problems.append(f"{r['stem']}: malformed report (top level is {type(d).__name__})")
-            continue
-        # Anything other than an absent/false flag is treated as synthetic.
-        prov.add("live" if d.get("synthetic_fixture") in (None, False) else "synthetic")
-        env = d.get("environment")
-        remote = env.get("remote") if isinstance(env, dict) else None
-        if not isinstance(remote, dict):
-            remote = {}
+        prov.add("synthetic" if env["synthetic"] else "live")
+        remote = env["remote"]
         if not remote.get("job_id"):
             problems.append(f"{r['stem']}: no environment.remote.job_id (not a batch run)")
         rv = remote.get("runner_klt_version")
         if not rv:
             problems.append(f"{r['stem']}: runner_klt_version not reported")
-        elif _semver(rv) != _semver(client_version):
+        elif not versions_match(rv, client_version):
             problems.append(f"{r['stem']}: runner klt {rv} != client klt {client_version}")
         if remote.get("state") not in (None, "done"):
             problems.append(f"{r['stem']}: remote state {remote.get('state')!r}")
@@ -479,8 +504,8 @@ def verify_gate(snapshot_dir: Path, corners_dir: Path, client_version: str) -> d
         if len(want) != 1:
             problems.append(f"{r['stem']}: manifest expects {len(want)} cells, gate needs exactly 1")
             continue
-        corners = d.get("corners")
-        if not isinstance(corners, list):
+        corners = env["corners"]
+        if corners is None:
             problems.append(f"{r['stem']}: 'corners' is not a list")
             continue
 
@@ -494,8 +519,7 @@ def verify_gate(snapshot_dir: Path, corners_dir: Path, client_version: str) -> d
             problems.append(" ".join(parts))
 
         LVC.validate_report_cells(corners, want, r["expected_measurements"], emit)
-        jobs[r["stem"]] = {k: remote.get(k) for k in
-                           ("job_id", "instance_type", "runner_klt_version", "state")}
+        jobs[r["stem"]] = env["job"]
         jobs[r["stem"]].update({k: v for k, v in remote.items() if "image" in k.lower()})
     provenance = (next(iter(prov)) if len(prov) == 1 else "mixed" if prov else "unknown")
     return {
@@ -525,9 +549,19 @@ def authorizes_campaign(verdict, client_version: str) -> str:
     return ""
 
 
-def _semver(s: str):
-    mt = re.search(r"(\d+)\.(\d+)\.(\d+)", s or "")
+def _semver(s):
+    if not isinstance(s, str):
+        return None
+    mt = re.search(r"(\d+)\.(\d+)\.(\d+)", s)
     return tuple(int(x) for x in mt.groups()) if mt else None
+
+
+def versions_match(runner_version, client_version) -> bool:
+    """True only when BOTH sides carry a parseable x.y.z and they are equal: a
+    non-string or unparseable version on either side is never a match, so two
+    unparseable values cannot pass as 'the same version'."""
+    rv, cv = _semver(runner_version), _semver(client_version)
+    return rv is not None and rv == cv
 
 
 def check_client_floor(version_text: str) -> None:
