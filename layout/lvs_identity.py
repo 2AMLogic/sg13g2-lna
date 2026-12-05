@@ -10,7 +10,10 @@ the invocation used, in <cell_dir>/lvs_inputs.json (one entry per report).
 
 The reference and GDS paths are read from the request itself (resolved the
 way klt resolves them, relative to the request's directory); nothing is
-inferred from filenames. The sidecar is published atomically (tmp + rename).
+inferred from filenames. The request is read once: the bytes decoded for
+those paths are the bytes request_sha256 digests, so an entry never names
+one request's paths and carries another's digest (issue #637).
+The sidecar is published atomically (tmp + rename).
 It only attests identity; it never changes a report's verdict.
 """
 import hashlib, json, os, sys
@@ -32,12 +35,14 @@ def main(argv):
     req_name, rep_name = argv[2], argv[3]
     req = cd / req_name
     rep = cd / rep_name
-    spec = json.loads(req.read_bytes())
+    req_bytes = req.read_bytes()
+    spec = json.loads(req_bytes)
     ref = (req.parent / spec["reference"]["netlist"]).resolve()
     gds = (req.parent / spec["layout"]["file"]).resolve()
     root = cd.parent.parent
     entry = {
-        "request": req_name, "request_sha256": sha(req),
+        "request": req_name,
+        "request_sha256": hashlib.sha256(req_bytes).hexdigest(),
         "reference": os.path.relpath(ref, root),
         "reference_sha256": sha(ref),
         "gds": os.path.relpath(gds, root),
