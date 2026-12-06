@@ -6,8 +6,20 @@
 
 ## Entries
 
+### 2026-12-05
+
+- **PR #640**: chore(loom): resync installed Loom to v0.20.92
+- **PR #635**: chore(loom): resync installed Loom to v0.20.87
+
 ### 2026-12-04
 
+- **PR #639**: Install Repo Skills 0.27.8
+- **PR #638**: fix: hash the LVS request bytes that resolved the recorded paths
+- **Issue #637** (closed): Hash the LVS request bytes used to resolve the reference netlist and GDS
+- **PR #636**: ci: run the bias startup waveform replay once per signoff
+- **Issue #634** (closed): Run the startup waveform audit once per bias signoff job
+- **PR #623**: test: share fixture helpers across the variant campaign bias tests
+- **Issue #619** (closed): Share fixture helpers across the variant campaign bias tests
 - **PR #580**: perf(layout): cache freshness inputs and fixtures and fix malformed-JSON handling
 - **Issue #573** (closed): Cache layout-freshness inputs and fixtures and fix malformed-JSON diagnostics
 - **Issue #483** (closed): spec: DR-0004 amendment 'Driven by' entry is the only place spec/ names an operator handle and a /fleet:decide round id
