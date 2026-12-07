@@ -130,7 +130,7 @@ else
 fi
 
 # --- job: reduction-tests
-step "reduction-tests: lna-characterization unit tests" \
+step "reduction-tests: lna-characterization unit tests and results renderer self-tests" \
   python3 -I -m unittest discover -s sim/lna-characterization/tests -v
 step "reduction-tests: spec-envelope committed-record replay (issue #364)" \
   python3 -I sim/lna-characterization/reduce_spec_envelopes.py --snapshot-dir sim/lna-characterization/netlist-snapshots/20261117-054141-bdebb4d --check
@@ -256,8 +256,6 @@ step "model-provenance: self-test" .github/scripts/test-check-model-sources.sh
 step "model-provenance: check" sim/models/check_sources.sh
 
 # --- job: results-table-drift
-step "results-table-drift: renderer self-test" \
-  python3 -I -m unittest discover -s sim/lna-characterization/tests -p test_render_results.py -v
 step "results-table-drift: check" python3 -I sim/lna-characterization/render_results.py --check
 step "results-table-drift: 290 K narrative check" python3 -I sim/lna-characterization/render_results.py --check-narrative
 
