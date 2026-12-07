@@ -438,17 +438,56 @@
       "dut": "present",
       "family": "lna-core-envelope",
       "id": "core-envelope-campaign-unrun",
-      "limitations": "No campaign has run and no record exists. Attests that the bench generator ships, not that it has produced a result.",
-      "records": [],
+      "limitations": "No campaign record exists and nothing is published. The control replay of the committed core does not reproduce the reference within the 1e-6 tolerance: 167 of the 270 compared values differ only at the resolution the reference is stored at and 17 are DC operating-point convergence residuals (attribute_control_drift.py); the campaign waits for an operator decision on #58. Attests that the bench generator ships, not that it has produced a result.",
+      "records": [
+        {
+          "corners": {
+            "files": 31,
+            "git_blob_digest": "sha256:037f57fc47c239a8e3f95f9cd1826648427601de76556e6f281299cdd364dc00"
+          },
+          "id": "gate-20261207-065843-840bead5",
+          "netlist_snapshots": {
+            "files": 11,
+            "git_blob_digest": "sha256:6d3e219c5bc9799e99b8f8247b91858c0585715d105442f8df45f12591178d6e"
+          },
+          "published_files": []
+        },
+        {
+          "corners": {
+            "files": 559,
+            "git_blob_digest": "sha256:5eb579f13e6b6979379b1ae4cf6b032747e646d94c54d9232011b119cbfb8284"
+          },
+          "id": "control-20261207-070842-840bead5",
+          "netlist_snapshots": {
+            "files": 9,
+            "git_blob_digest": "sha256:b1247e32a7a0434ddede5d2d220cf66b06a6ea953a3baddf9fd7fb7a98b2e165"
+          },
+          "published_files": []
+        },
+        {
+          "corners": {
+            "files": 553,
+            "git_blob_digest": "sha256:437549ce458cdfc00eb71147015c141ddda79d288cb3c63b465ab0ad2512bbc7"
+          },
+          "id": "control-tight-20261207-093532-c0ed2df1",
+          "netlist_snapshots": {
+            "files": 9,
+            "git_blob_digest": "sha256:c301f0e3c08b36f8f6fef20ea3184b11d4ac60c7a75268ea18a167ed1274986d"
+          },
+          "published_files": []
+        }
+      ],
       "reducers": [
-        "sim/lna-core-envelope/reduce_core_envelope_campaign.py"
+        "sim/lna-core-envelope/reduce_core_envelope_campaign.py",
+        "sim/lna-core-envelope/attribute_control_drift.py"
       ],
       "replay_checks": [
         "sim/lna-core-envelope/tests/test_core_envelope_campaign.py",
         "sim/lna-core-envelope/tests/test_reduce_core_envelope_campaign.py",
-        "sim/lna-core-envelope/tests/synthetic_reports.py"
+        "sim/lna-core-envelope/tests/synthetic_reports.py",
+        "sim/lna-core-envelope/tests/test_attribute_control_drift.py"
       ],
-      "result_status": "none-unrun",
+      "result_status": "none-blocked",
       "runners": [
         "sim/lna-core-envelope/run_core_envelope_campaign.sh"
       ],
@@ -458,7 +497,7 @@
         "osdi-build",
         "dut-netlist"
       ],
-      "summary": "Emitter-array and cascode-split campaign (issue #58): offline preparation of the fleet requests and reducer.",
+      "summary": "Emitter-array and cascode-split campaign (issue #58): offline preparation of the fleet requests and reducer, and the fleet records of its one-cell gate, its control replay and the op-convergence probe that explains why the replay does not hold at 1e-6.",
       "tool_pins": {
         "ngspice": "ngspice via klt sim batch fleet",
         "osdi_models": true,
@@ -2655,8 +2694,9 @@
     "sim/lna-characterization/tests/test_parse_lna_sweep.py": "sha256:026104408ab50ec98e85156da5833bdd61140c716daef4fbccd924ca30627377",
     "sim/lna-characterization/tests/test_render_results.py": "sha256:f338c815416b0d61517c715e5e47f54a69cb7cd72d3847fc88be11b0ef798f41",
     "sim/lna-characterization/views/20260926-122301-088c734-nfmin290.csv": "sha256:f419185943f2d86a25f14b93954d2daca8d3c6358227ad6b14b814d3497eaaf7",
-    "sim/lna-core-envelope/README.md": "sha256:ebbb09a7ac2a2072adb044daef5e0d0e3b558d2f35412df863c39cab2f548cbc",
-    "sim/lna-core-envelope/core_envelope_campaign.py": "sha256:58c746a59f12174a15abb33ec19c78b93fa0d967f6c709fa5bb0be6bcda951b5",
+    "sim/lna-core-envelope/README.md": "sha256:843b56df47eb55ec4a8993bc18e3b6558763d6d3cb37526d92765f80e40e772e",
+    "sim/lna-core-envelope/attribute_control_drift.py": "sha256:c0b6238e601bea40ca2d77801064ce1cb989660dcb96ad828fa28c5f22a49988",
+    "sim/lna-core-envelope/core_envelope_campaign.py": "sha256:475e3d232969637956a7262cfd23533bac0bc3d467bd203c7f1b5a44d9c4e640",
     "sim/lna-core-envelope/core_envelope_lifecycle.py": "sha256:32840dd2684900205ab2c40191de8c7ae229386c1437262e2cb80f9ca62a9bd8",
     "sim/lna-core-envelope/derive_committed_record_envelope.py": "sha256:ee7873a6416d9c2c6b49664745c44fdb2213a2a43e40d1c01e4007fa223ed36f",
     "sim/lna-core-envelope/dut/lna_2stage.spice.tmpl": "sha256:8e7f6abe62cb725bf2308461a5481e75e7e6c53c4892aff068d0f4c61696f59e",
@@ -2666,14 +2706,15 @@
     "sim/lna-core-envelope/records/20260926-180931-90b07a0-variant-summary.csv": "sha256:9c9280605a7f7e89a7fd8c4a53d376a1ba2e3e88883cb9783660d0faf3d523f4",
     "sim/lna-core-envelope/records/20260926-180931-90b07a0.csv": "sha256:c3fbeac7243324b42a7bd1c03fe434e7de8c2b480e6ea58ef04bc430c2238d62",
     "sim/lna-core-envelope/records/20260926-180931-90b07a0.md": "sha256:7dba629237229d55e65f75c6d0aa4498105bb35f44842e21d83660b745e67984",
-    "sim/lna-core-envelope/reduce_core_envelope_campaign.py": "sha256:e304e008fe9f4e3ace3eabcbdca3c2d31b3952d031e801b0dfff80dbc829f7e9",
+    "sim/lna-core-envelope/reduce_core_envelope_campaign.py": "sha256:181d818b994534bb77838ead1b5af5ed2077787928716976a32701afeea0da22",
     "sim/lna-core-envelope/run_core_envelope.sh": "sha256:cdc26a71fd5055c34848354f019092003c3308ae1db6ae6fe678eb91f38e4668",
-    "sim/lna-core-envelope/run_core_envelope_campaign.sh": "sha256:d2b065a9983034f5379cc0eb1af82bb3f1c0e7af3383b13c3236ea3b93d31446",
+    "sim/lna-core-envelope/run_core_envelope_campaign.sh": "sha256:fe9484794c9f442d161ca1b0776372c48788eea142e1abc8f988bdf03d77f716",
     "sim/lna-core-envelope/testbench/tb_core_envelope.spice.tmpl": "sha256:f789ab2988ff9c305a9a2d7e4d1aefd2c28061ad13e3b821b720b65f007579f7",
     "sim/lna-core-envelope/tests/check_envelope_replay.py": "sha256:c1511a93cf25998a9328b2e1cd8938e8d35b81e21a8c89098b19eaf08dff4d4c",
     "sim/lna-core-envelope/tests/synthetic_reports.py": "sha256:3659ece5d83a95a4834ec08ee5b03b03a292bc27b0b8b0cd99f29ba0c3035427",
+    "sim/lna-core-envelope/tests/test_attribute_control_drift.py": "sha256:78430d3337ca6aa94302c37696ede21542c6d1b0b09a07e4c3bf480ea30137bf",
     "sim/lna-core-envelope/tests/test_check_envelope_replay.py": "sha256:00e01741d2a9bf4d0909b83819eb5004c03eb963179e3d5d4ad2f74b241cd452",
-    "sim/lna-core-envelope/tests/test_core_envelope_campaign.py": "sha256:f43b6e268fdb89c5c3dc666c1a61a03fd7132fae69b2edd637dd2eb941ebee18",
+    "sim/lna-core-envelope/tests/test_core_envelope_campaign.py": "sha256:aa7c12d5d60e63c5deaebe6b53495f585eb9ec508c6f2a311b3d0c109cc4853e",
     "sim/lna-core-envelope/tests/test_derive_append_only.py": "sha256:99f76a679add5991327c707fa60f01570e15a5a8defa8156d4b56580986049a1",
     "sim/lna-core-envelope/tests/test_envelope_rf.py": "sha256:803c84153a1d1f6ff6cfd4f14692a966ee20b8d43304bb347df0e2a2d7b56fcf",
     "sim/lna-core-envelope/tests/test_parse_core_envelope.py": "sha256:8f47a4fd5f95c415ffa9793d24257a42186986ff052df1c49a51e880861b8e29",

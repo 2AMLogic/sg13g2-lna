@@ -310,17 +310,23 @@
       "dut": "present",
       "family": "lna-core-envelope",
       "id": "core-envelope-campaign-unrun",
-      "limitations": "No campaign has run and no record exists. Attests that the bench generator ships, not that it has produced a result.",
-      "record_ids": [],
+      "limitations": "No campaign record exists and nothing is published. The control replay of the committed core does not reproduce the reference within the 1e-6 tolerance: 167 of the 270 compared values differ only at the resolution the reference is stored at and 17 are DC operating-point convergence residuals (attribute_control_drift.py); the campaign waits for an operator decision on #58. Attests that the bench generator ships, not that it has produced a result.",
+      "record_ids": [
+        "gate-20261207-065843-840bead5",
+        "control-20261207-070842-840bead5",
+        "control-tight-20261207-093532-c0ed2df1"
+      ],
       "reducers": [
-        "sim/lna-core-envelope/reduce_core_envelope_campaign.py"
+        "sim/lna-core-envelope/reduce_core_envelope_campaign.py",
+        "sim/lna-core-envelope/attribute_control_drift.py"
       ],
       "replay_checks": [
         "sim/lna-core-envelope/tests/test_core_envelope_campaign.py",
         "sim/lna-core-envelope/tests/test_reduce_core_envelope_campaign.py",
-        "sim/lna-core-envelope/tests/synthetic_reports.py"
+        "sim/lna-core-envelope/tests/synthetic_reports.py",
+        "sim/lna-core-envelope/tests/test_attribute_control_drift.py"
       ],
-      "result_status": "none-unrun",
+      "result_status": "none-blocked",
       "runners": [
         "sim/lna-core-envelope/run_core_envelope_campaign.sh"
       ],
@@ -330,7 +336,7 @@
         "osdi-build",
         "dut-netlist"
       ],
-      "summary": "Emitter-array and cascode-split campaign (issue #58): offline preparation of the fleet requests and reducer.",
+      "summary": "Emitter-array and cascode-split campaign (issue #58): offline preparation of the fleet requests and reducer, and the fleet records of its one-cell gate, its control replay and the op-convergence probe that explains why the replay does not hold at 1e-6.",
       "tool_pins": {
         "ngspice": "ngspice via klt sim batch fleet",
         "osdi_models": true,
