@@ -32,6 +32,11 @@
 #      edited after the run (provenance.spec hash), wrong file/spec paths,
 #      a not-clean committed verdict, wrong declared supplies, or a
 #      missing, duplicate or misidentified contact control -> FAIL, naming the file
+#  13. the curated deck reports' input pin (issue #651), decided by the pair
+#      module's role_is_layout / content_hash_problem: a wrong role and
+#      another GDS pinned at once -> FAIL naming both; GDS missing -> only
+#      the digest comparison skipped; and an object-replacement proof that
+#      step 3 decides by the shared predicates (as for the recorder, #649)
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 CHECKER="$HERE/check-layout-freshness"
@@ -673,6 +678,110 @@ mk nondict-erc-committed; ercmut nondict-erc-committed 'd["committed_layout"] = 
 run nondict-erc-committed 1 "non-dict committed_layout in erc_control.json"
 named nondict-erc-committed "committed_layout.erc_status is not 'clean'"
 not_named nondict-erc-committed "Traceback"
+
+# --- 13. the curated deck reports' input pin (issue #651) -----------------
+# Step 3 decides each curated report's role / content_hash pin by the pair
+# module's role_is_layout and content_hash_problem (issue #649), the ones
+# check_input_pin applies to the native report, and keeps the gate's
+# every-finding wording: a report with both defects is named with both.
+curmut() { # curmut <case> <report name> <python statement on d (the report)>
+  python3 -I - "$TMP/$1/$C/$2" "$3" <<'PY'
+import json, sys
+p, stmt = sys.argv[1], sys.argv[2]
+d = json.load(open(p)); exec(stmt)
+json.dump(d, open(p, "w"))
+PY
+}
+WRONG_ROLE='d["provenance"]["input"]["role"] = "netlist"'
+OTHER_GDS='d["provenance"]["input"]["content_hash"] = "sha256:" + "0" * 64'
+OTHER_PIN="provenance.input.content_hash sha256:0000000000000000000000000000000000000000000000000000000000000000 != sha256:"
+for r in drc_report.json lvs_full_report.json extract_report.json lvs_report.json erc_report.json; do
+  mk cur-both-$r; curmut cur-both-$r $r "$WRONG_ROLE; $OTHER_GDS"
+  run cur-both-$r 1 "$r with a wrong role and another GDS pinned"
+  named cur-both-$r "$r: provenance.input.role is 'netlist', want 'layout'"
+  named cur-both-$r "$r: $OTHER_PIN"
+done
+# the LVS reports are also bound by their bytes (step 4); for the other
+# three the two pin findings are the whole problem list
+for r in drc_report.json extract_report.json erc_report.json; do
+  named cur-both-$r "FAILED (2 problem(s))"
+done
+
+# GDS missing: only the digest comparison is skipped. A well-formed pin is
+# accepted unchecked; the role and the malformed-hash findings still fire.
+for how in ok other role malformed; do
+  mk cur-nogds-$how; rm "$TMP/cur-nogds-$how/$C/lna_core.gds"
+  case $how in
+    other) curmut cur-nogds-$how drc_report.json "$OTHER_GDS" ;;
+    role) curmut cur-nogds-$how drc_report.json "$WRONG_ROLE" ;;
+    malformed) curmut cur-nogds-$how drc_report.json \
+      'd["provenance"]["input"]["content_hash"] = "deadbeef"' ;;
+  esac
+  run cur-nogds-$how 1 "missing GDS ($how)"
+  named cur-nogds-$how "lna_core.gds: missing"
+done
+not_named cur-nogds-ok "provenance.input"
+not_named cur-nogds-other "provenance.input"
+named cur-nogds-role "drc_report.json: provenance.input.role is 'netlist', want 'layout'"
+not_named cur-nogds-role "committed GDS"
+named cur-nogds-malformed "drc_report.json: provenance.input.content_hash missing or malformed ('deadbeef')"
+
+# Step 3 decides by the shared predicates, not by a copy of them: the
+# recorder's object-replacement proof (layout/tests/test_native_drc.py, issue
+# #649) applied to the gate's curated loop. With the pair module's two
+# predicates replaced by permissive stand-ins that record their calls, a tree
+# whose drc, extract and ERC reports each carry a netlist role pinning other
+# bytes passes, and both stand-ins saw every one of the five reports.
+mk cur-predicates
+for r in drc_report.json extract_report.json erc_report.json; do
+  curmut cur-predicates $r "$WRONG_ROLE; $OTHER_GDS"
+done
+run cur-predicates 1 "drc, extract and ERC reports each with a wrong role and another GDS pinned"
+named cur-predicates "FAILED (6 problem(s))"
+if python3 -I - "$CHECKER" "$TMP/cur-predicates" "$HERE" >"$TMP/cur-predicates.proof" 2>&1 <<'PY'
+import hashlib, importlib.util, json, sys
+from pathlib import Path
+
+checker, target_root, here = sys.argv[1], Path(sys.argv[2]).resolve(), Path(sys.argv[3]).resolve()
+text = Path(checker).read_text()
+body = text[text.index("<<'PY'\n") + len("<<'PY'\n"):text.rindex("\nPY")]
+
+sys.dont_write_bytecode = True
+spec = importlib.util.spec_from_file_location("native_drc_pair", here / "native_drc_pair.py")
+pair = importlib.util.module_from_spec(spec)
+sys.modules["native_drc_pair"] = pair
+spec.loader.exec_module(pair)
+calls = []
+pair.role_is_layout = lambda inp: calls.append(("role", inp)) or True
+pair.content_hash_problem = lambda ch, gds_sha: calls.append(("hash", ch, gds_sha)) or None
+
+sys.argv = [checker, str(target_root), "lna_core", str(here)]
+code = 0
+try:
+    exec(compile(body, checker, "exec"), {"__name__": "__main__"})
+except SystemExit as e:
+    code = e.code
+if code not in (0, None):
+    print(f"gate still refused the tree with permissive predicates (exit {code})", file=sys.stderr)
+    sys.exit(1)
+cd = target_root / "layout" / "lna_core"
+gds_sha = hashlib.sha256((cd / "lna_core.gds").read_bytes()).hexdigest()
+want = []
+for name in ("drc_report.json", "lvs_full_report.json", "extract_report.json",
+             "lvs_report.json", "erc_report.json"):
+    inp = json.loads((cd / name).read_text())["provenance"]["input"]
+    want += [("role", inp), ("hash", inp["content_hash"], gds_sha)]
+if calls != want:
+    print("predicate calls differ from the five reports' pins:",
+          f"got  {calls!r}", f"want {want!r}", sep="\n  ", file=sys.stderr)
+    sys.exit(1)
+PY
+then
+  echo "PASS: curated-deck loop decides by the shared predicates (object replacement)"; pass=$((pass+1))
+else
+  echo "FAIL: curated-deck loop decides by the shared predicates (object replacement)"; fail=$((fail+1))
+  sed 's/^/    /' "$TMP/cur-predicates.proof" >&2
+fi
 
 echo "$pass passed, $fail failed"
 [ "$fail" -eq 0 ]
