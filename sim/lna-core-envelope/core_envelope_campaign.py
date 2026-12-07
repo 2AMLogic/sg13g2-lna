@@ -6,7 +6,7 @@ provenance manifest. It never launches a simulation and never reads a
 measured result as evidence; the reducer (reduce_core_envelope_campaign.py)
 and the runner (run_core_envelope_campaign.sh) are the other two parts.
 
-What it generates (two sets, both under netlist-snapshots/<record-id>/):
+What it generates (all sets under netlist-snapshots/<record-id>/):
 
   gate      5 single-cell requests (typ / 27 C / 1.80 V): one per analysis kind
             for the larger-array variant on the ideal-passive basis, plus one
@@ -20,6 +20,20 @@ What it generates (two sets, both under netlist-snapshots/<record-id>/):
               (op, sp_band, sp_stab, noise);
             * split: 2 sizing variants x 7 divider points x the 3 named hot
               cells x 3 analyses (op, sp_band, noise), ideal-passive basis.
+  control   4 requests: the campaign's own `grid__s_ctrl_a8__ideal` case
+            (the committed core, ideal passives, all 45 cells, the 4 grid
+            analyses), byte for byte. The control replay alone, so the
+            committed-reference check can be re-run for 4 requests instead
+            of 82. Never published: a control-only set is not campaign
+            evidence.
+  control-tight   4 requests: the control core's `op`, all 45 cells, solved
+            once per linear solver (SPARSE 1.3, KLU) at each of two
+            tolerances (reltol 1e-8 and 1e-6) instead of ngspice's default
+            1e-3. A convergence probe, read by attribute_control_drift.py: it
+            says where the converged operating point of each cell is, so a
+            control-replay difference can be read against it. A cell where a
+            solver does not converge is the probe's finding, not a failed
+            request. Diagnostic only; never reduced as a case, never published.
 
 Sizing variants (device targeting verified against run_core_envelope.sh's
 variant table, and re-checked by a test that parses that table):
@@ -236,6 +250,11 @@ def netlist(case: dict, analysis: str, rel_model: str) -> str:
         "* Bench definitions in full: sim/lna-core-envelope/README.md.\n"
     )
     parts = [head, ".options gmin=1e-10 tnom=27\n"]
+    if case["kind"] == "probe":
+        opt = probe_options(case["solver"], case["level"])
+        parts.insert(1, f"* Convergence probe (diagnostic): solver {case['solver']}, reltol "
+                        f"{case['level']}; everything else is the control replay's netlist.\n")
+        parts.append(opt + "\n")
     if lc == "em":
         parts.append(f'.include "{rel_model}"\n')
     parts.append(dut_text(case["sizing"], case["loss"], case["divider_k"]))
@@ -265,15 +284,17 @@ def case_stem(case_id: str, analysis: str) -> str:
     return f"{case_id}__{analysis}"
 
 
-def make_case(kind, sizing, loss, divider_k=0, cells=None, analyses=None):
+def make_case(kind, sizing, loss, divider_k=0, cells=None, analyses=None, solver=None, level=None):
     if kind == "grid":
         cid = f"grid__{sizing}__{loss}"
     elif kind == "split":
         cid = f"split__{sizing}__{divider_label(divider_k)}"
+    elif kind == "probe":
+        cid = f"probe__{sizing}__{loss}__{solver}_r{level}"
     else:
         cid = f"gate__{sizing}__{loss}"
     return {"id": cid, "kind": kind, "sizing": sizing, "loss": loss, "divider_k": divider_k,
-            "cells": cells, "analyses": analyses}
+            "cells": cells, "analyses": analyses, "solver": solver, "level": level}
 
 
 def campaign_cases():
@@ -294,6 +315,56 @@ def gate_cases():
             # inductor model, so the gate proves the batch runner stages that file
             # before the 82-request campaign depends on it.
             make_case("gate", "s_fixi_a80", "lc_em", 0, nom, GATE_EM_ANALYSES)]
+
+
+def control_cases():
+    """The control replay set: the campaign's `grid__s_ctrl_a8__ideal` case and
+    nothing else. Same case id, cells, analyses, netlist text and request fields
+    as in the campaign set, so its reports reduce through the same reducer and
+    the same control replay; a result here says nothing about the larger array."""
+    return [make_case("grid", "s_ctrl_a8", "ideal", 0, grid_cells(), GRID_ANALYSES)]
+
+
+# --- op-convergence probe ------------------------------------------------------
+# The committed reference and every request above solve the DC operating point
+# at ngspice's default tolerances (reltol 1e-3), so each deck's op is converged
+# only to about the 1e-4 the Newton loop stops at. The probe re-solves the
+# control core's op at tolerances that remove that residual, once per linear
+# solver: two solvers agreeing at a level is what makes that level's value the
+# converged point rather than one more place the iteration stopped.
+# Two levels, because the tightest one does not converge everywhere: on the
+# fleet (2026-12-07) reltol 1e-8 failed at 7 of the 45 cells for at least one
+# solver (KLU at bcs/125 C/1.62 V and wcs/-40 C/1.62 and 1.80 V; SPARSE 1.3 at
+# -40 C on the low rails for typ, sf, fs and wcs). Every cell therefore also
+# gets the 1e-6 solve.
+# `op` only: under `.option klu` ngspice-47's `sp` NFmin is not the SPARSE 1.3
+# value for the same deck and cell (observed 1.27 vs 2.47 dB at sf/125 C/1.80 V,
+# S-parameters agreeing), so nothing from a `sp` analysis is probed here.
+PROBE_ANALYSES = ["op"]
+PROBE_LEVELS = {  # tightest first
+    "1e-8": ".options reltol=1e-8 vntol=1e-11 abstol=1e-18",
+    "1e-6": ".options reltol=1e-6 vntol=1e-9 abstol=1e-15",
+}
+PROBE_SOLVERS = ("sparse", "klu")
+
+
+def probe_options(solver: str, level: str) -> str:
+    if solver not in PROBE_SOLVERS or level not in PROBE_LEVELS:
+        raise SystemExit(f"unknown probe solver/level {solver!r}/{level!r}")
+    return (".option klu\n" if solver == "klu" else "") + PROBE_LEVELS[level]
+
+
+def control_tight_cases():
+    """The convergence probe: the control core's `op` over the 45-cell box, one
+    case per (linear solver, tolerance level). Everything but the solver and
+    the tolerance lines is the control replay's own netlist text."""
+    return [make_case("probe", "s_ctrl_a8", "ideal", 0, grid_cells(), PROBE_ANALYSES,
+                      solver=solver, level=level)
+            for level in PROBE_LEVELS for solver in PROBE_SOLVERS]
+
+
+SETS = {"gate": gate_cases, "control": control_cases, "campaign": campaign_cases,
+        "control-tight": control_tight_cases}
 
 
 # =============================================================================
@@ -342,13 +413,13 @@ def generate(record_id: str, which: str, root: Path | None = None, backend: str 
              git_sha: str = "unknown") -> Path:
     if not RECORD_ID_RE.match(record_id):
         raise SystemExit(f"invalid record id {record_id!r} (letters, digits, . _ - only)")
-    if which not in ("gate", "campaign"):
-        raise SystemExit("set must be 'gate' or 'campaign'")
+    if which not in SETS:
+        raise SystemExit("set must be 'gate', 'control', 'control-tight' or 'campaign'")
     root = Path(root) if root else HERE
     out = root / "netlist-snapshots" / record_id
     if out.exists():
         raise SystemExit(f"{out} already exists: request snapshots are append-only; mint a new record id")
-    cases = gate_cases() if which == "gate" else campaign_cases()
+    cases = SETS[which]()
     out.mkdir(parents=True)
     rel_model = os.path.relpath(EM_MODEL, out)
     reqs = []
@@ -364,6 +435,7 @@ def generate(record_id: str, which: str, root: Path | None = None, backend: str 
                 "stem": stem, "case": case["id"], "kind": case["kind"], "sizing": case["sizing"],
                 "loss": case["loss"], "divider_k": case["divider_k"],
                 "divider_ohm": list(divider_ohms(case["divider_k"])),
+                "solver": case["solver"], "probe_level": case["level"],
                 "analysis": an, "netlist": nl.name, "netlist_sha256": sha256_file(nl),
                 "request": rq_path.name, "request_sha256": sha256_file(rq_path),
                 "expected_cells": [list(c) for c in case["cells"]],
@@ -578,7 +650,7 @@ def main(argv=None):
     sub = p.add_subparsers(dest="cmd", required=True)
     g = sub.add_parser("gen", help="write the request set for one record id (offline)")
     g.add_argument("--record-id", required=True)
-    g.add_argument("--set", choices=["gate", "campaign"], required=True)
+    g.add_argument("--set", choices=["gate", "control", "control-tight", "campaign"], required=True)
     g.add_argument("--root", default="", help="parent of netlist-snapshots/ (default: this directory)")
     g.add_argument("--backend", default="", help="optional `backend` field to embed in each request")
     g.add_argument("--git-sha", default="unknown")

@@ -4,6 +4,10 @@
 #   sim/lna-core-envelope/run_core_envelope_campaign.sh gate
 #   CORE_ENV_GATE_VERDICT=sim/lna-core-envelope/corners/<gate-id>/gate-verdict.json \
 #     sim/lna-core-envelope/run_core_envelope_campaign.sh campaign
+#   CORE_ENV_GATE_VERDICT=sim/lna-core-envelope/corners/<gate-id>/gate-verdict.json \
+#     sim/lna-core-envelope/run_core_envelope_campaign.sh control
+#   CORE_ENV_GATE_VERDICT=sim/lna-core-envelope/corners/<gate-id>/gate-verdict.json \
+#     sim/lna-core-envelope/run_core_envelope_campaign.sh control-tight
 #
 # This is NOT run_core_envelope.sh (the serial local ngspice grid of issue #52,
 # which must not be executed on a shared dispatch worker). Every simulation
@@ -18,8 +22,19 @@
 #     one lc_em sp_band request that exercises the EM-inductor `.include`
 #     (5 requests, 1 cell each), and writes gate-verdict.json. A pass validates
 #     plumbing only.
-#   * `campaign` refuses to start without a PASSING gate verdict produced by the
-#     SAME client version (CORE_ENV_GATE_VERDICT).
+#   * `campaign`, `control` and `control-tight` refuse to start without a PASSING
+#     gate verdict produced by the SAME client version (CORE_ENV_GATE_VERDICT).
+#   * `control` runs the 4-request control replay set (the committed core over
+#     the 45-cell box) and reduces it like the campaign, but NEVER copies
+#     anything to records/: a control-only set is not campaign evidence. Its
+#     exit code is the reducer's (0 replay holds, 2 incomplete, 3 drift).
+#   * `control-tight` runs the 4-request convergence probe (the same core and
+#     cells, `op` only, two linear solvers at each of reltol 1e-8 and 1e-6) and
+#     stops there: it is not a case, is never reduced and never published.
+#     A probe request exits non-zero when one of its corners did not converge;
+#     that is the probe's finding, so it is recorded (corners/<id>/NONZERO-EXIT)
+#     and the run goes on. attribute_control_drift.py reads the probe next to
+#     a replay set and says which cells have a usable one.
 #   * Stop on the first error: ANY non-zero `klt sim` exit stops the run at once
 #     (exit 4, corners/<id>/STOPPED), whether or not a report was written; no
 #     further request is submitted and nothing is published. The reducer output
@@ -36,8 +51,8 @@
 set -euo pipefail
 
 MODE="${1:-}"
-case "${MODE}" in gate|campaign) ;; *)
-  echo "usage: run_core_envelope_campaign.sh gate|campaign" >&2; exit 2;; esac
+case "${MODE}" in gate|control|control-tight|campaign) ;; *)
+  echo "usage: run_core_envelope_campaign.sh gate|control|control-tight|campaign" >&2; exit 2;; esac
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SIM_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
@@ -66,6 +81,7 @@ GIT_SHA="$(cd "${REPO_ROOT}" && git rev-parse --short HEAD 2>/dev/null || echo u
 STAMP="$(date -u +%Y%m%d-%H%M%S)"
 RECORD_ID="${CORE_ENV_RECORD_ID:-${STAMP}-${GIT_SHA}}"
 [[ "${MODE}" == gate ]] && RECORD_ID="${CORE_ENV_RECORD_ID:-gate-${STAMP}-${GIT_SHA}}"
+[[ "${MODE}" == control-tight ]] && RECORD_ID="${CORE_ENV_RECORD_ID:-control-tight-${STAMP}-${GIT_SHA}}"
 [[ "${RECORD_ID}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || { echo "invalid record id '${RECORD_ID}'" >&2; exit 2; }
 
 SNAP="${SCRIPT_DIR}/netlist-snapshots/${RECORD_ID}"
@@ -73,9 +89,9 @@ CORNERS="${SCRIPT_DIR}/corners/${RECORD_ID}"
 RECORDS="${SCRIPT_DIR}/records"
 [[ -e "${CORNERS}" ]] && { echo "run_core_envelope_campaign.sh: ${CORNERS} exists; evidence is append-only, mint a new CORE_ENV_RECORD_ID." >&2; exit 4; }
 
-if [[ "${MODE}" == campaign ]]; then
+if [[ "${MODE}" != gate ]]; then
   V="${CORE_ENV_GATE_VERDICT:-}"
-  [[ -f "${V}" ]] || { echo "run_core_envelope_campaign.sh: campaign needs CORE_ENV_GATE_VERDICT=<gate-verdict.json> from a passing gate." >&2; exit 3; }
+  [[ -f "${V}" ]] || { echo "run_core_envelope_campaign.sh: ${MODE} needs CORE_ENV_GATE_VERDICT=<gate-verdict.json> from a passing gate." >&2; exit 3; }
   python3 -I "${GEN}" check-gate-verdict -- "${V}" "${KLT_VERSION}" || exit 3
 fi
 
@@ -91,6 +107,12 @@ for req in "${SNAP}"/*.request.json; do
   echo "run_core_envelope_campaign.sh: klt sim ${stem}"
   rc=0
   klt sim "${req}" -o "${CORNERS}/${stem}.artifacts" --backend batch --wait-for-capacity "${CAPACITY_WAIT}" --format json > "${report}" 2> "${errlog}" || rc=$?
+  if (( rc != 0 )) && [[ "${MODE}" == control-tight ]]; then
+    # A probe request exits non-zero when one of its corners did not converge.
+    # That is the measurement, not a failed run: record it and go on.
+    echo "${stem}: rc=${rc}" >> "${CORNERS}/NONZERO-EXIT"
+    continue
+  fi
   if (( rc != 0 )); then
     echo "run_core_envelope_campaign.sh: ${stem} exited ${rc} (see ${errlog}); STOPPING. Nothing is published; no local fallback." >&2
     echo "${stem}: rc=${rc}" >> "${CORNERS}/STOPPED"
@@ -105,6 +127,11 @@ if [[ "${MODE}" == gate ]]; then
   exit 0
 fi
 
+if [[ "${MODE}" == control-tight ]]; then
+  n_probe="0"; [[ -f "${CORNERS}/NONZERO-EXIT" ]] && n_probe="$(grep -c "" "${CORNERS}/NONZERO-EXIT")"
+  echo "run_core_envelope_campaign.sh: convergence probe ${RECORD_ID} collected under ${CORNERS} (${n_probe} request(s) with a non-converged corner; diagnostic; not reduced, not published)."
+  exit 0
+fi
 # Reduce into the corners dir first; publish to records/ only if complete.
 RC=0
 python3 -I "${RED}" --snapshot-dir "${SNAP}" --corners-dir "${CORNERS}" --out-dir "${CORNERS}/reduction" \
@@ -112,6 +139,10 @@ python3 -I "${RED}" --snapshot-dir "${SNAP}" --corners-dir "${CORNERS}" --out-di
 if (( RC != 0 )); then
   echo "run_core_envelope_campaign.sh: reduction exit ${RC}; NOT published to records/ (see ${CORNERS}/reduction/)." >&2
   exit "${RC}"
+fi
+if [[ "${MODE}" == control ]]; then
+  echo "run_core_envelope_campaign.sh: control replay holds within the existing tolerance (reduction in ${CORNERS}/reduction/). A control-only set is never published to records/."
+  exit 0
 fi
 RED_OUT="${CORNERS}/reduction"
 SUFFIXES=(cells.csv split.csv summary.json summary.md)
