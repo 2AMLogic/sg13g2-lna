@@ -23,12 +23,16 @@ pre-publication refusal that archives the previous pair.
 
 The role and hash decisions inside it — `role_is_layout` and
 `content_hash_problem` — are shared the same way with the recorder
-(`layout/native_drc_identity.py`, issue #649), which kept the last private
-copy of them and applied it to the published report at record time: `record`
-now calls the predicates and keeps only its own wording, which stops at the
-first defect. The accept/reject set of a report's input pin is therefore
-written once for all three stages — staged, recorded and published —
-instead of being kept equal by hand.
+(`layout/native_drc_identity.py`, issue #649), which applied its own copy
+of them to the published report at record time: `record` now calls the
+predicates and keeps only its own wording, which stops at the first defect.
+The gate's curated-deck loop (step 3 of `check-layout-freshness`: the drc,
+lvs_full, extract, lvs and erc reports) applies them too, in the gate's
+every-finding wording (issue #651 removed its inline role and
+content_hash comparisons, one more private copy). The accept/reject set of
+a report's input pin is therefore written once for every stage that checks
+it — staged, recorded, and the gate's native and curated reports — instead
+of being kept equal by hand.
 
 The gate's logic and message text are the reference behaviour: `check_pair`
 is that code verbatim, parameterised by the message path prefix
