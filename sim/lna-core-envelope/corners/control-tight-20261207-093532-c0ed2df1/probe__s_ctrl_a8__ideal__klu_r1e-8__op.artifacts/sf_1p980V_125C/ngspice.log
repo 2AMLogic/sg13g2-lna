@@ -1,0 +1,33 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * klt sim -- generated corner deck, do not edit
+
+Doing analysis at TEMP = 125.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+
+
+The temperature limiting function received NaN.
+Please check your power dissipation and improve your heat sink Rth!
+    This message will be shown only once.
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+
+No. of Data Rows : 1
+ic1 = 3.97658452e-03
+ic2 = 3.96718148e-03
+ib1 = 9.46196131e-06
+ib2 = 9.40385823e-06
+vb2 = 1.80637980e+00
+vce1 = 1.04944479e+00
+vce2 = 9.30555214e-01
+vbe1 = 7.56311055e-01
+vbe2 = 7.56935010e-01
+vbc1 = -2.9313373e-01
+vbc2 = -1.7362020e-01
+idd = 4.78471544e-03
+pdc = 9.47373657e-03
+ngspice-47 done

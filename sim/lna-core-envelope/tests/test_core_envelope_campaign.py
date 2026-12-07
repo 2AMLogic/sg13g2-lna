@@ -207,6 +207,79 @@ class Requests(unittest.TestCase):
             C.generate("../x", "gate", self.root)
 
 
+class ControlAndProbe(unittest.TestCase):
+    """The two diagnostic sets: the control replay on its own, and the op probe."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.root = Path(cls.tmp.name)
+        cls.camp = C.generate("p-camp", "campaign", cls.root)
+        cls.ctl = C.generate("p-ctl", "control", cls.root)
+        cls.tight = C.generate("p-tight", "control-tight", cls.root)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def by_stem(self, snapshot):
+        return {r["stem"]: r for r in C.load_manifest(snapshot)["requests"]}
+
+    def test_control_set_is_the_campaign_control_case_byte_for_byte(self):
+        man = C.load_manifest(self.ctl)
+        self.assertEqual(man["set"], "control")
+        self.assertEqual(C.verify_snapshot(self.ctl), [])
+        camp, reqs = self.by_stem(self.camp), self.by_stem(self.ctl)
+        self.assertEqual(sorted(reqs), sorted(f"grid__s_ctrl_a8__ideal__{a}" for a in C.GRID_ANALYSES))
+        for stem, r in reqs.items():
+            self.assertEqual(len(r["expected_cells"]), 45, stem)
+            self.assertEqual(r["sizing"], "s_ctrl_a8")
+            for f in ("netlist", "request"):
+                self.assertEqual((self.ctl / r[f]).read_bytes(), (self.camp / camp[stem][f]).read_bytes(),
+                                 (stem, f))
+
+    def test_probe_set_is_the_control_op_netlist_plus_solver_and_tolerance(self):
+        man = C.load_manifest(self.tight)
+        self.assertEqual(man["set"], "control-tight")
+        self.assertEqual(C.verify_snapshot(self.tight), [])
+        self.assertEqual(C.PROBE_ANALYSES, ["op"])  # no `sp` quantity is probed (KLU NFmin, see generator)
+        self.assertEqual(list(C.PROBE_LEVELS), ["1e-8", "1e-6"])  # tightest first
+        base = (self.ctl / "grid__s_ctrl_a8__ideal__op.spice").read_text().splitlines()
+        reqs = self.by_stem(self.tight)
+        self.assertEqual(sorted(reqs), sorted(f"probe__s_ctrl_a8__ideal__{s}_r{l}__op"
+                                              for s in C.PROBE_SOLVERS for l in C.PROBE_LEVELS))
+        ctl_rq = json.loads((self.ctl / "grid__s_ctrl_a8__ideal__op.request.json").read_text())
+        for stem, r in reqs.items():
+            solver, level = r["solver"], r["probe_level"]
+            self.assertTrue(stem.endswith(f"__{solver}_r{level}__op"), stem)
+            self.assertEqual((r["kind"], r["analysis"], r["sizing"]), ("probe", "op", "s_ctrl_a8"))
+            self.assertEqual(len(r["expected_cells"]), 45, stem)
+            lines = C.probe_options(solver, level).splitlines()
+            self.assertEqual(lines[-1], C.PROBE_LEVELS[level])
+            self.assertIn(f"reltol={level}", lines[-1])
+            self.assertEqual(lines[:-1], [".option klu"] if solver == "klu" else [])
+            got = (self.tight / r["netlist"]).read_text().splitlines()
+            i = got.index(".options gmin=1e-10 tnom=27")
+            self.assertEqual(got[i + 1:i + 1 + len(lines)], lines, stem)
+            stripped = [ln for ln in got if not ln.startswith("* sg13g2-lna core-envelope campaign bench")
+                        and not ln.startswith("* Convergence probe") and ln not in lines]
+            self.assertEqual(stripped, base[1:], stem)  # every other line is the control replay's
+            rq = json.loads((self.tight / r["request"]).read_text())
+            self.assertEqual(rq["netlist"], r["netlist"])
+            rq["netlist"] = ctl_rq["netlist"]
+            self.assertEqual(rq, ctl_rq, stem)  # same cells, sections, measurements and options
+
+    def test_probe_solver_or_level_is_refused_by_name(self):
+        for solver, level in ("klu", "1e-5"), ("umfpack", "1e-8"):
+            with self.assertRaises(SystemExit):
+                C.probe_options(solver, level)
+
+    def test_unknown_set_is_refused_by_name(self):
+        with self.assertRaises(SystemExit) as cm:
+            C.generate("p-x", "bogus", self.root)
+        self.assertIn("control-tight", str(cm.exception))
+
+
 class GateVerdict(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

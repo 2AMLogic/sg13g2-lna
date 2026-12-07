@@ -47,7 +47,8 @@ def write_reports(snapshot_dir: Path, corners_dir: Path, client="0.7.0", runner=
                             "measurements": [{"name": k, "value": v} for k, v in vals.items()]})
         doc = {"synthetic_fixture": True, "status": "pass", "corner_count": len(corners),
                "corners": corners,
-               "environment": {"remote": {"job_id": "SYNTHETIC", "instance_type": "none",
+               "environment": {"netlist_sha256": r["netlist_sha256"],
+                               "remote": {"job_id": "SYNTHETIC", "instance_type": "none",
                                           "runner_klt_version": runner, "state": "done"}}}
         (Path(corners_dir) / f"{r['stem']}.report.json").write_text(json.dumps(doc))
     return man

@@ -6,7 +6,7 @@ provenance manifest. It never launches a simulation and never reads a
 measured result as evidence; the reducer (reduce_core_envelope_campaign.py)
 and the runner (run_core_envelope_campaign.sh) are the other two parts.
 
-What it generates (two sets, both under netlist-snapshots/<record-id>/):
+What it generates (all sets under netlist-snapshots/<record-id>/):
 
   gate      5 single-cell requests (typ / 27 C / 1.80 V): one per analysis kind
             for the larger-array variant on the ideal-passive basis, plus one
@@ -20,6 +20,20 @@ What it generates (two sets, both under netlist-snapshots/<record-id>/):
               (op, sp_band, sp_stab, noise);
             * split: 2 sizing variants x 7 divider points x the 3 named hot
               cells x 3 analyses (op, sp_band, noise), ideal-passive basis.
+  control   4 requests: the campaign's own `grid__s_ctrl_a8__ideal` case
+            (the committed core, ideal passives, all 45 cells, the 4 grid
+            analyses), byte for byte. The control replay alone, so the
+            committed-reference check can be re-run for 4 requests instead
+            of 82. Never published: a control-only set is not campaign
+            evidence.
+  control-tight   4 requests: the control core's `op`, all 45 cells, solved
+            once per linear solver (SPARSE 1.3, KLU) at each of two
+            tolerances (reltol 1e-8 and 1e-6) instead of ngspice's default
+            1e-3. A convergence probe, read by attribute_control_drift.py: it
+            says where the converged operating point of each cell is, so a
+            control-replay difference can be read against it. A cell where a
+            solver does not converge is the probe's finding, not a failed
+            request. Diagnostic only; never reduced as a case, never published.
 
 Sizing variants (device targeting verified against run_core_envelope.sh's
 variant table, and re-checked by a test that parses that table):
@@ -236,6 +250,11 @@ def netlist(case: dict, analysis: str, rel_model: str) -> str:
         "* Bench definitions in full: sim/lna-core-envelope/README.md.\n"
     )
     parts = [head, ".options gmin=1e-10 tnom=27\n"]
+    if case["kind"] == "probe":
+        opt = probe_options(case["solver"], case["level"])
+        parts.insert(1, f"* Convergence probe (diagnostic): solver {case['solver']}, reltol "
+                        f"{case['level']}; everything else is the control replay's netlist.\n")
+        parts.append(opt + "\n")
     if lc == "em":
         parts.append(f'.include "{rel_model}"\n')
     parts.append(dut_text(case["sizing"], case["loss"], case["divider_k"]))
@@ -265,15 +284,17 @@ def case_stem(case_id: str, analysis: str) -> str:
     return f"{case_id}__{analysis}"
 
 
-def make_case(kind, sizing, loss, divider_k=0, cells=None, analyses=None):
+def make_case(kind, sizing, loss, divider_k=0, cells=None, analyses=None, solver=None, level=None):
     if kind == "grid":
         cid = f"grid__{sizing}__{loss}"
     elif kind == "split":
         cid = f"split__{sizing}__{divider_label(divider_k)}"
+    elif kind == "probe":
+        cid = f"probe__{sizing}__{loss}__{solver}_r{level}"
     else:
         cid = f"gate__{sizing}__{loss}"
     return {"id": cid, "kind": kind, "sizing": sizing, "loss": loss, "divider_k": divider_k,
-            "cells": cells, "analyses": analyses}
+            "cells": cells, "analyses": analyses, "solver": solver, "level": level}
 
 
 def campaign_cases():
@@ -294,6 +315,56 @@ def gate_cases():
             # inductor model, so the gate proves the batch runner stages that file
             # before the 82-request campaign depends on it.
             make_case("gate", "s_fixi_a80", "lc_em", 0, nom, GATE_EM_ANALYSES)]
+
+
+def control_cases():
+    """The control replay set: the campaign's `grid__s_ctrl_a8__ideal` case and
+    nothing else. Same case id, cells, analyses, netlist text and request fields
+    as in the campaign set, so its reports reduce through the same reducer and
+    the same control replay; a result here says nothing about the larger array."""
+    return [make_case("grid", "s_ctrl_a8", "ideal", 0, grid_cells(), GRID_ANALYSES)]
+
+
+# --- op-convergence probe ------------------------------------------------------
+# The committed reference and every request above solve the DC operating point
+# at ngspice's default tolerances (reltol 1e-3), so each deck's op is converged
+# only to about the 1e-4 the Newton loop stops at. The probe re-solves the
+# control core's op at tolerances that remove that residual, once per linear
+# solver: two solvers agreeing at a level is what makes that level's value the
+# converged point rather than one more place the iteration stopped.
+# Two levels, because the tightest one does not converge everywhere: on the
+# fleet (2026-12-07) reltol 1e-8 failed at 7 of the 45 cells for at least one
+# solver (KLU at bcs/125 C/1.62 V and wcs/-40 C/1.62 and 1.80 V; SPARSE 1.3 at
+# -40 C on the low rails for typ, sf, fs and wcs). Every cell therefore also
+# gets the 1e-6 solve.
+# `op` only: under `.option klu` ngspice-47's `sp` NFmin is not the SPARSE 1.3
+# value for the same deck and cell (observed 1.27 vs 2.47 dB at sf/125 C/1.80 V,
+# S-parameters agreeing), so nothing from a `sp` analysis is probed here.
+PROBE_ANALYSES = ["op"]
+PROBE_LEVELS = {  # tightest first
+    "1e-8": ".options reltol=1e-8 vntol=1e-11 abstol=1e-18",
+    "1e-6": ".options reltol=1e-6 vntol=1e-9 abstol=1e-15",
+}
+PROBE_SOLVERS = ("sparse", "klu")
+
+
+def probe_options(solver: str, level: str) -> str:
+    if solver not in PROBE_SOLVERS or level not in PROBE_LEVELS:
+        raise SystemExit(f"unknown probe solver/level {solver!r}/{level!r}")
+    return (".option klu\n" if solver == "klu" else "") + PROBE_LEVELS[level]
+
+
+def control_tight_cases():
+    """The convergence probe: the control core's `op` over the 45-cell box, one
+    case per (linear solver, tolerance level). Everything but the solver and
+    the tolerance lines is the control replay's own netlist text."""
+    return [make_case("probe", "s_ctrl_a8", "ideal", 0, grid_cells(), PROBE_ANALYSES,
+                      solver=solver, level=level)
+            for level in PROBE_LEVELS for solver in PROBE_SOLVERS]
+
+
+SETS = {"gate": gate_cases, "control": control_cases, "campaign": campaign_cases,
+        "control-tight": control_tight_cases}
 
 
 # =============================================================================
@@ -342,13 +413,13 @@ def generate(record_id: str, which: str, root: Path | None = None, backend: str 
              git_sha: str = "unknown") -> Path:
     if not RECORD_ID_RE.match(record_id):
         raise SystemExit(f"invalid record id {record_id!r} (letters, digits, . _ - only)")
-    if which not in ("gate", "campaign"):
-        raise SystemExit("set must be 'gate' or 'campaign'")
+    if which not in SETS:
+        raise SystemExit("set must be 'gate', 'control', 'control-tight' or 'campaign'")
     root = Path(root) if root else HERE
     out = root / "netlist-snapshots" / record_id
     if out.exists():
         raise SystemExit(f"{out} already exists: request snapshots are append-only; mint a new record id")
-    cases = gate_cases() if which == "gate" else campaign_cases()
+    cases = SETS[which]()
     out.mkdir(parents=True)
     rel_model = os.path.relpath(EM_MODEL, out)
     reqs = []
@@ -364,6 +435,7 @@ def generate(record_id: str, which: str, root: Path | None = None, backend: str 
                 "stem": stem, "case": case["id"], "kind": case["kind"], "sizing": case["sizing"],
                 "loss": case["loss"], "divider_k": case["divider_k"],
                 "divider_ohm": list(divider_ohms(case["divider_k"])),
+                "solver": case["solver"], "probe_level": case["level"],
                 "analysis": an, "netlist": nl.name, "netlist_sha256": sha256_file(nl),
                 "request": rq_path.name, "request_sha256": sha256_file(rq_path),
                 "expected_cells": [list(c) for c in case["cells"]],
@@ -426,17 +498,89 @@ def verify_snapshot(snapshot_dir: Path) -> list[str]:
 # gate verification (reads reports; writes a verdict, not evidence)
 # =============================================================================
 
+# A probe request exits non-zero when a corner did not converge. That is a
+# finding only when the report itself shows the solver failing at the corner;
+# a missing report, a runner/client mismatch, a fleet job error or an errored
+# corner with no solver diagnostic is an infrastructure failure.
+SOLVER_DIAG_CODES = frozenset(("nonconvergence", "singular_matrix", "timestep_too_small"))
+
+
+def validate_probe_report(path: str | Path, expected_cells, client_version: str | None,
+                          expected_netlist_sha256: str, *, nonzero_exit: bool) -> tuple[set, str]:
+    """Return the solver-failed cells and any reason the report cannot explain the exit."""
+    env = load_report_envelope(path, expected_netlist_sha256=expected_netlist_sha256)
+    if env["error"]:
+        return set(), f"{env['error']}: {env['detail'] or Path(path).name}"
+    if env["malformed"] or not env["corners"]:
+        return set(), "report has no usable corners list"
+    remote = env["remote"]
+    if not remote:
+        return set(), "report carries no environment.remote (the job did not reach the fleet)"
+    if remote.get("runner_compatibility") not in (None, "match"):
+        return set(), f"runner_compatibility is {remote.get('runner_compatibility')!r}"
+    if client_version is not None and not versions_match(remote.get("runner_klt_version"), client_version):
+        return set(), f"runner klt {remote.get('runner_klt_version')!r} != client klt {client_version}"
+    if env["corner_count"] not in (None, len(expected_cells)):
+        return set(), f"corner_count {env['corner_count']} != {len(expected_cells)} requested cells"
+    expected = set(expected_cells)
+    seen = set()
+    cells, other = set(), []
+    for c in env["corners"]:
+        if not isinstance(c, dict):
+            return set(), "a corner is not an object"
+        try:
+            key = LVC.norm_key(*LVC.corner_key(c))
+            if key not in expected or key in seen:
+                return set(), f"unexpected or duplicate corner {key}"
+            seen.add(key)
+        except (TypeError, ValueError) as exc:
+            return set(), f"malformed corner: {exc}"
+        if LVC.cell_status_ok(c)[0]:
+            continue
+        diags = [d for d in (c.get("diagnostics") or []) if isinstance(d, dict)]
+        solver = [d for d in diags if d.get("severity") == "error" and d.get("code") in SOLVER_DIAG_CODES]
+        if not solver or c.get("engine_killed_by_signal") or any(
+                str(d.get("code", "")).startswith("batch_") for d in diags):
+            other.append(str(c.get("corner_id")))
+            continue
+        cells.add(LVC.cell_text(key))
+    if seen != expected:
+        return set(), f"missing {len(expected - seen)} requested corner(s)"
+    if other:
+        return set(), f"non-passing corner(s) without a solver convergence diagnostic: {', '.join(other)}"
+    if nonzero_exit and not cells:
+        return set(), "non-zero exit but every corner passed"
+    if cells and not nonzero_exit:
+        return set(), "zero exit with non-passing corners"
+    return cells, ""
+
+
 GATE_SCHEMA = "core-envelope-gate/2"
 
 
-def load_report_envelope(path: str | Path) -> dict:
+def report_identity_problem(environment: dict, remote: dict, expected_netlist_sha256: str) -> str:
+    digest = environment.get("netlist_sha256")
+    if digest != expected_netlist_sha256:
+        return f"environment.netlist_sha256 {digest!r} differs from the requested netlist {expected_netlist_sha256}"
+    worker = remote.get("worker_environment", {})
+    if not isinstance(worker, dict):
+        return "worker_environment is not an object"
+    comparison = worker.get("pdk_stamp_comparison", {})
+    if not isinstance(comparison, dict):
+        return "pdk_stamp_comparison is not an object"
+    if comparison.get("status") == "mismatch":
+        return "pdk_stamp_comparison reports a mismatch between the staged PDK and worker"
+    return ""
+
+
+def load_report_envelope(path: str | Path, *, expected_netlist_sha256: str | None = None) -> dict:
     """Read the envelope of one `klt sim` report: the parts every report consumer
     must judge the same way, whoever reads it. verify_gate() and the reducer's
     read_requests() both delegate here so their defensive checks cannot drift
     apart. Never raises on a bad file. Keys:
 
-      error      None | "no_report" | "unreadable_report" | "malformed_report"
-      detail     "" | the JSON parse error | "top level is <type>"
+      error      None | "no_report" | "unreadable_report" | "malformed_report" | "invalid_report_identity"
+      detail     the reason for the error, or ""
       synthetic  True unless `synthetic_fixture` is absent or False
       remote     environment.remote, or {} when absent or not a dict
       malformed  "" | "environment" | "remote" -- present but not a dict
@@ -444,7 +588,7 @@ def load_report_envelope(path: str | Path) -> dict:
       corners    the `corners` list, or None when it is not a list
     """
     env = {"error": None, "detail": "", "synthetic": False, "remote": {},
-           "malformed": "", "job": {}, "corners": None}
+           "malformed": "", "job": {}, "corners": None, "corner_count": None}
     p = Path(path)
     if not p.is_file():
         env["error"] = "no_report"
@@ -468,9 +612,15 @@ def load_report_envelope(path: str | Path) -> dict:
         env["malformed"] = "remote"
         remote = {}
     env["remote"] = remote
+    if expected_netlist_sha256 is not None:
+        why = report_identity_problem(environment, remote, expected_netlist_sha256)
+        if why:
+            env.update(error="invalid_report_identity", detail=why)
+            return env
     env["job"] = {k: remote.get(k) for k in ("job_id", "instance_type", "runner_klt_version", "state")}
     corners = doc.get("corners")
     env["corners"] = corners if isinstance(corners, list) else None
+    env["corner_count"] = doc.get("corner_count")
     return env
 
 
@@ -578,7 +728,7 @@ def main(argv=None):
     sub = p.add_subparsers(dest="cmd", required=True)
     g = sub.add_parser("gen", help="write the request set for one record id (offline)")
     g.add_argument("--record-id", required=True)
-    g.add_argument("--set", choices=["gate", "campaign"], required=True)
+    g.add_argument("--set", choices=["gate", "control", "control-tight", "campaign"], required=True)
     g.add_argument("--root", default="", help="parent of netlist-snapshots/ (default: this directory)")
     g.add_argument("--backend", default="", help="optional `backend` field to embed in each request")
     g.add_argument("--git-sha", default="unknown")
@@ -592,6 +742,12 @@ def main(argv=None):
     ag = sub.add_parser("check-gate-verdict", help="exit nonzero unless the verdict authorizes a campaign")
     ag.add_argument("verdict")
     ag.add_argument("client_version")
+    pc = sub.add_parser("check-probe-report", aliases=["check-probe-failure"],
+                        help="check the probe report against the submitted request and its exit status")
+    pc.add_argument("report")
+    pc.add_argument("request", type=Path)
+    pc.add_argument("client_version", help="output of the submitting client's klt --version")
+    pc.add_argument("--exit-code", type=int, default=1, help="klt exit code (defaults to a failed submission)")
     cf = sub.add_parser("check-client", help="exit nonzero if `klt --version` text is below the floor")
     cf.add_argument("version_text")
     a = p.parse_args(argv)
@@ -614,6 +770,20 @@ def main(argv=None):
         why = authorizes_campaign(v, a.client_version)
         if why:
             print("check-gate-verdict: " + why, file=sys.stderr)
+        return 1 if why else 0
+    if a.cmd in ("check-probe-report", "check-probe-failure"):
+        try:
+            req = json.loads(a.request.read_text())
+            expected = expand_request_cells(req)
+            digest = sha256_file(a.request.parent / req["netlist"])
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            print(f"{a.cmd}: cannot read the requested netlist or corner grid: {exc}", file=sys.stderr)
+            return 1
+        cells, why = validate_probe_report(a.report, expected, a.client_version, digest, nonzero_exit=a.exit_code != 0)
+        if why:
+            print(f"{a.cmd}: {why}", file=sys.stderr)
+        else:
+            print(f"{a.cmd}: {len(cells)} corner(s) failed in the solver")
         return 1 if why else 0
     if a.cmd == "check-client":
         check_client_floor(a.version_text)

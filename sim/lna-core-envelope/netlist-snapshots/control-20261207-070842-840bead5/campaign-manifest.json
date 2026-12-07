@@ -1,0 +1,1169 @@
+{
+  "backend_field": "batch",
+  "design_netlist_sha256": "23f9445b01dbec997a2247e40deb6fcaf09b4c2a4a3301c0aae2d37ad27768d1",
+  "divider": {
+    "points": {
+      "d0": [
+        1000,
+        11000
+      ],
+      "dm1": [
+        1250,
+        10750
+      ],
+      "dm2": [
+        1500,
+        10500
+      ],
+      "dm3": [
+        1750,
+        10250
+      ],
+      "dp1": [
+        750,
+        11250
+      ],
+      "dp2": [
+        500,
+        11500
+      ],
+      "dp3": [
+        250,
+        11750
+      ]
+    },
+    "r2a_base_ohm": 1000,
+    "step_ohm": 250,
+    "sum_ohm": 12000
+  },
+  "em_model_sha256": "6f24f9857ab7810c91bda5f6307e78f1dfcbe2afd750bb023e28156ded06d6a0",
+  "generator_sha256": "4fe34958ebd878ab15f4d62bc6d994fa91bccd5326f52409d3dbed1c89dda666",
+  "git_sha": "840bead5",
+  "grid": {
+    "labels": [
+      "typ",
+      "bcs",
+      "wcs",
+      "sf",
+      "fs"
+    ],
+    "n_cells": 45,
+    "temps_c": [
+      -40,
+      27,
+      125
+    ],
+    "vdds_v": [
+      1.62,
+      1.8,
+      1.98
+    ]
+  },
+  "hot_cells": [
+    [
+      "wcs",
+      125.0,
+      1.62
+    ],
+    [
+      "typ",
+      125.0,
+      1.8
+    ],
+    [
+      "bcs",
+      125.0,
+      1.98
+    ]
+  ],
+  "issue": 58,
+  "loss_cases": {
+    "ideal": {
+      "desc": "ideal Le and Lc (as committed)",
+      "lc": "ideal",
+      "le_q": null
+    },
+    "lc_em": {
+      "desc": "Lc = EM-extracted 5-turn model; Le ideal",
+      "lc": "em",
+      "le_q": null
+    },
+    "le_q10": {
+      "desc": "Le + series R, Q=10 at 2.44175 GHz (bracket); Lc ideal",
+      "lc": "ideal",
+      "le_q": 10
+    },
+    "le_q20": {
+      "desc": "Le + series R, Q=20 at 2.44175 GHz (bracket); Lc ideal",
+      "lc": "ideal",
+      "le_q": 20
+    },
+    "le_q5": {
+      "desc": "Le + series R, Q=5 at 2.44175 GHz (bracket); Lc ideal",
+      "lc": "ideal",
+      "le_q": 5
+    }
+  },
+  "min_klt_version": "0.7.0",
+  "note": "Generated requests only. Contains no measured result; a record of results exists only once reports are collected under corners/<record-id>/ and reduced.",
+  "pdk_pin": "v0.3.0",
+  "record_id": "control-20261207-070842-840bead5",
+  "requests": [
+    {
+      "analysis": "op",
+      "case": "grid__s_ctrl_a8__ideal",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          -40.0,
+          1.62
+        ],
+        [
+          "typ",
+          -40.0,
+          1.8
+        ],
+        [
+          "typ",
+          -40.0,
+          1.98
+        ],
+        [
+          "typ",
+          27.0,
+          1.62
+        ],
+        [
+          "typ",
+          27.0,
+          1.8
+        ],
+        [
+          "typ",
+          27.0,
+          1.98
+        ],
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          -40.0,
+          1.62
+        ],
+        [
+          "bcs",
+          -40.0,
+          1.8
+        ],
+        [
+          "bcs",
+          -40.0,
+          1.98
+        ],
+        [
+          "bcs",
+          27.0,
+          1.62
+        ],
+        [
+          "bcs",
+          27.0,
+          1.8
+        ],
+        [
+          "bcs",
+          27.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          -40.0,
+          1.62
+        ],
+        [
+          "wcs",
+          -40.0,
+          1.8
+        ],
+        [
+          "wcs",
+          -40.0,
+          1.98
+        ],
+        [
+          "wcs",
+          27.0,
+          1.62
+        ],
+        [
+          "wcs",
+          27.0,
+          1.8
+        ],
+        [
+          "wcs",
+          27.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          -40.0,
+          1.62
+        ],
+        [
+          "sf",
+          -40.0,
+          1.8
+        ],
+        [
+          "sf",
+          -40.0,
+          1.98
+        ],
+        [
+          "sf",
+          27.0,
+          1.62
+        ],
+        [
+          "sf",
+          27.0,
+          1.8
+        ],
+        [
+          "sf",
+          27.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          -40.0,
+          1.62
+        ],
+        [
+          "fs",
+          -40.0,
+          1.8
+        ],
+        [
+          "fs",
+          -40.0,
+          1.98
+        ],
+        [
+          "fs",
+          27.0,
+          1.62
+        ],
+        [
+          "fs",
+          27.0,
+          1.8
+        ],
+        [
+          "fs",
+          27.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "ic1",
+        "ic2",
+        "ib1",
+        "ib2",
+        "vb2",
+        "vce1",
+        "vce2",
+        "vbe1",
+        "vbe2",
+        "vbc1",
+        "vbc2",
+        "idd",
+        "pdc"
+      ],
+      "kind": "grid",
+      "loss": "ideal",
+      "netlist": "grid__s_ctrl_a8__ideal__op.spice",
+      "netlist_sha256": "4474bc2cebd15243ba34d656efb4fb8be24a7d4bf58eaee3e03acf9fad143934",
+      "request": "grid__s_ctrl_a8__ideal__op.request.json",
+      "request_sha256": "241ff611aec470770dc45526c80ac257aa44ec48a9d861eb94adc9a7902c433c",
+      "sizing": "s_ctrl_a8",
+      "stem": "grid__s_ctrl_a8__ideal__op"
+    },
+    {
+      "analysis": "sp_band",
+      "case": "grid__s_ctrl_a8__ideal",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          -40.0,
+          1.62
+        ],
+        [
+          "typ",
+          -40.0,
+          1.8
+        ],
+        [
+          "typ",
+          -40.0,
+          1.98
+        ],
+        [
+          "typ",
+          27.0,
+          1.62
+        ],
+        [
+          "typ",
+          27.0,
+          1.8
+        ],
+        [
+          "typ",
+          27.0,
+          1.98
+        ],
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          -40.0,
+          1.62
+        ],
+        [
+          "bcs",
+          -40.0,
+          1.8
+        ],
+        [
+          "bcs",
+          -40.0,
+          1.98
+        ],
+        [
+          "bcs",
+          27.0,
+          1.62
+        ],
+        [
+          "bcs",
+          27.0,
+          1.8
+        ],
+        [
+          "bcs",
+          27.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          -40.0,
+          1.62
+        ],
+        [
+          "wcs",
+          -40.0,
+          1.8
+        ],
+        [
+          "wcs",
+          -40.0,
+          1.98
+        ],
+        [
+          "wcs",
+          27.0,
+          1.62
+        ],
+        [
+          "wcs",
+          27.0,
+          1.8
+        ],
+        [
+          "wcs",
+          27.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          -40.0,
+          1.62
+        ],
+        [
+          "sf",
+          -40.0,
+          1.8
+        ],
+        [
+          "sf",
+          -40.0,
+          1.98
+        ],
+        [
+          "sf",
+          27.0,
+          1.62
+        ],
+        [
+          "sf",
+          27.0,
+          1.8
+        ],
+        [
+          "sf",
+          27.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          -40.0,
+          1.62
+        ],
+        [
+          "fs",
+          -40.0,
+          1.8
+        ],
+        [
+          "fs",
+          -40.0,
+          1.98
+        ],
+        [
+          "fs",
+          27.0,
+          1.62
+        ],
+        [
+          "fs",
+          27.0,
+          1.8
+        ],
+        [
+          "fs",
+          27.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "s21_db_mid",
+        "s21_db_min",
+        "s21_db_max",
+        "s11_db_mid",
+        "s11_db_worst",
+        "s22_db_mid",
+        "s22_db_worst",
+        "s12_db_mid",
+        "mu_band_min",
+        "k_band_min",
+        "nf_sp_db_mid",
+        "nf_sp_db_worst",
+        "nfmin_sp_db_mid",
+        "nfmin_sp_db_lo",
+        "nfmin_sp_db_worst",
+        "cin_ff_mid"
+      ],
+      "kind": "grid",
+      "loss": "ideal",
+      "netlist": "grid__s_ctrl_a8__ideal__sp_band.spice",
+      "netlist_sha256": "a9e22aa543952e87da80638406b392c84e24f7d752e0bdda819ab530510ce324",
+      "request": "grid__s_ctrl_a8__ideal__sp_band.request.json",
+      "request_sha256": "95c79ec10f8829016c111462f60de9db2e22bf796b427bb4247c3345ffc98894",
+      "sizing": "s_ctrl_a8",
+      "stem": "grid__s_ctrl_a8__ideal__sp_band"
+    },
+    {
+      "analysis": "sp_stab",
+      "case": "grid__s_ctrl_a8__ideal",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          -40.0,
+          1.62
+        ],
+        [
+          "typ",
+          -40.0,
+          1.8
+        ],
+        [
+          "typ",
+          -40.0,
+          1.98
+        ],
+        [
+          "typ",
+          27.0,
+          1.62
+        ],
+        [
+          "typ",
+          27.0,
+          1.8
+        ],
+        [
+          "typ",
+          27.0,
+          1.98
+        ],
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          -40.0,
+          1.62
+        ],
+        [
+          "bcs",
+          -40.0,
+          1.8
+        ],
+        [
+          "bcs",
+          -40.0,
+          1.98
+        ],
+        [
+          "bcs",
+          27.0,
+          1.62
+        ],
+        [
+          "bcs",
+          27.0,
+          1.8
+        ],
+        [
+          "bcs",
+          27.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          -40.0,
+          1.62
+        ],
+        [
+          "wcs",
+          -40.0,
+          1.8
+        ],
+        [
+          "wcs",
+          -40.0,
+          1.98
+        ],
+        [
+          "wcs",
+          27.0,
+          1.62
+        ],
+        [
+          "wcs",
+          27.0,
+          1.8
+        ],
+        [
+          "wcs",
+          27.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          -40.0,
+          1.62
+        ],
+        [
+          "sf",
+          -40.0,
+          1.8
+        ],
+        [
+          "sf",
+          -40.0,
+          1.98
+        ],
+        [
+          "sf",
+          27.0,
+          1.62
+        ],
+        [
+          "sf",
+          27.0,
+          1.8
+        ],
+        [
+          "sf",
+          27.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          -40.0,
+          1.62
+        ],
+        [
+          "fs",
+          -40.0,
+          1.8
+        ],
+        [
+          "fs",
+          -40.0,
+          1.98
+        ],
+        [
+          "fs",
+          27.0,
+          1.62
+        ],
+        [
+          "fs",
+          27.0,
+          1.8
+        ],
+        [
+          "fs",
+          27.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "mu_min",
+        "n_mu_lt1",
+        "f_mu_lt1_lo_hz",
+        "f_mu_lt1_hi_hz",
+        "k_min",
+        "n_k_lt1",
+        "s11_mag_max",
+        "s22_mag_max",
+        "n_s22_gt1",
+        "s11_mag_gt1_n",
+        "n_pts"
+      ],
+      "kind": "grid",
+      "loss": "ideal",
+      "netlist": "grid__s_ctrl_a8__ideal__sp_stab.spice",
+      "netlist_sha256": "f3d715dfcf1904a9c9dc0c947e568366629ae42a2465d3c78ab90f9017fd6a2d",
+      "request": "grid__s_ctrl_a8__ideal__sp_stab.request.json",
+      "request_sha256": "eaf3d95f27cbbb1604a44d841d156a0178c836fa00e82aa8057161c65cb4a11a",
+      "sizing": "s_ctrl_a8",
+      "stem": "grid__s_ctrl_a8__ideal__sp_stab"
+    },
+    {
+      "analysis": "noise",
+      "case": "grid__s_ctrl_a8__ideal",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          -40.0,
+          1.62
+        ],
+        [
+          "typ",
+          -40.0,
+          1.8
+        ],
+        [
+          "typ",
+          -40.0,
+          1.98
+        ],
+        [
+          "typ",
+          27.0,
+          1.62
+        ],
+        [
+          "typ",
+          27.0,
+          1.8
+        ],
+        [
+          "typ",
+          27.0,
+          1.98
+        ],
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          -40.0,
+          1.62
+        ],
+        [
+          "bcs",
+          -40.0,
+          1.8
+        ],
+        [
+          "bcs",
+          -40.0,
+          1.98
+        ],
+        [
+          "bcs",
+          27.0,
+          1.62
+        ],
+        [
+          "bcs",
+          27.0,
+          1.8
+        ],
+        [
+          "bcs",
+          27.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          -40.0,
+          1.62
+        ],
+        [
+          "wcs",
+          -40.0,
+          1.8
+        ],
+        [
+          "wcs",
+          -40.0,
+          1.98
+        ],
+        [
+          "wcs",
+          27.0,
+          1.62
+        ],
+        [
+          "wcs",
+          27.0,
+          1.8
+        ],
+        [
+          "wcs",
+          27.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          -40.0,
+          1.62
+        ],
+        [
+          "sf",
+          -40.0,
+          1.8
+        ],
+        [
+          "sf",
+          -40.0,
+          1.98
+        ],
+        [
+          "sf",
+          27.0,
+          1.62
+        ],
+        [
+          "sf",
+          27.0,
+          1.8
+        ],
+        [
+          "sf",
+          27.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          -40.0,
+          1.62
+        ],
+        [
+          "fs",
+          -40.0,
+          1.8
+        ],
+        [
+          "fs",
+          -40.0,
+          1.98
+        ],
+        [
+          "fs",
+          27.0,
+          1.62
+        ],
+        [
+          "fs",
+          27.0,
+          1.8
+        ],
+        [
+          "fs",
+          27.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "nf290_db_lo",
+        "nf290_db_mid",
+        "nf290_db_hi",
+        "nf290_db_worst",
+        "nf290_db_f00",
+        "nf290_db_f01",
+        "nf290_db_f02",
+        "nf290_db_f03",
+        "nf290_db_f04",
+        "nf290_db_f05",
+        "nf290_db_f06",
+        "nf290_db_f07",
+        "nf290_db_f08",
+        "nf290_db_f09",
+        "nf290_db_f10"
+      ],
+      "kind": "grid",
+      "loss": "ideal",
+      "netlist": "grid__s_ctrl_a8__ideal__noise.spice",
+      "netlist_sha256": "f8becdc38ddc895bd37ce6febe244b124d2ae25f407a7d302554bd4ca0412125",
+      "request": "grid__s_ctrl_a8__ideal__noise.request.json",
+      "request_sha256": "fe456bc09c48e1dfbd42d0ed806335e878b641dafad4541f58fd5b09f11d308d",
+      "sizing": "s_ctrl_a8",
+      "stem": "grid__s_ctrl_a8__ideal__noise"
+    }
+  ],
+  "schema": "core-envelope-campaign/1",
+  "set": "control",
+  "sizing": {
+    "s_ctrl_a8": {
+      "desc": "committed core (control): Nx=8, XMis w=512u, no edit",
+      "m": null,
+      "nx": null,
+      "xmis_w_um": null
+    },
+    "s_fixi_a80": {
+      "desc": "larger emitter array: RF cascode pair Nx=10 m=8, XMis w=51.2u",
+      "m": 8,
+      "nx": 10,
+      "xmis_w_um": "51.2"
+    }
+  },
+  "status": "request-set-not-run"
+}

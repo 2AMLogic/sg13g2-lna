@@ -1,0 +1,3 @@
+probe__s_ctrl_a8__ideal__klu_r1e-6__op: rc=4
+probe__s_ctrl_a8__ideal__klu_r1e-8__op: rc=4
+probe__s_ctrl_a8__ideal__sparse_r1e-8__op: rc=4

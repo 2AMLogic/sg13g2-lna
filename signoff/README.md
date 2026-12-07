@@ -485,9 +485,12 @@ mismatch campaign, for example, is inventoried both as the retained
 `none-blocked` `lna-bias-pvt-mc-campaign-blocked` and as the
 `published` `lna-bias-pvt-mc-campaign-20261105-080636-5383b49`, and the
 inductor-loss variant campaign has its `published`
-`lna-char-variant-campaign-20261114-025351-7a54cc2`. Still waiting on a
-result: the emitter-array and cascode-split campaign
-(`core-envelope-campaign-unrun`, `none-unrun`). The inventory then
+`lna-char-variant-campaign-20261114-025351-7a54cc2`. Blocked on an operator
+decision: the emitter-array and cascode-split campaign
+(`core-envelope-campaign-unrun`, `none-blocked`). Its control replay does not
+reproduce the reference within the 1e-6 tolerance, and no campaign record
+exists until that is settled (see "Control replay, convergence probe and
+drift attribution" in `sim/lna-core-envelope/README.md`). The inventory then
 attests that a bench ships, not that it produced a result.
 
 **Checked mechanically** (`check-testbench-inventory.py`, no PDK,

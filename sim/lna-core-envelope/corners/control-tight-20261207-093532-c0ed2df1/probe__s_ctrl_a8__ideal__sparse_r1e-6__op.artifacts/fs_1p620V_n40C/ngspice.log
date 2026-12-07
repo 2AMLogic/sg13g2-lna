@@ -1,0 +1,39 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * klt sim -- generated corner deck, do not edit
+
+Doing analysis at TEMP = -40.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+
+The temperature limiting function received NaN.
+Please check your power dissipation and improve your heat sink Rth!
+    This message will be shown only once.
+
+Note: Starting dynamic gmin stepping
+Warning: Dynamic gmin stepping failed
+Note: Starting true gmin stepping
+Warning: True gmin stepping failed
+Note: Starting source stepping
+Warning: source stepping failed
+Note: Transient op started
+Note: Transient op finished successfully
+
+No. of Data Rows : 1
+ic1 = 3.87110364e-03
+ic2 = 3.86825012e-03
+ib1 = 2.78162488e-06
+ib2 = 2.84436354e-06
+vb2 = 1.48238372e+00
+vce1 = 5.86845305e-01
+vce2 = 1.03315471e+00
+vbe1 = 8.98103797e-01
+vbe2 = 8.95538412e-01
+vbc1 = 3.11258492e-01
+vbc2 = -1.3761630e-01
+idd = 4.61728533e-03
+pdc = 7.48000223e-03
+ngspice-47 done
