@@ -30,7 +30,13 @@ convergence notes for the #258 xout DC bleed, and
 `issue-27-matched-pvt-verdict.md` is the #27 verdict synthesis for the
 matched DUT (45-cell PVT assembly + the `|S22| > 1` anomaly probe);
 these are not characterization records and are deliberately not rows of
-this table.
+this table. The one exception is `issue-27-matched-dut-provenance.md`
+(issue #380): the per-slice provenance record that DR-0004's Amendment
+2026-11-17 requires before a Builder quotes the #27 verdict in a
+`spec/target-spec.md` disclosure cell. It is a synthesis with no new
+simulation, and it is a row of this table because the refreshed cells cite
+it under that amendment's condition 5 (a `present-dut` standing in this
+register).
 
 The Standing column uses [`signoff/README.md`](../../signoff/README.md)'s
 taxonomy. The DUT committed on `main` today is
@@ -52,6 +58,7 @@ xout); only the records listing that sha are `present-dut`.
 | `20261116-022647-eacd53a` | `151aec66ade8f052` | issue #56 harness, variant `matched`: the committed DUT verbatim (`dd6c5be`) | single-temperature slice (27 °C, 15/45 cells) | **present-dut** |
 | `20261116-023212-eacd53a` | `151aec66ade8f052` | issue #56 harness, variant `matched`: the committed DUT verbatim (`dd6c5be`) | single-temperature slice (−40 °C, 15/45 cells) | **present-dut** |
 | `20261117-040629-30d1235a` | `151aec66ade8f052` | issue #337 two-tone IIP3 on the committed matched DUT, the ratified `tb_lna_iip3.spice.tmpl` protocol via `run_lna_iip3.sh` (deck reproduces the template's control sequence; template unchanged) | full grid (45/45 cells, two drive levels per cell + the nominal cell's 0.5/4/8 mV extras) | **present-dut** |
+| `issue-27-matched-dut-provenance` | `151aec66ade8f052` | issue #380 per-slice provenance record for the matched DUT ([`records/issue-27-matched-dut-provenance.md`](records/issue-27-matched-dut-provenance.md)): ties every `issue-27-matched-pvt-verdict` figure to its slice, analysis, column, engine build, model provenance, solver warnings and coverage gaps, and verifies the item-5 deck chain — no new simulation | synthesis of the three slices above plus the item-5 envelopes (the 45 cells covered as a set; no limit graded over all 45) | **present-dut** |
 
 The `Coverage` column is run status, not DUT taxonomy (taxonomy is the
 `Standing` column alone): a `full grid` record spans all 45 PVT cells of
