@@ -1,7 +1,7 @@
 # Work Plan
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-06T23:32:44Z (snapshot; compare against live labels)_
+_Generated: 2026-12-07T16:20:50Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -20,7 +20,6 @@ _None._
 
 - **#201**: Worker capability request: compatible standalone KLayout for native PDK evidence *(held)*
 - **#230**: T1 item 4 (LVS clean): LVS match with npn13G2 recognized via the PDK runset path *(held)*
-- **#380**: spec: refresh target-spec disclosure cells to the matched-DUT 45-cell verdict (after DR-0004 amendment ratified) *(held)*
 
 ## Ready
 
@@ -38,13 +37,13 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-_None._
+- **#58**: design: adopt the larger emitter array and measure the cascode split against the NF row (decision record 0004, Option C, first lever)
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
-_None._
+- **#654**: sim: attribute the core-envelope control-replay drift (op convergence measured; the rest reported at stored precision or unresolved)
 
 ## Approved (Awaiting Merge)
 
@@ -57,7 +56,7 @@ _None._
 Issues carrying `loom:curated`.
 
 - **#4**: Gap-to-T1 tracker: artifact-presence checklist (schematic through repo hygiene) *(curated)* *(held)*
-- **#58**: design: adopt the larger emitter array and measure the cascode split against the NF row (decision record 0004, Option C, first lever) *(curated)* *(held)*
+- **#58**: design: adopt the larger emitter array and measure the cascode split against the NF row (decision record 0004, Option C, first lever) *(curated)*
 - **#201**: Worker capability request: compatible standalone KLayout for native PDK evidence *(curated)* *(held)*
 - **#227**: Live verification: klt artifact verify against the real broker with SIM_ARTIFACT_STORE=1 (follow-up to PR #223) *(curated)* *(held)*
 
@@ -75,11 +74,11 @@ _None._
 |------|-------|
 | Operator merge-risk holds | 0 |
 | Very important | 0 |
-| Important | 3 |
+| Important | 2 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 0 |
+| In Progress (`loom:building`) | 1 |
 | Held, no other bucket | 5 |
-| PRs awaiting review | 0 |
+| PRs awaiting review | 1 |
 | Approved PRs awaiting merge | 0 |
 | Curated | 4 |
 | Architect / Hermit proposals | 0 |
