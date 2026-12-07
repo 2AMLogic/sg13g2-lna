@@ -8,7 +8,10 @@ klt or PDK: preflight version classes (missing executable, unparseable
 deck-crash refusal, refusal to
 publish a report that does not pin the committed GDS, segregation of a
 previous pair on every failure path, atomic pair publication and the
-binding/validator's mutation classes. Stdlib only.
+binding/validator's mutation classes. The role and hash predicates behind
+that pin (native_drc_pair.role_is_layout / content_hash_problem, issue #649)
+are pinned directly and proven to be what the gate's check and the recorder
+both decide by. Stdlib only.
 
 The stub `klt` records its argv and PATH so the tests can also pin that the
 runner passes --min-klayout-version through to klt and prepends the
@@ -115,6 +118,46 @@ os.execv(sys.executable, [sys.executable, "-I", "{real}"] + argv)
 '''
 
 
+def input_pin_defects(gds_sha):
+    """(keys dropped, keys overridden, the recorder's first-failure refusal)
+    for each provenance.input defect of a published report over a GDS with
+    digest *gds_sha*. Wrong and missing roles, malformed hashes, mismatches,
+    and both defects at once — which names the role alone (issue #649)."""
+    other = "sha256:" + "0" * 64
+    bare = "b" * 64
+    return (
+        ((), {"role": "netlist"},
+         "report provenance.input.role is 'netlist', want 'layout'"),
+        (("role",), {},
+         "report provenance.input.role is None, want 'layout'"),
+        ((), {"role": None},
+         "report provenance.input.role is None, want 'layout'"),
+        ((), {"role": "Layout"},
+         "report provenance.input.role is 'Layout', want 'layout'"),
+        ((), {"content_hash": "deadbeef"},
+         "report provenance.input.content_hash missing or malformed "
+         "('deadbeef')"),
+        (("content_hash",), {},
+         "report provenance.input.content_hash missing or malformed (None)"),
+        ((), {"content_hash": None},
+         "report provenance.input.content_hash missing or malformed (None)"),
+        ((), {"content_hash": bare},
+         "report provenance.input.content_hash missing or malformed "
+         f"('{bare}')"),
+        ((), {"content_hash": other},
+         f"report pins input {other[:19]}…, not this GDS "
+         f"(sha256:{gds_sha[:12]}…); refusing to bind"),
+        ((), {"role": "netlist", "content_hash": other},
+         "report provenance.input.role is 'netlist', want 'layout'"),
+        (("role",), {"content_hash": "deadbeef"},
+         "report provenance.input.role is None, want 'layout'"),
+        ((), {"role": "schematic", "content_hash": "deadbeef"},
+         "report provenance.input.role is 'schematic', want 'layout'"),
+        (("role", "content_hash"), {},
+         "report provenance.input.role is None, want 'layout'"),
+    )
+
+
 class VersionHelpersTest(unittest.TestCase):
     def test_runner_and_identity_expose_the_shared_pair_module(self):
         """The runner and the identity module load and re-export the one
@@ -207,6 +250,86 @@ class InputPinTest(unittest.TestCase):
         self.assertEqual((ok, [m for _, m in found]), (False, [
             "provenance.input.role is 'x', want 'layout'"]))
 
+    def test_gate_check_and_recorder_decide_by_the_shared_predicates(self):
+        # issue #649: the recorder kept its own copy of the role and hash
+        # predicates. A replacement of the pair module's is now what both
+        # check_input_pin (runner, gate) and _report_facts (recorder) call
+        # — the object-identity proof the module sharing uses, so the two
+        # accept/reject sets cannot drift apart unnoticed: with the
+        # predicates saying yes, a report both would otherwise refuse (a
+        # netlist role pinning other bytes) passes both.
+        pair = run_native_drc.native_drc_pair
+        pin = "sha256:" + "b" * 64
+        inp = {"role": "netlist", "content_hash": pin}
+        rep_bytes = json.dumps({
+            "status": "violations",
+            "provenance": {"input": inp, "deck": {"name": "stub-native"},
+                           "pdk": {"name": "stub-pdk"}}}).encode()
+        calls = []
+
+        def role(i):
+            calls.append(("role", i))
+            return True
+
+        def content_hash(ch, gds_sha):
+            calls.append(("hash", ch, gds_sha))
+            return None
+
+        with mock.patch.object(pair, "role_is_layout", role), \
+                mock.patch.object(pair, "content_hash_problem", content_hash):
+            self.assertEqual(self.pin({"provenance": {"input": inp}}),
+                             (True, []))
+            self.assertEqual(
+                native_drc_identity._report_facts(rep_bytes, self.GDS_SHA),
+                ("violations", {"name": "stub-native"},
+                 {"name": "stub-pdk"}))
+        want_calls = [("role", inp), ("hash", pin, self.GDS_SHA)]
+        self.assertEqual(calls, want_calls * 2)
+
+
+class InputPinPredicateTest(unittest.TestCase):
+    """The role and hash predicates behind the input-pin check
+    (native_drc_pair.role_is_layout and content_hash_problem, issue #649):
+    the one implementation check_input_pin applies for the runner and the
+    gate and _report_facts applies at record time. Pinned directly, so a
+    change to the accept/reject set is a visible edit here."""
+
+    GDS_SHA = "a" * 64
+    MALFORMED = run_native_drc.native_drc_pair.HASH_MALFORMED
+    MISMATCH = run_native_drc.native_drc_pair.HASH_MISMATCH
+
+    def test_role_predicate_is_exactly_layout(self):
+        is_layout = run_native_drc.native_drc_pair.role_is_layout
+        self.assertTrue(is_layout({"role": "layout"}))
+        for inp in ({"role": None}, {"role": "Layout"}, {"role": "layout "},
+                    {"role": "netlist"}, {"role": 7}, {"role": ["layout"]},
+                    {}, {"content_hash": "sha256:" + self.GDS_SHA}):
+            with self.subTest(inp=inp):
+                self.assertFalse(is_layout(inp))
+
+    def test_hash_predicate_classifies_the_pin_against_the_gds_digest(self):
+        problem = run_native_drc.native_drc_pair.content_hash_problem
+        self.assertIsNone(problem("sha256:" + self.GDS_SHA, self.GDS_SHA))
+        for ch in (None, 7, "", "b" * 64, "md5:" + "b" * 32, "sha256",
+                   ["sha256:" + self.GDS_SHA], {"sha256": self.GDS_SHA}):
+            with self.subTest(content_hash=ch):
+                self.assertEqual(problem(ch, self.GDS_SHA), self.MALFORMED)
+        # the `sha256:` prefix alone makes a pin well-formed: every other
+        # digest behind it — empty, short, long, non-hex, upper-case — is a
+        # mismatch, never a malformed value
+        for ch in ("sha256:" + "b" * 64, "sha256:", "sha256:" + "a" * 63,
+                   "sha256:" + "a" * 65, "sha256:" + "g" * 64,
+                   "sha256:" + self.GDS_SHA.upper(),
+                   "sha256:" + self.GDS_SHA + " "):
+            with self.subTest(content_hash=ch):
+                self.assertEqual(problem(ch, self.GDS_SHA), self.MISMATCH)
+
+    def test_unavailable_gds_digest_skips_only_the_comparison(self):
+        problem = run_native_drc.native_drc_pair.content_hash_problem
+        self.assertIsNone(problem("sha256:" + "b" * 64, None))
+        self.assertEqual(problem("deadbeef", None), self.MALFORMED)
+        self.assertEqual(problem(None, None), self.MALFORMED)
+
 
 class IdentityFixtureTest(unittest.TestCase):
     """Shared fixture: a repo-shaped temp root with a committed GDS and a
@@ -248,6 +371,17 @@ class IdentityFixtureTest(unittest.TestCase):
             raw = json.dumps(body, indent=2) + "\n"
         (self.cd / "native_drc_report.json").write_text(raw)
         return raw
+
+    def write_report_input(self, drop=(), **over):
+        """write_report() with the published report's provenance.input
+        mutated: the keys in *drop* removed, **over overridden."""
+        self.write_report()
+        rep_path = self.cd / "native_drc_report.json"
+        rep = json.loads(rep_path.read_text())
+        for key in drop:
+            rep["provenance"]["input"].pop(key)
+        rep["provenance"]["input"].update(over)
+        rep_path.write_text(json.dumps(rep))
 
     def record(self, **over):
         kwargs = dict(
@@ -338,6 +472,24 @@ class IdentityRecordTest(IdentityFixtureTest):
             self.record()
         self.assertIn("not this GDS", str(cm.exception))
         self.assertFalse((self.cd / native_drc_identity.NAME).exists())
+
+    def test_input_pin_defects_keep_the_first_failure_wording(self):
+        # issue #649: the role and hash decisions are the pair module's
+        # predicates now, but the refusal wording stays the recorder's own
+        # and stops at the first defect — a report with both a role and a
+        # hash defect names the role alone — and nothing is ever written.
+        side = self.cd / native_drc_identity.NAME
+        for drop, over, want in input_pin_defects(sha(self.gds_bytes)):
+            with self.subTest(drop=drop, over=over):
+                side.unlink(missing_ok=True)
+                self.write_report_input(drop, **over)
+                with self.assertRaises(ValueError) as cm:
+                    self.record()
+                self.assertEqual(str(cm.exception),
+                                 f"native_drc_identity: {want}")
+                self.assertFalse(side.exists())
+                self.assertFalse((self.cd / (native_drc_identity.NAME
+                                             + ".tmp")).exists())
 
     def test_refuses_unknown_status(self):
         self.write_report(status="bananas")
@@ -645,6 +797,39 @@ class IdentityCliTest(IdentityFixtureTest):
         self.assertEqual(rc, 1)
         self.assertIn("not this GDS", err)
         self.assertFalse((self.cd / native_drc_identity.NAME).exists())
+
+    def record_cli(self):
+        return self.run_cli(
+            "record", str(self.cd), "native_drc_report.json",
+            "--gds", str(self.gds), "--klayout-exe", "klayout",
+            "--klayout-exe-resolved", "/usr/bin/klayout",
+            "--klayout-exe-version", self.exe_version,
+            "--min-klayout-version", "0.29.0", "--pdk", "stub-pdk",
+            "--klt-version-json", self.klt_json,
+            "--argv", json.dumps(self.argv))
+
+    def test_record_cli_names_the_first_input_pin_defect_and_writes_nothing(
+            self):
+        # issue #649: wrong or missing roles, malformed hashes and mismatches
+        # — alone and together — each exit 1 with the recorder's refusal
+        # text (the first defect only) on stderr and leave no sidecar.
+        side = self.cd / native_drc_identity.NAME
+        for drop, over, want in input_pin_defects(sha(self.gds_bytes)):
+            with self.subTest(drop=drop, over=over):
+                side.unlink(missing_ok=True)
+                self.write_report_input(drop, **over)
+                rc, out, err = self.record_cli()
+                self.assertEqual((rc, out), (1, ""))
+                self.assertEqual(err, f"native_drc_identity: {want}\n")
+                self.assertFalse(side.exists())
+                self.assertFalse((self.cd / (native_drc_identity.NAME
+                                             + ".tmp")).exists())
+        # the same report with its pin intact records
+        self.write_report()
+        rc, out, err = self.record_cli()
+        self.assertEqual((rc, err), (0, ""))
+        self.assertIn("recorded", out)
+        self.assertTrue(side.is_file())
 
     def test_validate_cli(self):
         rc, _, err = self.run_cli("validate", str(self.cd),

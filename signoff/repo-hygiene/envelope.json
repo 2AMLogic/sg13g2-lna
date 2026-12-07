@@ -2,7 +2,7 @@
   "kind": "generic",
   "provenance": {
     "input": {
-      "content_hash": "sha256:fb0b26425a4bd0d2f6bd281d703600000b20c54350460433ee23f375a54bb290",
+      "content_hash": "sha256:91b188d70aa7dffe47338598d6b313cf438dfc9a618bc5698d5a76d9ca4fb2fb",
       "path": "signoff/repo-hygiene/inventory.json"
     }
   },
