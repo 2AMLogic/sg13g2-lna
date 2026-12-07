@@ -1,0 +1,42 @@
+{
+  "client_klt_version": "klt 0.9.0",
+  "gate_record_id": "gate-20261207-065843-840bead5",
+  "jobs": {
+    "gate__s_fixi_a80__ideal__noise": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-04cc12c16988",
+      "runner_klt_version": "0.9.0",
+      "state": "done"
+    },
+    "gate__s_fixi_a80__ideal__op": {
+      "instance_type": "c7i.4xlarge",
+      "job_id": "klt-sim-e4c776d41159",
+      "runner_klt_version": "0.9.0",
+      "state": "done"
+    },
+    "gate__s_fixi_a80__ideal__sp_band": {
+      "instance_type": "c7i.4xlarge",
+      "job_id": "klt-sim-01a15df838be",
+      "runner_klt_version": "0.9.0",
+      "state": "done"
+    },
+    "gate__s_fixi_a80__ideal__sp_stab": {
+      "instance_type": "c7i.4xlarge",
+      "job_id": "klt-sim-fce9260d49c2",
+      "runner_klt_version": "0.9.0",
+      "state": "done"
+    },
+    "gate__s_fixi_a80__lc_em__sp_band": {
+      "instance_type": "c7i.4xlarge",
+      "job_id": "klt-sim-c7b68a04dc71",
+      "runner_klt_version": "0.9.0",
+      "state": "done"
+    }
+  },
+  "pass": true,
+  "pdk_pin": "v0.3.0",
+  "problems": [],
+  "provenance": "live",
+  "schema": "core-envelope-gate/2",
+  "scope": "plumbing only: one nominal cell per analysis; says nothing about the 45-cell specification or NF performance"
+}

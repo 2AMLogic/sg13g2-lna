@@ -448,10 +448,11 @@ need the fleet gate below. Evidence from that milestone goes in
 
 | File | Role |
 |---|---|
-| `core_envelope_campaign.py` | `gen` (requests + netlists + `campaign-manifest.json`), `verify-snapshot`, `verify-gate`, `check-client`. Offline. |
+| `core_envelope_campaign.py` | `gen` (requests + netlists + `campaign-manifest.json`), `verify-snapshot`, `verify-gate`, `check-client`. Offline. Sets: `gate`, `campaign`, `control`, `control-tight`. |
 | `reduce_core_envelope_campaign.py` | Reducer: validates every report against the manifest, derives the measured columns, classifies bias, replays the control. Offline. |
-| `run_core_envelope_campaign.sh` | Fleet runner: `gate` then `campaign`, batch backend only, stop-on-error. Not run by CI. |
-| `tests/test_core_envelope_campaign.py`, `tests/test_reduce_core_envelope_campaign.py` | Offline tests (run in CI with the rest of `tests/`). |
+| `attribute_control_drift.py` | Diagnostic: says what each control-replay difference is made of. Not a gate; changes neither the tolerance nor the reference. |
+| `run_core_envelope_campaign.sh` | Fleet runner: `gate`, `control`, `control-tight`, `campaign`, batch backend only, stop-on-error. Not run by CI. |
+| `tests/test_core_envelope_campaign.py`, `tests/test_reduce_core_envelope_campaign.py`, `tests/test_attribute_control_drift.py` | Offline tests (run in CI with the rest of `tests/`). |
 | `tests/synthetic_reports.py` | **Synthetic** report generator: invented numbers, every report carries `"synthetic_fixture": true`, reducer output is stamped SYNTHETIC and refused under `records/`. Not evidence. |
 
 ### What is generated
@@ -604,3 +605,96 @@ CORE_ENV_GATE_VERDICT=sim/lna-core-envelope/corners/<gate-id>/gate-verdict.json 
   checked before any is copied, so a clash cannot leave a partial publish). Failed, partial or smoke-only results are never
   published. Do not run `run_core_envelope.sh` (the serial local grid) on a
   shared worker.
+
+### Control replay, convergence probe and drift attribution (#58)
+
+Two more request sets exist for the control replay alone, and one diagnostic
+tool reads them. None of the three changes the 1e-6 replay tolerance or the
+committed reference, and none publishes anything.
+
+- `gen --set control` / `run_core_envelope_campaign.sh control`: the
+  campaign's own `grid__s_ctrl_a8__ideal` case, byte for byte (4 requests, the
+  45-cell box), reduced like the campaign. It re-runs the committed-reference
+  replay on the fleet without the other 78 requests. A control-only set is
+  never copied to `records/`; the exit code is the reducer's.
+- `gen --set control-tight` / `run_core_envelope_campaign.sh control-tight`:
+  the same core and cells, `op` only, solved by both linear solvers (SPARSE
+  1.3 and KLU) at reltol 1e-8 and at 1e-6, against ngspice's default 1e-3.
+  This is the convergence probe. Two levels, because 1e-8 does not converge
+  everywhere. `op` only, because under `.option klu` ngspice-47's `sp` NFmin
+  is not the SPARSE 1.3 value for the same deck and cell (observed 1.27 against
+  2.47 dB at `sf`/125 C/1.80 V, S-parameters agreeing to 1e-8). A probe
+  request whose corners include a non-converged cell exits non-zero; the
+  runner records that in `corners/<id>/NONZERO-EXIT` and goes on, since for a
+  probe it is the finding.
+- `attribute_control_drift.py`: takes a replay set (`control` or `campaign`),
+  the committed reference and, optionally, the probe, and states one finding
+  per compared value (45 cells x 6 columns). Exit 0 when every value carries
+  `within_tolerance`, `reference_resolution` or `op_convergence`; 3 when any
+  is `below_probe_resolution` or `unattributed`; 2 for unreadable inputs, in
+  which case nothing is written. Its exit 0 does **not** mean the replay
+  holds: the reducer's verdict is unchanged.
+
+```bash
+export KLT_SIM_BACKEND=batch PDK_ROOT=/path/to/pdk   # PDK_ROOT is not set on a dispatch worker
+CORE_ENV_GATE_VERDICT=sim/lna-core-envelope/corners/<gate-id>/gate-verdict.json \
+    sim/lna-core-envelope/run_core_envelope_campaign.sh control      # exits 3 on drift
+CORE_ENV_GATE_VERDICT=sim/lna-core-envelope/corners/<gate-id>/gate-verdict.json \
+    sim/lna-core-envelope/run_core_envelope_campaign.sh control-tight
+python3 -I sim/lna-core-envelope/attribute_control_drift.py \
+    --snapshot-dir sim/lna-core-envelope/netlist-snapshots/<control-id> \
+    --corners-dir  sim/lna-core-envelope/corners/<control-id> \
+    --reference-summary sim/lna-characterization/records/20260926-122301-088c734-summary.csv \
+    --probe-snapshot-dir sim/lna-core-envelope/netlist-snapshots/<probe-id> \
+    --probe-corners-dir  sim/lna-core-envelope/corners/<probe-id> \
+    --client-version "$(klt --version)" \
+    --out-dir sim/lna-core-envelope/corners/<control-id>/attribution
+```
+
+What the findings mean:
+
+- `reference_resolution`: the replay value reproduces the reference at the
+  resolution the reference is stored at. `parse_lna_sweep.py` writes every dB
+  column with 4 decimals, and the op currents, P_dc and the echo-printed
+  nf290 are printed by ngspice with 6 significant digits first. A
+  full-precision replay value therefore differs from the stored one by up to
+  half a unit of that last stored digit (5e-5 dB; 5e-7 to 1.3e-6 relative on
+  the op columns) while the two benches agree exactly. The original
+  `control_check` compared two values rounded the same way, so its 1e-6
+  tolerance was an exact-match test; the reducer compares an 8-digit value.
+- `op_convergence`: a DC operating-point convergence residual. The reference
+  bench and this one both solve the op at ngspice's default reltol 1e-3, so
+  each stops its Newton loop short of the converged point, by an amount that
+  depends on the deck: the reference deck holds two DUT copies (`Xa` on
+  `Vdda`, `Xb` on `Vddb`), a request here one. The tool takes the probe's
+  tightest level at which both solvers converged and agree, credits a single
+  solver at a tighter level to the uncertainty, and attributes the value when
+  the replay deck's or the reference's distance from that point exceeds three
+  times the uncertainty. Both distances are in the output.
+- `below_probe_resolution`: real at the stored resolution, no larger than the
+  probe resolves. `unattributed`: an RF/noise column beyond the stored
+  resolution, or an op column whose cell has no converged probe.
+
+Result on the committed replay `control-20261207-070842-840bead5` with the
+probe `control-tight-20261207-093532-c0ed2df1` (client and runner `klt 0.9.0`,
+ngspice-47 on both, attribution in `corners/control-20261207-070842-840bead5/attribution/`):
+the reducer reports 187 differences, worst 3.734e-4 relative on P_dc at
+`sf`/125 C/1.80 V. Of the 270 compared values, 83 are within tolerance, 167
+are `reference_resolution` (worst 2.55e-5 relative), 17 are `op_convergence`
+(all 17 op values beyond the reference's stored digits) and 3 are
+`unattributed`: `s21_db_min` at `typ` and `bcs`, -40 C/1.62 V, and
+`nf290_db_3pt_worst` at `fs`/-40 C/1.80 V, each 6e-6 to 2e-5 relative. In the
+probe both solvers agree at reltol 1e-8 at 38 cells (worst disagreement
+5.9e-10), at 1e-6 at 6 more, and one cell has SPARSE only. The largest
+replay-deck residual is 3.736e-4 (P_dc, `sf`/125 C/1.80 V) and the largest
+reference-side residual 9.14e-5 (I_C1, `typ`/-40 C/1.62 V).
+
+Single-cell local re-solves of the committed two-branch decks and of the
+campaign decks, run beside the fleet results, are what tie the two causes
+down: the committed deck at default tolerance prints the reference's values
+digit for digit (ngspice-46 in the reference, ngspice-47 now), the campaign
+deck prints the fleet's, and at reltol 1e-4 or tighter both decks and both
+solvers land on the same op at every cell tried. So the replay does not hold
+at 1e-6, and the cause is measured, not guessed. What to do about it is an
+operator decision on [#58](https://github.com/2AMLogic/sg13g2-lna/issues/58);
+this directory does not relax the tolerance and does not re-baseline.

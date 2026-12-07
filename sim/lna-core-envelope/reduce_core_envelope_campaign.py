@@ -324,13 +324,20 @@ def split_rows(rows):
     return out
 
 
-def control_replay(rows, reference_csv: Path):
-    """Compare grid__s_ctrl_a8__ideal against the committed reference summary at the
-    existing tolerance. -> (note, issues)."""
+def load_reference(reference_csv: Path) -> dict:
+    """The committed control reference, keyed the way control_replay compares it:
+    (corner_label, temp_c, vdd_v rounded to 4 decimals) -> summary row."""
     ref = {}
     with open(reference_csv) as fh:
         for rr in csv.DictReader(fh):
             ref[(rr["corner_label"], float(rr["temp_c"]), round(float(rr["vdd_v"]), 4))] = rr
+    return ref
+
+
+def control_replay(rows, reference_csv: Path):
+    """Compare grid__s_ctrl_a8__ideal against the committed reference summary at the
+    existing tolerance. -> (note, issues)."""
+    ref = load_reference(Path(reference_csv))
     worst, where, n, issues = 0.0, None, 0, []
     for r in rows:
         if r["case"] != "grid__s_ctrl_a8__ideal":

@@ -1,0 +1,1174 @@
+{
+  "backend_field": "batch",
+  "design_netlist_sha256": "23f9445b01dbec997a2247e40deb6fcaf09b4c2a4a3301c0aae2d37ad27768d1",
+  "divider": {
+    "points": {
+      "d0": [
+        1000,
+        11000
+      ],
+      "dm1": [
+        1250,
+        10750
+      ],
+      "dm2": [
+        1500,
+        10500
+      ],
+      "dm3": [
+        1750,
+        10250
+      ],
+      "dp1": [
+        750,
+        11250
+      ],
+      "dp2": [
+        500,
+        11500
+      ],
+      "dp3": [
+        250,
+        11750
+      ]
+    },
+    "r2a_base_ohm": 1000,
+    "step_ohm": 250,
+    "sum_ohm": 12000
+  },
+  "em_model_sha256": "6f24f9857ab7810c91bda5f6307e78f1dfcbe2afd750bb023e28156ded06d6a0",
+  "generator_sha256": "475e3d232969637956a7262cfd23533bac0bc3d467bd203c7f1b5a44d9c4e640",
+  "git_sha": "c0ed2df1",
+  "grid": {
+    "labels": [
+      "typ",
+      "bcs",
+      "wcs",
+      "sf",
+      "fs"
+    ],
+    "n_cells": 45,
+    "temps_c": [
+      -40,
+      27,
+      125
+    ],
+    "vdds_v": [
+      1.62,
+      1.8,
+      1.98
+    ]
+  },
+  "hot_cells": [
+    [
+      "wcs",
+      125.0,
+      1.62
+    ],
+    [
+      "typ",
+      125.0,
+      1.8
+    ],
+    [
+      "bcs",
+      125.0,
+      1.98
+    ]
+  ],
+  "issue": 58,
+  "loss_cases": {
+    "ideal": {
+      "desc": "ideal Le and Lc (as committed)",
+      "lc": "ideal",
+      "le_q": null
+    },
+    "lc_em": {
+      "desc": "Lc = EM-extracted 5-turn model; Le ideal",
+      "lc": "em",
+      "le_q": null
+    },
+    "le_q10": {
+      "desc": "Le + series R, Q=10 at 2.44175 GHz (bracket); Lc ideal",
+      "lc": "ideal",
+      "le_q": 10
+    },
+    "le_q20": {
+      "desc": "Le + series R, Q=20 at 2.44175 GHz (bracket); Lc ideal",
+      "lc": "ideal",
+      "le_q": 20
+    },
+    "le_q5": {
+      "desc": "Le + series R, Q=5 at 2.44175 GHz (bracket); Lc ideal",
+      "lc": "ideal",
+      "le_q": 5
+    }
+  },
+  "min_klt_version": "0.7.0",
+  "note": "Generated requests only. Contains no measured result; a record of results exists only once reports are collected under corners/<record-id>/ and reduced.",
+  "pdk_pin": "v0.3.0",
+  "record_id": "control-tight-20261207-093532-c0ed2df1",
+  "requests": [
+    {
+      "analysis": "op",
+      "case": "probe__s_ctrl_a8__ideal__sparse_r1e-8",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          -40.0,
+          1.62
+        ],
+        [
+          "typ",
+          -40.0,
+          1.8
+        ],
+        [
+          "typ",
+          -40.0,
+          1.98
+        ],
+        [
+          "typ",
+          27.0,
+          1.62
+        ],
+        [
+          "typ",
+          27.0,
+          1.8
+        ],
+        [
+          "typ",
+          27.0,
+          1.98
+        ],
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          -40.0,
+          1.62
+        ],
+        [
+          "bcs",
+          -40.0,
+          1.8
+        ],
+        [
+          "bcs",
+          -40.0,
+          1.98
+        ],
+        [
+          "bcs",
+          27.0,
+          1.62
+        ],
+        [
+          "bcs",
+          27.0,
+          1.8
+        ],
+        [
+          "bcs",
+          27.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          -40.0,
+          1.62
+        ],
+        [
+          "wcs",
+          -40.0,
+          1.8
+        ],
+        [
+          "wcs",
+          -40.0,
+          1.98
+        ],
+        [
+          "wcs",
+          27.0,
+          1.62
+        ],
+        [
+          "wcs",
+          27.0,
+          1.8
+        ],
+        [
+          "wcs",
+          27.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          -40.0,
+          1.62
+        ],
+        [
+          "sf",
+          -40.0,
+          1.8
+        ],
+        [
+          "sf",
+          -40.0,
+          1.98
+        ],
+        [
+          "sf",
+          27.0,
+          1.62
+        ],
+        [
+          "sf",
+          27.0,
+          1.8
+        ],
+        [
+          "sf",
+          27.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          -40.0,
+          1.62
+        ],
+        [
+          "fs",
+          -40.0,
+          1.8
+        ],
+        [
+          "fs",
+          -40.0,
+          1.98
+        ],
+        [
+          "fs",
+          27.0,
+          1.62
+        ],
+        [
+          "fs",
+          27.0,
+          1.8
+        ],
+        [
+          "fs",
+          27.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "ic1",
+        "ic2",
+        "ib1",
+        "ib2",
+        "vb2",
+        "vce1",
+        "vce2",
+        "vbe1",
+        "vbe2",
+        "vbc1",
+        "vbc2",
+        "idd",
+        "pdc"
+      ],
+      "kind": "probe",
+      "loss": "ideal",
+      "netlist": "probe__s_ctrl_a8__ideal__sparse_r1e-8__op.spice",
+      "netlist_sha256": "1fab3cbceba44250944fc29cd69acf12cebec9a6a812f93d7489fca80a417e97",
+      "probe_level": "1e-8",
+      "request": "probe__s_ctrl_a8__ideal__sparse_r1e-8__op.request.json",
+      "request_sha256": "542c50ed5876dd5f608e61cdf76d2bad6286f9b71ec3aa484d55222c0ad134df",
+      "sizing": "s_ctrl_a8",
+      "solver": "sparse",
+      "stem": "probe__s_ctrl_a8__ideal__sparse_r1e-8__op"
+    },
+    {
+      "analysis": "op",
+      "case": "probe__s_ctrl_a8__ideal__klu_r1e-8",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          -40.0,
+          1.62
+        ],
+        [
+          "typ",
+          -40.0,
+          1.8
+        ],
+        [
+          "typ",
+          -40.0,
+          1.98
+        ],
+        [
+          "typ",
+          27.0,
+          1.62
+        ],
+        [
+          "typ",
+          27.0,
+          1.8
+        ],
+        [
+          "typ",
+          27.0,
+          1.98
+        ],
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          -40.0,
+          1.62
+        ],
+        [
+          "bcs",
+          -40.0,
+          1.8
+        ],
+        [
+          "bcs",
+          -40.0,
+          1.98
+        ],
+        [
+          "bcs",
+          27.0,
+          1.62
+        ],
+        [
+          "bcs",
+          27.0,
+          1.8
+        ],
+        [
+          "bcs",
+          27.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          -40.0,
+          1.62
+        ],
+        [
+          "wcs",
+          -40.0,
+          1.8
+        ],
+        [
+          "wcs",
+          -40.0,
+          1.98
+        ],
+        [
+          "wcs",
+          27.0,
+          1.62
+        ],
+        [
+          "wcs",
+          27.0,
+          1.8
+        ],
+        [
+          "wcs",
+          27.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          -40.0,
+          1.62
+        ],
+        [
+          "sf",
+          -40.0,
+          1.8
+        ],
+        [
+          "sf",
+          -40.0,
+          1.98
+        ],
+        [
+          "sf",
+          27.0,
+          1.62
+        ],
+        [
+          "sf",
+          27.0,
+          1.8
+        ],
+        [
+          "sf",
+          27.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          -40.0,
+          1.62
+        ],
+        [
+          "fs",
+          -40.0,
+          1.8
+        ],
+        [
+          "fs",
+          -40.0,
+          1.98
+        ],
+        [
+          "fs",
+          27.0,
+          1.62
+        ],
+        [
+          "fs",
+          27.0,
+          1.8
+        ],
+        [
+          "fs",
+          27.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "ic1",
+        "ic2",
+        "ib1",
+        "ib2",
+        "vb2",
+        "vce1",
+        "vce2",
+        "vbe1",
+        "vbe2",
+        "vbc1",
+        "vbc2",
+        "idd",
+        "pdc"
+      ],
+      "kind": "probe",
+      "loss": "ideal",
+      "netlist": "probe__s_ctrl_a8__ideal__klu_r1e-8__op.spice",
+      "netlist_sha256": "b645884477390a25a020de98c8910b25eea4520bfa6c9a98f13c6f29d0471cd0",
+      "probe_level": "1e-8",
+      "request": "probe__s_ctrl_a8__ideal__klu_r1e-8__op.request.json",
+      "request_sha256": "7f0a6d1c5f7e4589da9991a0006648128cad7c93ca6adbab1912882d2711470b",
+      "sizing": "s_ctrl_a8",
+      "solver": "klu",
+      "stem": "probe__s_ctrl_a8__ideal__klu_r1e-8__op"
+    },
+    {
+      "analysis": "op",
+      "case": "probe__s_ctrl_a8__ideal__sparse_r1e-6",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          -40.0,
+          1.62
+        ],
+        [
+          "typ",
+          -40.0,
+          1.8
+        ],
+        [
+          "typ",
+          -40.0,
+          1.98
+        ],
+        [
+          "typ",
+          27.0,
+          1.62
+        ],
+        [
+          "typ",
+          27.0,
+          1.8
+        ],
+        [
+          "typ",
+          27.0,
+          1.98
+        ],
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          -40.0,
+          1.62
+        ],
+        [
+          "bcs",
+          -40.0,
+          1.8
+        ],
+        [
+          "bcs",
+          -40.0,
+          1.98
+        ],
+        [
+          "bcs",
+          27.0,
+          1.62
+        ],
+        [
+          "bcs",
+          27.0,
+          1.8
+        ],
+        [
+          "bcs",
+          27.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          -40.0,
+          1.62
+        ],
+        [
+          "wcs",
+          -40.0,
+          1.8
+        ],
+        [
+          "wcs",
+          -40.0,
+          1.98
+        ],
+        [
+          "wcs",
+          27.0,
+          1.62
+        ],
+        [
+          "wcs",
+          27.0,
+          1.8
+        ],
+        [
+          "wcs",
+          27.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          -40.0,
+          1.62
+        ],
+        [
+          "sf",
+          -40.0,
+          1.8
+        ],
+        [
+          "sf",
+          -40.0,
+          1.98
+        ],
+        [
+          "sf",
+          27.0,
+          1.62
+        ],
+        [
+          "sf",
+          27.0,
+          1.8
+        ],
+        [
+          "sf",
+          27.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          -40.0,
+          1.62
+        ],
+        [
+          "fs",
+          -40.0,
+          1.8
+        ],
+        [
+          "fs",
+          -40.0,
+          1.98
+        ],
+        [
+          "fs",
+          27.0,
+          1.62
+        ],
+        [
+          "fs",
+          27.0,
+          1.8
+        ],
+        [
+          "fs",
+          27.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "ic1",
+        "ic2",
+        "ib1",
+        "ib2",
+        "vb2",
+        "vce1",
+        "vce2",
+        "vbe1",
+        "vbe2",
+        "vbc1",
+        "vbc2",
+        "idd",
+        "pdc"
+      ],
+      "kind": "probe",
+      "loss": "ideal",
+      "netlist": "probe__s_ctrl_a8__ideal__sparse_r1e-6__op.spice",
+      "netlist_sha256": "68a021b02536d8d9bcdf11e932223c5acdb9ed6916109f4111425ecfab71f11e",
+      "probe_level": "1e-6",
+      "request": "probe__s_ctrl_a8__ideal__sparse_r1e-6__op.request.json",
+      "request_sha256": "e9da085c2ba21c246249011f2604741bf73913a111440cec9560ec7f75a68063",
+      "sizing": "s_ctrl_a8",
+      "solver": "sparse",
+      "stem": "probe__s_ctrl_a8__ideal__sparse_r1e-6__op"
+    },
+    {
+      "analysis": "op",
+      "case": "probe__s_ctrl_a8__ideal__klu_r1e-6",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          -40.0,
+          1.62
+        ],
+        [
+          "typ",
+          -40.0,
+          1.8
+        ],
+        [
+          "typ",
+          -40.0,
+          1.98
+        ],
+        [
+          "typ",
+          27.0,
+          1.62
+        ],
+        [
+          "typ",
+          27.0,
+          1.8
+        ],
+        [
+          "typ",
+          27.0,
+          1.98
+        ],
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          -40.0,
+          1.62
+        ],
+        [
+          "bcs",
+          -40.0,
+          1.8
+        ],
+        [
+          "bcs",
+          -40.0,
+          1.98
+        ],
+        [
+          "bcs",
+          27.0,
+          1.62
+        ],
+        [
+          "bcs",
+          27.0,
+          1.8
+        ],
+        [
+          "bcs",
+          27.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          -40.0,
+          1.62
+        ],
+        [
+          "wcs",
+          -40.0,
+          1.8
+        ],
+        [
+          "wcs",
+          -40.0,
+          1.98
+        ],
+        [
+          "wcs",
+          27.0,
+          1.62
+        ],
+        [
+          "wcs",
+          27.0,
+          1.8
+        ],
+        [
+          "wcs",
+          27.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          -40.0,
+          1.62
+        ],
+        [
+          "sf",
+          -40.0,
+          1.8
+        ],
+        [
+          "sf",
+          -40.0,
+          1.98
+        ],
+        [
+          "sf",
+          27.0,
+          1.62
+        ],
+        [
+          "sf",
+          27.0,
+          1.8
+        ],
+        [
+          "sf",
+          27.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          -40.0,
+          1.62
+        ],
+        [
+          "fs",
+          -40.0,
+          1.8
+        ],
+        [
+          "fs",
+          -40.0,
+          1.98
+        ],
+        [
+          "fs",
+          27.0,
+          1.62
+        ],
+        [
+          "fs",
+          27.0,
+          1.8
+        ],
+        [
+          "fs",
+          27.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "ic1",
+        "ic2",
+        "ib1",
+        "ib2",
+        "vb2",
+        "vce1",
+        "vce2",
+        "vbe1",
+        "vbe2",
+        "vbc1",
+        "vbc2",
+        "idd",
+        "pdc"
+      ],
+      "kind": "probe",
+      "loss": "ideal",
+      "netlist": "probe__s_ctrl_a8__ideal__klu_r1e-6__op.spice",
+      "netlist_sha256": "ebb6a0bd8380b8391b585b85e490066b6673ad930ee976f796897472a2552ac8",
+      "probe_level": "1e-6",
+      "request": "probe__s_ctrl_a8__ideal__klu_r1e-6__op.request.json",
+      "request_sha256": "90ee2e9d8d1b9cfc7c851740d830d9fa9d302dc4d1632a5ab040b5c6a505c188",
+      "sizing": "s_ctrl_a8",
+      "solver": "klu",
+      "stem": "probe__s_ctrl_a8__ideal__klu_r1e-6__op"
+    }
+  ],
+  "schema": "core-envelope-campaign/1",
+  "set": "control-tight",
+  "sizing": {
+    "s_ctrl_a8": {
+      "desc": "committed core (control): Nx=8, XMis w=512u, no edit",
+      "m": null,
+      "nx": null,
+      "xmis_w_um": null
+    },
+    "s_fixi_a80": {
+      "desc": "larger emitter array: RF cascode pair Nx=10 m=8, XMis w=51.2u",
+      "m": 8,
+      "nx": 10,
+      "xmis_w_um": "51.2"
+    }
+  },
+  "status": "request-set-not-run"
+}
