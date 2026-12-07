@@ -16,7 +16,10 @@
 #      report/GDS/deck/pdk/status bindings, or an executable below its
 #      recorded minimum -> FAIL, naming the relationship
 #      (issue #386 adds: non-dict provenance and null / object-less
-#      deck/pdk bindings -> FAIL with a message, not a traceback)
+#      deck/pdk bindings -> FAIL with a message, not a traceback;
+#      issue #649 adds: a non-layout role, a malformed content_hash and
+#      both at once on the native report -> FAIL, the gate naming every
+#      finding where the recorder stops at the first)
 #  10. inductance_report.json (issue #400): mutated realization geometry,
 #      stale drawn_lowfreq_H, missing / malformed report, missing or extra
 #      inductor -> FAIL, naming inductance_report.json
@@ -392,6 +395,28 @@ named nat-nodeckobj "report provenance has no deck object"
 mknative nat-nopdkobj; natrep nat-nopdkobj 'del d["provenance"]["pdk"]'
 run nat-nopdkobj 1 "report without a pdk object"
 named nat-nopdkobj "no pdk object (--pdk must be given)"
+
+# --- issue #649: the native report's role / content_hash pin. The recorder
+# stops at the first defect when it binds a report; the gate keeps naming
+# every finding, so a report with both is reported with both.
+mknative nat-reprole; natrep nat-reprole \
+  'd["provenance"]["input"]["role"] = "netlist"'
+run nat-reprole 1 "native report with a non-layout input role"
+named nat-reprole "native_drc_report.json: provenance.input.role is 'netlist', want 'layout'"
+named nat-reprole "FAILED (1 problem(s))"
+not_named nat-reprole "committed GDS"
+mknative nat-rephash; natrep nat-rephash \
+  'd["provenance"]["input"]["content_hash"] = "deadbeef"'
+run nat-rephash 1 "native report with a malformed input content_hash"
+named nat-rephash "native_drc_report.json: provenance.input.content_hash missing or malformed ('deadbeef')"
+named nat-rephash "FAILED (1 problem(s))"
+not_named nat-rephash "committed GDS"
+mknative nat-reprolehash; natrep nat-reprolehash \
+  'd["provenance"]["input"]["role"] = "netlist"; d["provenance"]["input"]["content_hash"] = "sha256:" + "0" * 64'
+run nat-reprolehash 1 "native report with a wrong role and another GDS pinned"
+named nat-reprolehash "native_drc_report.json: provenance.input.role is 'netlist', want 'layout'"
+named nat-reprolehash "native_drc_report.json: provenance.input.content_hash sha256:0000000000000000000000000000000000000000000000000000000000000000 != sha256:"
+named nat-reprolehash "FAILED (2 problem(s))"
 
 # --- issue #400: inductance report vs realization geometry ---
 indmut() { # indmut <case> <python statement on d (the report)>
