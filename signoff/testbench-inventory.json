@@ -1551,7 +1551,7 @@
       "dut": "present",
       "family": "lna-characterization",
       "id": "lna-char-xout-bleed-20261106",
-      "limitations": "Grid now complete for the matched DUT at 27 C and -40 C (15 cells each, all four analyses pass; 20261116-022647 and 20261116-023212) alongside the 125 C slice; records 20261106-055142 and 20261106-055453 remain coverage-incomplete by design (failed submits were not replaced by local runs; the 2026-11-16 re-run superseded their sp_band/sp_stab gap). Verdict (issue #27, records/issue-27-matched-pvt-verdict.md): the ratified S11/S22/gain/stability rows are met at 45/45 cells (worst in-band S11 -11.1124 dB, S22 -14.9653 dB, S21 18.7163 dB; mu_min 1.000000370 at every cell, k_min 49.15, max|S11| 0.998996 and max|S22| 0.999999631 both < 1), conditional on the Q~10 inductor-loss model. The |S22| > 1 anomaly is closed as understood-and-damped: the netlist-snapshots/issue-27-s22-anomaly-probe/ differential probe (single corner, 71x point density) shows the lossless variant genuinely exceeds unity (+743 ppm, mu_min 0.9972) -- real negative resistance, not solver round-off -- while the committed lossy DUT shows zero violations at 9911 points at both probed corners. NF stays failing (0/45 cells under 1.5 dB; ~0.68 dB nominal delta is the finite-Q input loss on top of the NFmin floor); IIP3 stays DRAFT with no post-match re-measure yet. No spec row change; spec/target-spec.md untouched.",
+      "limitations": "Grid now complete for the matched DUT at 27 C and -40 C (15 cells each, all four analyses pass; 20261116-022647 and 20261116-023212) alongside the 125 C slice; records 20261106-055142 and 20261106-055453 remain coverage-incomplete by design (failed submits were not replaced by local runs; the 2026-11-16 re-run superseded their sp_band/sp_stab gap). Verdict (issue #27, records/issue-27-matched-pvt-verdict.md): the ratified S11/S22/gain/stability rows are met at 45/45 cells (worst in-band S11 -11.1124 dB, S22 -14.9653 dB, S21 18.7163 dB; mu_min 1.000000370 at every cell, k_min 49.15, max|S11| 0.998996 and max|S22| 0.999999631 both < 1), conditional on the Q~10 inductor-loss model. The |S22| > 1 anomaly is closed as understood-and-damped: the netlist-snapshots/issue-27-s22-anomaly-probe/ differential probe (single corner, 71x point density) shows the lossless variant genuinely exceeds unity (+743 ppm, mu_min 0.9972) -- real negative resistance, not solver round-off -- while the committed lossy DUT shows zero violations at 9911 points at both probed corners. NF stays failing (0/45 cells under 1.5 dB; the ~0.68 dB nominal rise is not assigned to input loss here -- DR-0004's Amendment 2026-11-17 requires a committed loss-only comparison first); IIP3 stays DRAFT with no post-match re-measure yet. No spec row change; issue-27-matched-dut-provenance (issue #380, no new simulation) records the per-slice provenance of the figures above -- engine builds (ngspice-46 on the 125 C slice, ngspice-47 elsewhere), model provenance, solver warnings, coverage gaps -- and verifies the item-5 deck chain, and the S11, S22, Stability and NF disclosure cells of spec/target-spec.md cite it under that amendment (the Gain and IIP3 cells are referred to the operator).",
       "records": [
         {
           "corners": {
@@ -1690,6 +1690,20 @@
             "git_blob_digest": "sha256:b8ba6c6e243741c44c9227a08638483475131c09e289fbabe86f22d9e46cdbe4"
           },
           "published_files": []
+        },
+        {
+          "corners": {
+            "files": 0,
+            "git_blob_digest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "id": "issue-27-matched-dut-provenance",
+          "netlist_snapshots": {
+            "files": 0,
+            "git_blob_digest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "published_files": [
+            "sim/lna-characterization/records/issue-27-matched-dut-provenance.md"
+          ]
         }
       ],
       "replay_checks": [
@@ -2579,7 +2593,7 @@
     "sim/lna-bias-pvt/tests/test_mc_campaign.py": "sha256:fe240c0effbb97e4b9a8ee4c4fd601c5d2c58e58ee2a917a32f1492ccb47fee7",
     "sim/lna-bias-pvt/tests/test_reduce_biasop.py": "sha256:83118b28df19600737795c8619f30c9b9df5d5a44d018ebc693008c40bcedb39",
     "sim/lna-bias-pvt/tests/test_startup_waveform_audit.py": "sha256:931e4fbe0ee1a7c1dbd442617c8dba77a87a8f141f3433d332355383db792380",
-    "sim/lna-characterization/README.md": "sha256:af5c5870ba968d01da8d8261ed490acc589b8d3ea316b4eed4e1f70c89b71746",
+    "sim/lna-characterization/README.md": "sha256:4f461a168302b878e56daf68fb8b9a3e85e32022b76a13ec378279dc9428f6cf",
     "sim/lna-characterization/campaign_requests.sh": "sha256:52bdebd2126bf67b730b995947f58b917dbcc3849fd1dab721e18282e1551af6",
     "sim/lna-characterization/gen_spec_envelopes.py": "sha256:38d72939b4a36dd27375eb920dace8e7e006d2a8aac5af12b9f2809d5f794b72",
     "sim/lna-characterization/lna_variant_campaign.py": "sha256:93b2c6d15b9202e73545b02721b1e70ee8d8ab859b947372072e32ab5109126a",
@@ -2641,6 +2655,7 @@
     "sim/lna-characterization/records/20261117-040629-30d1235a.pdk-provenance.json": "sha256:cfc05055463206753923dbbf71de47879ec1c8469ec8bbfe0a8fe7a7551a5682",
     "sim/lna-characterization/records/issue-258-xout-bleed-convergence-20261116.md": "sha256:53eee615518d19ac477d903c2835d16dfa796e76e007f98be2752f0b8fc01cd0",
     "sim/lna-characterization/records/issue-258-xout-bleed-convergence.md": "sha256:c020167a0731cb2f4e00da9214c15538ea384ea24c1a7269d24b65e2903365bc",
+    "sim/lna-characterization/records/issue-27-matched-dut-provenance.md": "sha256:3038efb1284858f21da10ff1e66d2328de97ca20a8ae88d76f514f70820943c7",
     "sim/lna-characterization/records/issue-27-matched-pvt-verdict.md": "sha256:923252dfcaf4edc613de5dc32a75416498327fb4dd744f892148a685b071ce54",
     "sim/lna-characterization/reduce_spec_envelopes.py": "sha256:5245764ee0a42e9a20fca6c638beb10e0451b6076e2d7eadf90a659ce1485c04",
     "sim/lna-characterization/render_results.py": "sha256:9e9c76d2f9f10f04ca3b016fe51a006405c166c534767b54e7a38c92cd754dc7",
