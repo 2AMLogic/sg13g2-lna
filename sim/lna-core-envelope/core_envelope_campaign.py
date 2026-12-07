@@ -505,13 +505,10 @@ def verify_snapshot(snapshot_dir: Path) -> list[str]:
 SOLVER_DIAG_CODES = frozenset(("nonconvergence", "singular_matrix", "timestep_too_small"))
 
 
-def probe_failure_cause(path: str | Path, expected_cells, client_version: str | None) -> tuple[set, str]:
-    """-> (cells, problem). `cells`: cell_text of every corner the report shows
-    failing in the solver (status not pass and an error-severity diagnostic from
-    SOLVER_DIAG_CODES). `problem` is "" when the report is a sound account of a
-    non-zero exit whose every non-passing corner is such a convergence failure,
-    else why it is not."""
-    env = load_report_envelope(path)
+def validate_probe_report(path: str | Path, expected_cells, client_version: str | None,
+                          expected_netlist_sha256: str, *, nonzero_exit: bool) -> tuple[set, str]:
+    """Return the solver-failed cells and any reason the report cannot explain the exit."""
+    env = load_report_envelope(path, expected_netlist_sha256=expected_netlist_sha256)
     if env["error"]:
         return set(), f"{env['error']}: {env['detail'] or Path(path).name}"
     if env["malformed"] or not env["corners"]:
@@ -551,22 +548,39 @@ def probe_failure_cause(path: str | Path, expected_cells, client_version: str | 
         return set(), f"missing {len(expected - seen)} requested corner(s)"
     if other:
         return set(), f"non-passing corner(s) without a solver convergence diagnostic: {', '.join(other)}"
-    if not cells:
+    if nonzero_exit and not cells:
         return set(), "non-zero exit but every corner passed"
+    if cells and not nonzero_exit:
+        return set(), "zero exit with non-passing corners"
     return cells, ""
 
 
 GATE_SCHEMA = "core-envelope-gate/2"
 
 
-def load_report_envelope(path: str | Path) -> dict:
+def report_identity_problem(environment: dict, remote: dict, expected_netlist_sha256: str) -> str:
+    digest = environment.get("netlist_sha256")
+    if digest != expected_netlist_sha256:
+        return f"environment.netlist_sha256 {digest!r} differs from the requested netlist {expected_netlist_sha256}"
+    worker = remote.get("worker_environment", {})
+    if not isinstance(worker, dict):
+        return "worker_environment is not an object"
+    comparison = worker.get("pdk_stamp_comparison", {})
+    if not isinstance(comparison, dict):
+        return "pdk_stamp_comparison is not an object"
+    if comparison.get("status") == "mismatch":
+        return "pdk_stamp_comparison reports a mismatch between the staged PDK and worker"
+    return ""
+
+
+def load_report_envelope(path: str | Path, *, expected_netlist_sha256: str | None = None) -> dict:
     """Read the envelope of one `klt sim` report: the parts every report consumer
     must judge the same way, whoever reads it. verify_gate() and the reducer's
     read_requests() both delegate here so their defensive checks cannot drift
     apart. Never raises on a bad file. Keys:
 
-      error      None | "no_report" | "unreadable_report" | "malformed_report"
-      detail     "" | the JSON parse error | "top level is <type>"
+      error      None | "no_report" | "unreadable_report" | "malformed_report" | "invalid_report_identity"
+      detail     the reason for the error, or ""
       synthetic  True unless `synthetic_fixture` is absent or False
       remote     environment.remote, or {} when absent or not a dict
       malformed  "" | "environment" | "remote" -- present but not a dict
@@ -598,6 +612,11 @@ def load_report_envelope(path: str | Path) -> dict:
         env["malformed"] = "remote"
         remote = {}
     env["remote"] = remote
+    if expected_netlist_sha256 is not None:
+        why = report_identity_problem(environment, remote, expected_netlist_sha256)
+        if why:
+            env.update(error="invalid_report_identity", detail=why)
+            return env
     env["job"] = {k: remote.get(k) for k in ("job_id", "instance_type", "runner_klt_version", "state")}
     corners = doc.get("corners")
     env["corners"] = corners if isinstance(corners, list) else None
@@ -723,10 +742,12 @@ def main(argv=None):
     ag = sub.add_parser("check-gate-verdict", help="exit nonzero unless the verdict authorizes a campaign")
     ag.add_argument("verdict")
     ag.add_argument("client_version")
-    pc = sub.add_parser("check-probe-failure", help="exit 0 only if a non-zero probe report is a solver convergence failure")
+    pc = sub.add_parser("check-probe-report", aliases=["check-probe-failure"],
+                        help="check the probe report against the submitted request and its exit status")
     pc.add_argument("report")
     pc.add_argument("request", type=Path)
     pc.add_argument("client_version", help="output of the submitting client's klt --version")
+    pc.add_argument("--exit-code", type=int, default=1, help="klt exit code (defaults to a failed submission)")
     cf = sub.add_parser("check-client", help="exit nonzero if `klt --version` text is below the floor")
     cf.add_argument("version_text")
     a = p.parse_args(argv)
@@ -750,13 +771,19 @@ def main(argv=None):
         if why:
             print("check-gate-verdict: " + why, file=sys.stderr)
         return 1 if why else 0
-    if a.cmd == "check-probe-failure":
-        expected = expand_request_cells(json.loads(a.request.read_text()))
-        cells, why = probe_failure_cause(a.report, expected, a.client_version)
+    if a.cmd in ("check-probe-report", "check-probe-failure"):
+        try:
+            req = json.loads(a.request.read_text())
+            expected = expand_request_cells(req)
+            digest = sha256_file(a.request.parent / req["netlist"])
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            print(f"{a.cmd}: cannot read the requested netlist or corner grid: {exc}", file=sys.stderr)
+            return 1
+        cells, why = validate_probe_report(a.report, expected, a.client_version, digest, nonzero_exit=a.exit_code != 0)
         if why:
-            print("check-probe-failure: " + why, file=sys.stderr)
+            print(f"{a.cmd}: {why}", file=sys.stderr)
         else:
-            print(f"check-probe-failure: {len(cells)} corner(s) failed in the solver")
+            print(f"{a.cmd}: {len(cells)} corner(s) failed in the solver")
         return 1 if why else 0
     if a.cmd == "check-client":
         check_client_floor(a.version_text)

@@ -206,6 +206,9 @@ def attribution_manifest(snapshot_dir: Path, *, probe: bool) -> dict:
             raise ValueError(f"{r['stem']}: expected_cells differ from the generated grid")
         if sorted(r["expected_measurements"]) != sorted(CAMP.measurement_names(analysis)):
             raise ValueError(f"{r['stem']}: expected_measurements differ from the generated analysis")
+        deck = snapshot_dir / f"{r['stem']}.spice"
+        if r["netlist"] != deck.name or CAMP.sha256_file(deck) != r["netlist_sha256"]:
+            raise ValueError(f"{r['stem']}: snapshot netlist does not match the manifest")
     return {**man, "requests": requests}
 
 
@@ -213,7 +216,8 @@ def read_probe(man: dict, snapshot_dir: Path, corners_dir: Path, client_version:
     """-> (probe, problems, synthetic). probe[(solver, level)][cell] = the
     measurements of the cells that converged; a non-converged cell is simply
     absent (that absence is the probe's finding, not a problem)."""
-    _, data, issues, synthetic, _jobs = RED.read_requests(snapshot_dir, corners_dir, client_version, manifest=man)
+    _, data, issues, synthetic, _jobs = RED.read_requests(snapshot_dir, corners_dir, client_version,
+                                                          manifest=man, verify_report_identity=True)
     nonconverged = {"failed_cell", "missing_measurement", "non_finite_value"}
     problems = [f"probe {i['stem']}: {i['kind']} cell={i['cell']} meas={i['measurement']} {i['detail']}"
                 for i in issues if i["kind"] not in nonconverged]
@@ -226,7 +230,8 @@ def read_probe(man: dict, snapshot_dir: Path, corners_dir: Path, client_version:
         if stem not in stems:
             continue
         expected = [LVC.norm_key(*c) for c in r["expected_cells"]]
-        solver_cells, why = CAMP.probe_failure_cause(corners_dir / f"{stem}.report.json", expected, client_version)
+        solver_cells, why = CAMP.validate_probe_report(
+            corners_dir / f"{stem}.report.json", expected, client_version, r["netlist_sha256"], nonzero_exit=True)
         if why:
             problems.append(f"probe {stem}: non-converged cells but the report is not a solver convergence "
                             f"failure: {why}")
@@ -419,7 +424,8 @@ def run(snapshot_dir, corners_dir, reference_csv, out_dir, probe_snapshot_dir=No
     except (OSError, KeyError, TypeError, ValueError) as exc:
         print(f"attribute: invalid manifest: {exc}", file=sys.stderr)
         return 2
-    _, data, issues, synthetic, _jobs = RED.read_requests(snapshot_dir, corners_dir, client_version, manifest=man)
+    _, data, issues, synthetic, _jobs = RED.read_requests(snapshot_dir, corners_dir, client_version,
+                                                          manifest=man, verify_report_identity=True)
     problems += [f"control case {i['stem']}: {i['kind']} cell={i['cell']} meas={i['measurement']} {i['detail']}"
                  for i in issues]
     try:

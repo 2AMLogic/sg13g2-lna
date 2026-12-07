@@ -429,6 +429,47 @@ class Run(unittest.TestCase):
         self.assertIn("without a solver convergence diagnostic", err)
         self.assertFalse(self.out.exists())
 
+    def test_substituted_passing_probe_report_is_rejected(self):
+        self.build()
+        syn.write_reports(self.psnap, self.pcd)  # every cell passed
+        src = next(self.pcd.glob("*sparse_r1e-6__op.report.json"))
+        doc = json.loads(src.read_text())
+        del doc["synthetic_fixture"]  # exercise the live report shape
+        for report in self.pcd.glob("*.report.json"):
+            report.write_text(json.dumps(doc))
+        rc, err = self.run_quiet()
+        self.assertEqual(rc, 2)
+        self.assertIn("netlist_sha256", err)
+        self.assertFalse(self.out.exists())
+
+    def test_missing_replay_netlist_hash_is_an_input_failure(self):
+        self.build()
+        report = next(self.cd.glob("*.report.json"))
+        doc = json.loads(report.read_text())
+        del doc["synthetic_fixture"]
+        del doc["environment"]["netlist_sha256"]
+        report.write_text(json.dumps(doc))
+        rc, err = self.run_quiet()
+        self.assertEqual(rc, 2)
+        self.assertIn("netlist_sha256", err)
+        self.assertFalse(self.out.exists())
+
+    def test_explicit_pdk_mismatch_invalidates_replay_or_probe(self):
+        self.build()
+        for directory in (self.cd, self.pcd):
+            with self.subTest(directory=directory):
+                report = next(directory.glob("*.report.json"))
+                original = report.read_text()
+                doc = json.loads(original)
+                del doc["synthetic_fixture"]
+                doc["environment"]["remote"]["worker_environment"] = {"pdk_stamp_comparison": {"status": "mismatch"}}
+                report.write_text(json.dumps(doc))
+                rc, err = self.run_quiet()
+                self.assertEqual(rc, 2)
+                self.assertIn("pdk_stamp_comparison", err)
+                self.assertFalse(self.out.exists())
+                report.write_text(original)
+
     def test_probe_cell_with_a_solver_failure_is_the_finding(self):
         self.build()
         rc, err = self.run_quiet()

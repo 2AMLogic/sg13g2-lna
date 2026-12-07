@@ -623,17 +623,21 @@ committed reference, and none publishes anything.
   This is the convergence probe. Two levels, because 1e-8 does not converge
   everywhere. `op` only, because under `.option klu` ngspice-47's `sp` NFmin
   is not the SPARSE 1.3 value for the same deck and cell (observed 1.27 against
-  2.47 dB at `sf`/125 C/1.80 V, S-parameters agreeing to 1e-8). A probe
+  2.47 dB at `sf`/125 C/1.80 V, S-parameters agreeing to 1e-8). Before the
+  next submission, the runner checks the report's `environment.netlist_sha256`
+  against the submitted deck and stops on an explicit staged-PDK mismatch,
+  including when the client exits zero. A probe
   request whose corners include a non-converged cell exits non-zero; the
   runner records that in `corners/<id>/NONZERO-EXIT` and goes on **only when the
   report shows the solver failing** (`core_envelope_campaign.py
-  check-probe-failure`: a readable report from the fleet, matching runner, and
+  check-probe-report`: a readable report from the fleet, matching runner, and
   every non-passing corner carrying a `nonconvergence`, `singular_matrix` or
   `timestep_too_small` error diagnostic). A missing or unreadable report, a
   runner mismatch, a corner failing for another reason or a non-zero exit with
   every corner passing stops the run (exit 4, `STOPPED`) like any other mode,
   and `attribute_control_drift.py` applies the same test to the probe cells it
-  reads.
+  reads. Attribution verifies the netlist identity and PDK comparison on each
+  selected replay and probe report before writing any findings.
 - `attribute_control_drift.py`: takes a replay set (`control` or `campaign`),
   the committed reference and, optionally, the probe, and states one finding
   per compared value (45 cells x 6 columns). Exit 0 when every value carries

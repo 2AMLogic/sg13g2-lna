@@ -131,7 +131,8 @@ def classify_bias(op: dict) -> dict:
 # report reading and validation
 # =============================================================================
 
-def read_requests(snapshot_dir: Path, corners_dir: Path, client_version: str | None, *, manifest=None):
+def read_requests(snapshot_dir: Path, corners_dir: Path, client_version: str | None, *, manifest=None,
+                  verify_report_identity=False):
     """-> (data, issues, synthetic). data[(stem)] -> {key: {values, valid}}"""
     man = CAMP.load_manifest(snapshot_dir) if manifest is None else manifest
     issues = []
@@ -148,10 +149,13 @@ def read_requests(snapshot_dir: Path, corners_dir: Path, client_version: str | N
     for r in man["requests"]:
         expected = [LVC.norm_key(*c) for c in r["expected_cells"]]
         rep = corners_dir / f"{r['stem']}.report.json"
-        env = CAMP.load_report_envelope(rep)
+        digest = r["netlist_sha256"] if verify_report_identity else None
+        env = CAMP.load_report_envelope(rep, expected_netlist_sha256=digest)
         if env["error"]:
             if env["error"] == "no_report":
                 issue("missing_report", r, detail=f"no {rep.name}")
+            elif env["error"] == "invalid_report_identity":
+                issue(env["error"], r, detail=env["detail"])
             else:
                 issue("unreadable_report", r, detail=f"{rep.name}: {env['detail']}")
             continue

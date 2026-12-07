@@ -1,6 +1,6 @@
 """Offline test of the control-tight mode of run_core_envelope_campaign.sh with a
-stub `klt` (no fleet, no simulator). The stub's reports are the committed probe
-report of a corner that did not converge, or nothing: invented plumbing only."""
+stub `klt` (no fleet, no simulator). Each request receives its retained probe
+report and exit status unless a test substitutes a bad response."""
 import json
 import shutil
 import subprocess
@@ -21,8 +21,10 @@ STUB = """#!/usr/bin/env bash
 if [[ "$1" == "--version" ]]; then echo "klt 0.9.0"; exit 0; fi
 [[ "$1" == sim ]] || exit 2
 echo "$2" >> "${STUB_LOG}"
-cat "${STUB_REPORT}"
-exit 4
+request="${2##*/}"
+stem="${request%.request.json}"
+cat "${STUB_REPORTS}/${stem}.report.json"
+exit "$(cat "${STUB_REPORTS}/${stem}.rc")"
 """
 
 
@@ -68,15 +70,20 @@ class ProbeRunner(unittest.TestCase):
         (bindir / "klt").write_text(STUB)
         (bindir / "klt").chmod(0o755)
         self.verdict = committed("corners/gate-20261207-065843-*/gate-verdict.json")
-        self.report = root / "stub-report.json"
-        shutil.copyfile(committed("corners/control-tight-*/*klu_r1e-6__op.report.json"), self.report)
+        self.reports = root / "stub-reports"
+        self.reports.mkdir()
+        for src in sorted(committed("corners/control-tight-*").glob("*.report.json")):
+            shutil.copyfile(src, self.reports / src.name)
+            rc = 0 if json.loads(src.read_text())["status"] == "pass" else 4
+            (self.reports / src.name.replace(".report.json", ".rc")).write_text(str(rc))
+        self.report = next(self.reports.glob("*klu_r1e-6__op.report.json"))  # first request submitted
         self.log = root / "stub.log"
         self.bindir = bindir
 
     def run_probe(self):
         env = dict(KLT_SIM_BACKEND="batch", CORE_ENV_GATE_VERDICT=str(self.verdict),
                    CORE_ENV_RECORD_ID="probe-test", PATH=str(self.bindir),
-                   STUB_LOG=str(self.log), STUB_REPORT=str(self.report))
+                   STUB_LOG=str(self.log), STUB_REPORTS=str(self.reports))
         subprocess.run([self.bindir / "klt", "--version"], env=env, check=True, capture_output=True)
         r = subprocess.run(["bash", str(self.dst / "run_core_envelope_campaign.sh"), "control-tight"],
                            env=env, capture_output=True, text=True, timeout=300)
@@ -87,7 +94,7 @@ class ProbeRunner(unittest.TestCase):
         r, calls, corners = self.run_probe()
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(len(calls), 4)
-        self.assertEqual(len((corners / "NONZERO-EXIT").read_text().splitlines()), 4)
+        self.assertEqual(len((corners / "NONZERO-EXIT").read_text().splitlines()), 3)
         self.assertFalse((corners / "STOPPED").exists())
 
     def test_missing_report_stops_the_run(self):
@@ -95,7 +102,7 @@ class ProbeRunner(unittest.TestCase):
         r, calls, corners = self.run_probe()
         self.assertEqual(r.returncode, 4)
         self.assertEqual(len(calls), 1)   # no further submission
-        self.assertIn("not a convergence failure", (corners / "STOPPED").read_text())
+        self.assertIn("invalid probe report", (corners / "STOPPED").read_text())
         self.assertFalse((corners / "NONZERO-EXIT").exists())
 
     def test_runner_mismatch_stops_the_run(self):
@@ -105,6 +112,30 @@ class ProbeRunner(unittest.TestCase):
         r, calls, corners = self.run_probe()
         self.assertEqual((r.returncode, len(calls)), (4, 1))
         self.assertIn("runner_compatibility", next(corners.glob("*.stderr.log")).read_text())
+
+    def test_report_from_another_netlist_stops_the_run(self):
+        shutil.copyfile(next(self.reports.glob("*klu_r1e-8__op.report.json")), self.report)
+        r, calls, corners = self.run_probe()
+        self.assertEqual((r.returncode, len(calls)), (4, 1))
+        self.assertTrue((corners / "STOPPED").is_file())
+        self.assertIn("netlist_sha256", next(corners.glob("*.stderr.log")).read_text())
+
+    def check_pdk_mismatch(self, first_rc):
+        doc = json.loads(self.report.read_text())
+        doc["environment"]["remote"]["worker_environment"]["pdk_stamp_comparison"]["status"] = "mismatch"
+        self.report.write_text(json.dumps(doc))
+        self.report.with_suffix("").with_suffix(".rc").write_text(str(first_rc))
+        r, calls, corners = self.run_probe()
+        self.assertEqual((r.returncode, len(calls)), (4, 1))
+        self.assertTrue((corners / "STOPPED").is_file())
+        self.assertFalse((corners / "NONZERO-EXIT").exists())
+        self.assertIn("pdk_stamp_comparison", next(corners.glob("*.stderr.log")).read_text())
+
+    def test_pdk_mismatch_stops_after_failed_submission(self):
+        self.check_pdk_mismatch(4)
+
+    def test_pdk_mismatch_stops_after_zero_exit(self):
+        self.check_pdk_mismatch(0)
 
     def test_older_runner_without_compatibility_flag_stops_the_run(self):
         doc = json.loads(self.report.read_text())
