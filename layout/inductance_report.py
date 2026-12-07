@@ -9,7 +9,8 @@ Writes ``<cell-dir>/inductance_report.json`` (issue #347). For each
 * reads the drawn GDS back and checks the PyCell's own parameter label
   (``width= space= diameter= turns=``, written by the inductor2 PyCell for
   LVS extraction) against the realization's geometry;
-* evaluates the inductance of that geometry with ``l_lowfreq`` below, a
+* evaluates the inductance of that geometry with ``l_lowfreq``, loaded by
+  path from ``.github/scripts/inductance_lowfreq.py`` (issue #647): a
   transcription of ``em_ltot`` (``kem_l * ind_lmw``) in
   ``sim/models/sg13g2_inductor_em.spice``;
 * reports it against the netlist value.
@@ -28,13 +29,34 @@ inductor device class (layout/README.md).
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import re
 import sys
 from pathlib import Path
 
-MU0 = 1.25663706212e-6
-GRID = 0.01e-6
+# The low-frequency inductor model lives once, in
+# .github/scripts/inductance_lowfreq.py beside the freshness gate (operator
+# ruling, rjwalters 2026-11-17, issue #359; applied here by issue #647): the
+# gate executes only code from its own directory and must not import from
+# layout/, so layout/ loads that module by explicit path instead of each
+# side keeping a copy. Works under `python3 -I`, which does not put a
+# script's directory on sys.path; stdlib only. dont_write_bytecode first: a
+# __pycache__/ write under .github/scripts/ would dirty the tree. Registered
+# in sys.modules so several consumers in one process (the test suite)
+# execute and re-export one module object.
+sys.dont_write_bytecode = True
+if "inductance_lowfreq" in sys.modules:
+    inductance_lowfreq = sys.modules["inductance_lowfreq"]
+else:
+    _lowfreq_path = (Path(__file__).resolve().parent.parent
+                     / ".github" / "scripts" / "inductance_lowfreq.py")
+    _lowfreq_spec = importlib.util.spec_from_file_location("inductance_lowfreq",
+                                                           str(_lowfreq_path))
+    inductance_lowfreq = importlib.util.module_from_spec(_lowfreq_spec)
+    sys.modules["inductance_lowfreq"] = inductance_lowfreq
+    _lowfreq_spec.loader.exec_module(inductance_lowfreq)
+l_lowfreq = inductance_lowfreq.l_lowfreq
 
 #: EM points the vendored model was fitted at: nr_r -> (w, s, d) in um
 #: (sim/models/sg13g2_inductor_em.spice header, "Extracted").
@@ -50,17 +72,6 @@ def _um(v: str) -> float:
     if not v.endswith("u"):
         raise SystemExit(f"inductance_report: expected a 'u'-suffixed length, got {v!r}")
     return float(v[:-1])
-
-
-def l_lowfreq(nr_r: int, w_um: float, s_um: float, d_um: float) -> float:
-    """em_ltot of sg13g2_inductor_em.spice, henries."""
-    kem_l = 0.94555 if nr_r <= 1 else (0.925549 if nr_r <= 4 else 0.93249)
-    w, s, d, n = w_um * 1e-6, s_um * 1e-6, d_um * 1e-6, nr_r
-    pitch = s + w + GRID
-    dout = d + 2 * (n - 1) * pitch + 2 * w
-    davg = (d + dout) / 2
-    fill = (dout - d) / (dout + d)
-    return kem_l * 2.25 * MU0 * n * n * davg / (1 + 3.55 * fill)
 
 
 def _nearest_em_point(nr_r: int, w: float, s: float, d: float) -> dict:

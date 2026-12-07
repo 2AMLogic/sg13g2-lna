@@ -1,12 +1,12 @@
-"""Gate-side copy of the low-frequency inductor model (issue #400).
+"""The one low-frequency inductor model, beside the gate (issues #400, #647).
 
-``check-layout-freshness`` re-evaluates ``layout/inductance_report.py``'s
-``l_lowfreq`` here instead of importing it: operator ruling (rjwalters,
-2026-11-17, issue #359) — the gate executes only code from its own directory
-and must not import from ``layout/``, the directory whose output it judges.
-
-The two copies are kept equal by ``layout/tests/test_inductance_report.py``
-(``TestGateCopy``), which may import across directories. Change them together.
+``check-layout-freshness`` evaluates ``l_lowfreq`` from here and never
+imports ``layout/``: operator ruling (rjwalters, 2026-11-17, issue #359) —
+the gate executes only code from its own directory and must not import from
+``layout/``, the directory whose output it judges. So this file is the one
+implementation: ``layout/inductance_report.py`` loads it by path and
+re-exports ``l_lowfreq`` (issue #647); the copy it kept, and the sync test
+that pinned the two equal, are gone.
 Stdlib only; transcription of ``em_ltot`` (``kem_l * ind_lmw``) in
 ``sim/models/sg13g2_inductor_em.spice``.
 """

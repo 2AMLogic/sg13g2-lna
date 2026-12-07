@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import importlib.util
-import json
 import sys
 import unittest
 from pathlib import Path
@@ -39,24 +38,11 @@ class TestLowFreq(unittest.TestCase):
 
 
 class TestGateCopy(unittest.TestCase):
-    """The gate must not import layout/ (issue #359), so it carries its own
-    l_lowfreq (.github/scripts/inductance_lowfreq.py). Pin it to ours."""
-
-    def test_gate_copy_matches_over_realization_geometries(self):
-        root = Path(__file__).resolve().parent.parent.parent
-        gate = self._gate()
-        rz = json.loads((root / "layout" / "lna_core" / "realization.json").read_text())
-        n = 0
-        for spec_ in rz["in_scope"].values():
-            if spec_["pcell"] != "inductor2":
-                continue
-            p = spec_["params"]
-            args = (int(p["nr_r"]), ir._um(p["w"]), ir._um(p["s"]), ir._um(p["d"]))
-            self.assertEqual(gate.l_lowfreq(*args), ir.l_lowfreq(*args))
-            n += 1
-        self.assertEqual(n, 3)
-        for args in [(1, 8.22, 3.29, 47.65), (4, 8.22, 3.74, 141.975), (5, 6.1, 3.29, 110.11)]:
-            self.assertEqual(gate.l_lowfreq(*args), ir.l_lowfreq(*args))
+    """The gate must not import layout/ (issue #359), and its module keeps a
+    separate ``netlist_values`` that diverges from ``_netlist_values`` on
+    purpose: pin the parity and the divergence. ``l_lowfreq`` is no longer a
+    copy — layout/inductance_report.py loads the gate-side module by path
+    (issue #647)."""
 
     def _gate(self):
         root = Path(__file__).resolve().parent.parent.parent
