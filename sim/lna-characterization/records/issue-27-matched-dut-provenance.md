@@ -53,7 +53,7 @@ Standing in the [register](../README.md#which-dut-each-record-describes--read-th
 The 45-cell grid is a *set* of three single-temperature slices of the issue
 #56 harness, variant `matched`, each run as a separate `klt sim` batch job per
 analysis. The decks are byte-identical across all three slices and the item-5
-snapshot (§5), so the slices differ only in their corner box, their engine
+snapshot (§6), so the slices differ only in their corner box, their engine
 build and their client/runner metadata.
 
 | | [`20261106-054735-64b37ae`](../corners/20261106-054735-64b37ae/) | [`20261116-022647-eacd53a`](../corners/20261116-022647-eacd53a/) | [`20261116-023212-eacd53a`](../corners/20261116-023212-eacd53a/) |
@@ -87,8 +87,8 @@ are hashed in the provenance JSON and in the item-5 reports'
 without a hash. The provenance JSON states its own boundary: "textual
 .lib/.include closure … not a proof of completeness".
 
-Two further item-5 envelopes complete the grid's coverage and are cited in
-the cells with their own provenance:
+Two further envelopes complete the grid's coverage and are cited in the
+cells with their own provenance:
 
 - **T1 item-5 envelopes** [`20261117-054141-bdebb4d`](../netlist-snapshots/20261117-054141-bdebb4d/)
   (`reports/matched_{op,sp_band,sp_stab,noise}.report.json`, cited from
@@ -318,8 +318,12 @@ comparison on the same network with only that loss varied. **No such
 comparison is committed, so this record assigns the rise to nothing.**
 There is **no 290 K-referenced `NFmin` for the matched DUT**: the slices carry
 only `nfmin_sp_db_mid` (analysis-temperature reference, band mid). The
-pre-match 290 K `NFmin` view belongs to record `20260926-122301-088c734`'s
-DUT.
+pre-match 290 K `NFmin` view
+([`views/20260926-122301-088c734-nfmin290.csv`](../views/20260926-122301-088c734-nfmin290.csv),
+column `nfmin290_db_at_band_lo`) reads **1.7389** dB best (bcs/−40 °C/1.98 V),
+**2.4454** dB nominal and **3.4239** dB worst (wcs/125 °C/1.62 V) and belongs
+to record `20260926-122301-088c734`'s DUT; the refreshed NF cell carries
+those three figures forward only as that other DUT's.
 
 ## 9. Power, bias and IIP3 — recorded, not refreshed
 
