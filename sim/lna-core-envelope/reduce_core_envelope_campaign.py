@@ -131,9 +131,9 @@ def classify_bias(op: dict) -> dict:
 # report reading and validation
 # =============================================================================
 
-def read_requests(snapshot_dir: Path, corners_dir: Path, client_version: str | None):
+def read_requests(snapshot_dir: Path, corners_dir: Path, client_version: str | None, *, manifest=None):
     """-> (data, issues, synthetic). data[(stem)] -> {key: {values, valid}}"""
-    man = CAMP.load_manifest(snapshot_dir)
+    man = CAMP.load_manifest(snapshot_dir) if manifest is None else manifest
     issues = []
     data = {}
     synthetic = False

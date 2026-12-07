@@ -2,7 +2,6 @@
 stub `klt` (no fleet, no simulator). The stub's reports are the committed probe
 report of a corner that did not converge, or nothing: invented plumbing only."""
 import json
-import os
 import shutil
 import subprocess
 import tempfile
@@ -12,7 +11,6 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 EXP = HERE.parent
 SIM = EXP.parent
-ERR = "klt-test-stub"
 
 
 def committed(pattern):
@@ -21,26 +19,17 @@ def committed(pattern):
 
 STUB = """#!/usr/bin/env bash
 if [[ "$1" == "--version" ]]; then echo "klt 0.9.0"; exit 0; fi
+[[ "$1" == sim ]] || exit 2
 echo "$2" >> "${STUB_LOG}"
-case "${STUB_MODE}" in
-  converge) cat "${STUB_REPORT}"; exit 4;;
-  infra)    exit 4;;
-  mismatch) python3 -I -c "
-import json,sys
-d=json.load(open(sys.argv[1])); d['environment']['remote']['runner_compatibility']='mismatch'
-print(json.dumps(d))" "${STUB_REPORT}"; exit 4;;
-  allpass)  python3 -I -c "
-import json,sys
-d=json.load(open(sys.argv[1]))
-for c in d['corners']: c['status']='pass'; c['diagnostics']=[]
-print(json.dumps(d))" "${STUB_REPORT}"; exit 4;;
-esac
+cat "${STUB_REPORT}"
+exit 4
 """
 
 
 class ProbeRunner(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
         root = Path(self.tmp.name)
         repo = EXP.parent.parent
         # A mirror of the repository: code is copied (so a module's own location
@@ -69,50 +58,93 @@ class ProbeRunner(unittest.TestCase):
         dst = root / "sim" / "lna-core-envelope"
         mirror(EXP, dst, own=("corners", "netlist-snapshots", "records", "tests"))
         self.dst = dst
-        bindir = root / "bin"
-        bindir.mkdir()
+        # TMPDIR can be mounted noexec. Only the stub needs an executable
+        # filesystem. Give the runner a private PATH with no other klt.
+        exec_dir = tempfile.TemporaryDirectory(dir=HERE)
+        self.addCleanup(exec_dir.cleanup)
+        bindir = Path(exec_dir.name)
+        for name in ("bash", "basename", "cat", "date", "dirname", "git", "grep", "head", "mkdir", "python3"):
+            (bindir / name).symlink_to(shutil.which(name))
         (bindir / "klt").write_text(STUB)
         (bindir / "klt").chmod(0o755)
         self.verdict = committed("corners/gate-20261207-065843-*/gate-verdict.json")
-        self.report = [p for p in committed("corners/control-tight-*/NONZERO-EXIT").parent.glob("*klu_r1e-6__op.report.json")][0]
+        self.report = root / "stub-report.json"
+        shutil.copyfile(committed("corners/control-tight-*/*klu_r1e-6__op.report.json"), self.report)
         self.log = root / "stub.log"
         self.bindir = bindir
 
-    def tearDown(self):
-        self.tmp.cleanup()
-
-    def run_probe(self, mode):
-        env = dict(os.environ, KLT_SIM_BACKEND="batch", CORE_ENV_GATE_VERDICT=str(self.verdict),
-                   CORE_ENV_RECORD_ID="probe-test", PATH=f"{self.bindir}:{os.environ['PATH']}",
-                   STUB_MODE=mode, STUB_LOG=str(self.log), STUB_REPORT=str(self.report))
+    def run_probe(self):
+        env = dict(KLT_SIM_BACKEND="batch", CORE_ENV_GATE_VERDICT=str(self.verdict),
+                   CORE_ENV_RECORD_ID="probe-test", PATH=str(self.bindir),
+                   STUB_LOG=str(self.log), STUB_REPORT=str(self.report))
+        subprocess.run([self.bindir / "klt", "--version"], env=env, check=True, capture_output=True)
         r = subprocess.run(["bash", str(self.dst / "run_core_envelope_campaign.sh"), "control-tight"],
                            env=env, capture_output=True, text=True, timeout=300)
         calls = self.log.read_text().splitlines() if self.log.exists() else []
         return r, calls, self.dst / "corners" / "probe-test"
 
     def test_a_solver_convergence_failure_is_the_probe_finding(self):
-        r, calls, corners = self.run_probe("converge")
+        r, calls, corners = self.run_probe()
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(len(calls), 4)
         self.assertEqual(len((corners / "NONZERO-EXIT").read_text().splitlines()), 4)
         self.assertFalse((corners / "STOPPED").exists())
 
     def test_missing_report_stops_the_run(self):
-        r, calls, corners = self.run_probe("infra")
+        self.report.write_text("")
+        r, calls, corners = self.run_probe()
         self.assertEqual(r.returncode, 4)
         self.assertEqual(len(calls), 1)   # no further submission
         self.assertIn("not a convergence failure", (corners / "STOPPED").read_text())
         self.assertFalse((corners / "NONZERO-EXIT").exists())
 
     def test_runner_mismatch_stops_the_run(self):
-        r, calls, corners = self.run_probe("mismatch")
+        doc = json.loads(self.report.read_text())
+        doc["environment"]["remote"]["runner_compatibility"] = "mismatch"
+        self.report.write_text(json.dumps(doc))
+        r, calls, corners = self.run_probe()
         self.assertEqual((r.returncode, len(calls)), (4, 1))
-        self.assertIn("runner_compatibility", (corners / "probe__s_ctrl_a8__ideal__sparse_r1e-8__op.stderr.log").read_text()
-                      if (corners / "probe__s_ctrl_a8__ideal__sparse_r1e-8__op.stderr.log").exists()
-                      else "".join(p.read_text() for p in corners.glob("*.stderr.log")))
+        self.assertIn("runner_compatibility", next(corners.glob("*.stderr.log")).read_text())
+
+    def test_older_runner_without_compatibility_flag_stops_the_run(self):
+        doc = json.loads(self.report.read_text())
+        remote = doc["environment"]["remote"]
+        del remote["runner_compatibility"]
+        remote["runner_klt_version"] = "0.7.0"
+        self.report.write_text(json.dumps(doc))
+        r, calls, corners = self.run_probe()
+        self.assertEqual((r.returncode, len(calls)), (4, 1))
+        self.assertTrue((corners / "STOPPED").is_file())
+
+    def test_short_report_with_accurate_count_stops_the_run(self):
+        doc = json.loads(self.report.read_text())
+        doc["corners"] = [next(c for c in doc["corners"] if c["status"] == "error")]
+        doc["corner_count"] = 1
+        self.report.write_text(json.dumps(doc))
+        r, calls, corners = self.run_probe()
+        self.assertEqual((r.returncode, len(calls)), (4, 1))
+        self.assertTrue((corners / "STOPPED").is_file())
+
+    def test_duplicate_replacing_one_requested_cell_stops_the_run(self):
+        doc = json.loads(self.report.read_text())
+        doc["corners"][0] = doc["corners"][1]
+        self.report.write_text(json.dumps(doc))
+        r, calls, corners = self.run_probe()
+        self.assertEqual((r.returncode, len(calls)), (4, 1))
+        self.assertTrue((corners / "STOPPED").is_file())
+
+    def test_unexecutable_stub_fails_before_starting_the_runner(self):
+        (self.bindir / "klt").chmod(0o644)
+        with self.assertRaises(PermissionError):
+            self.run_probe()
+        self.assertFalse((self.dst / "corners").exists())
 
     def test_nonzero_exit_with_every_corner_passing_stops_the_run(self):
-        r, calls, _ = self.run_probe("allpass")
+        doc = json.loads(self.report.read_text())
+        for c in doc["corners"]:
+            c.update(status="pass", diagnostics=[])
+        self.report.write_text(json.dumps(doc))
+        r, calls, _ = self.run_probe()
         self.assertEqual((r.returncode, len(calls)), (4, 1))
 
 

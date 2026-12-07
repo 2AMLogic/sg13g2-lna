@@ -334,6 +334,80 @@ class Run(unittest.TestCase):
         self.assertIn("missing_cell", err)
         self.assertFalse(self.out.exists())
 
+    def test_matching_short_manifest_and_reports_are_an_input_failure(self):
+        self.build()
+        path = self.snap / "campaign-manifest.json"
+        man = json.loads(path.read_text())
+        for req in man["requests"]:
+            req["expected_cells"] = req["expected_cells"][:1]
+            report = self.cd / f"{req['stem']}.report.json"
+            doc = json.loads(report.read_text())
+            doc.update(corners=doc["corners"][:1], corner_count=1)
+            report.write_text(json.dumps(doc))
+        path.write_text(json.dumps(man))
+        rc, err = self.run_quiet()
+        self.assertEqual(rc, 2)
+        self.assertIn("generated grid", err)
+        self.assertFalse(self.out.exists())
+
+    def test_missing_stability_request_is_an_input_failure(self):
+        self.build()
+        path = self.snap / "campaign-manifest.json"
+        man = json.loads(path.read_text())
+        man["requests"] = [r for r in man["requests"] if r["analysis"] != "sp_stab"]
+        path.write_text(json.dumps(man))
+        rc, err = self.run_quiet()
+        self.assertEqual(rc, 2)
+        self.assertIn("sp_stab", err)
+        self.assertFalse(self.out.exists())
+
+    def test_missing_requested_probe_is_an_input_failure(self):
+        self.build()
+        path = self.psnap / "campaign-manifest.json"
+        man = json.loads(path.read_text())
+        missing = man["requests"].pop()
+        path.write_text(json.dumps(man))
+        rc, err = self.run_quiet()
+        self.assertEqual(rc, 2)
+        self.assertIn(missing["stem"], err)
+        self.assertFalse(self.out.exists())
+
+    def test_campaign_ignores_unrelated_reports_and_their_provenance(self):
+        self.build(with_probe=False)
+        # Model live control reports and unrelated empty/synthetic reports.
+        for report in self.cd.glob("*.report.json"):
+            doc = json.loads(report.read_text())
+            del doc["synthetic_fixture"]
+            report.write_text(json.dumps(doc))
+        self.snap = C.generate("campaign", "campaign", self.root)
+        others = [r for r in C.load_manifest(self.snap)["requests"] if r["case"] != A.CONTROL_CASE]
+        (self.cd / f"{others[0]['stem']}.report.json").write_text("")
+        (self.cd / f"{others[1]['stem']}.report.json").write_text(json.dumps({
+            "synthetic_fixture": True, "environment": {"engine_version": "irrelevant"}, "corners": []}))
+        rc, _ = self.run_tool(probe=False)
+        self.assertEqual(rc, 3)
+        doc = json.loads((self.out / "campaign-drift-attribution.json").read_text())
+        self.assertEqual(doc["summary"]["n_entries"], 270)
+        self.assertFalse(doc["synthetic_fixture"])
+        self.assertEqual(doc["engines"], [])
+
+    def test_nonfinite_reference_values_are_input_errors(self):
+        self.build()
+        with self.ref.open(newline="") as fh:
+            table = list(csv.reader(fh))
+        for column, value in (("pdc_w", "nan"), ("s21_db_min", "inf")):
+            with self.subTest(column=column):
+                index = table[0].index(column)
+                original = table[1][index]
+                table[1][index] = value
+                with self.ref.open("w", newline="") as fh:
+                    csv.writer(fh).writerows(table)
+                rc, err = self.run_quiet()
+                self.assertEqual(rc, 2)
+                self.assertIn(f"column {column} not finite", err)
+                self.assertFalse(self.out.exists())
+                table[1][index] = original
+
     def test_runner_client_version_mismatch_is_an_input_failure(self):
         self.build()
         rc, err = self.run_quiet(client_version="0.9.0")   # the fixtures' runner is 0.7.0

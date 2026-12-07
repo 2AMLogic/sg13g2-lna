@@ -115,7 +115,7 @@ for req in "${SNAP}"/*.request.json; do
     # itself shows the solver failing at the corner. A missing report, a
     # runner/client mismatch, a fleet error or a corner without a solver
     # diagnostic is an infrastructure failure: stop, as for any other mode.
-    if python3 -I "${GEN}" check-probe-failure "${report}" 2>> "${errlog}"; then
+    if python3 -I "${GEN}" check-probe-failure "${report}" "${req}" "${KLT_VERSION}" 2>> "${errlog}"; then
       echo "${stem}: rc=${rc}" >> "${CORNERS}/NONZERO-EXIT"
       continue
     fi

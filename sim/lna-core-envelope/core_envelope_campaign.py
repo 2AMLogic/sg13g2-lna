@@ -505,7 +505,7 @@ def verify_snapshot(snapshot_dir: Path) -> list[str]:
 SOLVER_DIAG_CODES = frozenset(("nonconvergence", "singular_matrix", "timestep_too_small"))
 
 
-def probe_failure_cause(path: str | Path) -> tuple[set, str]:
+def probe_failure_cause(path: str | Path, expected_cells, client_version: str | None) -> tuple[set, str]:
     """-> (cells, problem). `cells`: cell_text of every corner the report shows
     failing in the solver (status not pass and an error-severity diagnostic from
     SOLVER_DIAG_CODES). `problem` is "" when the report is a sound account of a
@@ -521,13 +521,23 @@ def probe_failure_cause(path: str | Path) -> tuple[set, str]:
         return set(), "report carries no environment.remote (the job did not reach the fleet)"
     if remote.get("runner_compatibility") not in (None, "match"):
         return set(), f"runner_compatibility is {remote.get('runner_compatibility')!r}"
-    doc = json.loads(Path(path).read_text())
-    if doc.get("corner_count") not in (None, len(env["corners"])):
-        return set(), f"corner_count {doc.get('corner_count')} != {len(env['corners'])} corners reported"
+    if client_version is not None and not versions_match(remote.get("runner_klt_version"), client_version):
+        return set(), f"runner klt {remote.get('runner_klt_version')!r} != client klt {client_version}"
+    if env["corner_count"] not in (None, len(expected_cells)):
+        return set(), f"corner_count {env['corner_count']} != {len(expected_cells)} requested cells"
+    expected = set(expected_cells)
+    seen = set()
     cells, other = set(), []
     for c in env["corners"]:
         if not isinstance(c, dict):
             return set(), "a corner is not an object"
+        try:
+            key = LVC.norm_key(*LVC.corner_key(c))
+            if key not in expected or key in seen:
+                return set(), f"unexpected or duplicate corner {key}"
+            seen.add(key)
+        except (TypeError, ValueError) as exc:
+            return set(), f"malformed corner: {exc}"
         if LVC.cell_status_ok(c)[0]:
             continue
         diags = [d for d in (c.get("diagnostics") or []) if isinstance(d, dict)]
@@ -536,7 +546,9 @@ def probe_failure_cause(path: str | Path) -> tuple[set, str]:
                 str(d.get("code", "")).startswith("batch_") for d in diags):
             other.append(str(c.get("corner_id")))
             continue
-        cells.add(LVC.cell_text(LVC.norm_key(*LVC.corner_key(c))))
+        cells.add(LVC.cell_text(key))
+    if seen != expected:
+        return set(), f"missing {len(expected - seen)} requested corner(s)"
     if other:
         return set(), f"non-passing corner(s) without a solver convergence diagnostic: {', '.join(other)}"
     if not cells:
@@ -562,7 +574,7 @@ def load_report_envelope(path: str | Path) -> dict:
       corners    the `corners` list, or None when it is not a list
     """
     env = {"error": None, "detail": "", "synthetic": False, "remote": {},
-           "malformed": "", "job": {}, "corners": None}
+           "malformed": "", "job": {}, "corners": None, "corner_count": None}
     p = Path(path)
     if not p.is_file():
         env["error"] = "no_report"
@@ -589,6 +601,7 @@ def load_report_envelope(path: str | Path) -> dict:
     env["job"] = {k: remote.get(k) for k in ("job_id", "instance_type", "runner_klt_version", "state")}
     corners = doc.get("corners")
     env["corners"] = corners if isinstance(corners, list) else None
+    env["corner_count"] = doc.get("corner_count")
     return env
 
 
@@ -712,6 +725,8 @@ def main(argv=None):
     ag.add_argument("client_version")
     pc = sub.add_parser("check-probe-failure", help="exit 0 only if a non-zero probe report is a solver convergence failure")
     pc.add_argument("report")
+    pc.add_argument("request", type=Path)
+    pc.add_argument("client_version", help="output of the submitting client's klt --version")
     cf = sub.add_parser("check-client", help="exit nonzero if `klt --version` text is below the floor")
     cf.add_argument("version_text")
     a = p.parse_args(argv)
@@ -736,7 +751,8 @@ def main(argv=None):
             print("check-gate-verdict: " + why, file=sys.stderr)
         return 1 if why else 0
     if a.cmd == "check-probe-failure":
-        cells, why = probe_failure_cause(a.report)
+        expected = expand_request_cells(json.loads(a.request.read_text()))
+        cells, why = probe_failure_cause(a.report, expected, a.client_version)
         if why:
             print("check-probe-failure: " + why, file=sys.stderr)
         else:

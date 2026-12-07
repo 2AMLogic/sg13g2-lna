@@ -178,23 +178,55 @@ def converged(probe: dict, column: str, key) -> dict | None:
     return single
 
 
-def read_probe(snapshot_dir: Path, corners_dir: Path, client_version: str | None):
+def attribution_manifest(snapshot_dir: Path, *, probe: bool) -> dict:
+    """Select the reports used for attribution and check their independent design grid."""
+    man = CAMP.load_manifest(snapshot_dir)
+    if probe:
+        if man.get("set") != PROBE_SET:
+            raise ValueError(f"probe manifest set is {man.get('set')!r}, not {PROBE_SET!r}")
+        cases = CAMP.control_tight_cases()
+        requests = man["requests"]
+    else:
+        if man.get("set") not in ("control", "campaign"):
+            raise ValueError(f"expected control or campaign manifest, got {man.get('set')!r}")
+        cases = CAMP.control_cases()
+        requests = [r for r in man["requests"] if r["case"] == CONTROL_CASE]
+
+    expected = {CAMP.case_stem(case["id"], analysis): (case, analysis)
+                for case in cases for analysis in case["analyses"]}
+    if sorted(r["stem"] for r in requests) != sorted(expected):
+        raise ValueError(f"{man['set']} manifest must contain one request per required analysis: "
+                         + ", ".join(sorted(expected)))
+    for r in requests:
+        case, analysis = expected[r["stem"]]
+        if (r["case"], r["kind"], r["analysis"], r.get("solver"), r.get("probe_level")) != (
+                case["id"], case["kind"], analysis, case["solver"], case["level"]):
+            raise ValueError(f"{r['stem']}: manifest request does not match the generated case")
+        if sorted(LVC.norm_key(*c) for c in r["expected_cells"]) != sorted(case["cells"]):
+            raise ValueError(f"{r['stem']}: expected_cells differ from the generated grid")
+        if sorted(r["expected_measurements"]) != sorted(CAMP.measurement_names(analysis)):
+            raise ValueError(f"{r['stem']}: expected_measurements differ from the generated analysis")
+    return {**man, "requests": requests}
+
+
+def read_probe(man: dict, snapshot_dir: Path, corners_dir: Path, client_version: str | None):
     """-> (probe, problems, synthetic). probe[(solver, level)][cell] = the
     measurements of the cells that converged; a non-converged cell is simply
     absent (that absence is the probe's finding, not a problem)."""
-    man = CAMP.load_manifest(snapshot_dir)
-    if man.get("set") != PROBE_SET:
-        return None, [f"probe manifest set is {man.get('set')!r}, not {PROBE_SET!r}"], False
-    _, data, issues, synthetic, _jobs = RED.read_requests(snapshot_dir, corners_dir, client_version)
+    _, data, issues, synthetic, _jobs = RED.read_requests(snapshot_dir, corners_dir, client_version, manifest=man)
     nonconverged = {"failed_cell", "missing_measurement", "non_finite_value"}
     problems = [f"probe {i['stem']}: {i['kind']} cell={i['cell']} meas={i['measurement']} {i['detail']}"
                 for i in issues if i["kind"] not in nonconverged]
     # A non-converged cell is the probe's finding only when the report shows the
     # solver failing at that cell; any other cause (fleet error, runner
     # mismatch, a corner without a solver diagnostic) is an input problem.
-    stems = sorted({i["stem"] for i in issues if i["kind"] in nonconverged})
-    for stem in stems:
-        solver_cells, why = CAMP.probe_failure_cause(corners_dir / f"{stem}.report.json")
+    stems = {i["stem"] for i in issues if i["kind"] in nonconverged}
+    for r in man["requests"]:
+        stem = r["stem"]
+        if stem not in stems:
+            continue
+        expected = [LVC.norm_key(*c) for c in r["expected_cells"]]
+        solver_cells, why = CAMP.probe_failure_cause(corners_dir / f"{stem}.report.json", expected, client_version)
         if why:
             problems.append(f"probe {stem}: non-converged cells but the report is not a solver convergence "
                             f"failure: {why}")
@@ -205,10 +237,6 @@ def read_probe(snapshot_dir: Path, corners_dir: Path, client_version: str | None
                                 f"without a solver convergence diagnostic at that cell")
     probe = {}
     for r in man["requests"]:
-        if (r.get("kind") != "probe" or r.get("solver") not in PROBE_SOLVERS
-                or r.get("probe_level") not in PROBE_LEVELS):
-            problems.append(f"probe {r['stem']}: not a (solver, level) probe request")
-            continue
         probe[(r["solver"], r["probe_level"])] = {k: e["values"] for k, e in (data.get(r["stem"]) or {}).items()
                                                   if e["valid"]}
     return probe, problems, synthetic
@@ -266,6 +294,9 @@ def attribute(rows, ref: dict, probe: dict | None):
             a, b = r.get(mine), float(ref[key][theirs])
             if not finite(a):
                 problems.append(f"control cell {key} column {mine} not finite")
+                continue
+            if not finite(b):
+                problems.append(f"reference cell {key} column {theirs} not finite")
                 continue
             entries.append(classify(a, b, mine, theirs, key, conv.get(mine)))
     return entries, problems, probe_cells
@@ -382,31 +413,26 @@ def run(snapshot_dir, corners_dir, reference_csv, out_dir, probe_snapshot_dir=No
     problems = []
     if (probe_snapshot_dir is None) != (probe_corners_dir is None):
         problems.append("give both --probe-snapshot-dir and --probe-corners-dir, or neither")
-    man, data, issues, synthetic, _jobs = RED.read_requests(snapshot_dir, corners_dir, client_version)
-    # Every validation error of the control case's own requests (missing or
-    # failed cells, missing or non-finite measurements, runner/client mismatch,
-    # unreadable reports) means the replay cannot be judged. Issues of other
-    # cases of a campaign set are not this tool's concern.
+    try:
+        man = attribution_manifest(snapshot_dir, probe=False)
+        probe_man = attribution_manifest(probe_snapshot_dir, probe=True) if probe_snapshot_dir else None
+    except (OSError, KeyError, TypeError, ValueError) as exc:
+        print(f"attribute: invalid manifest: {exc}", file=sys.stderr)
+        return 2
+    _, data, issues, synthetic, _jobs = RED.read_requests(snapshot_dir, corners_dir, client_version, manifest=man)
     problems += [f"control case {i['stem']}: {i['kind']} cell={i['cell']} meas={i['measurement']} {i['detail']}"
-                 for i in issues if i["case"] == CONTROL_CASE]
-    expected_cells = {tuple(c) for r in man["requests"] if r["case"] == CONTROL_CASE for c in r["expected_cells"]}
+                 for i in issues]
     try:
         ref = RED.load_reference(Path(reference_csv))
         rows = RED.reduce_cells(man, data)
         replay_note, drift = RED.control_replay(rows, Path(reference_csv))
-    except (OSError, KeyError, ValueError) as exc:
+    except (OSError, KeyError, TypeError, ValueError) as exc:
         print(f"attribute: cannot read the reference summary {reference_csv}: {exc}", file=sys.stderr)
         return 2
     probe, p_synthetic = None, False
-    if probe_snapshot_dir is not None and not problems:
-        probe, p_problems, p_synthetic = read_probe(probe_snapshot_dir, probe_corners_dir, client_version)
+    if probe_man is not None and not problems:
+        probe, p_problems, p_synthetic = read_probe(probe_man, probe_snapshot_dir, probe_corners_dir, client_version)
         problems += p_problems
-    complete = [r for r in rows if r["case"] == CONTROL_CASE and r["complete"]]
-    if not complete:
-        problems.append(f"no complete {CONTROL_CASE} case in {snapshot_dir}")
-    elif len(complete) != len({LVC.norm_key(*c) for c in expected_cells}):
-        problems.append(f"{CONTROL_CASE}: {len(complete)} complete cells, expected "
-                        f"{len({LVC.norm_key(*c) for c in expected_cells})}")
     entries, e_problems, probe_cells = attribute(rows, ref, probe)
     problems += e_problems
     synthetic = synthetic or p_synthetic
@@ -421,7 +447,6 @@ def run(snapshot_dir, corners_dir, reference_csv, out_dir, probe_snapshot_dir=No
         for p in problems:
             print("attribute: " + p, file=sys.stderr)
         return 2
-    probe_man = CAMP.load_manifest(probe_snapshot_dir) if probe is not None else None
     s = summarize(entries, probe_cells, probe_id=probe_man["record_id"] if probe_man else None)
     engines = [engine_identity(corners_dir, [r["stem"] for r in man["requests"]])]
     if probe_man is not None:
