@@ -19,9 +19,9 @@
   "block": "sg13g2-lna",
   "command_scripts": {
     ".github/scripts/check-layout-freshness": {
-      "bytes": 27878,
+      "bytes": 27885,
       "role": "script of a declared CI command",
-      "sha256": "sha256:1292dcdc538dbe2585b31e71f2ed2486701978507a172d931251e1606a756bc2"
+      "sha256": "sha256:c5944e99573be39e4ce10e5bc9857ff96f6edef92c20a3190342c0f309dceeb1"
     },
     ".github/scripts/check-netlist-freshness": {
       "bytes": 7907,
@@ -292,9 +292,9 @@
       "sha256": "sha256:35e635fabbf4b68e10f1c7709aa890d8a9b52edccfeefc7c62b1e59a78849456"
     },
     ".github/scripts/inductance_lowfreq.py": {
-      "bytes": 1862,
+      "bytes": 1895,
       "role": "the low-frequency inductance extraction: loaded by path by the layout-freshness gate (issue #359 ruling), so it is hashed like the gate that executes it",
-      "sha256": "sha256:5cbce61d4bd53fb6e07154d2f6b1b3645f477860bffa71a7167ef65b595992e5"
+      "sha256": "sha256:1c942532284ace45c3e7786da6b098418cf663bcad0251f5ea398afafb6c4144"
     },
     ".github/scripts/native_drc_pair.py": {
       "bytes": 11084,

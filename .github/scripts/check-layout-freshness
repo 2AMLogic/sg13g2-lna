@@ -25,8 +25,8 @@
 #   7. inductance_report.json (issue #400): the committed report has exactly
 #      the realization's inductor2 instances, each with geometry_um equal to
 #      the realization params and drawn_lowfreq_H equal to the low-frequency
-#      L re-evaluated here (inductance_lowfreq.py, beside this gate; kept
-#      equal to layout/inductance_report.py by a layout/tests case); and
+#      L re-evaluated here (inductance_lowfreq.py, beside this gate: the one
+#      implementation, which layout/inductance_report.py loads by path); and
 #      netlist_H equal to the value re-parsed from the inductor2 cards of the
 #      realization's netlist, drawn_over_netlist equal to the rounded ratio
 #      (issue #403)
