@@ -6,6 +6,21 @@
 
 ## Entries
 
+### 2026-12-07
+
+- **PR #653**: spec: refresh S11/S22/Stability/NF disclosure cells to the matched DUT
+- **PR #655**: chore(loom): resync installed Loom to v0.20.103
+- **PR #652**: refactor: decide curated-deck input pins by the shared predicates
+- **PR #650**: refactor: share the native DRC input-pin predicates with the recorder
+- **PR #648**: refactor: one low-frequency inductor model, path-loaded by gate and inductance report
+- **PR #646**: ci: run the results renderer self-tests once per signoff
+- **PR #644**: chore(loom): resync installed Loom to v0.20.101
+- **Issue #380** (closed): spec: refresh target-spec disclosure cells to the matched-DUT 45-cell verdict (after DR-0004 amendment ratified)
+- **Issue #651** (closed): Share the input-pin predicates with the gate's curated-deck reports too
+- **Issue #647** (closed): layout: load l_lowfreq from the gate-side inductance_lowfreq.py instead of carrying a second copy (#359 ruling)
+- **Issue #649** (closed): Share the native DRC recorder's input-pin checks
+- **Issue #645** (closed): Run the results renderer self-tests once per signoff
+
 ### 2026-12-06
 
 - **PR #641**: chore(loom): resync installed Loom to v0.20.95
