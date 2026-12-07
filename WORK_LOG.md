@@ -6,6 +6,11 @@
 
 ## Entries
 
+### 2026-12-06
+
+- **PR #641**: chore(loom): resync installed Loom to v0.20.95
+- **Issue #68** (closed): sim: Monte Carlo on the DR-0003 bias core and an explicit statistical-row classification (T1 item 6)
+
 ### 2026-12-05
 
 - **PR #640**: chore(loom): resync installed Loom to v0.20.92
