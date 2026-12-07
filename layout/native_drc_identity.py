@@ -15,8 +15,11 @@ the exact bytes of the report to the committed GDS, to the PDK/deck identity
 the report itself records (copied verbatim from its provenance block), and
 to the standalone-klayout / klt identity of the invocation, in
 <cell_dir>/native_drc_inputs.json. It refuses to bind a report that does not
-pin the given GDS bytes. The sidecar is published atomically (tmp + rename).
-It only attests identity; it never changes a report's verdict.
+pin the given GDS bytes, judging the report's role and content_hash by the
+pair module's own predicates (native_drc_pair.role_is_layout and
+content_hash_problem, issue #649) in its first-failure wording. The sidecar
+is published atomically (tmp + rename). It only attests identity; it never
+changes a report's verdict.
 
 `validate` re-checks a committed pair against the GDS: the same contract
 .github/scripts/check-layout-freshness enforces for the native pair, in one
@@ -85,12 +88,16 @@ def _report_facts(rep_bytes, gds_sha):
     inp = prov.get("input")
     if not isinstance(inp, dict):
         return "report provenance has no input object"
-    if inp.get("role") != "layout":
+    # The role and hash decisions are the pair module's predicates — the
+    # ones check_input_pin applies for the runner and the gate (issue #649)
+    # — in the recorder's own wording, stopping at the first defect.
+    if not native_drc_pair.role_is_layout(inp):
         return f"report provenance.input.role is {inp.get('role')!r}, want 'layout'"
     ch = inp.get("content_hash")
-    if not isinstance(ch, str) or not ch.startswith("sha256:"):
+    problem = native_drc_pair.content_hash_problem(ch, gds_sha)
+    if problem == native_drc_pair.HASH_MALFORMED:
         return f"report provenance.input.content_hash missing or malformed ({ch!r})"
-    if ch[len("sha256:"):] != gds_sha:
+    if problem == native_drc_pair.HASH_MISMATCH:
         return (f"report pins input {ch[:19]}…, not this GDS "
                 f"(sha256:{gds_sha[:12]}…); refusing to bind")
     deck, pdk = prov.get("deck"), prov.get("pdk")

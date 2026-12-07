@@ -21,6 +21,15 @@ own copy indexed the provenance block without checking it was a JSON
 object, so a malformed one crashed it with a traceback instead of the
 pre-publication refusal that archives the previous pair.
 
+The role and hash decisions inside it — `role_is_layout` and
+`content_hash_problem` — are shared the same way with the recorder
+(`layout/native_drc_identity.py`, issue #649), which kept the last private
+copy of them and applied it to the published report at record time: `record`
+now calls the predicates and keeps only its own wording, which stops at the
+first defect. The accept/reject set of a report's input pin is therefore
+written once for all three stages — staged, recorded and published —
+instead of being kept equal by hand.
+
 The gate's logic and message text are the reference behaviour: `check_pair`
 is that code verbatim, parameterised by the message path prefix
 (`layout/<cell>` for the gate, the bare cell-directory name for
@@ -85,6 +94,34 @@ def _load_json(p, fail, rel):
         return None
 
 
+# What content_hash_problem (below) returns besides None.
+HASH_MALFORMED, HASH_MISMATCH = "malformed", "mismatch"
+
+
+def role_is_layout(inp):
+    """The role predicate: a report's provenance.input block *inp* (a JSON
+    object) declares role 'layout'."""
+    return inp.get("role") == "layout"
+
+
+def content_hash_problem(content_hash, gds_sha):
+    """The hash predicate: what is wrong with a report's
+    provenance.input.content_hash against the committed GDS digest
+    *gds_sha* — None when nothing is, HASH_MALFORMED when it is not a
+    `sha256:` string, HASH_MISMATCH when it names other bytes.
+
+    *gds_sha* is None when the GDS file is missing: only the digest
+    comparison is then skipped, and a well-formed content_hash is accepted
+    unchecked, as the gate reports the missing GDS separately.
+    """
+    if not isinstance(content_hash, str) \
+            or not content_hash.startswith("sha256:"):
+        return HASH_MALFORMED
+    if gds_sha is not None and content_hash[len("sha256:"):] != gds_sha:
+        return HASH_MISMATCH
+    return None
+
+
 def check_input_pin(rep, gds_sha, fail, rel):
     """Check that the native report *rep* pins the committed GDS in its
     provenance.input block, reporting each problem through *fail(rel, msg)*
@@ -101,6 +138,11 @@ def check_input_pin(rep, gds_sha, fail, rel):
     first two are reported together. *gds_sha* is None when the GDS file
     is missing: a well-formed content_hash is then accepted unchecked, as
     the gate reports the missing GDS separately.
+
+    The role and hash decisions are role_is_layout and content_hash_problem,
+    which the recorder (layout/native_drc_identity.py) also applies at
+    record time in its own first-failure wording (issue #649); this
+    function keeps the gate's: every finding, in the gate's words.
     """
     prov = rep.get("provenance") if isinstance(rep, dict) else None
     inp = prov.get("input") if isinstance(prov, dict) else None
@@ -108,14 +150,15 @@ def check_input_pin(rep, gds_sha, fail, rel):
         fail(rel, "missing provenance.input")
         return False
     ok = True
-    if inp.get("role") != "layout":
+    if not role_is_layout(inp):
         fail(rel, f"provenance.input.role is {inp.get('role')!r}, want 'layout'")
         ok = False
     ch = inp.get("content_hash")
-    if not isinstance(ch, str) or not ch.startswith("sha256:"):
+    problem = content_hash_problem(ch, gds_sha)
+    if problem == HASH_MALFORMED:
         fail(rel, f"provenance.input.content_hash missing or malformed ({ch!r})")
         ok = False
-    elif gds_sha is not None and ch[len("sha256:"):] != gds_sha:
+    elif problem == HASH_MISMATCH:
         fail(rel, f"provenance.input.content_hash {ch} != sha256:{gds_sha} (committed GDS)")
         ok = False
     return ok
