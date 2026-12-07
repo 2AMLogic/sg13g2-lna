@@ -9,14 +9,14 @@ Diagnostic output of `attribute_control_drift.py`. Not a gate: the reducer's con
 | Finding | Values | Worst relative difference | Where |
 |---|---|---|---|
 | within_tolerance | 83 | 9.912e-07 | ic1 at fs/125C/1.62V |
-| reference_resolution | 167 | 2.547e-05 | nf290_db_3pt_worst at sf/-40C/1.98V |
+| agrees_at_stored_precision | 167 | 2.547e-05 | nf290_db_3pt_worst at sf/-40C/1.98V |
 | op_convergence | 17 | 3.734e-04 | pdc at sf/125C/1.80V |
 | below_probe_resolution | 0 | - | - |
 | unattributed | 3 | 2.119e-05 | nf290_db_3pt_worst at fs/-40C/1.80V |
 
 270 values compared over 45 control cells.
 
-| Column | Values | within_tolerance | reference_resolution | op_convergence | below_probe_resolution | unattributed | Worst relative difference |
+| Column | Values | within_tolerance | agrees_at_stored_precision | op_convergence | below_probe_resolution | unattributed | Worst relative difference |
 |---|---|---|---|---|---|---|---|
 | s21_db_min | 45 | 10 | 33 | 0 | 0 | 2 | 6.627e-06 (typ/-40C/1.62V) |
 | s11_db_worst | 45 | 2 | 43 | 0 | 0 | 0 | 1.589e-05 (sf/27C/1.80V) |

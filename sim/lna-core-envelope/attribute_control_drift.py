@@ -13,15 +13,19 @@ prints.
 Findings, one per compared value (45 cells x 6 columns for a full replay):
 
   within_tolerance       relative difference <= REPLAY_REL_TOL.
-  reference_resolution   The replay value reproduces the reference at the
-                         resolution the reference is stored at. The committed
-                         summary is written by parse_lna_sweep.py: every dB
-                         column is stored with 4 decimals, and the operating-
-                         point currents and P_dc, and the echo-printed nf290,
-                         are printed by ngspice with 6 significant digits
-                         first. A full-precision replay value therefore differs
-                         from the stored one by up to half a unit of that last
-                         stored digit while the two benches agree exactly.
+  agrees_at_stored_precision
+                         The replay value, rounded the way the reference is
+                         stored, equals the stored value. The committed summary
+                         is written by parse_lna_sweep.py: every dB column is
+                         stored with 4 decimals, and the operating-point
+                         currents and P_dc, and the echo-printed nf290, are
+                         printed by ngspice with 6 significant digits first.
+                         This is agreement AT THE STORED PRECISION only. It is
+                         not a cause: the unrounded reference value is not
+                         stored, so the difference before rounding can be
+                         larger than 1e-6 relative (for S21 it has been shown
+                         to be, from the retained in-band tables), and this
+                         finding says nothing about why.
   op_convergence         (op columns; needs the probe) a DC operating-point
                          convergence residual. The reference bench and this one
                          both solve the op at ngspice's default reltol 1e-3, so
@@ -43,9 +47,11 @@ Findings, one per compared value (45 cells x 6 columns for a full replay):
                          cell has no converged probe.
 
 Exit codes: 0 every difference carries one of the first three findings (this
-does NOT mean the replay holds), 3 at least one is below_probe_resolution or
+does NOT mean the replay holds, and agrees_at_stored_precision names no cause), 3 at least one is below_probe_resolution or
 unattributed, 2 the inputs cannot be read (missing reference, no control case,
-a probe set that is not `control-tight`).
+a probe set that is not `control-tight`, any validation error in the control
+case's own reports, an incomplete control grid, a probe cell that failed for a
+reason other than a solver convergence failure).
 
 Reports carrying `"synthetic_fixture": true` are test fixtures: the output is
 stamped SYNTHETIC and is never evidence.
@@ -110,7 +116,7 @@ PROBE_SOLVERS = tuple(CAMP.PROBE_SOLVERS)
 PROBE_AGREE_FACTOR = 100.0   # two solvers agree when within this x the level's reltol
 RESIDUAL_FACTOR = 3.0        # a residual must exceed this x the probe's uncertainty
 
-FINDINGS = ("within_tolerance", "reference_resolution", "op_convergence",
+FINDINGS = ("within_tolerance", "agrees_at_stored_precision", "op_convergence",
             "below_probe_resolution", "unattributed")
 ATTRIBUTED = FINDINGS[:3]
 
@@ -183,6 +189,20 @@ def read_probe(snapshot_dir: Path, corners_dir: Path, client_version: str | None
     nonconverged = {"failed_cell", "missing_measurement", "non_finite_value"}
     problems = [f"probe {i['stem']}: {i['kind']} cell={i['cell']} meas={i['measurement']} {i['detail']}"
                 for i in issues if i["kind"] not in nonconverged]
+    # A non-converged cell is the probe's finding only when the report shows the
+    # solver failing at that cell; any other cause (fleet error, runner
+    # mismatch, a corner without a solver diagnostic) is an input problem.
+    stems = sorted({i["stem"] for i in issues if i["kind"] in nonconverged})
+    for stem in stems:
+        solver_cells, why = CAMP.probe_failure_cause(corners_dir / f"{stem}.report.json")
+        if why:
+            problems.append(f"probe {stem}: non-converged cells but the report is not a solver convergence "
+                            f"failure: {why}")
+            continue
+        for i in issues:
+            if i["stem"] == stem and i["kind"] in nonconverged and i["cell"] not in solver_cells:
+                problems.append(f"probe {stem}: {i['kind']} cell={i['cell']} meas={i['measurement']} "
+                                f"without a solver convergence diagnostic at that cell")
     probe = {}
     for r in man["requests"]:
         if (r.get("kind") != "probe" or r.get("solver") not in PROBE_SOLVERS
@@ -207,7 +227,7 @@ def classify(a: float, b: float, column: str, ref_column: str, key, conv: dict |
         e["finding"] = "within_tolerance"
         return e
     if REFERENCE_STORAGE[ref_column](a) == b:
-        e["finding"] = "reference_resolution"
+        e["finding"] = "agrees_at_stored_precision"
         e["stored_resolution_abs"] = stored_resolution(ref_column, b)
         return e
     if ref_column in OP_REFERENCE:
@@ -362,7 +382,14 @@ def run(snapshot_dir, corners_dir, reference_csv, out_dir, probe_snapshot_dir=No
     problems = []
     if (probe_snapshot_dir is None) != (probe_corners_dir is None):
         problems.append("give both --probe-snapshot-dir and --probe-corners-dir, or neither")
-    man, data, _issues, synthetic, _jobs = RED.read_requests(snapshot_dir, corners_dir, client_version)
+    man, data, issues, synthetic, _jobs = RED.read_requests(snapshot_dir, corners_dir, client_version)
+    # Every validation error of the control case's own requests (missing or
+    # failed cells, missing or non-finite measurements, runner/client mismatch,
+    # unreadable reports) means the replay cannot be judged. Issues of other
+    # cases of a campaign set are not this tool's concern.
+    problems += [f"control case {i['stem']}: {i['kind']} cell={i['cell']} meas={i['measurement']} {i['detail']}"
+                 for i in issues if i["case"] == CONTROL_CASE]
+    expected_cells = {tuple(c) for r in man["requests"] if r["case"] == CONTROL_CASE for c in r["expected_cells"]}
     try:
         ref = RED.load_reference(Path(reference_csv))
         rows = RED.reduce_cells(man, data)
@@ -374,8 +401,12 @@ def run(snapshot_dir, corners_dir, reference_csv, out_dir, probe_snapshot_dir=No
     if probe_snapshot_dir is not None and not problems:
         probe, p_problems, p_synthetic = read_probe(probe_snapshot_dir, probe_corners_dir, client_version)
         problems += p_problems
-    if not any(r["case"] == CONTROL_CASE and r["complete"] for r in rows):
+    complete = [r for r in rows if r["case"] == CONTROL_CASE and r["complete"]]
+    if not complete:
         problems.append(f"no complete {CONTROL_CASE} case in {snapshot_dir}")
+    elif len(complete) != len({LVC.norm_key(*c) for c in expected_cells}):
+        problems.append(f"{CONTROL_CASE}: {len(complete)} complete cells, expected "
+                        f"{len({LVC.norm_key(*c) for c in expected_cells})}")
     entries, e_problems, probe_cells = attribute(rows, ref, probe)
     problems += e_problems
     synthetic = synthetic or p_synthetic

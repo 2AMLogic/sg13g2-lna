@@ -33,7 +33,9 @@
 #     stops there: it is not a case, is never reduced and never published.
 #     A probe request exits non-zero when one of its corners did not converge;
 #     that is the probe's finding, so it is recorded (corners/<id>/NONZERO-EXIT)
-#     and the run goes on. attribute_control_drift.py reads the probe next to
+#     and the run goes on -- but only when its report shows the solver failing
+#     (core_envelope_campaign.py check-probe-failure). Any other non-zero exit
+#     (no report, runner mismatch, a fleet error) stops the run like any mode. attribute_control_drift.py reads the probe next to
 #     a replay set and says which cells have a usable one.
 #   * Stop on the first error: ANY non-zero `klt sim` exit stops the run at once
 #     (exit 4, corners/<id>/STOPPED), whether or not a report was written; no
@@ -109,9 +111,17 @@ for req in "${SNAP}"/*.request.json; do
   klt sim "${req}" -o "${CORNERS}/${stem}.artifacts" --backend batch --wait-for-capacity "${CAPACITY_WAIT}" --format json > "${report}" 2> "${errlog}" || rc=$?
   if (( rc != 0 )) && [[ "${MODE}" == control-tight ]]; then
     # A probe request exits non-zero when one of its corners did not converge.
-    # That is the measurement, not a failed run: record it and go on.
-    echo "${stem}: rc=${rc}" >> "${CORNERS}/NONZERO-EXIT"
-    continue
+    # That is the measurement, not a failed run -- but only when the report
+    # itself shows the solver failing at the corner. A missing report, a
+    # runner/client mismatch, a fleet error or a corner without a solver
+    # diagnostic is an infrastructure failure: stop, as for any other mode.
+    if python3 -I "${GEN}" check-probe-failure "${report}" 2>> "${errlog}"; then
+      echo "${stem}: rc=${rc}" >> "${CORNERS}/NONZERO-EXIT"
+      continue
+    fi
+    echo "run_core_envelope_campaign.sh: ${stem} exited ${rc} and the report does not show a solver convergence failure (see ${errlog}); STOPPING. Nothing is published; no local fallback." >&2
+    echo "${stem}: rc=${rc} (not a convergence failure)" >> "${CORNERS}/STOPPED"
+    exit 4
   fi
   if (( rc != 0 )); then
     echo "run_core_envelope_campaign.sh: ${stem} exited ${rc} (see ${errlog}); STOPPING. Nothing is published; no local fallback." >&2

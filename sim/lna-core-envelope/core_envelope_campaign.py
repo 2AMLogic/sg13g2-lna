@@ -498,6 +498,52 @@ def verify_snapshot(snapshot_dir: Path) -> list[str]:
 # gate verification (reads reports; writes a verdict, not evidence)
 # =============================================================================
 
+# A probe request exits non-zero when a corner did not converge. That is a
+# finding only when the report itself shows the solver failing at the corner;
+# a missing report, a runner/client mismatch, a fleet job error or an errored
+# corner with no solver diagnostic is an infrastructure failure.
+SOLVER_DIAG_CODES = frozenset(("nonconvergence", "singular_matrix", "timestep_too_small"))
+
+
+def probe_failure_cause(path: str | Path) -> tuple[set, str]:
+    """-> (cells, problem). `cells`: cell_text of every corner the report shows
+    failing in the solver (status not pass and an error-severity diagnostic from
+    SOLVER_DIAG_CODES). `problem` is "" when the report is a sound account of a
+    non-zero exit whose every non-passing corner is such a convergence failure,
+    else why it is not."""
+    env = load_report_envelope(path)
+    if env["error"]:
+        return set(), f"{env['error']}: {env['detail'] or Path(path).name}"
+    if env["malformed"] or not env["corners"]:
+        return set(), "report has no usable corners list"
+    remote = env["remote"]
+    if not remote:
+        return set(), "report carries no environment.remote (the job did not reach the fleet)"
+    if remote.get("runner_compatibility") not in (None, "match"):
+        return set(), f"runner_compatibility is {remote.get('runner_compatibility')!r}"
+    doc = json.loads(Path(path).read_text())
+    if doc.get("corner_count") not in (None, len(env["corners"])):
+        return set(), f"corner_count {doc.get('corner_count')} != {len(env['corners'])} corners reported"
+    cells, other = set(), []
+    for c in env["corners"]:
+        if not isinstance(c, dict):
+            return set(), "a corner is not an object"
+        if LVC.cell_status_ok(c)[0]:
+            continue
+        diags = [d for d in (c.get("diagnostics") or []) if isinstance(d, dict)]
+        solver = [d for d in diags if d.get("severity") == "error" and d.get("code") in SOLVER_DIAG_CODES]
+        if not solver or c.get("engine_killed_by_signal") or any(
+                str(d.get("code", "")).startswith("batch_") for d in diags):
+            other.append(str(c.get("corner_id")))
+            continue
+        cells.add(LVC.cell_text(LVC.norm_key(*LVC.corner_key(c))))
+    if other:
+        return set(), f"non-passing corner(s) without a solver convergence diagnostic: {', '.join(other)}"
+    if not cells:
+        return set(), "non-zero exit but every corner passed"
+    return cells, ""
+
+
 GATE_SCHEMA = "core-envelope-gate/2"
 
 
@@ -664,6 +710,8 @@ def main(argv=None):
     ag = sub.add_parser("check-gate-verdict", help="exit nonzero unless the verdict authorizes a campaign")
     ag.add_argument("verdict")
     ag.add_argument("client_version")
+    pc = sub.add_parser("check-probe-failure", help="exit 0 only if a non-zero probe report is a solver convergence failure")
+    pc.add_argument("report")
     cf = sub.add_parser("check-client", help="exit nonzero if `klt --version` text is below the floor")
     cf.add_argument("version_text")
     a = p.parse_args(argv)
@@ -686,6 +734,13 @@ def main(argv=None):
         why = authorizes_campaign(v, a.client_version)
         if why:
             print("check-gate-verdict: " + why, file=sys.stderr)
+        return 1 if why else 0
+    if a.cmd == "check-probe-failure":
+        cells, why = probe_failure_cause(a.report)
+        if why:
+            print("check-probe-failure: " + why, file=sys.stderr)
+        else:
+            print(f"check-probe-failure: {len(cells)} corner(s) failed in the solver")
         return 1 if why else 0
     if a.cmd == "check-client":
         check_client_floor(a.version_text)

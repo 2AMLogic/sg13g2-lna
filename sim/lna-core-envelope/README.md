@@ -625,14 +625,23 @@ committed reference, and none publishes anything.
   is not the SPARSE 1.3 value for the same deck and cell (observed 1.27 against
   2.47 dB at `sf`/125 C/1.80 V, S-parameters agreeing to 1e-8). A probe
   request whose corners include a non-converged cell exits non-zero; the
-  runner records that in `corners/<id>/NONZERO-EXIT` and goes on, since for a
-  probe it is the finding.
+  runner records that in `corners/<id>/NONZERO-EXIT` and goes on **only when the
+  report shows the solver failing** (`core_envelope_campaign.py
+  check-probe-failure`: a readable report from the fleet, matching runner, and
+  every non-passing corner carrying a `nonconvergence`, `singular_matrix` or
+  `timestep_too_small` error diagnostic). A missing or unreadable report, a
+  runner mismatch, a corner failing for another reason or a non-zero exit with
+  every corner passing stops the run (exit 4, `STOPPED`) like any other mode,
+  and `attribute_control_drift.py` applies the same test to the probe cells it
+  reads.
 - `attribute_control_drift.py`: takes a replay set (`control` or `campaign`),
   the committed reference and, optionally, the probe, and states one finding
   per compared value (45 cells x 6 columns). Exit 0 when every value carries
-  `within_tolerance`, `reference_resolution` or `op_convergence`; 3 when any
-  is `below_probe_resolution` or `unattributed`; 2 for unreadable inputs, in
-  which case nothing is written. Its exit 0 does **not** mean the replay
+  `within_tolerance`, `agrees_at_stored_precision` or `op_convergence`; 3 when any
+  is `below_probe_resolution` or `unattributed`; 2 for unreadable or invalid
+  inputs (any validation error of the control case's reports, a control grid
+  that is not complete, a probe corner that failed for any reason other than a
+  solver convergence failure), in which case nothing is written. Its exit 0 does **not** mean the replay
   holds: the reducer's verdict is unchanged.
 
 ```bash
@@ -653,15 +662,25 @@ python3 -I sim/lna-core-envelope/attribute_control_drift.py \
 
 What the findings mean:
 
-- `reference_resolution`: the replay value reproduces the reference at the
-  resolution the reference is stored at. `parse_lna_sweep.py` writes every dB
-  column with 4 decimals, and the op currents, P_dc and the echo-printed
-  nf290 are printed by ngspice with 6 significant digits first. A
-  full-precision replay value therefore differs from the stored one by up to
-  half a unit of that last stored digit (5e-5 dB; 5e-7 to 1.3e-6 relative on
-  the op columns) while the two benches agree exactly. The original
-  `control_check` compared two values rounded the same way, so its 1e-6
-  tolerance was an exact-match test; the reducer compares an 8-digit value.
+- `agrees_at_stored_precision`: the replay value, rounded the way the
+  reference is stored, equals the stored value. `parse_lna_sweep.py` writes
+  every dB column with 4 decimals, and the op currents, P_dc and the
+  echo-printed nf290 are printed by ngspice with 6 significant digits first.
+  This is agreement **at the stored precision only; it names no cause.** The
+  unrounded reference value is not stored, so the difference before rounding
+  can exceed the 1e-6 tolerance and still round to the same stored digits. For
+  S21 at `sf`/125 C/1.80 V the reference's retained in-band samples
+  (`sim/lna-characterization/corners/20260926-122301-088c734/sp_sf_125c_vdd1.80v.inband.dat`,
+  `20*log10(min(hypot(col5, col6)))`) give 10.752192404 dB and the replay gives
+  10.7522222 dB: both are stored as 10.7522, yet they differ by 2.77e-6
+  relative. The Judge's review of this PR reports four S21 values and one
+  NFmin value in this finding above 1e-6 before rounding, and two three-point
+  NF values that differ in the sixth significant digit; only the first S21
+  value above is reproduced here. So this finding must not be read as "rounding
+  only", and the 167 count is a count of agreement at stored precision, not of
+  explained differences. The original `control_check` compared two values
+  rounded the same way, so its 1e-6 tolerance was an exact-match test; the
+  reducer compares an 8-digit value.
 - `op_convergence`: a DC operating-point convergence residual. The reference
   bench and this one both solve the op at ngspice's default reltol 1e-3, so
   each stops its Newton loop short of the converged point, by an amount that
@@ -680,7 +699,7 @@ probe `control-tight-20261207-093532-c0ed2df1` (client and runner `klt 0.9.0`,
 ngspice-47 on both, attribution in `corners/control-20261207-070842-840bead5/attribution/`):
 the reducer reports 187 differences, worst 3.734e-4 relative on P_dc at
 `sf`/125 C/1.80 V. Of the 270 compared values, 83 are within tolerance, 167
-are `reference_resolution` (worst 2.55e-5 relative), 17 are `op_convergence`
+agree at stored precision (`agrees_at_stored_precision`, worst 2.55e-5 relative; no cause stated), 17 are `op_convergence`
 (all 17 op values beyond the reference's stored digits) and 3 are
 `unattributed`: `s21_db_min` at `typ` and `bcs`, -40 C/1.62 V, and
 `nf290_db_3pt_worst` at `fs`/-40 C/1.80 V, each 6e-6 to 2e-5 relative. In the
@@ -690,11 +709,16 @@ replay-deck residual is 3.736e-4 (P_dc, `sf`/125 C/1.80 V) and the largest
 reference-side residual 9.14e-5 (I_C1, `typ`/-40 C/1.62 V).
 
 Single-cell local re-solves of the committed two-branch decks and of the
-campaign decks, run beside the fleet results, are what tie the two causes
+campaign decks, run beside the fleet results, are what tie the op cause
 down: the committed deck at default tolerance prints the reference's values
 digit for digit (ngspice-46 in the reference, ngspice-47 now), the campaign
 deck prints the fleet's, and at reltol 1e-4 or tighter both decks and both
 solvers land on the same op at every cell tried. So the replay does not hold
-at 1e-6, and the cause is measured, not guessed. What to do about it is an
+at 1e-6. The cause is measured for the op values (17 `op_convergence`). It is
+not established for the 167 values that only agree at stored precision, nor for
+the 3 `unattributed` ones, which are reported as unresolved: the single-cell
+re-solves above covered op values only, and no per-deck RF or noise
+measurement at default and tight tolerance is retained that would show
+convergence explains an S21 or NF difference. What to do about it is an
 operator decision on [#58](https://github.com/2AMLogic/sg13g2-lna/issues/58);
 this directory does not relax the tolerance and does not re-baseline.

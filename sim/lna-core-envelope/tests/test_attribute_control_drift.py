@@ -25,7 +25,7 @@ _spec.loader.exec_module(A)
 C, RED, LVC = A.CAMP, A.RED, A.LVC
 
 # invented cells, one per purpose
-CELL_REF = ("typ", 27.0, 1.8)      # reference_resolution on a dB column
+CELL_REF = ("typ", 27.0, 1.8)      # agrees_at_stored_precision on a dB column
 CELL_CONV = ("sf", 125.0, 1.8)     # op_convergence
 CELL_RF = ("bcs", -40.0, 1.62)     # an RF column beyond the stored resolution
 CELL_NOPROBE = ("fs", -40.0, 1.98)  # an op column beyond the stored digits, no probe
@@ -110,12 +110,12 @@ class Classify(unittest.TestCase):
         self.assertEqual(A.classify(2.0, 2.0, "nf290_db_3pt_worst", "nf290_db_worst", self.K, None)["finding"],
                          "within_tolerance")
 
-    def test_reference_resolution_on_each_storage_kind(self):
+    def test_agrees_at_stored_precision_on_each_storage_kind(self):
         for a, b, col, ref in ((2.38165216, 2.3817, "nfmin_sp_db_lo", "nfmin_sp_db_at_band_lo"),
                                (0.0039403049, 0.0039403, "ic1", "ic1_a"),
                                (2.65596, 2.6560, "nf290_db_3pt_worst", "nf290_db_worst")):
             e = A.classify(a, b, col, ref, self.K, None)
-            self.assertEqual(e["finding"], "reference_resolution", (col, e))
+            self.assertEqual(e["finding"], "agrees_at_stored_precision", (col, e))
             self.assertGreater(e["rel_diff"], RED.REPLAY_REL_TOL)
             self.assertTrue(e["stored_resolution_abs"])
 
@@ -217,6 +217,8 @@ class Run(unittest.TestCase):
             for c in doc["corners"]:
                 if (c["process"]["name"], float(c["temperature_c"]), c["supply_v"]["vdd"]) == CELL_NOPROBE:
                     c["status"] = "error"  # this cell did not converge in any probe request
+                    c["diagnostics"] = [{"severity": "error", "code": "nonconvergence",
+                                         "message": "Warning: Dynamic gmin stepping failed"}]
                     for m in c["measurements"]:
                         m["value"] = None
             doc["status"], doc["passed"], doc["errored"] = "error", 44, 1
@@ -246,9 +248,9 @@ class Run(unittest.TestCase):
         self.assertEqual(d["reducer_drift_entries"], 5)
         self.assertEqual((d["summary"]["n_entries"], d["summary"]["n_cells"]), (270, 45))
         f = d["summary"]["findings"]
-        self.assertEqual((f["reference_resolution"], f["op_convergence"], f["below_probe_resolution"],
+        self.assertEqual((f["agrees_at_stored_precision"], f["op_convergence"], f["below_probe_resolution"],
                           f["unattributed"]), (1, 1, 1, 2))
-        self.assertEqual(self.findings(d, CELL_REF, "nfmin_sp_db_lo"), ["reference_resolution"])
+        self.assertEqual(self.findings(d, CELL_REF, "nfmin_sp_db_lo"), ["agrees_at_stored_precision"])
         self.assertEqual(self.findings(d, CELL_CONV, "pdc"), ["op_convergence"])
         self.assertEqual(self.findings(d, CELL_RF, "s21_db_min"), ["unattributed"])
         self.assertEqual(self.findings(d, CELL_NOPROBE, "pdc"), ["unattributed"])
@@ -284,7 +286,7 @@ class Run(unittest.TestCase):
         rc, _ = self.run_tool()
         self.assertEqual(rc, 0)
         f = self.doc()["summary"]["findings"]
-        self.assertEqual((f["reference_resolution"], f["op_convergence"], f["unattributed"]), (2, 1, 0))
+        self.assertEqual((f["agrees_at_stored_precision"], f["op_convergence"], f["unattributed"]), (2, 1, 0))
 
     def test_without_a_probe_the_op_columns_stay_unattributed(self):
         self.build()
@@ -313,6 +315,58 @@ class Run(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
             self.assertEqual(A.run(self.snap, self.cd, self.ref, self.out), 2)
         self.assertIn("cannot read the reference", err.getvalue())
+
+    def run_quiet(self, **kw):
+        err = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            rc = A.run(self.snap, self.cd, self.ref, self.out, self.psnap, self.pcd, **kw)
+        return rc, err.getvalue()
+
+    def test_partial_replay_is_an_input_failure(self):
+        self.build()
+        for p in sorted(self.cd.glob("*.report.json")):
+            doc = json.loads(p.read_text())
+            doc["corners"] = doc["corners"][:1]
+            doc["corner_count"] = 1
+            p.write_text(json.dumps(doc))
+        rc, err = self.run_quiet()
+        self.assertEqual(rc, 2)
+        self.assertIn("missing_cell", err)
+        self.assertFalse(self.out.exists())
+
+    def test_runner_client_version_mismatch_is_an_input_failure(self):
+        self.build()
+        rc, err = self.run_quiet(client_version="0.9.0")   # the fixtures' runner is 0.7.0
+        self.assertEqual(rc, 2)
+        self.assertIn("version_mismatch", err)
+        self.assertFalse(self.out.exists())
+
+    def test_probe_cell_failed_for_a_fleet_reason_is_an_input_failure(self):
+        self.build()
+        for p in self.pcd.glob("*.report.json"):
+            doc = json.loads(p.read_text())
+            for c in doc["corners"]:
+                if c["status"] == "error":
+                    c["diagnostics"] = [{"severity": "error", "code": "batch_job_timeout",
+                                         "message": "job killed at the ceiling"}]
+            p.write_text(json.dumps(doc))
+        rc, err = self.run_quiet()
+        self.assertEqual(rc, 2)
+        self.assertIn("without a solver convergence diagnostic", err)
+        self.assertFalse(self.out.exists())
+
+    def test_probe_cell_with_a_solver_failure_is_the_finding(self):
+        self.build()
+        rc, err = self.run_quiet()
+        self.assertEqual(rc, 3, err)   # nonconvergence diagnostic present: not an input problem
+        self.assertTrue(self.out.exists())
+
+    def test_probe_report_missing_is_an_input_failure(self):
+        self.build()
+        next(iter(sorted(self.pcd.glob("*.report.json")))).unlink()
+        rc, err = self.run_quiet()
+        self.assertEqual(rc, 2)
+        self.assertIn("missing_report", err)
 
     def test_outputs_are_append_only(self):
         self.build()
