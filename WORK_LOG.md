@@ -2,9 +2,14 @@
 
 ## Archives
 
+- [2026-10](work_log/WORK_LOG_2026-10.md)
 - [2026-09](work_log/WORK_LOG_2026-09.md)
 
 ## Entries
+
+### 2026-12-08
+
+- **PR #659**: chore(loom): resync installed Loom to v0.20.112
 
 ### 2026-12-07
 
@@ -584,13 +589,4 @@
 - **PR #91**: ci: layout-freshness gate for committed layout evidence
 - **PR #92**: ci: netlist-freshness gate for lna.sch vs committed netlist (#88)
 - **PR #93**: ci: layout-citation scope guard in the signoff drift check (#80)
-
-### 2026-10-08
-
-- **Issue #57** (closed): spec: correct the NF and Gain disclosure notes per decision record 0004, Option A (no ratified value changes)
-- **PR #62**: spec: correct NF and Gain disclosure notes per decision record 0004, Option A
-
-### 2026-10-08
-
-- **PR #60**: sim: stamped EM inductor model and lossy-inductor variant bench (issue #56, partial: 45-cell run blocked on fleet klt)
 
