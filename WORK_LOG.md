@@ -8,6 +8,8 @@
 
 ### 2026-12-07
 
+- **PR #657**: chore(loom): resync installed Loom to v0.20.108
+- **PR #654**: sim: attribute the core-envelope control-replay drift (op convergence measured; the rest reported at stored precision or unresolved)
 - **PR #653**: spec: refresh S11/S22/Stability/NF disclosure cells to the matched DUT
 - **PR #655**: chore(loom): resync installed Loom to v0.20.103
 - **PR #652**: refactor: decide curated-deck input pins by the shared predicates
