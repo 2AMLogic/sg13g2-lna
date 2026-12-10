@@ -473,3 +473,29 @@ class ControlReplay(Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RuledReplayComparisonTests(unittest.TestCase):
+    """Operator ruling on #58 (option a): stored precision + a stated op band."""
+
+    def test_classification(self):
+        c = R.classify_replay_value
+        self.assertEqual(c(11.8455, 11.8455, "s21_db_min"), "within_tolerance")
+        # same stored digits, difference above 1e-6 relative
+        self.assertEqual(c(10.7522222, 10.7522, "s21_db_min"), "agrees_at_stored_precision")
+        # op column: beyond stored digits but inside the band / outside it
+        self.assertEqual(c(8.4430e-3 * 1.0003, 8.4430e-3, "pdc_w"), "op_convergence_band")
+        self.assertEqual(c(8.4430e-3 * 1.001, 8.4430e-3, "pdc_w"), "drift")
+        # RF column: one stored unit away is unresolved, two is drift; the op band never applies
+        self.assertEqual(c(10.7523, 10.7522, "s21_db_min"), "unresolved")
+        self.assertEqual(c(10.7524, 10.7522, "s21_db_min"), "drift")
+        self.assertEqual(c(11.8455 * 1.0003, 11.8455, "s21_db_min"), "drift")
+
+    def test_band_is_derived_not_blanket(self):
+        d = R.OP_BAND_DERIVATION
+        self.assertGreaterEqual(R.OP_CONVERGENCE_BAND_REL, d["sum_rel"])
+        self.assertAlmostEqual(d["replay_deck_residual_rel_max"] + d["reference_residual_rel_max"],
+                               d["sum_rel"], places=6)
+        self.assertEqual(R.REPLAY_REL_TOL, 1e-6)  # strict tolerance unchanged
+        self.assertEqual(set(R.OP_REFERENCE), {"pdc_w", "ic1_a"})
+        self.assertEqual({t for _, t in R.REPLAY_COLUMNS}, set(R.REFERENCE_STORAGE))

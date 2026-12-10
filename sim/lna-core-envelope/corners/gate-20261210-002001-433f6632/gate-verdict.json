@@ -1,0 +1,47 @@
+{
+  "client_klt_version": "klt 0.10.0",
+  "gate_record_id": "gate-20261210-002001-433f6632",
+  "jobs": {
+    "gate__s_fixi_a80__ideal__noise": {
+      "image_profile": "sim",
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-2e9c8c2617bb",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "gate__s_fixi_a80__ideal__op": {
+      "image_profile": "sim",
+      "instance_type": "c7i.4xlarge",
+      "job_id": "klt-sim-7757a4b9f52f",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "gate__s_fixi_a80__ideal__sp_band": {
+      "image_profile": "sim",
+      "instance_type": "c7i.4xlarge",
+      "job_id": "klt-sim-10d57c5e2dbb",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "gate__s_fixi_a80__ideal__sp_stab": {
+      "image_profile": "sim",
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-23b4d1bf45c0",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "gate__s_fixi_a80__lc_em__sp_band": {
+      "image_profile": "sim",
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-696d70952061",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    }
+  },
+  "pass": true,
+  "pdk_pin": "v0.3.0",
+  "problems": [],
+  "provenance": "live",
+  "schema": "core-envelope-gate/2",
+  "scope": "plumbing only: one nominal cell per analysis; says nothing about the 45-cell specification or NF performance"
+}

@@ -555,8 +555,9 @@ runner/client version mismatch and snapshot tampering are each recorded as an
 issue; the case is then marked INCOMPLETE and no `N/45` claim is printed.
 The control (`grid__s_ctrl_a8__ideal`) is replayed against
 `sim/lna-characterization/records/20260926-122301-088c734-summary.csv` at the
-existing relative tolerance 1e-6 (the one `parse_core_envelope.py` enforces);
-investigate a difference, do not relax it.
+relative tolerance 1e-6 (the one `parse_core_envelope.py` enforces), which is
+still computed and reported, and judged under the ruled comparison in
+"Control replay comparison rule" below. The tolerance is not relaxed.
 
 ### Compatibility prerequisite and the one-cell gate
 
@@ -726,3 +727,40 @@ measurement at default and tight tolerance is retained that would show
 convergence explains an S21 or NF difference. What to do about it is an
 operator decision on [#58](https://github.com/2AMLogic/sg13g2-lna/issues/58);
 this directory does not relax the tolerance and does not re-baseline.
+
+### Control replay comparison rule (operator ruling on #58, option a)
+
+The 1e-6 comparison missed 187 of 270 values on the committed replay
+(`control-20261207-070842-840bead5`). The operator ruled (2026-12-10): compare
+at the reference's **stored precision plus a stated DC op-convergence band**,
+changing no committed reference number. `reduce_core_envelope_campaign.py`
+applies it per value, in this order:
+
+1. `within_tolerance`: relative difference <= 1e-6 (unchanged).
+2. `agrees_at_stored_precision`: the replay value stored the way the reference
+   is stored equals the stored value (names no cause).
+3. `op_convergence_band`: `ic1`/`pdc` only, relative difference <= **5e-4**.
+   Derivation (measured, from the drift attribution above): largest replay-deck
+   residual 3.736e-4 (P_dc, `sf`/125 C/1.80 V) + largest reference-side
+   residual 9.14e-5 (I_C1, `typ`/-40 C/1.62 V) = 4.65e-4, rounded up. Both
+   decks stop short of the converged op at ngspice's default reltol 1e-3, so
+   their difference is bounded by the sum of their distances from it. It is not
+   a blanket tolerance: no RF/noise column gets it.
+4. `unresolved`: an RF/noise value that differs from the reference once stored
+   the same way but by no more than one stored unit (1e-4 dB). No cause is
+   established and none is claimed. Each is listed by name in the record with
+   a single-cell follow-up, never folded into the band.
+5. `drift`: anything else (an op value beyond the band, an RF/noise value more
+   than one stored unit away). The reducer exits 3.
+
+Applied to the committed replay (offline, `--client-version "klt 0.9.0"`):
+83 within tolerance, 167 stored precision, 17 op band (worst 3.734e-4), 3
+unresolved, 0 drift: `s21_db_min` at `typ` and `bcs`/-40 C/1.62 V and
+`nf290_db_3pt_worst` at `fs`/-40 C/1.80 V. The band is the operator's to
+ratify in the PR; the unit tests pin its derivation.
+
+The fleet client must equal the runner's `klt` exactly. On 2026-12-10 the
+host's `klt 0.10.1.dev1514+g361873286a7c` failed the gate against runner
+`klt 0.10.0` (`verify-gate: runner klt 0.10.0 != client ...`, all 5 requests);
+a throwaway pinned client, `uvx --from "klayout-tools==0.10.0" klt`, passed it
+(`corners/gate-20261210-002001-433f6632`; plumbing only).

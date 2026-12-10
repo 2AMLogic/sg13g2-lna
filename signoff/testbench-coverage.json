@@ -310,9 +310,10 @@
       "dut": "present",
       "family": "lna-core-envelope",
       "id": "core-envelope-campaign-unrun",
-      "limitations": "No campaign record exists and nothing is published. The control replay of the committed core does not reproduce the reference within the 1e-6 tolerance: 167 of the 270 compared values agree with the reference at the resolution it is stored at (agreement at stored precision, which names no cause: for S21 at sf/125 C/1.80 V the reference's own retained in-band samples give 10.752192 dB against 10.752222 dB replayed, 2.8e-6 relative before rounding), 17 are DC operating-point convergence residuals and 3 are unattributed (attribute_control_drift.py); the campaign waits for an operator decision on #58. Attests that the bench generator ships, not that it has produced a result.",
+      "limitations": "No campaign record exists and nothing is published. The control replay of the committed core does not reproduce the reference within the 1e-6 tolerance: 167 of the 270 compared values agree with the reference at the resolution it is stored at (agreement at stored precision, which names no cause: for S21 at sf/125 C/1.80 V the reference's own retained in-band samples give 10.752192 dB against 10.752222 dB replayed, 2.8e-6 relative before rounding), 17 are DC operating-point convergence residuals and 3 are unattributed (attribute_control_drift.py); the operator ruled on #58 (2026-12-10) to compare at stored precision plus a stated op band, which the reducer now applies; the campaign has not yet been run. Attests that the bench generator ships, not that it has produced a result.",
       "record_ids": [
         "gate-20261207-065843-840bead5",
+        "gate-20261210-002001-433f6632",
         "control-20261207-070842-840bead5",
         "control-tight-20261207-093532-c0ed2df1"
       ],
