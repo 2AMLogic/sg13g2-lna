@@ -1,0 +1,76 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * klt sim -- generated corner deck, do not edit
+
+Doing analysis at TEMP = -40.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+ Reference value :  2.40000e+09
+No. of Data Rows : 11
+klt_expr_begin s21_db_mid
+s21_db_mid = 1.190363533944418e+01
+klt_expr_end
+klt_expr_begin s21_db_min
+s21_db_min = 1.184252365971118e+01
+klt_expr_end
+klt_expr_begin s21_db_max
+s21_db_max = 1.196370659648442e+01
+klt_expr_end
+klt_expr_begin s11_db_mid
+s11_db_mid = -3.02683784024429e+00
+klt_expr_end
+klt_expr_begin s11_db_worst
+s11_db_worst = -3.02365306829799e+00
+klt_expr_end
+klt_expr_begin s22_db_mid
+s22_db_mid = -5.84057492888679e-03
+klt_expr_end
+klt_expr_begin s22_db_worst
+s22_db_worst = -5.63300298844354e-03
+klt_expr_end
+klt_expr_begin s12_db_mid
+s12_db_mid = -9.61854988902991e+01
+klt_expr_end
+klt_expr_begin mu_band_min
+mu_band_min = 1.000504878527869e+00
+klt_expr_end
+klt_expr_begin k_band_min
+k_band_min = 5.263362066595461e+00
+klt_expr_end
+klt_expr_begin nf_sp_db_mid
+nf_sp_db_mid = 2.771860734296545e+00
+klt_expr_end
+klt_expr_begin nf_sp_db_worst
+nf_sp_db_worst = 2.821101359139233e+00
+klt_expr_end
+klt_expr_begin nfmin_sp_db_mid
+nfmin_sp_db_mid = 1.276491046029678e+00
+klt_expr_end
+klt_expr_begin nfmin_sp_db_lo
+nfmin_sp_db_lo = 1.255134247624259e+00
+klt_expr_end
+klt_expr_begin nfmin_sp_db_worst
+nfmin_sp_db_worst = 1.298246137230312e+00
+klt_expr_end
+klt_expr_begin cin_ff_mid
+cin_ff_mid = 3.055228279301805e+01
+klt_expr_end
+ngspice-47 done
+
+
+The temperature limiting function received NaN.
+Please check your power dissipation and improve your heat sink Rth!
+    This message will be shown only once.
+
+Note: Starting dynamic gmin stepping
+Warning: Dynamic gmin stepping failed
+Note: Starting true gmin stepping
+Warning: singular matrix:  check node q.xa.xq2.qnpn13g2#collCI
+
+Warning: True gmin stepping failed
+Note: Starting source stepping
+Warning: source stepping failed
+Note: Transient op started
+Note: Transient op finished successfully

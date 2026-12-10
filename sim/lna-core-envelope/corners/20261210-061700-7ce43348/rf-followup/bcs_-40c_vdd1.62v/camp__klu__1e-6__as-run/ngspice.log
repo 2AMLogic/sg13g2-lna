@@ -1,0 +1,68 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * klt sim -- generated corner deck, do not edit
+
+Doing analysis at TEMP = -40.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+
+No. of Data Rows : 11
+klt_expr_begin s21_db_mid
+s21_db_mid = 1.221315813340984e+01
+klt_expr_end
+klt_expr_begin s21_db_min
+s21_db_min = 1.214547884936877e+01
+klt_expr_end
+klt_expr_begin s21_db_max
+s21_db_max = 1.228001343806927e+01
+klt_expr_end
+klt_expr_begin s11_db_mid
+s11_db_mid = -2.97202844806389e+00
+klt_expr_end
+klt_expr_begin s11_db_worst
+s11_db_worst = -2.96951514932583e+00
+klt_expr_end
+klt_expr_begin s22_db_mid
+s22_db_mid = -3.71314202443107e-03
+klt_expr_end
+klt_expr_begin s22_db_worst
+s22_db_worst = -3.55721249581045e-03
+klt_expr_end
+klt_expr_begin s12_db_mid
+s12_db_mid = -9.90248370755303e+01
+klt_expr_end
+klt_expr_begin mu_band_min
+mu_band_min = 1.000305507916691e+00
+klt_expr_end
+klt_expr_begin k_band_min
+k_band_min = 4.403912577903847e+00
+klt_expr_end
+klt_expr_begin nf_sp_db_mid
+nf_sp_db_mid = 2.641752600642799e+00
+klt_expr_end
+klt_expr_begin nf_sp_db_worst
+nf_sp_db_worst = 2.692349882783472e+00
+klt_expr_end
+klt_expr_begin nfmin_sp_db_mid
+nfmin_sp_db_mid = 1.088536515864937e+00
+klt_expr_end
+klt_expr_begin nfmin_sp_db_lo
+nfmin_sp_db_lo = 1.067876124710248e+00
+klt_expr_end
+klt_expr_begin nfmin_sp_db_worst
+nfmin_sp_db_worst = 1.109602757685251e+00
+klt_expr_end
+klt_expr_begin cin_ff_mid
+cin_ff_mid = 2.668242272874502e+01
+klt_expr_end
+ngspice-47 done
+
+
+The temperature limiting function received NaN.
+Please check your power dissipation and improve your heat sink Rth!
+    This message will be shown only once.
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed

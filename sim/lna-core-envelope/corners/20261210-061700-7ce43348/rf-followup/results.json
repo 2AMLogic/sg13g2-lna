@@ -1,0 +1,1593 @@
+{
+  "engine": {
+    "banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******",
+    "binary": "/home/ubuntu/.local/bin/ngspice",
+    "binary_identical": false,
+    "fleet": {
+      "sha256": "e12148baf532d879d2e2053cecc5b498680bd4156a0dc3f69ce4f83e741e1314",
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******\n"
+    },
+    "sha256": "39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2",
+    "version": "ngspice-47"
+  },
+  "entries": [
+    {
+      "checks": {
+        "fleet_log_values_reproduced": true,
+        "reference_inband_table_identical": true,
+        "reference_log_lines_identical": true,
+        "reference_value_at_stored_precision": true,
+        "replay_value_identical": true,
+        "report_values_identical": true
+      },
+      "checks_passed": true,
+      "column": "s21_db_min",
+      "corner_label": "typ",
+      "default_tolerance": {
+        "campaign_deck_by_path_db": {
+          "as-run": 11.84557850451354,
+          "op-first": 11.84552823998387,
+          "source-stepping": 11.84552823998338
+        },
+        "difference_db": 5.026453009016052e-05,
+        "reference_db": 11.84552823998345,
+        "reference_reproduced_on_campaign_deck_by": [
+          "op-first",
+          "source-stepping"
+        ],
+        "replay_db": 11.84557850451354
+      },
+      "fleet_agreement": {
+        "max_abs_diff": 3.996682949036767e-07,
+        "max_rel_diff": 1.1576330247854961e-08,
+        "n": 16,
+        "n_identical_at_print_precision": 12,
+        "reproduced": true,
+        "same_names": true
+      },
+      "job_id": "klt-sim-4335284205fc",
+      "op_paths": {
+        "reference": [
+          "source_stepping",
+          "source_stepping",
+          "source_stepping",
+          "source_stepping",
+          "source_stepping",
+          "source_stepping",
+          "source_stepping",
+          "source_stepping",
+          "source_stepping"
+        ],
+        "replay": [
+          "source_stepping"
+        ]
+      },
+      "reference_value": 11.8455,
+      "replay_value": 11.8455785,
+      "residuals_db": {
+        "reference_to_converged": -6.853597423983615e-05,
+        "replay_to_converged": -1.827144414967563e-05
+      },
+      "runs": [
+        {
+          "deck": "ref",
+          "deck_sha256": "e625cea12297b39c2d81e35321d6624869990c972c7f9908444878d1e376b106",
+          "dir": "typ_-40c_vdd1.62v/ref__sparse__default__as-run",
+          "echoes": {
+            "nf": [
+              "NF lo 2.15296 2.09517",
+              "NF mid 2.1526 2.09482",
+              "NF hi 2.15223 2.09446"
+            ],
+            "op": [
+              "OP ic1 0.00386969 ic2 0.00386683 ib1 2.77953E-06 vce1 0.586854 vce2 1.03315 vbe1 0.898094 idd 0.00461417 pdc 0.00747495"
+            ]
+          },
+          "exit_code": 0,
+          "level": null,
+          "name": "ref__sparse__default__as-run",
+          "op": {
+            "ib1": 2.77953e-06,
+            "ic1": 0.00386969,
+            "ic2": 0.00386683,
+            "idd": 0.00461417,
+            "pdc": 0.00747495,
+            "vbe1": 0.898094,
+            "vce1": 0.586854,
+            "vce2": 1.03315
+          },
+          "op_paths": [
+            "source_stepping",
+            "source_stepping",
+            "source_stepping",
+            "source_stepping",
+            "source_stepping",
+            "source_stepping",
+            "source_stepping",
+            "source_stepping",
+            "source_stepping"
+          ],
+          "quantity_db": 11.84552823998345,
+          "sequence": "as-run",
+          "solver": "sparse",
+          "usable": true
+        },
+        {
+          "deck": "ref",
+          "deck_sha256": "3a4eec08b7add128ee9e7ec89283589988e83d97cce09ed163b3fcfaa798aa30",
+          "dir": "typ_-40c_vdd1.62v/ref__klu__1e-6__as-run",
+          "echoes": {
+            "nf": [],
+            "op": [
+              "OP ic1 0.00387004 ic2 0.00386719 ib1 2.78084E-06 vce1 0.586855 vce2 1.03314 vbe1 0.898094 idd 0.00461446 pdc 0.00747542"
+            ]
+          },
+          "exit_code": 1,
+          "level": "1e-6",
+          "name": "ref__klu__1e-6__as-run",
+          "op": {
+            "ib1": 2.78084e-06,
+            "ic1": 0.00387004,
+            "ic2": 0.00386719,
+            "idd": 0.00461446,
+            "pdc": 0.00747542,
+            "vbe1": 0.898094,
+            "vce1": 0.586855,
+            "vce2": 1.03314
+          },
+          "op_paths": [
+            "transient_op",
+            "transient_op",
+            "transient_op",
+            "transient_op",
+            "transient_op",
+            "transient_op"
+          ],
+          "quantity_db": 11.84486215860478,
+          "sequence": "as-run",
+          "solver": "klu",
+          "usable": false
+        },
+        {
+          "deck": "ref",
+          "deck_sha256": "86313970a21abd10ebd749d1297809e2cd9e57aecce47d0a3ef80179611beed9",
+          "dir": "typ_-40c_vdd1.62v/ref__klu__1e-7__as-run",
+          "echoes": {
+            "nf": [],
+            "op": [
+              "OP ic1 0.00387004 ic2 0.00386719 ib1 2.77992E-06 vce1 0.586855 vce2 1.03314 vbe1 0.898094 idd 0.00461454 pdc 0.00747555"
+            ]
+          },
+          "exit_code": 1,
+          "level": "1e-7",
+          "name": "ref__klu__1e-7__as-run",
+          "op": {
+            "ib1": 2.77992e-06,
+            "ic1": 0.00387004,
+            "ic2": 0.00386719,
+            "idd": 0.00461454,
+            "pdc": 0.00747555,
+            "vbe1": 0.898094,
+            "vce1": 0.586855,
+            "vce2": 1.03314
+          },
+          "op_paths": [
+            "transient_op",
+            "transient_op",
+            "transient_op",
+            "transient_op",
+            "transient_op",
+            "transient_op"
+          ],
+          "quantity_db": 11.84252365971118,
+          "sequence": "as-run",
+          "solver": "klu",
+          "usable": false
+        },
+        {
+          "deck": "ref",
+          "deck_sha256": "8e904870dfd569ad2bc256b3fa63217946a9b29b138db466255d468a0985b889",
+          "dir": "typ_-40c_vdd1.62v/ref__klu__1e-8__as-run",
+          "echoes": {
+            "nf": [],
+            "op": [
+              "OP ic1 0.00387003 ic2 0.00386717 ib1 2.77991E-06 vce1 0.586856 vce2 1.03314 vbe1 0.898094 idd 0.00461451 pdc 0.0074755"
+            ]
+          },
+          "exit_code": 1,
+          "level": "1e-8",
+          "name": "ref__klu__1e-8__as-run",
+          "note": "exited non-zero after the compared value was printed: the noise analysis does not run under KLU",
+          "op": {
+            "ib1": 2.77991e-06,
+            "ic1": 0.00387003,
+            "ic2": 0.00386717,
+            "idd": 0.00461451,
+            "pdc": 0.0074755,
+            "vbe1": 0.898094,
+            "vce1": 0.586856,
+            "vce2": 1.03314
+          },
+          "op_paths": [
+            "dynamic_gmin",
+            "dynamic_gmin",
+            "dynamic_gmin",
+            "dynamic_gmin",
+            "dynamic_gmin",
+            "dynamic_gmin"
+          ],
+          "quantity_db": 11.84559677595769,
+          "sequence": "as-run",
+          "solver": "klu",
+          "usable": true
+        },
+        {
+          "deck": "camp",
+          "deck_sha256": "1f912f44a72825380a0931ca70ad2facae37c617c1d1178b3e1ceae2e3f54508",
+          "dir": "typ_-40c_vdd1.62v/camp__sparse__default__as-run",
+          "exit_code": 0,
+          "level": null,
+          "name": "camp__sparse__default__as-run",
+          "op_paths": [
+            "source_stepping"
+          ],
+          "quantity_db": 11.84557850451354,
+          "sequence": "as-run",
+          "solver": "sparse",
+          "usable": true,
+          "values": {
+            "cin_ff_mid": 30.73833345077034,
+            "k_band_min": 4.129688965966491,
+            "mu_band_min": 1.000370654485603,
+            "nf_sp_db_mid": 2.547906682387973,
+            "nf_sp_db_worst": 2.548316320969078,
+            "nfmin_sp_db_lo": 2.345370485652927,
+            "nfmin_sp_db_mid": 2.345086829830446,
+            "nfmin_sp_db_worst": 2.345370485652927,
+            "s11_db_mid": -3.02399463500676,
+            "s11_db_worst": -3.02076919751453,
+            "s12_db_mid": -96.1916986003317,
+            "s21_db_max": 11.96678673144181,
+            "s21_db_mid": 11.90670265472152,
+            "s21_db_min": 11.84557850451354,
+            "s22_db_mid": -0.00467336904256671,
+            "s22_db_worst": -0.00447698661720166
+          }
+        },
+        {
+          "deck": "camp",
+          "deck_sha256": "973c5e3044babb8a6c58b5d7ac9ca47056837685834f00ee7d232253429f77ad",
+          "dir": "typ_-40c_vdd1.62v/camp__sparse__default__op-first",
+          "exit_code": 0,
+          "level": null,
+          "name": "camp__sparse__default__op-first",
+          "op_paths": [
+            "source_stepping",
+            "source_stepping"
+          ],
+          "quantity_db": 11.84552823998387,
+          "sequence": "op-first",
+          "solver": "sparse",
+          "usable": true,
+          "values": {
+            "cin_ff_mid": 30.73873929222732,
+            "k_band_min": 4.129742671866209,
+            "mu_band_min": 1.000370655017145,
+            "nf_sp_db_mid": 2.547914684221389,
+            "nf_sp_db_worst": 2.548324329624934,
+            "nfmin_sp_db_lo": 2.345375529593423,
+            "nfmin_sp_db_mid": 2.345091868918878,
+            "nfmin_sp_db_worst": 2.345375529593423,
+            "s11_db_mid": -3.02399390934889,
+            "s11_db_worst": -3.02076835298564,
+            "s12_db_mid": -96.1917835416399,
+            "s21_db_max": 11.96673406645375,
+            "s21_db_mid": 11.9066512087827,
+            "s21_db_min": 11.84552823998387,
+            "s22_db_mid": -0.00467335877206277,
+            "s22_db_worst": -0.00447697682947733
+          }
+        },
+        {
+          "deck": "camp",
+          "deck_sha256": "ed9cf25bf1e24dea844ebd6da6ee5413e8acd37cad5b5d2b4f35a084124a1061",
+          "dir": "typ_-40c_vdd1.62v/camp__sparse__default__source-stepping",
+          "exit_code": 0,
+          "level": null,
+          "name": "camp__sparse__default__source-stepping",
+          "op_paths": [
+            "source_stepping"
+          ],
+          "quantity_db": 11.84552823998338,
+          "sequence": "source-stepping",
+          "solver": "sparse",
+          "usable": true,
+          "values": {
+            "cin_ff_mid": 30.73873929223111,
+            "k_band_min": 4.129742671941403,
+            "mu_band_min": 1.000370655017154,
+            "nf_sp_db_mid": 2.547914684221475,
+            "nf_sp_db_worst": 2.548324329625001,
+            "nfmin_sp_db_lo": 2.345375529593463,
+            "nfmin_sp_db_mid": 2.34509186891894,
+            "nfmin_sp_db_worst": 2.345375529593463,
+            "s11_db_mid": -3.02399390934894,
+            "s11_db_worst": -3.02076835298559,
+            "s12_db_mid": -96.1917835416401,
+            "s21_db_max": 11.96673406645324,
+            "s21_db_mid": 11.90665120878219,
+            "s21_db_min": 11.84552823998338,
+            "s22_db_mid": -0.0046733587720618,
+            "s22_db_worst": -0.00447697682955355
+          }
+        },
+        {
+          "deck": "camp",
+          "deck_sha256": "ee0b089934d5875a89531efe3de6b9a2f3b016cf1bcf8528db36477d72e0ef89",
+          "dir": "typ_-40c_vdd1.62v/camp__sparse__1e-6__as-run",
+          "exit_code": 0,
+          "level": "1e-6",
+          "name": "camp__sparse__1e-6__as-run",
+          "op_paths": [
+            "transient_op"
+          ],
+          "quantity_db": 11.84445054175632,
+          "sequence": "as-run",
+          "solver": "sparse",
+          "usable": false,
+          "values": {
+            "cin_ff_mid": 30.66856398483392,
+            "k_band_min": 4.554105588000279,
+            "mu_band_min": 1.000420904295489,
+            "nf_sp_db_mid": 2.548048443621631,
+            "nf_sp_db_worst": 2.548457921132244,
+            "nfmin_sp_db_lo": 2.345519789523052,
+            "nfmin_sp_db_mid": 2.345236246960321,
+            "nfmin_sp_db_worst": 2.345519789523052,
+            "s11_db_mid": -3.02505906210587,
+            "s11_db_worst": -3.02184888312748,
+            "s12_db_mid": -96.1894416519923,
+            "s21_db_max": 11.96565004408739,
+            "s21_db_mid": 11.9055703892028,
+            "s21_db_min": 11.84445054175632,
+            "s22_db_mid": -0.00511035102263827,
+            "s22_db_worst": -0.00490977963704112
+          }
+        },
+        {
+          "deck": "camp",
+          "deck_sha256": "406f5b92aa729080683c8e50eb107860a5a3efb719b7bdc6b61620352a4dc810",
+          "dir": "typ_-40c_vdd1.62v/camp__sparse__1e-8__as-run",
+          "exit_code": 0,
+          "level": "1e-8",
+          "name": "camp__sparse__1e-8__as-run",
+          "op_paths": [
+            "failed"
+          ],
+          "quantity_db": null,
+          "sequence": "as-run",
+          "solver": "sparse",
+          "usable": false,
+          "values": {}
+        },
+        {
+          "deck": "camp",
+          "deck_sha256": "42105ed02517b78a68bebb27ddf641387e522deefc8bf03ac51a27f6db6249e6",
+          "dir": "typ_-40c_vdd1.62v/camp__klu__1e-6__as-run",
+          "exit_code": 0,
+          "level": "1e-6",
+          "name": "camp__klu__1e-6__as-run",
+          "op_paths": [
+            "transient_op"
+          ],
+          "quantity_db": 11.84486215860478,
+          "sequence": "as-run",
+          "solver": "klu",
+          "usable": false,
+          "values": {
+            "cin_ff_mid": 30.69340293962275,
+            "k_band_min": 4.402578322780942,
+            "mu_band_min": 1.000402964679231,
+            "nf_sp_db_mid": 2.771040284243749,
+            "nf_sp_db_worst": 2.820277278183466,
+            "nfmin_sp_db_lo": 1.254523834344976,
+            "nfmin_sp_db_mid": 1.275874565988936,
+            "nfmin_sp_db_worst": 1.29762349757919,
+            "s11_db_mid": -3.02467911557448,
+            "s11_db_worst": -3.02146350966715,
+            "s12_db_mid": -96.1902473254057,
+            "s21_db_max": 11.96606519980099,
+            "s21_db_mid": 11.90598375090212,
+            "s21_db_min": 11.84486215860478,
+            "s22_db_mid": -0.00495434796315285,
+            "s22_db_worst": -0.00475527202809317
+          }
+        },
+        {
+          "deck": "camp",
+          "deck_sha256": "2893d1c3c4f227b81b48e09874297c8780b705e498b636d84b96e8761324f1dc",
+          "dir": "typ_-40c_vdd1.62v/camp__klu__1e-7__as-run",
+          "exit_code": 0,
+          "level": "1e-7",
+          "name": "camp__klu__1e-7__as-run",
+          "op_paths": [
+            "transient_op"
+          ],
+          "quantity_db": 11.84252365971118,
+          "sequence": "as-run",
+          "solver": "klu",
+          "usable": false,
+          "values": {
+            "cin_ff_mid": 30.55228279301805,
+            "k_band_min": 5.263362066595461,
+            "mu_band_min": 1.000504878527869,
+            "nf_sp_db_mid": 2.771860734296545,
+            "nf_sp_db_worst": 2.821101359139233,
+            "nfmin_sp_db_lo": 1.255134247624259,
+            "nfmin_sp_db_mid": 1.276491046029678,
+            "nfmin_sp_db_worst": 1.298246137230312,
+            "s11_db_mid": -3.02683784024429,
+            "s11_db_worst": -3.02365306829799,
+            "s12_db_mid": -96.1854988902991,
+            "s21_db_max": 11.96370659648442,
+            "s21_db_mid": 11.90363533944418,
+            "s21_db_min": 11.84252365971118,
+            "s22_db_mid": -0.00584057492888679,
+            "s22_db_worst": -0.00563300298844354
+          }
+        },
+        {
+          "deck": "camp",
+          "deck_sha256": "4892589094ba9c981e478e8aa1f86d9279521cbc7232466659e47a08f193bb3c",
+          "dir": "typ_-40c_vdd1.62v/camp__klu__1e-8__as-run",
+          "exit_code": 0,
+          "level": "1e-8",
+          "name": "camp__klu__1e-8__as-run",
+          "op_paths": [
+            "dynamic_gmin"
+          ],
+          "quantity_db": 11.84559677595769,
+          "sequence": "as-run",
+          "solver": "klu",
+          "usable": true,
+          "values": {
+            "cin_ff_mid": 30.73818582729732,
+            "k_band_min": 4.129669632017454,
+            "mu_band_min": 1.000370654294321,
+            "nf_sp_db_mid": 2.770765030182062,
+            "nf_sp_db_worst": 2.820000606640561,
+            "nfmin_sp_db_lo": 1.254327648876907,
+            "nfmin_sp_db_mid": 1.275676377924686,
+            "nfmin_sp_db_worst": 1.297423276016919,
+            "s11_db_mid": -3.0239948944109,
+            "s11_db_worst": -3.02076950016751,
+            "s12_db_mid": -96.1916682099416,
+            "s21_db_max": 11.96680587524568,
+            "s21_db_mid": 11.90672135550566,
+            "s21_db_min": 11.84559677595769,
+            "s22_db_mid": -0.00467337271913824,
+            "s22_db_worst": -0.00447699012089384
+          }
+        }
+      ],
+      "temp_c": -40.0,
+      "tight": {
+        "campaign_deck_db": {
+          "klu/1e-6": 11.84486215860478,
+          "klu/1e-7": 11.84252365971118,
+          "klu/1e-8": 11.84559677595769,
+          "sparse/1e-6": 11.84445054175632,
+          "sparse/1e-8": null
+        },
+        "converged": {
+          "deck_agreement_db": 0.0,
+          "level": "1e-8",
+          "solver": "klu",
+          "value_db": 11.84559677595769
+        },
+        "not_converged_reference_runs": {
+          "n": 2,
+          "printed_op_movement_rel_max": 0.0004713027022554756,
+          "value_movement_db_max": 0.0030045802722700188
+        },
+        "not_converged_runs": [
+          "ref__klu__1e-6__as-run",
+          "ref__klu__1e-7__as-run",
+          "camp__sparse__1e-6__as-run",
+          "camp__sparse__1e-8__as-run",
+          "camp__klu__1e-6__as-run",
+          "camp__klu__1e-7__as-run"
+        ],
+        "reference_deck_db": {
+          "klu/1e-6": 11.84486215860478,
+          "klu/1e-7": 11.84252365971118,
+          "klu/1e-8": 11.84559677595769
+        }
+      },
+      "vdd_v": 1.62,
+      "verdict": "convergence_explains"
+    },
+    {
+      "checks": {
+        "fleet_log_values_reproduced": true,
+        "reference_inband_table_identical": true,
+        "reference_log_lines_identical": true,
+        "reference_value_at_stored_precision": true,
+        "replay_value_identical": true,
+        "report_values_identical": true
+      },
+      "checks_passed": true,
+      "column": "s21_db_min",
+      "corner_label": "bcs",
+      "default_tolerance": {
+        "campaign_deck_by_path_db": {
+          "as-run": 12.1454767992234,
+          "op-first": 12.1454767992234,
+          "source-stepping": 12.14544206075682
+        },
+        "difference_db": 8.445043530080909e-05,
+        "reference_db": 12.1453923487881,
+        "reference_reproduced_on_campaign_deck_by": [],
+        "replay_db": 12.1454767992234
+      },
+      "fleet_agreement": {
+        "max_abs_diff": 1.8954460756503977e-07,
+        "max_rel_diff": 1.0048680942000903e-08,
+        "n": 16,
+        "n_identical_at_print_precision": 12,
+        "reproduced": true,
+        "same_names": true
+      },
+      "job_id": "klt-sim-4335284205fc",
+      "op_paths": {
+        "reference": [
+          "source_stepping",
+          "source_stepping",
+          "source_stepping",
+          "source_stepping",
+          "source_stepping",
+          "source_stepping",
+          "source_stepping",
+          "source_stepping",
+          "source_stepping"
+        ],
+        "replay": [
+          "dynamic_gmin"
+        ]
+      },
+      "reference_value": 12.1454,
+      "replay_value": 12.1454768,
+      "residuals_db": {
+        "reference_to_converged": -8.652963870936503e-05,
+        "replay_to_converged": -2.0792034085559408e-06
+      },
+      "runs": [
+        {
+          "deck": "ref",
+          "deck_sha256": "2039e9a140f4c6d670b9b0daa91262f93b244006fc79dbc656b10933b1a2af51",
+          "dir": "bcs_-40c_vdd1.62v/ref__sparse__default__as-run",
+          "echoes": {
+            "nf": [
+              "NF lo 1.85218 1.80089",
+              "NF mid 1.85187 1.80058",
+              "NF hi 1.85155 1.80027"
+            ],
+            "op": [
+              "OP ic1 0.00389801 ic2 0.00389646 ib1 1.51022E-06 vce1 0.596722 vce2 1.02328 vbe1 0.889353 idd 0.004643 pdc 0.00752166"
+            ]
+          },
+          "exit_code": 0,
+          "level": null,
+          "name": "ref__sparse__default__as-run",
+          "op": {
+            "ib1": 1.51022e-06,
+            "ic1": 0.00389801,
+            "ic2": 0.00389646,
+            "idd": 0.004643,
+            "pdc": 0.00752166,
+            "vbe1": 0.889353,
+            "vce1": 0.596722,
+            "vce2": 1.02328
+          },
+          "op_paths": [
+            "source_stepping",
+            "source_stepping",
+            "source_stepping",
+            "source_stepping",
+            "source_stepping",
+            "source_stepping",
+            "source_stepping",
+            "source_stepping",
+            "source_stepping"
+          ],
+          "quantity_db": 12.1453923487881,
+          "sequence": "as-run",
+          "solver": "sparse",
+          "usable": true
+        },
+        {
+          "deck": "ref",
+          "deck_sha256": "f7f221c99e990fdc27b6d6ef594372fceeea94b0f06282d95ea38a4c02c001cb",
+          "dir": "bcs_-40c_vdd1.62v/ref__klu__1e-6__as-run",
+          "echoes": {
+            "nf": [],
+            "op": [
+              "OP ic1 0.00389832 ic2 0.00389677 ib1 1.51041E-06 vce1 0.596724 vce2 1.02328 vbe1 0.889353 idd 0.00464331 pdc 0.00752216"
+            ]
+          },
+          "exit_code": 1,
+          "level": "1e-6",
+          "name": "ref__klu__1e-6__as-run",
+          "note": "exited non-zero after the compared value was printed: the noise analysis does not run under KLU",
+          "op": {
+            "ib1": 1.51041e-06,
+            "ic1": 0.00389832,
+            "ic2": 0.00389677,
+            "idd": 0.00464331,
+            "pdc": 0.00752216,
+            "vbe1": 0.889353,
+            "vce1": 0.596724,
+            "vce2": 1.02328
+          },
+          "op_paths": [
+            "dynamic_gmin",
+            "dynamic_gmin",
+            "dynamic_gmin",
+            "dynamic_gmin",
+            "dynamic_gmin",
+            "dynamic_gmin"
+          ],
+          "quantity_db": 12.14547884936877,
+          "sequence": "as-run",
+          "solver": "klu",
+          "usable": true
+        },
+        {
+          "deck": "ref",
+          "deck_sha256": "503830f5b8293bc7271a3273419d2cb602550206a6f4246190e32992ea49b05c",
+          "dir": "bcs_-40c_vdd1.62v/ref__klu__1e-7__as-run",
+          "echoes": {
+            "nf": [],
+            "op": [
+              "OP ic1 0.00389832 ic2 0.00389678 ib1 1.51041E-06 vce1 0.596724 vce2 1.02328 vbe1 0.889353 idd 0.00464331 pdc 0.00752216"
+            ]
+          },
+          "exit_code": 1,
+          "level": "1e-7",
+          "name": "ref__klu__1e-7__as-run",
+          "note": "exited non-zero after the compared value was printed: the noise analysis does not run under KLU",
+          "op": {
+            "ib1": 1.51041e-06,
+            "ic1": 0.00389832,
+            "ic2": 0.00389678,
+            "idd": 0.00464331,
+            "pdc": 0.00752216,
+            "vbe1": 0.889353,
+            "vce1": 0.596724,
+            "vce2": 1.02328
+          },
+          "op_paths": [
+            "dynamic_gmin",
+            "dynamic_gmin",
+            "dynamic_gmin",
+            "dynamic_gmin",
+            "dynamic_gmin",
+            "dynamic_gmin"
+          ],
+          "quantity_db": 12.14547887407834,
+          "sequence": "as-run",
+          "solver": "klu",
+          "usable": true
+        },
+        {
+          "deck": "ref",
+          "deck_sha256": "e59c05118e9a7e8b871838a8fe6c3b80ec9e2aa85f487d180f080d13eda94f32",
+          "dir": "bcs_-40c_vdd1.62v/ref__klu__1e-8__as-run",
+          "echoes": {
+            "nf": [],
+            "op": [
+              "OP ic1 0.00389832 ic2 0.00389678 ib1 1.51041E-06 vce1 0.596724 vce2 1.02328 vbe1 0.889353 idd 0.00464331 pdc 0.00752216"
+            ]
+          },
+          "exit_code": 1,
+          "level": "1e-8",
+          "name": "ref__klu__1e-8__as-run",
+          "note": "exited non-zero after the compared value was printed: the noise analysis does not run under KLU",
+          "op": {
+            "ib1": 1.51041e-06,
+            "ic1": 0.00389832,
+            "ic2": 0.00389678,
+            "idd": 0.00464331,
+            "pdc": 0.00752216,
+            "vbe1": 0.889353,
+            "vce1": 0.596724,
+            "vce2": 1.02328
+          },
+          "op_paths": [
+            "dynamic_gmin",
+            "dynamic_gmin",
+            "dynamic_gmin",
+            "dynamic_gmin",
+            "dynamic_gmin",
+            "dynamic_gmin"
+          ],
+          "quantity_db": 12.14547887842681,
+          "sequence": "as-run",
+          "solver": "klu",
+          "usable": true
+        },
+        {
+          "deck": "camp",
+          "deck_sha256": "41fa45196de919fa7c274ecc7d522028c04ddbbee51e711bf040d80c1fa71c63",
+          "dir": "bcs_-40c_vdd1.62v/camp__sparse__default__as-run",
+          "exit_code": 0,
+          "level": null,
+          "name": "camp__sparse__default__as-run",
+          "op_paths": [
+            "dynamic_gmin"
+          ],
+          "quantity_db": 12.1454767992234,
+          "sequence": "as-run",
+          "solver": "sparse",
+          "usable": true,
+          "values": {
+            "cin_ff_mid": 26.68243709244052,
+            "k_band_min": 4.403913094563326,
+            "mu_band_min": 1.000305507914145,
+            "nf_sp_db_mid": 2.204740066163426,
+            "nf_sp_db_worst": 2.205101652039063,
+            "nfmin_sp_db_lo": 2.082299429660248,
+            "nfmin_sp_db_mid": 2.082030359199667,
+            "nfmin_sp_db_worst": 2.082299429660248,
+            "s11_db_mid": -2.97202849671638,
+            "s11_db_worst": -2.96951519370296,
+            "s12_db_mid": -99.0248361895446,
+            "s21_db_max": 12.28001128540231,
+            "s21_db_mid": 12.21315603288527,
+            "s21_db_min": 12.1454767992234,
+            "s22_db_mid": -0.00371314206268782,
+            "s22_db_worst": -0.00355721253164989
+          }
+        },
+        {
+          "deck": "camp",
+          "deck_sha256": "5284f348f8ca32a0a5bac58f3004801294b4a6711ebb8655d57ca804b30edeb2",
+          "dir": "bcs_-40c_vdd1.62v/camp__sparse__default__op-first",
+          "exit_code": 0,
+          "level": null,
+          "name": "camp__sparse__default__op-first",
+          "op_paths": [
+            "dynamic_gmin",
+            "dynamic_gmin"
+          ],
+          "quantity_db": 12.1454767992234,
+          "sequence": "op-first",
+          "solver": "sparse",
+          "usable": true,
+          "values": {
+            "cin_ff_mid": 26.68243709244052,
+            "k_band_min": 4.403913094563326,
+            "mu_band_min": 1.000305507914145,
+            "nf_sp_db_mid": 2.204740066163426,
+            "nf_sp_db_worst": 2.205101652039063,
+            "nfmin_sp_db_lo": 2.082299429660248,
+            "nfmin_sp_db_mid": 2.082030359199667,
+            "nfmin_sp_db_worst": 2.082299429660248,
+            "s11_db_mid": -2.97202849671638,
+            "s11_db_worst": -2.96951519370296,
+            "s12_db_mid": -99.0248361895446,
+            "s21_db_max": 12.28001128540231,
+            "s21_db_mid": 12.21315603288527,
+            "s21_db_min": 12.1454767992234,
+            "s22_db_mid": -0.00371314206268782,
+            "s22_db_worst": -0.00355721253164989
+          }
+        },
+        {
+          "deck": "camp",
+          "deck_sha256": "5db32a39e6e21386e38a32e2c4040452f7f18d072c64fd6f5b359150232ce3ed",
+          "dir": "bcs_-40c_vdd1.62v/camp__sparse__default__source-stepping",
+          "exit_code": 0,
+          "level": null,
+          "name": "camp__sparse__default__source-stepping",
+          "op_paths": [
+            "source_stepping"
+          ],
+          "quantity_db": 12.14544206075682,
+          "sequence": "source-stepping",
+          "solver": "sparse",
+          "usable": true,
+          "values": {
+            "cin_ff_mid": 26.68268954648176,
+            "k_band_min": 4.403953319702794,
+            "mu_band_min": 1.000305508126484,
+            "nf_sp_db_mid": 2.204745698826408,
+            "nf_sp_db_worst": 2.205107287819174,
+            "nfmin_sp_db_lo": 2.082303493843956,
+            "nfmin_sp_db_mid": 2.08203442121125,
+            "nfmin_sp_db_worst": 2.082303493843956,
+            "s11_db_mid": -2.97202855634238,
+            "s11_db_worst": -2.96951517873636,
+            "s12_db_mid": -99.0248957150389,
+            "s21_db_max": 12.27997478253501,
+            "s21_db_mid": 12.21312042737933,
+            "s21_db_min": 12.14544206075682,
+            "s22_db_mid": -0.0037131367222443,
+            "s22_db_worst": -0.00355720743728042
+          }
+        },
+        {
+          "deck": "camp",
+          "deck_sha256": "1cc81afadecbb7b88e74510a227865bbf2071f57a8f55f812ca82596a6d79c1e",
+          "dir": "bcs_-40c_vdd1.62v/camp__sparse__1e-6__as-run",
+          "exit_code": 0,
+          "level": "1e-6",
+          "name": "camp__sparse__1e-6__as-run",
+          "op_paths": [
+            "transient_op"
+          ],
+          "quantity_db": 12.14491040142717,
+          "sequence": "as-run",
+          "solver": "sparse",
+          "usable": false,
+          "values": {
+            "cin_ff_mid": 26.64547992841165,
+            "k_band_min": 4.702430195365225,
+            "mu_band_min": 1.000332320926849,
+            "nf_sp_db_mid": 2.204813346960129,
+            "nf_sp_db_worst": 2.205174749568732,
+            "nfmin_sp_db_lo": 2.082374498189953,
+            "nfmin_sp_db_mid": 2.082105568331971,
+            "nfmin_sp_db_worst": 2.082374498189953,
+            "s11_db_mid": -2.97255644823114,
+            "s11_db_worst": -2.97005085828319,
+            "s12_db_mid": -99.0230345524459,
+            "s21_db_max": 12.27944073110807,
+            "s21_db_mid": 12.21258759022101,
+            "s21_db_min": 12.14491040142717,
+            "s22_db_mid": -0.00394670461460589,
+            "s22_db_worst": -0.00378852168599788
+          }
+        },
+        {
+          "deck": "camp",
+          "deck_sha256": "704db26c7fc636ae146b3668fbcbc830ca74c4d3613fe9d02f44038df9e8fdcf",
+          "dir": "bcs_-40c_vdd1.62v/camp__sparse__1e-8__as-run",
+          "exit_code": 0,
+          "level": "1e-8",
+          "name": "camp__sparse__1e-8__as-run",
+          "op_paths": [
+            "dynamic_gmin"
+          ],
+          "quantity_db": 12.14547887842626,
+          "sequence": "as-run",
+          "solver": "sparse",
+          "usable": true,
+          "values": {
+            "cin_ff_mid": 26.68242251725362,
+            "k_band_min": 4.403912547254913,
+            "mu_band_min": 1.000305507916542,
+            "nf_sp_db_mid": 2.204739628707665,
+            "nf_sp_db_worst": 2.205101214402039,
+            "nfmin_sp_db_lo": 2.082299100038009,
+            "nfmin_sp_db_mid": 2.082030029694721,
+            "nfmin_sp_db_worst": 2.082299100038009,
+            "s11_db_mid": -2.97202844794403,
+            "s11_db_worst": -2.96951514926845,
+            "s12_db_mid": -99.0248370326952,
+            "s21_db_max": 12.28001346859986,
+            "s21_db_mid": 12.21315816319134,
+            "s21_db_min": 12.14547887842626,
+            "s22_db_mid": -0.0037131420282881,
+            "s22_db_worst": -0.00355721249959409
+          }
+        },
+        {
+          "deck": "camp",
+          "deck_sha256": "b684275ca7e0affc87b6eb45be5fd06fcc299c4760c6e3e448b9c84be195603d",
+          "dir": "bcs_-40c_vdd1.62v/camp__klu__1e-6__as-run",
+          "exit_code": 0,
+          "level": "1e-6",
+          "name": "camp__klu__1e-6__as-run",
+          "op_paths": [
+            "dynamic_gmin"
+          ],
+          "quantity_db": 12.14547884936877,
+          "sequence": "as-run",
+          "solver": "klu",
+          "usable": true,
+          "values": {
+            "cin_ff_mid": 26.68242272874502,
+            "k_band_min": 4.403912577903847,
+            "mu_band_min": 1.000305507916691,
+            "nf_sp_db_mid": 2.641752600642799,
+            "nf_sp_db_worst": 2.692349882783472,
+            "nfmin_sp_db_lo": 1.067876124710248,
+            "nfmin_sp_db_mid": 1.088536515864937,
+            "nfmin_sp_db_worst": 1.109602757685251,
+            "s11_db_mid": -2.97202844806389,
+            "s11_db_worst": -2.96951514932583,
+            "s12_db_mid": -99.0248370755303,
+            "s21_db_max": 12.28001343806927,
+            "s21_db_mid": 12.21315813340984,
+            "s21_db_min": 12.14547884936877,
+            "s22_db_mid": -0.00371314202443107,
+            "s22_db_worst": -0.00355721249581045
+          }
+        },
+        {
+          "deck": "camp",
+          "deck_sha256": "d7bb83026c6f8a1ed07844deff002cf7fdf6a48982a57c0028a969024ef4b2d1",
+          "dir": "bcs_-40c_vdd1.62v/camp__klu__1e-7__as-run",
+          "exit_code": 0,
+          "level": "1e-7",
+          "name": "camp__klu__1e-7__as-run",
+          "op_paths": [
+            "dynamic_gmin"
+          ],
+          "quantity_db": 12.14547887407834,
+          "sequence": "as-run",
+          "solver": "klu",
+          "usable": true,
+          "values": {
+            "cin_ff_mid": 26.68242254875553,
+            "k_band_min": 4.403912551979764,
+            "mu_band_min": 1.000305507916555,
+            "nf_sp_db_mid": 2.641752634287676,
+            "nf_sp_db_worst": 2.692349917178152,
+            "nfmin_sp_db_lo": 1.06787613039182,
+            "nfmin_sp_db_mid": 1.088536521823175,
+            "nfmin_sp_db_worst": 1.10960276392503,
+            "s11_db_mid": -2.97202844795549,
+            "s11_db_worst": -2.96951514927052,
+            "s12_db_mid": -99.0248370397462,
+            "s21_db_max": 12.28001346403127,
+            "s21_db_mid": 12.21315815873488,
+            "s21_db_min": 12.14547887407834,
+            "s22_db_mid": -0.00371314202763014,
+            "s22_db_worst": -0.0035572124988773
+          }
+        },
+        {
+          "deck": "camp",
+          "deck_sha256": "259250fed5c30eae12878cfb6cfc17c5f1b9dec080f6fbf5e084bc53cf31b9a2",
+          "dir": "bcs_-40c_vdd1.62v/camp__klu__1e-8__as-run",
+          "exit_code": 0,
+          "level": "1e-8",
+          "name": "camp__klu__1e-8__as-run",
+          "op_paths": [
+            "dynamic_gmin"
+          ],
+          "quantity_db": 12.14547887842681,
+          "sequence": "as-run",
+          "solver": "klu",
+          "usable": true,
+          "values": {
+            "cin_ff_mid": 26.68242251723648,
+            "k_band_min": 4.403912547145737,
+            "mu_band_min": 1.000305507916533,
+            "nf_sp_db_mid": 2.641752640223445,
+            "nf_sp_db_worst": 2.692349923246104,
+            "nfmin_sp_db_lo": 1.067876131438664,
+            "nfmin_sp_db_mid": 1.088536522919441,
+            "nfmin_sp_db_worst": 1.109602765071474,
+            "s11_db_mid": -2.97202844794388,
+            "s11_db_worst": -2.96951514926839,
+            "s12_db_mid": -99.0248370326948,
+            "s21_db_max": 12.28001346860041,
+            "s21_db_mid": 12.21315816319185,
+            "s21_db_min": 12.14547887842681,
+            "s22_db_mid": -0.00371314202834405,
+            "s22_db_worst": -0.0035572124995092
+          }
+        }
+      ],
+      "temp_c": -40.0,
+      "tight": {
+        "campaign_deck_db": {
+          "klu/1e-6": 12.14547884936877,
+          "klu/1e-7": 12.14547887407834,
+          "klu/1e-8": 12.14547887842681,
+          "sparse/1e-6": 12.14491040142717,
+          "sparse/1e-8": 12.14547887842626
+        },
+        "converged": {
+          "deck_agreement_db": 0.0,
+          "level": "1e-8",
+          "solver": "klu",
+          "value_db": 12.14547887842681
+        },
+        "not_converged_reference_runs": {
+          "n": 0,
+          "printed_op_movement_rel_max": null,
+          "value_movement_db_max": null
+        },
+        "not_converged_runs": [
+          "camp__sparse__1e-6__as-run"
+        ],
+        "reference_deck_db": {
+          "klu/1e-6": 12.14547884936877,
+          "klu/1e-7": 12.14547887407834,
+          "klu/1e-8": 12.14547887842681
+        }
+      },
+      "vdd_v": 1.62,
+      "verdict": "convergence_explains"
+    },
+    {
+      "checks": {
+        "fleet_log_values_reproduced": true,
+        "reference_log_lines_identical": true,
+        "reference_value_at_stored_precision": true,
+        "replay_value_identical": true,
+        "report_values_identical": true
+      },
+      "checks_passed": true,
+      "column": "nf290_db_3pt_worst",
+      "corner_label": "fs",
+      "default_tolerance": {
+        "campaign_deck_by_path_db": {
+          "as-run": 2.149254460263222,
+          "op-first": 2.149254460263222,
+          "source-stepping": 2.149264448202695
+        },
+        "difference_db": -9.987939503020016e-06,
+        "reference_db": 2.149264448202725,
+        "reference_reproduced_on_campaign_deck_by": [
+          "source-stepping"
+        ],
+        "replay_db": 2.149254460263222
+      },
+      "fleet_agreement": {
+        "max_abs_diff": 4.502111128346087e-09,
+        "max_rel_diff": 2.094799777375129e-09,
+        "n": 15,
+        "n_identical_at_print_precision": 15,
+        "reproduced": true,
+        "same_names": true
+      },
+      "job_id": "klt-sim-5a57f27076a9",
+      "op_paths": {
+        "reference": [
+          "source_stepping",
+          "source_stepping",
+          "source_stepping",
+          "source_stepping",
+          "source_stepping",
+          "source_stepping",
+          "source_stepping",
+          "source_stepping",
+          "source_stepping"
+        ],
+        "replay": [
+          "dynamic_gmin"
+        ]
+      },
+      "reference_value": 2.1493,
+      "replay_value": 2.14925446,
+      "residuals_db": {
+        "reference_to_converged": 1.0411394816056685e-05,
+        "replay_to_converged": 4.2345531303666917e-07
+      },
+      "runs": [
+        {
+          "deck": "ref",
+          "deck_sha256": "b5f3c7d41f4c91d816abb8c8be8bc33b46dfcce406ffb25827f53f31a76274a1",
+          "dir": "fs_-40c_vdd1.80v/ref__sparse__default__as-run",
+          "echoes": {
+            "nf": [
+              "NF lo 2.14926 2.09155",
+              "NF mid 2.14891 2.09121",
+              "NF hi 2.14856 2.09086"
+            ],
+            "op": [
+              "OP ic1 0.00397292 ic2 0.00396997 ib1 2.89402E-06 vce1 0.750977 vce2 1.04902 vbe1 0.898087 idd 0.00473502 pdc 0.00852303"
+            ]
+          },
+          "exit_code": 0,
+          "level": null,
+          "name": "ref__sparse__default__as-run",
+          "op": {
+            "ib1": 2.89402e-06,
+            "ic1": 0.00397292,
+            "ic2": 0.00396997,
+            "idd": 0.00473502,
+            "pdc": 0.00852303,
+            "vbe1": 0.898087,
+            "vce1": 0.750977,
+            "vce2": 1.04902
+          },
+          "op_paths": [
+            "source_stepping",
+            "source_stepping",
+            "source_stepping",
+            "source_stepping",
+            "source_stepping",
+            "source_stepping",
+            "source_stepping",
+            "source_stepping",
+            "source_stepping"
+          ],
+          "quantity_db": 2.149264448202725,
+          "sequence": "as-run",
+          "solver": "sparse",
+          "usable": true
+        },
+        {
+          "deck": "ref",
+          "deck_sha256": "ee6bd09b28ca8f7ef5bb95096d38a4849ef8bbf8458203f58db4cd7cd0e6e16c",
+          "dir": "fs_-40c_vdd1.80v/ref__sparse__1e-6__as-run",
+          "echoes": {
+            "nf": [
+              "NF lo 2.14947 2.09176",
+              "NF mid 2.14912 2.09141",
+              "NF hi 2.14876 2.09106"
+            ],
+            "op": [
+              "OP ic1 0.00397322 ic2 0.00397027 ib1 2.89532E-06 vce1 0.750977 vce2 1.04902 vbe1 0.898087 idd 0.00473525 pdc 0.00852345"
+            ]
+          },
+          "exit_code": 0,
+          "level": "1e-6",
+          "name": "ref__sparse__1e-6__as-run",
+          "op": {
+            "ib1": 2.89532e-06,
+            "ic1": 0.00397322,
+            "ic2": 0.00397027,
+            "idd": 0.00473525,
+            "pdc": 0.00852345,
+            "vbe1": 0.898087,
+            "vce1": 0.750977,
+            "vce2": 1.04902
+          },
+          "op_paths": [
+            "transient_op",
+            "transient_op",
+            "transient_op",
+            "transient_op",
+            "transient_op",
+            "transient_op",
+            "transient_op",
+            "transient_op",
+            "transient_op"
+          ],
+          "quantity_db": 2.149471460184462,
+          "sequence": "as-run",
+          "solver": "sparse",
+          "usable": false
+        },
+        {
+          "deck": "ref",
+          "deck_sha256": "f3040f4cffd20cfccb2e0f6eea45a49f1d2cfe2f2ebd46d998b166119bb860b3",
+          "dir": "fs_-40c_vdd1.80v/ref__sparse__1e-8__as-run",
+          "echoes": {
+            "nf": [],
+            "op": [
+              "OP ic1 -NAN ic2 -NAN ib1 -NAN vce1  vce2  vbe1  idd  pdc"
+            ]
+          },
+          "exit_code": 1,
+          "level": "1e-8",
+          "name": "ref__sparse__1e-8__as-run",
+          "op": {},
+          "op_paths": [
+            "failed",
+            "failed",
+            "failed",
+            "failed",
+            "failed",
+            "failed",
+            "failed",
+            "failed",
+            "failed"
+          ],
+          "quantity_db": null,
+          "sequence": "as-run",
+          "solver": "sparse",
+          "usable": false
+        },
+        {
+          "deck": "camp",
+          "deck_sha256": "8f7fbcf7a08aa2f93dfef2860d07ee7e6c596ecb62733243cca5135b5ce997a4",
+          "dir": "fs_-40c_vdd1.80v/camp__sparse__default__as-run",
+          "exit_code": 0,
+          "level": null,
+          "name": "camp__sparse__default__as-run",
+          "op_paths": [
+            "dynamic_gmin"
+          ],
+          "quantity_db": 2.149254460263222,
+          "sequence": "as-run",
+          "solver": "sparse",
+          "usable": true,
+          "values": {
+            "nf290_db_f00": 2.149254460263222,
+            "nf290_db_f01": 2.149184464502111,
+            "nf290_db_f02": 2.149114266233999,
+            "nf290_db_f03": 2.149043865696792,
+            "nf290_db_f04": 2.148973263130332,
+            "nf290_db_f05": 2.14890245877631,
+            "nf290_db_f06": 2.148831452878302,
+            "nf290_db_f07": 2.148760245681697,
+            "nf290_db_f08": 2.148688837433659,
+            "nf290_db_f09": 2.148617228383184,
+            "nf290_db_f10": 2.148545418780973,
+            "nf290_db_hi": 2.148545418780973,
+            "nf290_db_lo": 2.149254460263222,
+            "nf290_db_mid": 2.14890245877631,
+            "nf290_db_worst": 2.149254460263222
+          }
+        },
+        {
+          "deck": "camp",
+          "deck_sha256": "8092bd9b977ad0c9a5213d3254944ac9f45080dae1ae3d49aaa0b2595659cb10",
+          "dir": "fs_-40c_vdd1.80v/camp__sparse__default__op-first",
+          "exit_code": 0,
+          "level": null,
+          "name": "camp__sparse__default__op-first",
+          "op_paths": [
+            "dynamic_gmin",
+            "dynamic_gmin"
+          ],
+          "quantity_db": 2.149254460263222,
+          "sequence": "op-first",
+          "solver": "sparse",
+          "usable": true,
+          "values": {
+            "nf290_db_f00": 2.149254460263222,
+            "nf290_db_f01": 2.149184464502111,
+            "nf290_db_f02": 2.149114266233999,
+            "nf290_db_f03": 2.149043865696792,
+            "nf290_db_f04": 2.148973263130332,
+            "nf290_db_f05": 2.14890245877631,
+            "nf290_db_f06": 2.148831452878302,
+            "nf290_db_f07": 2.148760245681697,
+            "nf290_db_f08": 2.148688837433659,
+            "nf290_db_f09": 2.148617228383184,
+            "nf290_db_f10": 2.148545418780973,
+            "nf290_db_hi": 2.148545418780973,
+            "nf290_db_lo": 2.149254460263222,
+            "nf290_db_mid": 2.14890245877631,
+            "nf290_db_worst": 2.149254460263222
+          }
+        },
+        {
+          "deck": "camp",
+          "deck_sha256": "72d558f7d54d123d0a752e5ab82041849fb08ec031f5280a2aa027e20c434f01",
+          "dir": "fs_-40c_vdd1.80v/camp__sparse__default__source-stepping",
+          "exit_code": 0,
+          "level": null,
+          "name": "camp__sparse__default__source-stepping",
+          "op_paths": [
+            "source_stepping"
+          ],
+          "quantity_db": 2.149264448202695,
+          "sequence": "source-stepping",
+          "solver": "sparse",
+          "usable": true,
+          "values": {
+            "nf290_db_f00": 2.149264448202695,
+            "nf290_db_f01": 2.149194450718818,
+            "nf290_db_f02": 2.149124250721679,
+            "nf290_db_f03": 2.149053848449181,
+            "nf290_db_f04": 2.148983244141141,
+            "nf290_db_f05": 2.148912438039247,
+            "nf290_db_f06": 2.148841430387082,
+            "nf290_db_f07": 2.148770221430046,
+            "nf290_db_f08": 2.148698811415295,
+            "nf290_db_f09": 2.148627200591827,
+            "nf290_db_f10": 2.148555389210324,
+            "nf290_db_hi": 2.148555389210324,
+            "nf290_db_lo": 2.149264448202695,
+            "nf290_db_mid": 2.148912438039247,
+            "nf290_db_worst": 2.149264448202695
+          }
+        },
+        {
+          "deck": "camp",
+          "deck_sha256": "76bd83d0eff8f8e18d5f9e7313e5ef07227db2e93daa729080babdab45be62d1",
+          "dir": "fs_-40c_vdd1.80v/camp__sparse__1e-4__as-run",
+          "exit_code": 0,
+          "level": "1e-4",
+          "name": "camp__sparse__1e-4__as-run",
+          "op_paths": [
+            "dynamic_gmin"
+          ],
+          "quantity_db": 2.149254301272383,
+          "sequence": "as-run",
+          "solver": "sparse",
+          "usable": true,
+          "values": {
+            "nf290_db_f00": 2.149254301272383,
+            "nf290_db_f01": 2.149184305543123,
+            "nf290_db_f02": 2.149114107307016,
+            "nf290_db_f03": 2.149043706801899,
+            "nf290_db_f04": 2.148973104267654,
+            "nf290_db_f05": 2.148902299945948,
+            "nf290_db_f06": 2.148831294080383,
+            "nf290_db_f07": 2.148760086916345,
+            "nf290_db_f08": 2.14868867870099,
+            "nf290_db_f09": 2.148617069683324,
+            "nf290_db_f10": 2.14854526011403,
+            "nf290_db_hi": 2.14854526011403,
+            "nf290_db_lo": 2.149254301272383,
+            "nf290_db_mid": 2.148902299945948,
+            "nf290_db_worst": 2.149254301272383
+          }
+        },
+        {
+          "deck": "camp",
+          "deck_sha256": "a9550b2fb5e77d2671b63168a4cc79059b89f86c8196cacac876ac918dc890e5",
+          "dir": "fs_-40c_vdd1.80v/camp__sparse__1e-5__as-run",
+          "exit_code": 0,
+          "level": "1e-5",
+          "name": "camp__sparse__1e-5__as-run",
+          "op_paths": [
+            "dynamic_gmin"
+          ],
+          "quantity_db": 2.149254050078474,
+          "sequence": "as-run",
+          "solver": "sparse",
+          "usable": true,
+          "values": {
+            "nf290_db_f00": 2.149254050078474,
+            "nf290_db_f01": 2.149184054370715,
+            "nf290_db_f02": 2.149113856156135,
+            "nf290_db_f03": 2.149043455672668,
+            "nf290_db_f04": 2.148972853160122,
+            "nf290_db_f05": 2.148902048860184,
+            "nf290_db_f06": 2.148831043016453,
+            "nf290_db_f07": 2.148759835874323,
+            "nf290_db_f08": 2.148688427680957,
+            "nf290_db_f09": 2.148616818685339,
+            "nf290_db_f10": 2.148545009138154,
+            "nf290_db_hi": 2.148545009138154,
+            "nf290_db_lo": 2.149254050078474,
+            "nf290_db_mid": 2.148902048860184,
+            "nf290_db_worst": 2.149254050078474
+          }
+        },
+        {
+          "deck": "camp",
+          "deck_sha256": "d7c6e3059e660bda10bee8bddbaa8727f15d2d84bb04b8dc0a1b1f37d7a145c6",
+          "dir": "fs_-40c_vdd1.80v/camp__sparse__1e-6__as-run",
+          "exit_code": 0,
+          "level": "1e-6",
+          "name": "camp__sparse__1e-6__as-run",
+          "op_paths": [
+            "dynamic_gmin"
+          ],
+          "quantity_db": 2.149254039782727,
+          "sequence": "as-run",
+          "solver": "sparse",
+          "usable": true,
+          "values": {
+            "nf290_db_f00": 2.149254039782727,
+            "nf290_db_f01": 2.149184044077322,
+            "nf290_db_f02": 2.149113845865105,
+            "nf290_db_f03": 2.149043445383988,
+            "nf290_db_f04": 2.148972842873786,
+            "nf290_db_f05": 2.148902038576251,
+            "nf290_db_f06": 2.148831032734884,
+            "nf290_db_f07": 2.148759825595173,
+            "nf290_db_f08": 2.148688417404202,
+            "nf290_db_f09": 2.148616808410986,
+            "nf290_db_f10": 2.148544998866238,
+            "nf290_db_hi": 2.148544998866238,
+            "nf290_db_lo": 2.149254039782727,
+            "nf290_db_mid": 2.148902038576251,
+            "nf290_db_worst": 2.149254039782727
+          }
+        },
+        {
+          "deck": "camp",
+          "deck_sha256": "373ac4bf94cf4d639b4e6b2f16661a780d671d9adc71a96b2481836384a95a7f",
+          "dir": "fs_-40c_vdd1.80v/camp__sparse__1e-7__as-run",
+          "exit_code": 0,
+          "level": "1e-7",
+          "name": "camp__sparse__1e-7__as-run",
+          "op_paths": [
+            "dynamic_gmin"
+          ],
+          "quantity_db": 2.149254037354304,
+          "sequence": "as-run",
+          "solver": "sparse",
+          "usable": true,
+          "values": {
+            "nf290_db_f00": 2.149254037354304,
+            "nf290_db_f01": 2.149184041649271,
+            "nf290_db_f02": 2.149113843437465,
+            "nf290_db_f03": 2.149043442956751,
+            "nf290_db_f04": 2.148972840446962,
+            "nf290_db_f05": 2.14890203614982,
+            "nf290_db_f06": 2.148831030308884,
+            "nf290_db_f07": 2.14875982316956,
+            "nf290_db_f08": 2.148688414978992,
+            "nf290_db_f09": 2.148616805986207,
+            "nf290_db_f10": 2.148544996441851,
+            "nf290_db_hi": 2.148544996441851,
+            "nf290_db_lo": 2.149254037354304,
+            "nf290_db_mid": 2.14890203614982,
+            "nf290_db_worst": 2.149254037354304
+          }
+        },
+        {
+          "deck": "camp",
+          "deck_sha256": "ffbbdc493bff06da28740407d136b93ce075a2a9a72052d14134c8eaaa0dcdc9",
+          "dir": "fs_-40c_vdd1.80v/camp__sparse__1e-8__as-run",
+          "exit_code": 0,
+          "level": "1e-8",
+          "name": "camp__sparse__1e-8__as-run",
+          "op_paths": [
+            "gmin"
+          ],
+          "quantity_db": 2.149254036807909,
+          "sequence": "as-run",
+          "solver": "sparse",
+          "usable": true,
+          "values": {
+            "nf290_db_f00": 2.149254036807909,
+            "nf290_db_f01": 2.149184041102989,
+            "nf290_db_f02": 2.149113842891232,
+            "nf290_db_f03": 2.149043442410612,
+            "nf290_db_f04": 2.14897283990095,
+            "nf290_db_f05": 2.148902035603886,
+            "nf290_db_f06": 2.148831029763049,
+            "nf290_db_f07": 2.148759822623811,
+            "nf290_db_f08": 2.148688414433383,
+            "nf290_db_f09": 2.148616805440642,
+            "nf290_db_f10": 2.148544995896408,
+            "nf290_db_hi": 2.148544995896408,
+            "nf290_db_lo": 2.149254036807909,
+            "nf290_db_mid": 2.148902035603886,
+            "nf290_db_worst": 2.149254036807909
+          }
+        }
+      ],
+      "temp_c": -40.0,
+      "tight": {
+        "campaign_deck_db": {
+          "sparse/1e-4": 2.149254301272383,
+          "sparse/1e-5": 2.149254050078474,
+          "sparse/1e-6": 2.149254039782727,
+          "sparse/1e-7": 2.149254037354304,
+          "sparse/1e-8": 2.149254036807909
+        },
+        "converged": {
+          "deck_agreement_db": 5.463949293016412e-10,
+          "level": "1e-8",
+          "solver": "sparse",
+          "value_db": 2.149254036807909
+        },
+        "not_converged_reference_runs": {
+          "n": 1,
+          "printed_op_movement_rel_max": 0.00044920214787745404,
+          "value_movement_db_max": 0.0002070119817365601
+        },
+        "not_converged_runs": [
+          "ref__sparse__1e-6__as-run",
+          "ref__sparse__1e-8__as-run"
+        ],
+        "reference_deck_db": {
+          "sparse/1e-6": 2.149471460184462,
+          "sparse/1e-8": null
+        }
+      },
+      "vdd_v": 1.8,
+      "verdict": "convergence_explains"
+    }
+  ],
+  "generated_at": "2026-12-10T21:02:07+00:00",
+  "manifest_git_sha": "7ce43348",
+  "n_decks": 35,
+  "pdk": {
+    "model_inputs": [
+      {
+        "match": true,
+        "name": "cornerHBT.lib",
+        "sha256": "bae3d705445de8d6b8de4aa798a0e3e5e7cab617d6495d9c56473bc5377de462",
+        "staged_source_sha256": "bae3d705445de8d6b8de4aa798a0e3e5e7cab617d6495d9c56473bc5377de462"
+      },
+      {
+        "match": true,
+        "name": "cornerMOShv.lib",
+        "sha256": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a",
+        "staged_source_sha256": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a"
+      },
+      {
+        "match": true,
+        "name": "sg13g2_hbt_mod.lib",
+        "sha256": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79",
+        "staged_source_sha256": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79"
+      },
+      {
+        "match": true,
+        "name": "sg13g2_hbt_mod_mismatch.lib",
+        "sha256": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2",
+        "staged_source_sha256": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2"
+      },
+      {
+        "match": true,
+        "name": "sg13g2_hbt_stat.lib",
+        "sha256": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db",
+        "staged_source_sha256": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db"
+      },
+      {
+        "match": true,
+        "name": "sg13g2_moshv_mismatch.lib",
+        "sha256": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09",
+        "staged_source_sha256": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09"
+      },
+      {
+        "match": true,
+        "name": "sg13g2_moshv_mod.lib",
+        "sha256": "d4b348b494998d7057bdde6fb111c60153d8b86175fafcfc6de461737e7a644b",
+        "staged_source_sha256": "d4b348b494998d7057bdde6fb111c60153d8b86175fafcfc6de461737e7a644b"
+      },
+      {
+        "match": true,
+        "name": "sg13g2_moshv_mod_mismatch.lib",
+        "sha256": "be170c9619bed19215f7f7b55141e0869344874e3fcf7f30b2d2aa37659b1a0e",
+        "staged_source_sha256": "be170c9619bed19215f7f7b55141e0869344874e3fcf7f30b2d2aa37659b1a0e"
+      },
+      {
+        "match": true,
+        "name": "sg13g2_moshv_parm.lib",
+        "sha256": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35",
+        "staged_source_sha256": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35"
+      },
+      {
+        "match": true,
+        "name": "sg13g2_moshv_stat.lib",
+        "sha256": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903",
+        "staged_source_sha256": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903"
+      },
+      {
+        "match": true,
+        "name": "sg13g2_svaricaphv_mod.lib",
+        "sha256": "1462f67e80da7f5fa6f6b51efb0eb0e4dc7ef2da28d8bfde95a19ce2a780580a",
+        "staged_source_sha256": "1462f67e80da7f5fa6f6b51efb0eb0e4dc7ef2da28d8bfde95a19ce2a780580a"
+      },
+      {
+        "match": true,
+        "name": "sg13g2_svaricaphv_mod_mismatch.lib",
+        "sha256": "16da7669ee7e963645a604f64770d2f8d871fa8483c34e3dddaa9fcf01c51f50",
+        "staged_source_sha256": "16da7669ee7e963645a604f64770d2f8d871fa8483c34e3dddaa9fcf01c51f50"
+      }
+    ],
+    "osdi": [
+      {
+        "match": true,
+        "name": "mosvar.osdi",
+        "runner_sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41",
+        "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+      },
+      {
+        "match": true,
+        "name": "psp103.osdi",
+        "runner_sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796",
+        "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+      },
+      {
+        "match": true,
+        "name": "psp103_nqs.osdi",
+        "runner_sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d",
+        "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+      }
+    ],
+    "pdk": "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice",
+    "problems": []
+  },
+  "record_id": "20261210-061700-7ce43348",
+  "reduction": {
+    "path": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-58/sim/lna-core-envelope/corners/20261210-061700-7ce43348/reduction/20261210-061700-7ce43348-summary.json",
+    "sha256": "973e56d1b35d90379545ea831926c6454d7e573f5efc7cb041d54ef43428b2d7"
+  },
+  "schema": "core-envelope-rf-followup/1",
+  "summary": {
+    "convergence_explains": 3,
+    "invalid": 0,
+    "not_explained": 0,
+    "undetermined": 0
+  }
+}
