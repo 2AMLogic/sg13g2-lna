@@ -16,7 +16,10 @@
 - [Results](#results)
 - [Model limitations](#model-limitations)
 - [Regeneration](#regeneration)
-- [Emitter-array and cascode-split campaign (issue #58, milestone A: offline preparation)](#emitter-array-and-cascode-split-campaign-issue-58-milestone-a-offline-preparation)
+- [Emitter-array and cascode-split campaign (issue #58)](#emitter-array-and-cascode-split-campaign-issue-58)
+  - [Result: record `20261210-061700-7ce43348`](#result-record-20261210-061700-7ce43348)
+  - [Paired single-cell re-solves: the three unresolved values](#paired-single-cell-re-solves-the-three-unresolved-values)
+  - [Publication hold, resume and `publish` (#58)](#publication-hold-resume-and-publish-58)
 
 ## What question this answers, and why it needed its own bench
 
@@ -44,6 +47,7 @@ below sits on a bench proven identical to the committed campaign's.
 |---|---|
 | `20260926-180931-90b07a0` | The campaign: 15 DUT variants × the ratified 45-cell PVT grid = 675 `sp`/`.noise`/stability decks. Per-point CSV, per-variant roll-up CSV, record `.md`. |
 | `20260926-122301-088c734-derived-envelope.csv` | **Derivation, not simulation.** Two columns issue #52 needs that the committed `lna-characterization` record does not carry, computed from that record's own committed raw `.dat` tables by `derive_committed_record_envelope.py`: `NFmin` re-referenced to the RATIFIED T0 = 290 K, and the available-gain envelope vs collector-tank inductor Q. Deterministic; no PDK, no ngspice. The source record is untouched (append-only, `sim/README.md`). |
+| `20261210-061700-7ce43348` | Issue #58: the emitter-array / cascode-split campaign on the batch fleet. The committed core (`s_ctrl_a8`) and the 80-unit array (`s_fixi_a80`) × 5 loss bases × the 45-cell box, plus the 7-point cascode-divider sweep at three hot cells. `-cells.csv` (one row per case and cell, with the bias class and every margin), `-split.csv` (the divider sweep), `-summary.json`, `-summary.md`. Raw fleet reports under `corners/<id>/`, the request set under `netlist-snapshots/<id>/`, and the single-cell follow-up of its three unresolved replay values under `corners/<id>/rf-followup/`. |
 
 ## What is measured, and how (bench definitions)
 
@@ -436,14 +440,16 @@ scientific assumptions. If the check fails because of an intentional
 scientific correction to the derivation, mint a **new** evidence record with a
 new record id; never replace the historical output.
 
-## Emitter-array and cascode-split campaign (issue #58, milestone A: offline preparation)
+## Emitter-array and cascode-split campaign (issue #58)
 
-**Status: tooling only.** This section and the files below prepare a
-campaign; they contain **no measured result** and make no claim about the NF
-row, no adoption of the larger emitter array, and no change to
-`spec/target-spec.md` or `design/`. Measurement and conditional adoption are
-milestone B of [#58](https://github.com/2AMLogic/sg13g2-lna/issues/58) and
-need the fleet gate below. Evidence from that milestone goes in
+**Status: tooling plus one measured record.** The files below prepare and run
+the campaign of [#58](https://github.com/2AMLogic/sg13g2-lna/issues/58) (milestone A), and record
+`20261210-061700-7ce43348` is what it measured (milestone B, "Result" below).
+The record is **evidence about probes, not a conformance claim**: no ratified
+row is changed, `design/` is unchanged, and what the numbers mean for the
+design is
+[DR-0005](../../spec/decision-records/0005-80-unit-emitter-array-not-adopted.md)'s
+subject, proposed for the operator. Evidence of this campaign goes in
 `records/<id>-*` here, never in `sim/lna-characterization/records/`.
 
 | File | Role |
@@ -451,8 +457,10 @@ need the fleet gate below. Evidence from that milestone goes in
 | `core_envelope_campaign.py` | `gen` (requests + netlists + `campaign-manifest.json`), `verify-snapshot`, `verify-gate`, `check-client`. Offline. Sets: `gate`, `campaign`, `control`, `control-tight`. |
 | `reduce_core_envelope_campaign.py` | Reducer: validates every report against the manifest, derives the measured columns, classifies bias, replays the control. Offline. |
 | `attribute_control_drift.py` | Diagnostic: says what each control-replay difference is made of. Not a gate; changes neither the tolerance nor the reference. |
-| `run_core_envelope_campaign.sh` | Fleet runner: `gate`, `control`, `control-tight`, `campaign`, batch backend only, stop-on-error. Not run by CI. |
-| `tests/test_core_envelope_campaign.py`, `tests/test_reduce_core_envelope_campaign.py`, `tests/test_attribute_control_drift.py` | Offline tests (run in CI with the rest of `tests/`). |
+| `rf_followup.py` | Diagnostic: the paired single-cell re-solves of the control replay's UNRESOLVED values, solved locally one deck at a time. Not a gate; changes no tolerance, reference or reduction. |
+| `run_core_envelope_campaign.sh` | Fleet runner: `gate`, `control`, `control-tight`, `campaign`, batch backend only, stop-on-error, resumable, publication hold; `publish <record-id>` releases a held campaign offline. Not run by CI. |
+| `tests/test_core_envelope_campaign.py`, `tests/test_reduce_core_envelope_campaign.py`, `tests/test_attribute_control_drift.py`, `tests/test_rf_followup.py`, `tests/test_run_core_envelope_campaign*.py` | Offline tests (run in CI with the rest of `tests/`). |
+| `tests/runner_mirror.py` | Offline harness for the runner: a mirror of this directory with private output directories and a stub `klt`. No fleet, no simulator. |
 | `tests/synthetic_reports.py` | **Synthetic** report generator: invented numbers, every report carries `"synthetic_fixture": true`, reducer output is stamped SYNTHETIC and refused under `records/`. Not evidence. |
 
 ### What is generated
@@ -522,6 +530,79 @@ Costs are device-level only: emitter area is `Nx*m*0.1152 um^2` (80 vs 8
 units) and input capacitance is the bench `cin_ff_mid`. Neither is extracted
 layout area; interconnect and base-resistance parasitics are absent.
 
+### Result: record `20261210-061700-7ce43348`
+
+**Read this first.** This is a measurement of probes on the batch fleet, not
+of `design/`: `s_fixi_a80` is not the committed core, every number sits on
+ideal or bracketed passives with no layout, and nothing here is a claim
+against a RATIFIED row. The margins are distances to the row values, given so
+they can be read; what they mean for the design is
+[DR-0005](../../spec/decision-records/0005-80-unit-emitter-array-not-adopted.md)'s
+subject, proposed for the operator.
+
+**Provenance.** 82 requests, client and runner `klt 0.10.0` (a pinned client;
+the host's development build fails the gate), ngspice-47 on the runner, PDK
+v0.3.0 (its 12 staged model inputs and 3 OSDI models hash identically on this
+worker's install). Gate `gate-20261210-002001-433f6632` (plumbing only). Coverage
+COMPLETE: every expected request, cell and measurement present and finite.
+The first pass could not launch the three `split__s_fixi_a80__dp3` requests
+(its client wrapper had no executable); a resumed pass collected them and
+keeps that attempt under `corners/<id>/superseded/`. The control replay holds
+under the ruled comparison (below): 83 values within 1e-6, 167 at stored
+precision, 17 in the op band (worst 3.734e-4), 3 unresolved, 0 drift.
+
+**Against the RATIFIED row values** (NF < 1.5 dB at T0 = 290 K, P_dc < 10 mW,
+Gain (S21) > 15 dB). NF is `nf290_db_worst`, the 50 Ω-source NF at 290 K, the
+quantity the NF row compares; `nfmin290` is the `sp` NFmin re-referenced to
+290 K, a noise-match bound. Ideal-passive basis; cells counted only where the
+bias point is forward-active.
+
+| | `s_ctrl_a8` (committed, 8 units) | `s_fixi_a80` (80 units) |
+|---|---|---|
+| cells with NF < 1.5 dB | **0/45** | **30/45**: 15/15 at −40 °C, 15/15 at 27 °C, **0/15 at 125 °C** |
+| NF at −40 / 27 / 125 °C (dB) | 1.843–2.485 / 2.329–3.012 / 3.043–3.776 | 0.842–0.964 / 1.146–1.319 / **1.633–1.912** |
+| NFmin@290 at 125 °C (dB) | 2.848–3.424 | **1.601–1.870** |
+| worst 125 °C gap to 1.5 dB: NF / NFmin@290 (dB) | 2.276 / 1.924 | **0.412 / 0.370** |
+| loss left for #27's matching network, 1.5 − NFmin@290 (dB), at −40 / 27 / 125 °C | −0.722…−0.239 / −1.218…−0.692 / −1.924…−1.348 | **0.704…0.569 / 0.395…0.214 / −0.370…−0.101** |
+| P_dc (mW); cells under 10 mW | 7.19–9.77; 45/45 | 5.29–8.41; 45/45 |
+| \|S21\| unmatched (dB) | 10.27–12.22 | 10.77–13.01 |
+| cells with μ < 1 somewhere in 10 MHz–30 GHz | 45/45 (min 0.99999592) | 45/45 (min 0.99994909) |
+| cells outside forward-active | 4 (`typ`, `wcs`, `sf`, `fs` at −40 °C/1.62 V: Q1 marginal) | 0 |
+| emitter area per RF HBT (µm²) | 0.9216 | 9.216 |
+| `cin_ff_mid` at `typ`/27 °C/1.80 V (fF), and over the box | 32.0, 25.2–40.1 | 219.7, 168.5–318.8 |
+
+Both worst 125 °C gaps and both stability minima are at `wcs`/125 °C/1.62 V;
+the best hot cell is `bcs`/125 °C/1.98 V (`s_fixi_a80`: NF 1.633, NFmin@290
+1.601 dB). The Gain row applies to the matched DUT with #27's networks. For
+unmatched \|S21\|, the array raises the lower end of the measured range by
+0.5 dB and the upper end by 0.8 dB. The four control cells excluded from the
+pass counts are flagged `marginal` in the record because Q1's base-collector
+junction is forward biased by more than 0.3 V.
+
+**Loss basis, each stated separately** (`s_fixi_a80`; `s_ctrl_a8` is 0/45 on
+every basis, with NF gaps of 2.28–2.54 dB):
+
+| basis | cells with NF < 1.5 dB | worst 125 °C gap: NF / NFmin@290 (dB) | NF it adds on the worst hot cell |
+|---|---|---|---|
+| `ideal` | 30/45 | 0.412 / 0.370 | — |
+| `lc_em` (EM-extracted 5-turn `Lc`, ideal `Le`) | 30/45 | 0.501 / 0.458 | 0.09 dB |
+| `le_q20` | 30/45 | 0.515 / 0.472 | 0.10 dB |
+| `le_q10` | 30/45 | 0.616 / 0.568 | 0.20 dB |
+| `le_q5` | 15/45 | 0.811 / 0.746 | 0.40 dB |
+
+The `le_q*` rows are a resistance bracket (`Le` with the series resistance
+that gives that Q at 2.44175 GHz), not a validated extracted model of the
+whole passive set, so they bound what passive loss costs and predict nothing.
+
+**Cascode-divider sweep** (`-split.csv`: 2 sizings × 7 points × the three hot
+cells). Every point is forward-active and inside the model card's V_CE box:
+there is no invalid point to flag. Raising `vb2` (`dp1`…`dp3`) lowers V_CE2
+and V_BC1 and lowers NF by at most 0.0044 dB (`s_ctrl_a8`) and 0.0132 dB
+(`s_fixi_a80`); lowering it (`dm1`…`dm3`) does the reverse. At `dp3` V_CE2 is
+0.79–0.81 V (`s_ctrl_a8`) and 0.69–0.70 V (`s_fixi_a80`); at `dm3` V_CE1 is
+0.60–0.94 V (`s_ctrl_a8`) with V_BC1 up to +0.17 V at `wcs`/125 °C/1.62 V.
+While both HBTs stay forward-active the cascode split is not an NF lever.
+
 ### Commands (offline, safe anywhere)
 
 ```bash
@@ -570,10 +651,15 @@ image must carry the same `klt` as the client. The documented blocker is
 [2AMLogic/klayout-tools#2851](https://github.com/2AMLogic/klayout-tools/issues/2851)
 (0.5.0 client cannot use the batch backend); an open ticket is not proof of a
 current runtime failure and its closure is not proof of a working path. No
-compatible fleet is asserted here.
+compatible fleet is asserted by this section. The verified path is the live
+gate of 2026-12-10, `gate-20261210-002001-433f6632` (runner and client
+`klt 0.10.0`, ngspice-47 on the runner), which record
+`20261210-061700-7ce43348` ran on.
 
 ```bash
-export KLT_SIM_BACKEND=batch      # the dispatch daemon already exports this
+# PDK_ROOT is not set on a dispatch worker: without it the client fails before
+# anything reaches the fleet (osdi_preload file not found).
+export KLT_SIM_BACKEND=batch PDK_ROOT=/path/to/pdk
 sim/lna-core-envelope/run_core_envelope_campaign.sh gate
 # -> corners/<gate-id>/gate-verdict.json   (5 requests, 1 nominal cell each)
 CORE_ENV_GATE_VERDICT=sim/lna-core-envelope/corners/<gate-id>/gate-verdict.json \
@@ -599,13 +685,87 @@ CORE_ENV_GATE_VERDICT=sim/lna-core-envelope/corners/<gate-id>/gate-verdict.json 
 - **Stop on error.** The runner refuses any backend other than `batch` (exit 3)
   and never retries or falls back locally; any non-zero `klt sim` exit stops
   the run at once, whether or not a report was written (exit 4,
-  `corners/<id>/STOPPED`). Reduction goes to `corners/<id>/reduction/` and is
-  copied to `records/` only when the reducer exits 0 (complete, control replay
+  `corners/<id>/STOPPED`). Reduction goes to `corners/<id>/reduction/` and
+  reaches `records/` only when the reducer exits 0 (complete, control replay
   holds), `summary.json` has `synthetic_fixture: false` and `complete: true`,
-  and none of the four `records/<id>-*` targets exists yet (all four are
-  checked before any is copied, so a clash cannot leave a partial publish). Failed, partial or smoke-only results are never
+  the op-convergence band is ratified (next section: until then the campaign
+  is held), and none of the four `records/<id>-*` targets exists yet (all four
+  are checked before any is copied, so a clash cannot leave a partial publish). Failed, partial or smoke-only results are never
   published. Do not run `run_core_envelope.sh` (the serial local grid) on a
   shared worker.
+
+### Publication hold, resume and `publish` (#58)
+
+The op-convergence band under "Control replay comparison rule" below was
+proposed in #661 and **ratified by the operator on 2026-12-10** (attended
+`/fleet-decide` round `20261210-r35`, question `r35-q20`: the relative DC
+operating-point convergence band of `5e-4` for the milestone-B control replay,
+DC quantities only; `OP_BAND_RATIFICATION` cites the ruling). Record
+`20261210-061700-7ce43348` was collected while the band was still unratified,
+held, and released by `publish` once the ruling was recorded. The runner keeps
+enforcing the hold for an unratified band:
+
+- `campaign` collects the 82 requests and reduces them. When the reduction is
+  complete and the control replay holds, nothing is copied to `records/`
+  while `OP_BAND_RATIFIED` is `False` in the reducer: the runner writes
+  `corners/<id>/HELD` (record id, time, reason, the band's status record and
+  the release command), prints `PUBLICATION HELD` and exits 5. The reduction
+  under `corners/<id>/reduction/` carries
+  `control_comparison.op_band_ratified: false` and a `PUBLICATION HELD` line.
+  It is a collected campaign awaiting a ruling, not a record. The raw reports
+  under `corners/<id>/` are committed as they complete.
+- The never-publish guards come first: a synthetic, incomplete or drifting
+  reduction is refused (exit 2 or 3) whatever the band's state.
+- `control` ends by saying whether the band its replay was judged under is
+  ratified.
+- `run_core_envelope_campaign.sh publish <record-id>` is the offline release:
+  no `klt`, no fleet run. It reduces the collected reports again into
+  `corners/<id>/publication/`, so the published summary carries the
+  ratification state in force, and copies the four `records/<id>-*` files only
+  when the band is ratified and that is a complete campaign with a holding
+  replay and nothing synthetic. It exits 5 while the band is unratified, and 4
+  for an unknown record or a second publication.
+
+A long collection outlives one Builder session (the first milestone-B campaign,
+on 2026-12-10, was cut off with its unpushed evidence on one host). The runner
+therefore collects in bounded, resumable invocations:
+
+```bash
+export KLT_SIM_BACKEND=batch PDK_ROOT=/path/to/pdk
+# a client pinned to the batch runner's exact klt version, never the host's dev build
+PATH="/path/to/venv-klt-<runner-version>/bin:$PATH"
+G=sim/lna-core-envelope/corners/<gate-id>/gate-verdict.json
+R=<record-id>            # fixed, so every invocation continues the same record
+CORE_ENV_GATE_VERDICT=$G CORE_ENV_RECORD_ID=$R CORE_ENV_MAX_REQUESTS=4 CORE_ENV_DEADLINE_S=420 \
+    sim/lna-core-envelope/run_core_envelope_campaign.sh campaign      # -> PAUSED
+CORE_ENV_GATE_VERDICT=$G CORE_ENV_RECORD_ID=$R CORE_ENV_RESUME=1 CORE_ENV_MAX_REQUESTS=4 CORE_ENV_DEADLINE_S=420 \
+    sim/lna-core-envelope/run_core_envelope_campaign.sh campaign      # continues it
+```
+
+- `CORE_ENV_MAX_REQUESTS=N` and `CORE_ENV_DEADLINE_S=S` bound one invocation:
+  it stops cleanly (exit 0, `PAUSED`, nothing reduced or published) once it
+  has made N new submissions, or once S seconds have passed and it has
+  submitted at least one request (no request starts after that). Either limit
+  is off at `0`.
+- `CORE_ENV_RESUME=1` continues an unfinished collection of the same record id
+  and mode; the request set must still verify against its manifest. A request
+  whose report is already collected and valid is not re-submitted
+  (`reduce_core_envelope_campaign.py --list-complete`: present and readable,
+  from the requested netlist, runner equal to the client, every expected cell
+  valid, not a fixture). One the previous invocation stopped on is
+  re-submitted however complete its report looks. A report left by an
+  interrupted or failed attempt is moved to `corners/<id>/superseded/`, never
+  overwritten. `corners/<id>/collection.log` is the per-invocation ledger.
+- Without `CORE_ENV_RESUME=1` an existing record id is refused, as before.
+  A collection that already has its reduction is not resumed: `publish` is
+  its next step.
+- Commit and push `corners/<id>/` and `netlist-snapshots/<id>/` as they
+  complete; the evidence must not live on one host.
+
+Exit codes: 0 finished or paused; 2 usage or incomplete reduction; 3 refused
+before any submit (backend, client, gate) or control-replay drift; 4 stopped
+on an error or an existing record id; 5 collected and reduced, publication
+held.
 
 ### Control replay, convergence probe and drift attribution (#58)
 
@@ -724,9 +884,11 @@ not established for the 167 values that only agree at stored precision, nor for
 the 3 `unattributed` ones, which are reported as unresolved: the single-cell
 re-solves above covered op values only, and no per-deck RF or noise
 measurement at default and tight tolerance is retained that would show
-convergence explains an S21 or NF difference. What to do about it is an
+convergence explains an S21 or NF difference. What to do about it was an
 operator decision on [#58](https://github.com/2AMLogic/sg13g2-lna/issues/58);
-this directory does not relax the tolerance and does not re-baseline.
+this directory does not relax the tolerance and does not re-baseline. That
+decision is the rule in "Control replay comparison rule" below, and the three
+values have their single-cell follow-up in "Paired single-cell re-solves".
 
 ### Control replay comparison rule (operator ruling on #58, option a)
 
@@ -756,11 +918,94 @@ applies it per value, in this order:
 Applied to the committed replay (offline, `--client-version "klt 0.9.0"`):
 83 within tolerance, 167 stored precision, 17 op band (worst 3.734e-4), 3
 unresolved, 0 drift: `s21_db_min` at `typ` and `bcs`/-40 C/1.62 V and
-`nf290_db_3pt_worst` at `fs`/-40 C/1.80 V. The band is the operator's to
-ratify in the PR; the unit tests pin its derivation.
+`nf290_db_3pt_worst` at `fs`/-40 C/1.80 V. The unit tests pin its derivation.
+The operator ratified the value on 2026-12-10 (r35-q20, DC quantities only), so
+`OP_BAND_RATIFIED` is `True` and record `20261210-061700-7ce43348` was
+published under the rule with the same 83 / 167 / 17 / 3 / 0 split. The three
+unresolved values are never folded into the band: they stay UNRESOLVED in the
+record, and their single-cell follow-up is the next section.
 
 The fleet client must equal the runner's `klt` exactly. On 2026-12-10 the
 host's `klt 0.10.1.dev1514+g361873286a7c` failed the gate against runner
 `klt 0.10.0` (`verify-gate: runner klt 0.10.0 != client ...`, all 5 requests);
 a throwaway pinned client, `uvx --from "klayout-tools==0.10.0" klt`, passed it
 (`corners/gate-20261210-002001-433f6632`; plumbing only).
+
+### Paired single-cell re-solves: the three unresolved values
+
+`rf_followup.py` runs the single-cell follow-up the ruled comparison asks of
+each UNRESOLVED control-replay value. It is a diagnostic: it changes no
+tolerance, no reference number and no reduction, and its result is read beside
+the record.
+
+**Method.** For each value it takes the committed reference deck of that cell
+(two DUT copies, an explicit `op` before its analyses) and the batch runner's
+own corner deck (one copy), and solves both locally, ONE `ngspice -b` at a
+time: 35 single-cell decks for this record, serial, one thread, never a corner
+grid and never the fleet. Each deck runs at the default tolerances and at
+reltol 1e-6, 1e-7 and 1e-8, on SPARSE 1.3 and, for S-parameters, on KLU, and
+at the default tolerances along three solver paths: as the fleet ran it, with
+the reference deck's explicit `op` before the analysis, and with source
+stepping forced. Every run records how ngspice reached each DC operating
+point (plain Newton, a dynamic-gmin, gmin or source-stepping homotopy, the
+pseudo-transient operating point, or failure). The tool judges nothing unless
+this PDK is the one the fleet staged, the reference deck reproduces the
+committed evidence digit for digit (OP and NF log lines, in-band table), and
+the campaign deck reproduces the fleet's log values and the reduction's
+replay value.
+
+```bash
+export PDK_ROOT=/path/to/pdk    # ngspice on PATH; this PDK must be the one the fleet staged
+python3 -I sim/lna-core-envelope/rf_followup.py \
+    --reduction sim/lna-core-envelope/corners/<id>/publication/<id>-summary.json \
+    --snapshot-dir sim/lna-core-envelope/netlist-snapshots/<id> \
+    --corners-dir  sim/lna-core-envelope/corners/<id> \
+    --reference-snapshots sim/lna-characterization/netlist-snapshots/20260926-122301-088c734 \
+    --reference-corners    sim/lna-characterization/corners/20260926-122301-088c734 \
+    --pdk-root "$PDK_ROOT" --out-dir sim/lna-core-envelope/corners/<id>/rf-followup
+```
+
+With `--plan` added it prints the decks it would solve and exits. Otherwise
+it is written once per output directory, caps itself at 60 decks, and exits 3,
+leaving no valid verdict, when a reproduction check fails.
+
+**Result** (`corners/20261210-061700-7ce43348/rf-followup/`: `summary.md`,
+`results.json`, one directory per deck with its exact deck, `.spiceinit` and
+full log). Every check holds, and all three values are `convergence_explains`.
+Values in dB; V is the tightest converged value, both decks agreeing to all
+printed digits:
+
+| value | reference | replay | V | reference − V | replay − V |
+|---|---:|---:|---:|---:|---:|
+| `s21_db_min`, `typ`/−40 °C/1.62 V | 11.845528240 | 11.845578505 | 11.845596776 (KLU, reltol 1e-8) | −6.85e-5 | −1.83e-5 |
+| `s21_db_min`, `bcs`/−40 °C/1.62 V | 12.145392349 | 12.145476799 | 12.145478878 (KLU, reltol 1e-8; 1e-6 and 1e-7 within 3e-9 dB) | −8.65e-5 | −2.08e-6 |
+| `nf290_db_3pt_worst`, `fs`/−40 °C/1.80 V | 2.149264448 | 2.149254460 | 2.149254037 (SPARSE, reltol 1e-8; 1e-7 within 5.5e-10 dB) | +1.04e-5 | +4.23e-7 |
+
+What it shows: each difference is the distance between two Newton stopping
+points of one DC operating point at ngspice's default reltol 1e-3, and which
+one a run lands on depends on the solver's path, not on the deck, the engine
+or the models.
+
+- At `typ` the reference deck reaches its S-parameters after an explicit `op`.
+  With that sequence, or with source stepping alone, the campaign deck gives
+  the reference's value too (11.845528240 both ways); the fleet's path (a
+  source-stepping homotopy from scratch) gives 11.845578505.
+- At `fs` source stepping alone gives the reference's NF (2.149264448); the
+  fleet's dynamic-gmin path gives 2.149254460, 4.2e-7 dB from V.
+- At `bcs` neither other path lands on the reference value, and the tight
+  solve is what places it: 8.7e-5 dB from V, against 2.1e-6 dB for the replay.
+
+Two limits are recorded with it. Where a tight solve falls back to ngspice's
+pseudo-transient operating point (7 of the 35 decks) or fails (2), it is kept
+and never read as converged: in the reference deck's pseudo-transient runs the
+compared value moved by up to 3.0e-3 dB (S21) while the deck's own printed DC
+operating point moved by at most 4.7e-4 relative. And the reference deck has
+no converged noise solve at `fs` (it falls to the pseudo-transient op, and
+ngspice-47 cannot run the noise analysis under KLU): V there is the campaign
+deck's, read as the reference deck's because at matched default-tolerance
+paths the two decks' values agree to within 1e-12 dB.
+
+Nothing is relaxed by this. The three values stay UNRESOLVED in the record
+under the ruled comparison, no RF tolerance was changed, and the tool's
+verdict rule is stated in its module docstring and pinned by
+`tests/test_rf_followup.py`.

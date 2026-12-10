@@ -8,6 +8,7 @@
 #     sim/lna-core-envelope/run_core_envelope_campaign.sh control
 #   CORE_ENV_GATE_VERDICT=sim/lna-core-envelope/corners/<gate-id>/gate-verdict.json \
 #     sim/lna-core-envelope/run_core_envelope_campaign.sh control-tight
+#   sim/lna-core-envelope/run_core_envelope_campaign.sh publish <record-id>
 #
 # This is NOT run_core_envelope.sh (the serial local ngspice grid of issue #52,
 # which must not be executed on a shared dispatch worker). Every simulation
@@ -40,11 +41,35 @@
 #     to a replay set and says which cells have a usable one.
 #   * Stop on the first error: ANY non-zero `klt sim` exit stops the run at once
 #     (exit 4, corners/<id>/STOPPED), whether or not a report was written; no
-#     further request is submitted and nothing is published. The reducer output
-#     reaches records/ only if the reduction is COMPLETE, the control replay
-#     holds, summary.json is not a synthetic fixture, and none of the four
-#     target files already exists. Failed, partial or smoke-only results are
-#     never written under records/.
+#     further request is submitted and nothing is published. Failed, partial or
+#     smoke-only results are never written under records/.
+#   * PUBLICATION HOLD: the control-replay comparison rule judges the replay at
+#     the reference's stored precision plus a DC op-convergence band whose value
+#     (OP_CONVERGENCE_BAND_REL in reduce_core_envelope_campaign.py) the
+#     operator ratified on 2026-12-10 (OP_BAND_RATIFICATION cites the ruling).
+#     The hold stays in force for an unratified band: while the reducer reports
+#     it unratified, `campaign` collects and reduces but never copies to
+#     records/: it writes corners/<id>/HELD and exits 5. `publish <record-id>`
+#     is the offline release, with no fleet run: it re-reduces the collected
+#     reports and copies to records/ only when the band is ratified, the set is
+#     a complete campaign, the control replay holds and nothing is synthetic.
+#   * RESUME: an interrupted collection continues with CORE_ENV_RESUME=1 and the
+#     same CORE_ENV_RECORD_ID. The request set must still verify against its
+#     manifest; a request whose report is already collected and valid is not
+#     re-submitted (reduce_core_envelope_campaign.py --list-complete), while one
+#     the previous invocation stopped on is re-submitted whatever its report
+#     looks like. A report left by an interrupted or failed attempt is moved to
+#     corners/<id>/superseded/, never overwritten. CORE_ENV_MAX_REQUESTS=N and
+#     CORE_ENV_DEADLINE_S=S stop an invocation cleanly (exit 0, PAUSED) once it
+#     has made N new submissions, or once S seconds have passed and at least one
+#     request was submitted (no request starts after that), so a long campaign
+#     is collected in bounded invocations; corners/<id>/collection.log is the
+#     per-invocation ledger.
+#
+# Exit codes: 0 finished (or paused); 2 usage, or an incomplete reduction; 3
+# refused before any submit (backend, client, gate), or control-replay drift;
+# 4 stopped on an error, or an existing record id; 5 collected and reduced,
+# publication held.
 #
 # Prerequisite (compatibility): the batch runner image must carry the same klt
 # as the client (klt itself reports batch_runner_version_mismatch). The known
@@ -54,8 +79,8 @@
 set -euo pipefail
 
 MODE="${1:-}"
-case "${MODE}" in gate|control|control-tight|campaign) ;; *)
-  echo "usage: run_core_envelope_campaign.sh gate|control|control-tight|campaign" >&2; exit 2;; esac
+case "${MODE}" in gate|control|control-tight|campaign|publish) ;; *)
+  echo "usage: run_core_envelope_campaign.sh gate|control|control-tight|campaign|publish <record-id>" >&2; exit 2;; esac
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SIM_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
@@ -63,8 +88,85 @@ REPO_ROOT="$(cd "${SIM_DIR}/.." && pwd)"
 GEN="${SCRIPT_DIR}/core_envelope_campaign.py"
 RED="${SCRIPT_DIR}/reduce_core_envelope_campaign.py"
 REFERENCE="${SIM_DIR}/lna-characterization/records/20260926-122301-088c734-summary.csv"
+RECORDS="${SCRIPT_DIR}/records"
+SUFFIXES=(cells.csv split.csv summary.json summary.md)
 
 command -v python3 >/dev/null 2>&1 || { echo "run_core_envelope_campaign.sh: python3 not on PATH." >&2; exit 3; }
+
+# summary_field <summary.json> <field>: a top-level field of a reduction summary.
+summary_field() {
+  python3 -I -c 'import json, sys; d = json.load(open(sys.argv[1])); v = d.get(sys.argv[2]); print("" if v is None else v)' "$1" "$2"
+}
+
+# Never publish a synthetic fixture, an incomplete summary or a partial set.
+# Exits the script (2) when the summary may not reach records/.
+refuse_unpublishable() {
+  python3 -I - "$1" <<'PYEOF' || exit 2
+import json, sys
+s = json.load(open(sys.argv[1]))
+if s.get("synthetic_fixture") is not False:
+    sys.exit("run_core_envelope_campaign.sh: summary.json synthetic_fixture is not false; NOT publishing.")
+if s.get("complete") is not True:
+    sys.exit("run_core_envelope_campaign.sh: summary.json is not complete; NOT publishing.")
+if s.get("control_drift"):
+    sys.exit("run_core_envelope_campaign.sh: summary.json still lists control drift; NOT publishing.")
+PYEOF
+}
+
+# publish <record-id>: the offline release of a collected campaign. No klt and
+# no fleet: the reports already under corners/<record-id>/ are reduced again,
+# so the published summary carries the ratification state in force now.
+publish_record() {
+  local rid="$1" snap corn red_out pub client rc=0 sfx
+  snap="${SCRIPT_DIR}/netlist-snapshots/${rid}"
+  corn="${SCRIPT_DIR}/corners/${rid}"
+  red_out="${corn}/reduction"
+  pub="${corn}/publication"
+  if [[ ! -f "${snap}/campaign-manifest.json" || ! -f "${red_out}/${rid}-summary.json" ]]; then
+    echo "run_core_envelope_campaign.sh: publish: ${rid} is not a collected and reduced record (need netlist-snapshots/${rid}/campaign-manifest.json and corners/${rid}/reduction/${rid}-summary.json). Nothing published." >&2
+    return 4
+  fi
+  if [[ -e "${pub}" ]]; then
+    echo "run_core_envelope_campaign.sh: publish: ${pub} exists; a record is published once. Nothing published." >&2
+    return 4
+  fi
+  if ! python3 -I "${RED}" --op-band-status >/dev/null; then
+    echo "run_core_envelope_campaign.sh: publish: PUBLICATION HELD: the control-replay rule's op-convergence band is not operator-ratified: $(python3 -I "${RED}" --op-band-status). Nothing published." >&2
+    return 5
+  fi
+  client="$(summary_field "${red_out}/${rid}-summary.json" client_version_checked)"
+  python3 -I "${RED}" --snapshot-dir "${snap}" --corners-dir "${corn}" --out-dir "${pub}" \
+    --client-version "${client}" --reference-summary "${REFERENCE}" || rc=$?
+  if (( rc != 0 )); then
+    echo "run_core_envelope_campaign.sh: publish: re-reduction of the collected reports exited ${rc}; NOT published (see ${pub})." >&2
+    return "${rc}"
+  fi
+  if [[ "$(summary_field "${pub}/${rid}-summary.json" set)" != campaign ]]; then
+    echo "run_core_envelope_campaign.sh: publish: ${rid} is not a campaign set; a control-only or gate set is never published. Nothing published." >&2
+    return 2
+  fi
+  refuse_unpublishable "${pub}/${rid}-summary.json"
+  for sfx in "${SUFFIXES[@]}"; do
+    [[ -f "${pub}/${rid}-${sfx}" ]] || { echo "run_core_envelope_campaign.sh: reduction lacks ${rid}-${sfx}; NOT publishing." >&2; return 2; }
+    if [[ -e "${RECORDS}/${rid}-${sfx}" ]]; then
+      echo "run_core_envelope_campaign.sh: ${RECORDS}/${rid}-${sfx} exists; records are append-only. Nothing published." >&2
+      return 4
+    fi
+  done
+  mkdir -p "${RECORDS}"
+  for sfx in "${SUFFIXES[@]}"; do
+    ( set -o noclobber; cat "${pub}/${rid}-${sfx}" > "${RECORDS}/${rid}-${sfx}" )
+  done
+  echo "run_core_envelope_campaign.sh: published ${RECORDS}/${rid}-{cells.csv,split.csv,summary.json,summary.md} (offline, from ${corn}; no fleet run)"
+  return 0
+}
+
+if [[ "${MODE}" == publish ]]; then
+  [[ $# -ge 2 && "$2" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || { echo "usage: run_core_envelope_campaign.sh publish <record-id>" >&2; exit 2; }
+  publish_record "$2"
+  exit $?
+fi
+
 command -v klt >/dev/null 2>&1 || { echo "run_core_envelope_campaign.sh: klt not on PATH." >&2; exit 3; }
 
 BACKEND="${CORE_ENV_BACKEND:-${KLT_SIM_BACKEND:-}}"
@@ -87,10 +189,17 @@ RECORD_ID="${CORE_ENV_RECORD_ID:-${STAMP}-${GIT_SHA}}"
 [[ "${MODE}" == control-tight ]] && RECORD_ID="${CORE_ENV_RECORD_ID:-control-tight-${STAMP}-${GIT_SHA}}"
 [[ "${RECORD_ID}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || { echo "invalid record id '${RECORD_ID}'" >&2; exit 2; }
 
+RESUME="${CORE_ENV_RESUME:-0}"
+MAX_REQUESTS="${CORE_ENV_MAX_REQUESTS:-0}"
+DEADLINE_S="${CORE_ENV_DEADLINE_S:-0}"
+case "${RESUME}" in 0|1) ;; *) echo "usage: CORE_ENV_RESUME must be 0 or 1" >&2; exit 2;; esac
+[[ "${MAX_REQUESTS}" =~ ^[0-9]+$ ]] || { echo "usage: CORE_ENV_MAX_REQUESTS must be a non-negative integer" >&2; exit 2; }
+[[ "${DEADLINE_S}" =~ ^[0-9]+$ ]] || { echo "usage: CORE_ENV_DEADLINE_S must be a non-negative integer" >&2; exit 2; }
+START_S="${SECONDS}"
+
 SNAP="${SCRIPT_DIR}/netlist-snapshots/${RECORD_ID}"
 CORNERS="${SCRIPT_DIR}/corners/${RECORD_ID}"
-RECORDS="${SCRIPT_DIR}/records"
-[[ -e "${CORNERS}" ]] && { echo "run_core_envelope_campaign.sh: ${CORNERS} exists; evidence is append-only, mint a new CORE_ENV_RECORD_ID." >&2; exit 4; }
+LEDGER="${CORNERS}/collection.log"
 
 if [[ "${MODE}" != gate ]]; then
   V="${CORE_ENV_GATE_VERDICT:-}"
@@ -98,18 +207,89 @@ if [[ "${MODE}" != gate ]]; then
   python3 -I "${GEN}" check-gate-verdict -- "${V}" "${KLT_VERSION}" || exit 3
 fi
 
-python3 -I "${GEN}" gen --record-id "${RECORD_ID}" --set "${MODE}" --backend batch --git-sha "${GIT_SHA}"
-python3 -I "${GEN}" verify-snapshot --snapshot-dir "${SNAP}"
-mkdir -p "${CORNERS}"
-echo "run_core_envelope_campaign.sh: ${MODE} record ${RECORD_ID}; client ${KLT_VERSION}; backend batch"
+# An existing record id is resumed only on request, and only when it is this
+# mode's own unfinished collection. Anything else stays append-only.
+RESUMING=0
+if [[ -e "${SNAP}" || -e "${CORNERS}" ]]; then
+  why=""
+  [[ "${RESUME}" == 1 ]] || why="evidence is append-only, mint a new CORE_ENV_RECORD_ID"
+  [[ -z "${why}" && "${MODE}" == control-tight ]] && why="the convergence probe is diagnostic and not resumable; mint a new CORE_ENV_RECORD_ID"
+  [[ -z "${why}" && ! -f "${SNAP}/campaign-manifest.json" ]] && why="no request set is recorded under ${SNAP}"
+  if [[ -z "${why}" ]]; then
+    python3 -I - "${SNAP}/campaign-manifest.json" "${MODE}" "${RECORD_ID}" <<'PYEOF' || why="the request set under ${SNAP} is another mode's or another record id's"
+import json, sys
+m = json.load(open(sys.argv[1]))
+sys.exit(0 if (m.get("set"), m.get("record_id")) == (sys.argv[2], sys.argv[3]) else 1)
+PYEOF
+  fi
+  [[ -z "${why}" && -e "${CORNERS}/reduction" ]] && why="its collection is already reduced; release it with: run_core_envelope_campaign.sh publish ${RECORD_ID}"
+  [[ -z "${why}" && -f "${CORNERS}/gate-verdict.json" ]] && why="its gate already has a verdict"
+  if [[ -n "${why}" ]]; then
+    echo "run_core_envelope_campaign.sh: ${SNAP} or ${CORNERS} exists and ${why} (CORE_ENV_RESUME=1 continues an interrupted collection of the same record id)." >&2
+    exit 4
+  fi
+  RESUMING=1
+fi
 
+DONE_TEXT=""
+FAILED=" "
+if (( RESUMING )); then
+  echo "run_core_envelope_campaign.sh: resume ${MODE} record ${RECORD_ID}; client ${KLT_VERSION}"
+  python3 -I "${GEN}" verify-snapshot --snapshot-dir "${SNAP}"
+  DONE_TEXT="$(python3 -I "${RED}" --list-complete --snapshot-dir "${SNAP}" --corners-dir "${CORNERS}" --client-version "${KLT_VERSION}")" || {
+    echo "run_core_envelope_campaign.sh: cannot tell which requests are already collected; STOPPING." >&2; exit 4; }
+  mkdir -p "${CORNERS}/superseded"
+  # A request the last invocation stopped on is re-submitted even if its
+  # report looks complete: a non-zero `klt sim` exit is not a collected request.
+  if [[ -f "${CORNERS}/STOPPED" ]]; then
+    while IFS=: read -r failed rest; do
+      failed="${failed//[[:space:]]/}"
+      if [[ -n "${failed}" ]]; then FAILED="${FAILED}${failed} "; fi
+    done < "${CORNERS}/STOPPED"
+    mv "${CORNERS}/STOPPED" "${CORNERS}/superseded/${STAMP}-STOPPED"
+  fi
+else
+  python3 -I "${GEN}" gen --record-id "${RECORD_ID}" --set "${MODE}" --backend batch --git-sha "${GIT_SHA}"
+  python3 -I "${GEN}" verify-snapshot --snapshot-dir "${SNAP}"
+  mkdir -p "${CORNERS}"
+  echo "run_core_envelope_campaign.sh: ${MODE} record ${RECORD_ID}; client ${KLT_VERSION}; backend batch"
+fi
+RUN_KIND="started"
+if (( RESUMING )); then RUN_KIND="resumed"; fi
+echo "${STAMP} ${MODE} record ${RECORD_ID} client ${KLT_VERSION} backend batch ${RUN_KIND}" >> "${LEDGER}"
+
+DONE_SET=" ${DONE_TEXT//$'\n'/ } "
+submitted=0
 for req in "${SNAP}"/*.request.json; do
   stem="$(basename "${req}" .request.json)"
   report="${CORNERS}/${stem}.report.json"
   errlog="${CORNERS}/${stem}.stderr.log"
+  art="${CORNERS}/${stem}.artifacts"
+  if (( RESUMING )) && [[ "${DONE_SET}" == *" ${stem} "* && "${FAILED}" != *" ${stem} "* ]]; then
+    echo "run_core_envelope_campaign.sh: ${stem} already collected; not re-submitted"
+    continue
+  fi
+  # Either bound pauses the invocation before its next submission; the time
+  # bound never leaves an invocation that has submitted nothing.
+  if (( MAX_REQUESTS > 0 && submitted >= MAX_REQUESTS )) || (( DEADLINE_S > 0 && submitted > 0 && SECONDS - START_S >= DEADLINE_S )); then
+    echo "run_core_envelope_campaign.sh: PAUSED after ${submitted} request(s) and $((SECONDS - START_S)) s; ${RECORD_ID} is not complete and nothing is reduced or published. Continue with: CORE_ENV_RESUME=1 CORE_ENV_RECORD_ID=${RECORD_ID} CORE_ENV_GATE_VERDICT=${CORE_ENV_GATE_VERDICT:-<gate-verdict.json>} $0 ${MODE}"
+    echo "${STAMP} paused after ${submitted} submission(s) and $((SECONDS - START_S)) s" >> "${LEDGER}"
+    exit 0
+  fi
+  # A report left by an interrupted or failed attempt is kept, not overwritten.
+  if [[ -e "${report}" || -e "${errlog}" || -e "${art}" ]]; then
+    mkdir -p "${CORNERS}/superseded"
+    for old in "${report}" "${errlog}" "${art}"; do
+      if [[ -e "${old}" ]]; then
+        mv "${old}" "${CORNERS}/superseded/${STAMP}-${old##*/}"
+      fi
+    done
+  fi
   echo "run_core_envelope_campaign.sh: klt sim ${stem}"
+  echo "${STAMP} submitted ${stem}" >> "${LEDGER}"
+  submitted=$((submitted + 1))
   rc=0
-  klt sim "${req}" -o "${CORNERS}/${stem}.artifacts" --backend batch --wait-for-capacity "${CAPACITY_WAIT}" --format json > "${report}" 2> "${errlog}" || rc=$?
+  klt sim "${req}" -o "${art}" --backend batch --wait-for-capacity "${CAPACITY_WAIT}" --format json > "${report}" 2> "${errlog}" || rc=$?
   if [[ "${MODE}" == control-tight ]]; then
     if ! python3 -I "${GEN}" check-probe-report "${report}" "${req}" "${KLT_VERSION}" --exit-code "${rc}" 2>> "${errlog}"; then
       echo "run_core_envelope_campaign.sh: ${stem} returned an invalid probe report (see ${errlog}); STOPPING." >&2
@@ -125,6 +305,7 @@ for req in "${SNAP}"/*.request.json; do
     exit 4
   fi
 done
+echo "${STAMP} loop finished; ${submitted} submission(s) this invocation" >> "${LEDGER}"
 
 if [[ "${MODE}" == gate ]]; then
   python3 -I "${GEN}" verify-gate --snapshot-dir "${SNAP}" --corners-dir "${CORNERS}" \
@@ -138,7 +319,11 @@ if [[ "${MODE}" == control-tight ]]; then
   echo "run_core_envelope_campaign.sh: convergence probe ${RECORD_ID} collected under ${CORNERS} (${n_probe} request(s) with a non-converged corner; diagnostic; not reduced, not published)."
   exit 0
 fi
-# Reduce into the corners dir first; publish to records/ only if complete.
+
+# Reduce into the corners dir first; records/ is reached only through the
+# never-publish guards and the publication hold below.
+BAND_HELD=0
+BAND="$(python3 -I "${RED}" --op-band-status)" || BAND_HELD=1
 RC=0
 python3 -I "${RED}" --snapshot-dir "${SNAP}" --corners-dir "${CORNERS}" --out-dir "${CORNERS}/reduction" \
   --client-version "${KLT_VERSION}" --reference-summary "${REFERENCE}" || RC=$?
@@ -147,20 +332,27 @@ if (( RC != 0 )); then
   exit "${RC}"
 fi
 if [[ "${MODE}" == control ]]; then
-  echo "run_core_envelope_campaign.sh: control replay holds under the ruled comparison (stored precision + op band; see README; reduction in ${CORNERS}/reduction/). A control-only set is never published to records/."
+  if (( BAND_HELD )); then
+    echo "run_core_envelope_campaign.sh: control replay holds under the ruled comparison, whose op-convergence band is NOT operator-ratified: not evidence until it is (reduction in ${CORNERS}/reduction/). A control-only set is never published to records/."
+  else
+    echo "run_core_envelope_campaign.sh: control replay holds under the ruled comparison (stored precision + ratified op band; reduction in ${CORNERS}/reduction/). A control-only set is never published to records/."
+  fi
   exit 0
 fi
 RED_OUT="${CORNERS}/reduction"
-SUFFIXES=(cells.csv split.csv summary.json summary.md)
-# Never publish a synthetic fixture, an incomplete summary, or a partial set.
-python3 -I - "${RED_OUT}/${RECORD_ID}-summary.json" <<'PYEOF' || exit 2
-import json, sys
-s = json.load(open(sys.argv[1]))
-if s.get("synthetic_fixture") is not False:
-    sys.exit("run_core_envelope_campaign.sh: summary.json synthetic_fixture is not false; NOT publishing.")
-if s.get("complete") is not True:
-    sys.exit("run_core_envelope_campaign.sh: summary.json is not complete; NOT publishing.")
-PYEOF
+refuse_unpublishable "${RED_OUT}/${RECORD_ID}-summary.json"
+if (( BAND_HELD )); then
+  {
+    echo "record_id=${RECORD_ID}"
+    echo "held_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    echo "reason=the control-replay rule's op-convergence band is not operator-ratified (see OP_BAND_RATIFICATION)"
+    echo "band=${BAND}"
+    echo "release=once the operator's ruling is recorded in reduce_core_envelope_campaign.py (OP_BAND_RATIFIED): run_core_envelope_campaign.sh publish ${RECORD_ID}"
+  } > "${CORNERS}/HELD"
+  echo "${STAMP} collected and reduced; PUBLICATION HELD (op band not ratified)" >> "${LEDGER}"
+  echo "run_core_envelope_campaign.sh: PUBLICATION HELD: campaign ${RECORD_ID} is collected and reduced under a comparison rule whose op-convergence band is not operator-ratified. Nothing is copied to records/ (see ${CORNERS}/HELD). Release after the ruling with: $0 publish ${RECORD_ID}"
+  exit 5
+fi
 for sfx in "${SUFFIXES[@]}"; do
   [[ -f "${RED_OUT}/${RECORD_ID}-${sfx}" ]] || { echo "run_core_envelope_campaign.sh: reduction lacks ${RECORD_ID}-${sfx}; NOT publishing." >&2; exit 2; }
   [[ -e "${RECORDS}/${RECORD_ID}-${sfx}" ]] && { echo "run_core_envelope_campaign.sh: ${RECORDS}/${RECORD_ID}-${sfx} exists; records are append-only. Nothing published." >&2; exit 4; }
@@ -169,4 +361,5 @@ mkdir -p "${RECORDS}"
 for sfx in "${SUFFIXES[@]}"; do
   ( set -o noclobber; cat "${RED_OUT}/${RECORD_ID}-${sfx}" > "${RECORDS}/${RECORD_ID}-${sfx}" )
 done
+echo "${STAMP} published to records/" >> "${LEDGER}"
 echo "run_core_envelope_campaign.sh: published ${RECORDS}/${RECORD_ID}-{cells.csv,split.csv,summary.json,summary.md}"

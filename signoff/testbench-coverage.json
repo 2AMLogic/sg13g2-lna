@@ -310,7 +310,7 @@
       "dut": "present",
       "family": "lna-core-envelope",
       "id": "core-envelope-campaign-unrun",
-      "limitations": "No campaign record exists and nothing is published. The control replay of the committed core does not reproduce the reference within the 1e-6 tolerance: 167 of the 270 compared values agree with the reference at the resolution it is stored at (agreement at stored precision, which names no cause: for S21 at sf/125 C/1.80 V the reference's own retained in-band samples give 10.752192 dB against 10.752222 dB replayed, 2.8e-6 relative before rounding), 17 are DC operating-point convergence residuals and 3 are unattributed (attribute_control_drift.py); the operator ruled on #58 (2026-12-10) to compare at stored precision plus a stated op band, which the reducer now applies; the campaign has not yet been run. Attests that the bench generator ships, not that it has produced a result.",
+      "limitations": "History: the fleet records of this campaign's one-cell gates, control replay and op-convergence probe (2026-12-07 and 2026-12-10), kept before the campaign itself ran. The control replay does not reproduce the reference within the 1e-6 tolerance: 167 of the 270 compared values agree only at the resolution the reference is stored at, 17 are DC operating-point convergence residuals and 3 differ by one stored unit. The operator ruled on #58 (2026-12-10) to compare at stored precision plus a stated op band and ratified that band the same day (r35-q20). The published campaign is claim core-envelope-campaign-20261210-061700-7ce43348. Attests that the bench generator ships, not that it has produced a result.",
       "record_ids": [
         "gate-20261207-065843-840bead5",
         "gate-20261210-002001-433f6632",
@@ -338,9 +338,65 @@
         "osdi-build",
         "dut-netlist"
       ],
-      "summary": "Emitter-array and cascode-split campaign (issue #58): offline preparation of the fleet requests and reducer, and the fleet records of its one-cell gate, its control replay and the op-convergence probe that attributes the 17 operating-point differences; the remaining differences are not attributed (see `limitations`).",
+      "summary": "Emitter-array and cascode-split campaign (issue #58): offline preparation of the fleet requests and reducer, and the fleet records of its one-cell gates, its control replay and the op-convergence probe that attributes the 17 operating-point differences. The campaign itself ran later: see the published claim core-envelope-campaign-20261210-061700-7ce43348.",
       "tool_pins": {
         "ngspice": "ngspice via klt sim batch fleet",
+        "osdi_models": true,
+        "other": "klt (batch backend only)",
+        "pdk": "sim/pdk.json (IHP-Open-PDK v0.3.0, variant ihp-sg13g2)"
+      }
+    },
+    {
+      "bench_generators": [
+        "sim/lna-core-envelope/core_envelope_campaign.py"
+      ],
+      "classification": "variant-exploration",
+      "cold_start": [
+        {
+          "command": "sim/lna-core-envelope/run_core_envelope_campaign.sh gate",
+          "doc": "sim/lna-core-envelope/README.md",
+          "kind": "run",
+          "needs": [
+            "KLT_SIM_BACKEND=batch (the runner refuses any other backend and never falls back to local)",
+            "a klt client equal to the fleet runner image's klt (0.10.0 for this record)",
+            "PDK_ROOT/PDK",
+            "OSDI models"
+          ]
+        }
+      ],
+      "docs": [
+        "sim/lna-core-envelope/README.md"
+      ],
+      "dut": "present",
+      "family": "lna-core-envelope",
+      "id": "core-envelope-campaign-20261210-061700-7ce43348",
+      "limitations": "Bench results only, not spec conformance: every variant except the control is a non-committed probe on ideal or resistance-bracketed passives, with no layout, extraction, pads or mismatch, and design/ is unchanged. Coverage complete (82 of 82 requests, every expected cell and measurement finite); four control cells at -40 C/1.62 V are marginal (Q1 base-collector forward biased by more than 0.3 V) and are flagged and excluded from pass counts. The control replay reproduces the reference under the operator-ruled comparison (stored precision plus the 5e-4 DC operating-point band ratified 2026-12-10, r35-q20): 83 of 270 values within 1e-6, 167 at stored precision, 17 in the band, 3 unresolved within one stored unit and attributed to solver-path-dependent operating-point convergence by the single-cell follow-up (rf_followup.py) kept beside the record; no tolerance was relaxed. The le_q* bases are a resistance bracket for Le, not an extracted model. The cascode-divider sweep covers only divider points that keep both HBTs forward-active, at three 125 C cells.",
+      "record_ids": [
+        "20261210-061700-7ce43348"
+      ],
+      "reducers": [
+        "sim/lna-core-envelope/reduce_core_envelope_campaign.py",
+        "sim/lna-core-envelope/rf_followup.py"
+      ],
+      "replay_checks": [
+        "sim/lna-core-envelope/tests/test_reduce_core_envelope_campaign.py",
+        "sim/lna-core-envelope/tests/test_run_core_envelope_campaign.py",
+        "sim/lna-core-envelope/tests/test_run_core_envelope_campaign_publish.py"
+      ],
+      "result_status": "published",
+      "runners": [
+        "sim/lna-core-envelope/run_core_envelope_campaign.sh"
+      ],
+      "shared": [
+        "runner-common",
+        "pdk-pin",
+        "osdi-build",
+        "dut-netlist",
+        "em-model"
+      ],
+      "summary": "Emitter-array and cascode-split campaign (issue #58) on the klt 0.10.0 batch fleet: the committed core and the 80-unit array (Nx=10 m=8) on 5 loss bases x 45 PVT cells x 4 analyses, plus a 7-point cascode-divider sweep at three 125 C cells; 82 requests.",
+      "tool_pins": {
+        "ngspice": "ngspice-47 on the fleet runner image (client and runner klt 0.10.0)",
         "osdi_models": true,
         "other": "klt (batch backend only)",
         "pdk": "sim/pdk.json (IHP-Open-PDK v0.3.0, variant ihp-sg13g2)"
