@@ -1,1 +1,7 @@
-/tmp/loom-i58/bin/klt: line 9: /home/ubuntu/.loom/opt/opencode-1.19.6/xdg/cache/uv/archive-v0/mU2mp0O-8IAP7prn/bin/klt: No such file or directory
+klt: batch job klt-sim-3e0a8537c64b submitting to s3://<bucket>/jobs/klt-sim-3e0a8537c64b
+klt sim: batch job klt-sim-3e0a8537c64b: submitted
+klt sim: batch job klt-sim-3e0a8537c64b launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-3e0a8537c64b`
+klt sim: batch job klt-sim-3e0a8537c64b state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-3e0a8537c64b: running
+klt sim: batch job klt-sim-3e0a8537c64b state=running elapsed=32s
+klt sim: batch job klt-sim-3e0a8537c64b: done
