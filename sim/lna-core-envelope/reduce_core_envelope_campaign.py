@@ -40,6 +40,7 @@ import argparse
 import csv
 import importlib.util
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -70,6 +71,59 @@ AE_UNIT_UM2 = 0.1152   # npn13G2 single-finger emitter area (same constant as pa
 # Control-replay tolerance: the one parse_core_envelope.py applies (relative,
 # 1e-6). Investigate a difference; do not relax this.
 REPLAY_REL_TOL = 1e-6
+
+# --- the ruled control-replay comparison (operator ruling on #58, option a) ----
+# Compare at the precision the committed reference is STORED at, plus a stated DC
+# op-convergence band. No committed reference number and no tolerance above is
+# changed; the strict 1e-6 comparison is still computed (control_replay) and
+# reported as the baseline the rule is applied to.
+#
+# Stored precision (how parse_lna_sweep.py wrote the reference): dB columns with
+# 4 decimals; op currents and P_dc as ngspice printed them, 6 significant digits;
+# the echo-printed nf290 with 4 decimals of that print.
+DECIMALS_DB = 4
+SIG_FIGS_PRINT = 6
+
+
+def _db4(x: float) -> float:
+    return float(f"{x:.4f}")
+
+
+def _printed(x: float) -> float:
+    return float(f"{x:.6g}")
+
+
+def _db4_of_printed(x: float) -> float:
+    return _db4(_printed(x))
+
+
+REFERENCE_STORAGE = {  # reference-summary column -> stored form of a full-precision value
+    "s21_db_min": _db4, "s11_db_worst": _db4, "nfmin_sp_db_at_band_lo": _db4,
+    "nf290_db_worst": _db4_of_printed, "pdc_w": _printed, "ic1_a": _printed,
+}
+OP_REFERENCE = ("pdc_w", "ic1_a")
+
+# DC op-convergence band (relative), applied to the op columns only. Derivation,
+# from the measured residuals of the bounded investigation (README "Control
+# replay ... drift attribution", record control-20261207-070842-840bead5 against
+# probe control-tight-20261207-093532-c0ed2df1): both decks solve the op at
+# ngspice's default reltol 1e-3, so each stops short of the converged point.
+# The replay-vs-reference difference is bounded by the sum of the two
+# distances from that point: largest replay-deck residual 3.736e-4 (P_dc,
+# sf/125 C/1.80 V) + largest reference-side residual 9.14e-5 (I_C1, typ/-40 C/
+# 1.62 V) = 4.65e-4, rounded up to 5e-4. It is NOT a blanket tolerance: it
+# applies to ic1/pdc only; every RF/noise column stays at stored precision.
+OP_CONVERGENCE_BAND_REL = 5e-4
+OP_BAND_DERIVATION = {"replay_deck_residual_rel_max": 3.736e-4, "reference_residual_rel_max": 9.14e-5,
+                      "sum_rel": 4.650e-4, "band_rel": OP_CONVERGENCE_BAND_REL}
+
+# An RF/noise value that is not equal to the reference once stored the same way
+# but differs from it by no more than ONE stored unit (the last stored digit) is
+# recorded as UNRESOLVED -- not attributed to any cause, not folded into the op
+# band -- and each needs a single-cell follow-up. Beyond one stored unit it is drift.
+UNRESOLVED_MAX_STORED_UNITS = 1.0
+
+FINDING_OK = ("within_tolerance", "agrees_at_stored_precision", "op_convergence_band")
 # (reducer column, reference-summary column)
 REPLAY_COLUMNS = [
     ("s21_db_min", "s21_db_min"), ("s11_db_worst", "s11_db_worst"),
@@ -369,6 +423,83 @@ def control_replay(rows, reference_csv: Path):
     return note, issues
 
 
+def stored_unit(ref_column: str, value: float) -> float:
+    """Absolute size of the reference's last stored digit at `value`."""
+    if REFERENCE_STORAGE[ref_column] is _db4:
+        return 10.0 ** -DECIMALS_DB
+    unit = 10.0 ** (math.floor(math.log10(abs(value))) - (SIG_FIGS_PRINT - 1))
+    if REFERENCE_STORAGE[ref_column] is _db4_of_printed:
+        unit = max(unit, 10.0 ** -DECIMALS_DB)
+    return unit
+
+
+def classify_replay_value(a: float, b: float, ref_column: str) -> str:
+    """One compared value (replay `a`, reference `b`) under the ruled comparison:
+    within_tolerance | agrees_at_stored_precision | op_convergence_band |
+    unresolved | drift."""
+    rel = abs(a - b) / max(abs(b), 1e-30)
+    if rel <= REPLAY_REL_TOL:
+        return "within_tolerance"
+    if REFERENCE_STORAGE[ref_column](a) == b:
+        return "agrees_at_stored_precision"
+    if ref_column in OP_REFERENCE:
+        return "op_convergence_band" if rel <= OP_CONVERGENCE_BAND_REL else "drift"
+    if abs(a - b) <= UNRESOLVED_MAX_STORED_UNITS * stored_unit(ref_column, b) * (1 + 1e-9):
+        return "unresolved"
+    return "drift"
+
+
+def control_replay_ruled(rows, reference_csv: Path):
+    """The control replay under the ruled comparison. -> (note, issues, detail).
+    `issues` holds only DRIFT (a value neither at stored precision nor inside the
+    op band, or an RF/noise value more than one stored unit away) and structural
+    problems; `detail` carries the per-finding counts and every UNRESOLVED value
+    by name, each with its single-cell follow-up."""
+    ref = load_reference(Path(reference_csv))
+    counts = {k: 0 for k in (*FINDING_OK, "unresolved", "drift")}
+    unresolved, issues, n, worst_op = [], [], 0, 0.0
+    for r in rows:
+        if r["case"] != "grid__s_ctrl_a8__ideal":
+            continue
+        key = (r["corner_label"], float(r["temp_c"]), round(float(r["vdd_v"]), 4))
+        if key not in ref:
+            issues.append(f"control cell {key} absent from the reference summary")
+            continue
+        if not r["complete"]:
+            continue
+        n += 1
+        for mine, theirs in REPLAY_COLUMNS:
+            a, b = r.get(mine), float(ref[key][theirs])
+            if not finite(a):
+                issues.append(f"control cell {key} column {mine} not finite")
+                continue
+            rel = abs(a - b) / max(abs(b), 1e-30)
+            f = classify_replay_value(a, b, theirs)
+            counts[f] += 1
+            if f == "op_convergence_band":
+                worst_op = max(worst_op, rel)
+            elif f == "unresolved":
+                unresolved.append({
+                    "corner_label": key[0], "temp_c": key[1], "vdd_v": key[2], "column": mine,
+                    "replay_value": a, "reference_value": b, "rel_diff": rel,
+                    "stored_unit_abs": stored_unit(theirs, b),
+                    "followup": (f"single-cell re-run of {mine} at {key[0]}/{key[1]:g} C/{key[2]:.2f} V "
+                                 "with the reference deck and this deck at default and tight tolerance, "
+                                 "to see whether convergence explains the difference")})
+            elif f == "drift":
+                issues.append(f"control drift at {key} column {mine}: {a!r} vs reference {b!r} "
+                              f"(rel {rel:.3e}; beyond stored precision and "
+                              + ("the op band" if theirs in OP_REFERENCE else "one stored unit") + ")")
+    note = (f"{n} control cells compared under the ruled comparison (stored precision + op band "
+            f"{OP_CONVERGENCE_BAND_REL:g}): "
+            + ", ".join(f"{k} {v}" for k, v in counts.items()) + f"; worst op-band difference {worst_op:.3e}")
+    detail = {"rule": "stored precision plus a stated DC op-convergence band (operator ruling, #58 option a)",
+              "strict_tolerance_rel": REPLAY_REL_TOL, "op_band": OP_BAND_DERIVATION,
+              "unresolved_max_stored_units": UNRESOLVED_MAX_STORED_UNITS,
+              "counts": counts, "worst_op_band_rel": worst_op, "unresolved": unresolved}
+    return note, issues, detail
+
+
 # =============================================================================
 # output
 # =============================================================================
@@ -412,6 +543,22 @@ def markdown(summary, cases, splits, issues, replay_note, synthetic):
           "measured op values, not from the divider ratio.", ""]
     if replay_note:
         L += [f"Control replay: {replay_note}", ""]
+        cc = summary.get("control_comparison")
+        if cc:
+            b = cc["op_band"]
+            L += ["Comparison rule (operator ruling on #58, option a): stored precision plus a stated DC "
+                  f"op-convergence band of {b['band_rel']:g} relative on ic1/pdc only "
+                  f"(replay-deck residual {b['replay_deck_residual_rel_max']:g} + reference residual "
+                  f"{b['reference_residual_rel_max']:g} = {b['sum_rel']:g}, rounded up). The strict "
+                  f"{cc['strict_tolerance_rel']:g} comparison is unchanged and reports "
+                  f"{cc['strict_baseline']['n_differences']} differences; no committed reference value was changed.", ""]
+            if cc["unresolved"]:
+                L += [f"UNRESOLVED ({len(cc['unresolved'])}; within one stored unit, no cause established; "
+                      "each needs a single-cell follow-up):", ""]
+                L += [f"- {u['column']} at {u['corner_label']}/{u['temp_c']:g} C/{u['vdd_v']:.2f} V: "
+                      f"replay {u['replay_value']!r} vs reference {u['reference_value']!r} "
+                      f"(rel {u['rel_diff']:.2e}). Follow-up: {u['followup']}." for u in cc["unresolved"]]
+                L += [""]
     for cid, s in cases.items():
         if s["kind"] != "grid":
             continue
@@ -460,14 +607,16 @@ def run(snapshot_dir, corners_dir, out_dir, client_version=None, reference_csv=N
     rows = reduce_cells(man, data)
     cases = case_summaries(man, rows, issues)
     splits = split_rows(rows)
-    replay_note, drift = "", []
+    replay_note, drift, replay_detail = "", [], None
     if reference_csv:
-        replay_note, drift = control_replay(rows, Path(reference_csv))
+        strict_note, strict_drift = control_replay(rows, Path(reference_csv))
+        replay_note, drift, replay_detail = control_replay_ruled(rows, Path(reference_csv))
+        replay_detail["strict_baseline"] = {"note": strict_note, "n_differences": len(strict_drift)}
     complete = not issues and all(s["campaign_complete"] for s in cases.values())
     summary = {"schema": "core-envelope-campaign-summary/1", "record_id": rid, "set": man["set"],
                "complete": complete, "synthetic_fixture": synthetic, "n_issues": len(issues),
                "issues": issues, "cases": cases, "control_replay": replay_note,
-               "control_drift": drift, "jobs": jobs, "client_version_checked": client_version,
+               "control_drift": drift, "control_comparison": replay_detail, "jobs": jobs, "client_version_checked": client_version,
                "nf_limit_db": NF_LIMIT_DB, "gain_min_db": GAIN_MIN_DB, "pdc_limit_mw": PDC_LIMIT_MW,
                "bias_thresholds": {"vbe_on_min_v": VBE_ON_MIN_V, "vbc_fwd_max_v": VBC_FWD_MAX_V,
                                    "vbc_sat_v": VBC_SAT_V}}

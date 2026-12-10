@@ -147,7 +147,7 @@ if (( RC != 0 )); then
   exit "${RC}"
 fi
 if [[ "${MODE}" == control ]]; then
-  echo "run_core_envelope_campaign.sh: control replay holds within the existing tolerance (reduction in ${CORNERS}/reduction/). A control-only set is never published to records/."
+  echo "run_core_envelope_campaign.sh: control replay holds under the ruled comparison (stored precision + op band; see README; reduction in ${CORNERS}/reduction/). A control-only set is never published to records/."
   exit 0
 fi
 RED_OUT="${CORNERS}/reduction"
