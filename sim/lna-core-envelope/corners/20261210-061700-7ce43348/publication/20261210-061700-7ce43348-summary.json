@@ -1,0 +1,1107 @@
+{
+  "bias_thresholds": {
+    "vbc_fwd_max_v": 0.3,
+    "vbc_sat_v": 0.5,
+    "vbe_on_min_v": 0.5
+  },
+  "cases": {
+    "grid__s_ctrl_a8__ideal": {
+      "campaign_complete": true,
+      "case": "grid__s_ctrl_a8__ideal",
+      "cin_ff_mid_typ_27c_1p80v": 32.0108318,
+      "claim": "0/45 cells with nf290 < 1.5 dB (50 Ohm source, T0 = 290 K)",
+      "emitter_area_um2": 0.9216,
+      "emitter_units": 8,
+      "hot_cells_counted_nf290": 15,
+      "hot_cells_counted_nfmin290": 15,
+      "hot_cells_expected": 15,
+      "kind": "grid",
+      "loss": "ideal",
+      "n_bias_invalid": 4,
+      "n_complete": 45,
+      "n_counted": 41,
+      "n_expected": 45,
+      "n_issues": 0,
+      "n_nf290_pass": 0,
+      "n_nfmin290_pass": 0,
+      "sizing": "s_ctrl_a8",
+      "worst_hot_gap_nf290_cell": "wcs/125C/1.62V",
+      "worst_hot_gap_nf290_db": 2.27586269,
+      "worst_hot_gap_nfmin290_cell": "wcs/125C/1.62V",
+      "worst_hot_gap_nfmin290_db": 1.923855259940936,
+      "worst_nf290_db_worst": 3.77586269,
+      "worst_nf290_db_worst_cell": "wcs/125C/1.62V",
+      "worst_nfmin290_db_worst": 3.423855259940936,
+      "worst_nfmin290_db_worst_cell": "wcs/125C/1.62V",
+      "worst_nfmin_budget_db": -1.923855259940936,
+      "worst_nfmin_budget_db_cell": "wcs/125C/1.62V",
+      "worst_pdc_mw": 9.76834441,
+      "worst_pdc_mw_cell": "bcs/125C/1.98V",
+      "worst_s21_db_min": 10.2747521,
+      "worst_s21_db_min_cell": "wcs/125C/1.62V"
+    },
+    "grid__s_ctrl_a8__lc_em": {
+      "campaign_complete": true,
+      "case": "grid__s_ctrl_a8__lc_em",
+      "cin_ff_mid_typ_27c_1p80v": 32.0101292,
+      "claim": "0/45 cells with nf290 < 1.5 dB (50 Ohm source, T0 = 290 K)",
+      "emitter_area_um2": 0.9216,
+      "emitter_units": 8,
+      "hot_cells_counted_nf290": 15,
+      "hot_cells_counted_nfmin290": 15,
+      "hot_cells_expected": 15,
+      "kind": "grid",
+      "loss": "lc_em",
+      "n_bias_invalid": 4,
+      "n_complete": 45,
+      "n_counted": 41,
+      "n_expected": 45,
+      "n_issues": 0,
+      "n_nf290_pass": 0,
+      "n_nfmin290_pass": 0,
+      "sizing": "s_ctrl_a8",
+      "worst_hot_gap_nf290_cell": "wcs/125C/1.62V",
+      "worst_hot_gap_nf290_db": 2.33460569,
+      "worst_hot_gap_nfmin290_cell": "wcs/125C/1.62V",
+      "worst_hot_gap_nfmin290_db": 1.9676948537762775,
+      "worst_nf290_db_worst": 3.83460569,
+      "worst_nf290_db_worst_cell": "wcs/125C/1.62V",
+      "worst_nfmin290_db_worst": 3.4676948537762775,
+      "worst_nfmin290_db_worst_cell": "wcs/125C/1.62V",
+      "worst_nfmin_budget_db": -1.9676948537762775,
+      "worst_nfmin_budget_db_cell": "wcs/125C/1.62V",
+      "worst_pdc_mw": 9.768076319999999,
+      "worst_pdc_mw_cell": "bcs/125C/1.98V",
+      "worst_s21_db_min": 9.99825564,
+      "worst_s21_db_min_cell": "wcs/125C/1.62V"
+    },
+    "grid__s_ctrl_a8__le_q10": {
+      "campaign_complete": true,
+      "case": "grid__s_ctrl_a8__le_q10",
+      "cin_ff_mid_typ_27c_1p80v": 34.5891474,
+      "claim": "0/45 cells with nf290 < 1.5 dB (50 Ohm source, T0 = 290 K)",
+      "emitter_area_um2": 0.9216,
+      "emitter_units": 8,
+      "hot_cells_counted_nf290": 15,
+      "hot_cells_counted_nfmin290": 15,
+      "hot_cells_expected": 15,
+      "kind": "grid",
+      "loss": "le_q10",
+      "n_bias_invalid": 4,
+      "n_complete": 45,
+      "n_counted": 41,
+      "n_expected": 45,
+      "n_issues": 0,
+      "n_nf290_pass": 0,
+      "n_nfmin290_pass": 0,
+      "sizing": "s_ctrl_a8",
+      "worst_hot_gap_nf290_cell": "wcs/125C/1.62V",
+      "worst_hot_gap_nf290_db": 2.41168128,
+      "worst_hot_gap_nfmin290_cell": "wcs/125C/1.62V",
+      "worst_hot_gap_nfmin290_db": 2.0173709731736595,
+      "worst_nf290_db_worst": 3.91168128,
+      "worst_nf290_db_worst_cell": "wcs/125C/1.62V",
+      "worst_nfmin290_db_worst": 3.5173709731736595,
+      "worst_nfmin290_db_worst_cell": "wcs/125C/1.62V",
+      "worst_nfmin_budget_db": -2.0173709731736595,
+      "worst_nfmin_budget_db_cell": "wcs/125C/1.62V",
+      "worst_pdc_mw": 8.848873849999999,
+      "worst_pdc_mw_cell": "bcs/125C/1.98V",
+      "worst_s21_db_min": 9.62318739,
+      "worst_s21_db_min_cell": "wcs/125C/1.62V"
+    },
+    "grid__s_ctrl_a8__le_q20": {
+      "campaign_complete": true,
+      "case": "grid__s_ctrl_a8__le_q20",
+      "cin_ff_mid_typ_27c_1p80v": 33.4355609,
+      "claim": "0/45 cells with nf290 < 1.5 dB (50 Ohm source, T0 = 290 K)",
+      "emitter_area_um2": 0.9216,
+      "emitter_units": 8,
+      "hot_cells_counted_nf290": 15,
+      "hot_cells_counted_nfmin290": 15,
+      "hot_cells_expected": 15,
+      "kind": "grid",
+      "loss": "le_q20",
+      "n_bias_invalid": 4,
+      "n_complete": 45,
+      "n_counted": 41,
+      "n_expected": 45,
+      "n_issues": 0,
+      "n_nf290_pass": 0,
+      "n_nfmin290_pass": 0,
+      "sizing": "s_ctrl_a8",
+      "worst_hot_gap_nf290_cell": "wcs/125C/1.62V",
+      "worst_hot_gap_nf290_db": 2.3445603,
+      "worst_hot_gap_nfmin290_cell": "wcs/125C/1.62V",
+      "worst_hot_gap_nfmin290_db": 1.9711774720703357,
+      "worst_nf290_db_worst": 3.8445603,
+      "worst_nf290_db_worst_cell": "wcs/125C/1.62V",
+      "worst_nfmin290_db_worst": 3.4711774720703357,
+      "worst_nfmin290_db_worst_cell": "wcs/125C/1.62V",
+      "worst_nfmin_budget_db": -1.9711774720703357,
+      "worst_nfmin_budget_db_cell": "wcs/125C/1.62V",
+      "worst_pdc_mw": 9.271586110000001,
+      "worst_pdc_mw_cell": "bcs/125C/1.98V",
+      "worst_s21_db_min": 9.9469256,
+      "worst_s21_db_min_cell": "wcs/125C/1.62V"
+    },
+    "grid__s_ctrl_a8__le_q5": {
+      "campaign_complete": true,
+      "case": "grid__s_ctrl_a8__le_q5",
+      "cin_ff_mid_typ_27c_1p80v": 36.2455048,
+      "claim": "0/45 cells with nf290 < 1.5 dB (50 Ohm source, T0 = 290 K)",
+      "emitter_area_um2": 0.9216,
+      "emitter_units": 8,
+      "hot_cells_counted_nf290": 15,
+      "hot_cells_counted_nfmin290": 15,
+      "hot_cells_expected": 15,
+      "kind": "grid",
+      "loss": "le_q5",
+      "n_bias_invalid": 4,
+      "n_complete": 45,
+      "n_counted": 41,
+      "n_expected": 45,
+      "n_issues": 0,
+      "n_nf290_pass": 0,
+      "n_nfmin290_pass": 0,
+      "sizing": "s_ctrl_a8",
+      "worst_hot_gap_nf290_cell": "wcs/125C/1.62V",
+      "worst_hot_gap_nf290_db": 2.54160159,
+      "worst_hot_gap_nfmin290_cell": "wcs/125C/1.62V",
+      "worst_hot_gap_nfmin290_db": 2.106665428465616,
+      "worst_nf290_db_worst": 4.04160159,
+      "worst_nf290_db_worst_cell": "wcs/125C/1.62V",
+      "worst_nfmin290_db_worst": 3.606665428465616,
+      "worst_nfmin290_db_worst_cell": "wcs/125C/1.62V",
+      "worst_nfmin_budget_db": -2.106665428465616,
+      "worst_nfmin_budget_db_cell": "wcs/125C/1.62V",
+      "worst_pdc_mw": 8.162877869999999,
+      "worst_pdc_mw_cell": "bcs/125C/1.98V",
+      "worst_s21_db_min": 8.9918555,
+      "worst_s21_db_min_cell": "wcs/125C/1.62V"
+    },
+    "grid__s_fixi_a80__ideal": {
+      "campaign_complete": true,
+      "case": "grid__s_fixi_a80__ideal",
+      "cin_ff_mid_typ_27c_1p80v": 219.676166,
+      "claim": "30/45 cells with nf290 < 1.5 dB (50 Ohm source, T0 = 290 K)",
+      "emitter_area_um2": 9.216,
+      "emitter_units": 80,
+      "hot_cells_counted_nf290": 15,
+      "hot_cells_counted_nfmin290": 15,
+      "hot_cells_expected": 15,
+      "kind": "grid",
+      "loss": "ideal",
+      "n_bias_invalid": 0,
+      "n_complete": 45,
+      "n_counted": 45,
+      "n_expected": 45,
+      "n_issues": 0,
+      "n_nf290_pass": 30,
+      "n_nfmin290_pass": 30,
+      "sizing": "s_fixi_a80",
+      "worst_hot_gap_nf290_cell": "wcs/125C/1.62V",
+      "worst_hot_gap_nf290_db": 0.41155150000000007,
+      "worst_hot_gap_nfmin290_cell": "wcs/125C/1.62V",
+      "worst_hot_gap_nfmin290_db": 0.3702092786981277,
+      "worst_nf290_db_worst": 1.9115515,
+      "worst_nf290_db_worst_cell": "wcs/125C/1.62V",
+      "worst_nfmin290_db_worst": 1.8702092786981277,
+      "worst_nfmin290_db_worst_cell": "wcs/125C/1.62V",
+      "worst_nfmin_budget_db": -0.3702092786981277,
+      "worst_nfmin_budget_db_cell": "wcs/125C/1.62V",
+      "worst_pdc_mw": 8.408382379999999,
+      "worst_pdc_mw_cell": "bcs/-40C/1.98V",
+      "worst_s21_db_min": 10.7687557,
+      "worst_s21_db_min_cell": "wcs/125C/1.62V"
+    },
+    "grid__s_fixi_a80__lc_em": {
+      "campaign_complete": true,
+      "case": "grid__s_fixi_a80__lc_em",
+      "cin_ff_mid_typ_27c_1p80v": 219.675891,
+      "claim": "30/45 cells with nf290 < 1.5 dB (50 Ohm source, T0 = 290 K)",
+      "emitter_area_um2": 9.216,
+      "emitter_units": 80,
+      "hot_cells_counted_nf290": 15,
+      "hot_cells_counted_nfmin290": 15,
+      "hot_cells_expected": 15,
+      "kind": "grid",
+      "loss": "lc_em",
+      "n_bias_invalid": 0,
+      "n_complete": 45,
+      "n_counted": 45,
+      "n_expected": 45,
+      "n_issues": 0,
+      "n_nf290_pass": 30,
+      "n_nfmin290_pass": 30,
+      "sizing": "s_fixi_a80",
+      "worst_hot_gap_nf290_cell": "wcs/125C/1.62V",
+      "worst_hot_gap_nf290_db": 0.5011441799999998,
+      "worst_hot_gap_nfmin290_cell": "wcs/125C/1.62V",
+      "worst_hot_gap_nfmin290_db": 0.4578952370042091,
+      "worst_nf290_db_worst": 2.00114418,
+      "worst_nf290_db_worst_cell": "wcs/125C/1.62V",
+      "worst_nfmin290_db_worst": 1.957895237004209,
+      "worst_nfmin290_db_worst_cell": "wcs/125C/1.62V",
+      "worst_nfmin_budget_db": -0.4578952370042091,
+      "worst_nfmin_budget_db_cell": "wcs/125C/1.62V",
+      "worst_pdc_mw": 8.408376489999998,
+      "worst_pdc_mw_cell": "bcs/-40C/1.98V",
+      "worst_s21_db_min": 10.3791433,
+      "worst_s21_db_min_cell": "wcs/125C/1.62V"
+    },
+    "grid__s_fixi_a80__le_q10": {
+      "campaign_complete": true,
+      "case": "grid__s_fixi_a80__le_q10",
+      "cin_ff_mid_typ_27c_1p80v": 245.454313,
+      "claim": "30/45 cells with nf290 < 1.5 dB (50 Ohm source, T0 = 290 K)",
+      "emitter_area_um2": 9.216,
+      "emitter_units": 80,
+      "hot_cells_counted_nf290": 15,
+      "hot_cells_counted_nfmin290": 15,
+      "hot_cells_expected": 15,
+      "kind": "grid",
+      "loss": "le_q10",
+      "n_bias_invalid": 0,
+      "n_complete": 45,
+      "n_counted": 45,
+      "n_expected": 45,
+      "n_issues": 0,
+      "n_nf290_pass": 30,
+      "n_nfmin290_pass": 30,
+      "sizing": "s_fixi_a80",
+      "worst_hot_gap_nf290_cell": "wcs/125C/1.62V",
+      "worst_hot_gap_nf290_db": 0.61616429,
+      "worst_hot_gap_nfmin290_cell": "wcs/125C/1.62V",
+      "worst_hot_gap_nfmin290_db": 0.5684240607613957,
+      "worst_nf290_db_worst": 2.11616429,
+      "worst_nf290_db_worst_cell": "wcs/125C/1.62V",
+      "worst_nfmin290_db_worst": 2.0684240607613957,
+      "worst_nfmin290_db_worst_cell": "wcs/125C/1.62V",
+      "worst_nfmin_budget_db": -0.5684240607613957,
+      "worst_nfmin_budget_db_cell": "wcs/125C/1.62V",
+      "worst_pdc_mw": 7.15506826,
+      "worst_pdc_mw_cell": "bcs/125C/1.98V",
+      "worst_s21_db_min": 10.1110509,
+      "worst_s21_db_min_cell": "wcs/125C/1.62V"
+    },
+    "grid__s_fixi_a80__le_q20": {
+      "campaign_complete": true,
+      "case": "grid__s_fixi_a80__le_q20",
+      "cin_ff_mid_typ_27c_1p80v": 233.430422,
+      "claim": "30/45 cells with nf290 < 1.5 dB (50 Ohm source, T0 = 290 K)",
+      "emitter_area_um2": 9.216,
+      "emitter_units": 80,
+      "hot_cells_counted_nf290": 15,
+      "hot_cells_counted_nfmin290": 15,
+      "hot_cells_expected": 15,
+      "kind": "grid",
+      "loss": "le_q20",
+      "n_bias_invalid": 0,
+      "n_complete": 45,
+      "n_counted": 45,
+      "n_expected": 45,
+      "n_issues": 0,
+      "n_nf290_pass": 30,
+      "n_nfmin290_pass": 30,
+      "sizing": "s_fixi_a80",
+      "worst_hot_gap_nf290_cell": "wcs/125C/1.62V",
+      "worst_hot_gap_nf290_db": 0.5152051200000001,
+      "worst_hot_gap_nfmin290_cell": "wcs/125C/1.62V",
+      "worst_hot_gap_nfmin290_db": 0.47238606508635916,
+      "worst_nf290_db_worst": 2.01520512,
+      "worst_nf290_db_worst_cell": "wcs/125C/1.62V",
+      "worst_nfmin290_db_worst": 1.9723860650863592,
+      "worst_nfmin290_db_worst_cell": "wcs/125C/1.62V",
+      "worst_nfmin_budget_db": -0.47238606508635916,
+      "worst_nfmin_budget_db_cell": "wcs/125C/1.62V",
+      "worst_pdc_mw": 7.546482139999999,
+      "worst_pdc_mw_cell": "bcs/125C/1.98V",
+      "worst_s21_db_min": 10.4388982,
+      "worst_s21_db_min_cell": "wcs/125C/1.62V"
+    },
+    "grid__s_fixi_a80__le_q5": {
+      "campaign_complete": true,
+      "case": "grid__s_fixi_a80__le_q5",
+      "cin_ff_mid_typ_27c_1p80v": 264.591133,
+      "claim": "15/45 cells with nf290 < 1.5 dB (50 Ohm source, T0 = 290 K)",
+      "emitter_area_um2": 9.216,
+      "emitter_units": 80,
+      "hot_cells_counted_nf290": 15,
+      "hot_cells_counted_nfmin290": 15,
+      "hot_cells_expected": 15,
+      "kind": "grid",
+      "loss": "le_q5",
+      "n_bias_invalid": 0,
+      "n_complete": 45,
+      "n_counted": 45,
+      "n_expected": 45,
+      "n_issues": 0,
+      "n_nf290_pass": 15,
+      "n_nfmin290_pass": 18,
+      "sizing": "s_fixi_a80",
+      "worst_hot_gap_nf290_cell": "wcs/125C/1.62V",
+      "worst_hot_gap_nf290_db": 0.8106779099999999,
+      "worst_hot_gap_nfmin290_cell": "wcs/125C/1.62V",
+      "worst_hot_gap_nfmin290_db": 0.7456418635186934,
+      "worst_nf290_db_worst": 2.31067791,
+      "worst_nf290_db_worst_cell": "wcs/125C/1.62V",
+      "worst_nfmin290_db_worst": 2.2456418635186934,
+      "worst_nfmin290_db_worst_cell": "wcs/125C/1.62V",
+      "worst_nfmin_budget_db": -0.7456418635186934,
+      "worst_nfmin_budget_db_cell": "wcs/125C/1.62V",
+      "worst_pdc_mw": 6.53281077,
+      "worst_pdc_mw_cell": "bcs/125C/1.98V",
+      "worst_s21_db_min": 9.46716514,
+      "worst_s21_db_min_cell": "wcs/125C/1.62V"
+    },
+    "split__s_ctrl_a8__d0": {
+      "campaign_complete": true,
+      "case": "split__s_ctrl_a8__d0",
+      "emitter_area_um2": 0.9216,
+      "emitter_units": 8,
+      "kind": "split",
+      "loss": "ideal",
+      "n_bias_invalid": 0,
+      "n_complete": 3,
+      "n_expected": 3,
+      "n_issues": 0,
+      "sizing": "s_ctrl_a8"
+    },
+    "split__s_ctrl_a8__dm1": {
+      "campaign_complete": true,
+      "case": "split__s_ctrl_a8__dm1",
+      "emitter_area_um2": 0.9216,
+      "emitter_units": 8,
+      "kind": "split",
+      "loss": "ideal",
+      "n_bias_invalid": 0,
+      "n_complete": 3,
+      "n_expected": 3,
+      "n_issues": 0,
+      "sizing": "s_ctrl_a8"
+    },
+    "split__s_ctrl_a8__dm2": {
+      "campaign_complete": true,
+      "case": "split__s_ctrl_a8__dm2",
+      "emitter_area_um2": 0.9216,
+      "emitter_units": 8,
+      "kind": "split",
+      "loss": "ideal",
+      "n_bias_invalid": 0,
+      "n_complete": 3,
+      "n_expected": 3,
+      "n_issues": 0,
+      "sizing": "s_ctrl_a8"
+    },
+    "split__s_ctrl_a8__dm3": {
+      "campaign_complete": true,
+      "case": "split__s_ctrl_a8__dm3",
+      "emitter_area_um2": 0.9216,
+      "emitter_units": 8,
+      "kind": "split",
+      "loss": "ideal",
+      "n_bias_invalid": 0,
+      "n_complete": 3,
+      "n_expected": 3,
+      "n_issues": 0,
+      "sizing": "s_ctrl_a8"
+    },
+    "split__s_ctrl_a8__dp1": {
+      "campaign_complete": true,
+      "case": "split__s_ctrl_a8__dp1",
+      "emitter_area_um2": 0.9216,
+      "emitter_units": 8,
+      "kind": "split",
+      "loss": "ideal",
+      "n_bias_invalid": 0,
+      "n_complete": 3,
+      "n_expected": 3,
+      "n_issues": 0,
+      "sizing": "s_ctrl_a8"
+    },
+    "split__s_ctrl_a8__dp2": {
+      "campaign_complete": true,
+      "case": "split__s_ctrl_a8__dp2",
+      "emitter_area_um2": 0.9216,
+      "emitter_units": 8,
+      "kind": "split",
+      "loss": "ideal",
+      "n_bias_invalid": 0,
+      "n_complete": 3,
+      "n_expected": 3,
+      "n_issues": 0,
+      "sizing": "s_ctrl_a8"
+    },
+    "split__s_ctrl_a8__dp3": {
+      "campaign_complete": true,
+      "case": "split__s_ctrl_a8__dp3",
+      "emitter_area_um2": 0.9216,
+      "emitter_units": 8,
+      "kind": "split",
+      "loss": "ideal",
+      "n_bias_invalid": 0,
+      "n_complete": 3,
+      "n_expected": 3,
+      "n_issues": 0,
+      "sizing": "s_ctrl_a8"
+    },
+    "split__s_fixi_a80__d0": {
+      "campaign_complete": true,
+      "case": "split__s_fixi_a80__d0",
+      "emitter_area_um2": 9.216,
+      "emitter_units": 80,
+      "kind": "split",
+      "loss": "ideal",
+      "n_bias_invalid": 0,
+      "n_complete": 3,
+      "n_expected": 3,
+      "n_issues": 0,
+      "sizing": "s_fixi_a80"
+    },
+    "split__s_fixi_a80__dm1": {
+      "campaign_complete": true,
+      "case": "split__s_fixi_a80__dm1",
+      "emitter_area_um2": 9.216,
+      "emitter_units": 80,
+      "kind": "split",
+      "loss": "ideal",
+      "n_bias_invalid": 0,
+      "n_complete": 3,
+      "n_expected": 3,
+      "n_issues": 0,
+      "sizing": "s_fixi_a80"
+    },
+    "split__s_fixi_a80__dm2": {
+      "campaign_complete": true,
+      "case": "split__s_fixi_a80__dm2",
+      "emitter_area_um2": 9.216,
+      "emitter_units": 80,
+      "kind": "split",
+      "loss": "ideal",
+      "n_bias_invalid": 0,
+      "n_complete": 3,
+      "n_expected": 3,
+      "n_issues": 0,
+      "sizing": "s_fixi_a80"
+    },
+    "split__s_fixi_a80__dm3": {
+      "campaign_complete": true,
+      "case": "split__s_fixi_a80__dm3",
+      "emitter_area_um2": 9.216,
+      "emitter_units": 80,
+      "kind": "split",
+      "loss": "ideal",
+      "n_bias_invalid": 0,
+      "n_complete": 3,
+      "n_expected": 3,
+      "n_issues": 0,
+      "sizing": "s_fixi_a80"
+    },
+    "split__s_fixi_a80__dp1": {
+      "campaign_complete": true,
+      "case": "split__s_fixi_a80__dp1",
+      "emitter_area_um2": 9.216,
+      "emitter_units": 80,
+      "kind": "split",
+      "loss": "ideal",
+      "n_bias_invalid": 0,
+      "n_complete": 3,
+      "n_expected": 3,
+      "n_issues": 0,
+      "sizing": "s_fixi_a80"
+    },
+    "split__s_fixi_a80__dp2": {
+      "campaign_complete": true,
+      "case": "split__s_fixi_a80__dp2",
+      "emitter_area_um2": 9.216,
+      "emitter_units": 80,
+      "kind": "split",
+      "loss": "ideal",
+      "n_bias_invalid": 0,
+      "n_complete": 3,
+      "n_expected": 3,
+      "n_issues": 0,
+      "sizing": "s_fixi_a80"
+    },
+    "split__s_fixi_a80__dp3": {
+      "campaign_complete": true,
+      "case": "split__s_fixi_a80__dp3",
+      "emitter_area_um2": 9.216,
+      "emitter_units": 80,
+      "kind": "split",
+      "loss": "ideal",
+      "n_bias_invalid": 0,
+      "n_complete": 3,
+      "n_expected": 3,
+      "n_issues": 0,
+      "sizing": "s_fixi_a80"
+    }
+  },
+  "client_version_checked": "klt 0.10.0",
+  "complete": true,
+  "control_comparison": {
+    "counts": {
+      "agrees_at_stored_precision": 167,
+      "drift": 0,
+      "op_convergence_band": 17,
+      "unresolved": 3,
+      "within_tolerance": 83
+    },
+    "op_band": {
+      "band_rel": 0.0005,
+      "reference_residual_rel_max": 9.14e-05,
+      "replay_deck_residual_rel_max": 0.0003736,
+      "sum_rel": 0.000465
+    },
+    "op_band_ratified": true,
+    "rule": "stored precision plus a stated DC op-convergence band (operator ruling, #58 option a)",
+    "strict_baseline": {
+      "n_differences": 187,
+      "note": "45 control cells compared; worst relative difference 3.734e-04 on pdc at ('sf', 125.0, 1.8)"
+    },
+    "strict_tolerance_rel": 1e-06,
+    "unresolved": [
+      {
+        "column": "s21_db_min",
+        "corner_label": "typ",
+        "followup": "single-cell re-run of s21_db_min at typ/-40 C/1.62 V with the reference deck and this deck at default and tight tolerance, to see whether convergence explains the difference",
+        "reference_value": 11.8455,
+        "rel_diff": 6.626989152062684e-06,
+        "replay_value": 11.8455785,
+        "stored_unit_abs": 0.0001,
+        "temp_c": -40.0,
+        "vdd_v": 1.62
+      },
+      {
+        "column": "s21_db_min",
+        "corner_label": "bcs",
+        "followup": "single-cell re-run of s21_db_min at bcs/-40 C/1.62 V with the reference deck and this deck at default and tight tolerance, to see whether convergence explains the difference",
+        "reference_value": 12.1454,
+        "rel_diff": 6.323381691869521e-06,
+        "replay_value": 12.1454768,
+        "stored_unit_abs": 0.0001,
+        "temp_c": -40.0,
+        "vdd_v": 1.62
+      },
+      {
+        "column": "nf290_db_3pt_worst",
+        "corner_label": "fs",
+        "followup": "single-cell re-run of nf290_db_3pt_worst at fs/-40 C/1.80 V with the reference deck and this deck at default and tight tolerance, to see whether convergence explains the difference",
+        "reference_value": 2.1493,
+        "rel_diff": 2.1188293863278107e-05,
+        "replay_value": 2.14925446,
+        "stored_unit_abs": 0.0001,
+        "temp_c": -40.0,
+        "vdd_v": 1.8
+      }
+    ],
+    "unresolved_max_stored_units": 1.0,
+    "worst_op_band_rel": 0.0003733601178773112
+  },
+  "control_drift": [],
+  "control_replay": "45 control cells compared under the ruled comparison (stored precision + op band 0.0005): within_tolerance 83, agrees_at_stored_precision 167, op_convergence_band 17, unresolved 3, drift 0; worst op-band difference 3.734e-04",
+  "gain_min_db": 15.0,
+  "issues": [],
+  "jobs": {
+    "grid__s_ctrl_a8__ideal__noise": {
+      "instance_type": "c7i.4xlarge",
+      "job_id": "klt-sim-5a57f27076a9",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "grid__s_ctrl_a8__ideal__op": {
+      "instance_type": "c7i.4xlarge",
+      "job_id": "klt-sim-709fd16d1548",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "grid__s_ctrl_a8__ideal__sp_band": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-4335284205fc",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "grid__s_ctrl_a8__ideal__sp_stab": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-396f62596dda",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "grid__s_ctrl_a8__lc_em__noise": {
+      "instance_type": "c7i.4xlarge",
+      "job_id": "klt-sim-23657ffa70fa",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "grid__s_ctrl_a8__lc_em__op": {
+      "instance_type": "c7i.4xlarge",
+      "job_id": "klt-sim-2166d74d79ed",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "grid__s_ctrl_a8__lc_em__sp_band": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-19adc2d62f29",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "grid__s_ctrl_a8__lc_em__sp_stab": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-22277afdf124",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "grid__s_ctrl_a8__le_q10__noise": {
+      "instance_type": "c7i.4xlarge",
+      "job_id": "klt-sim-8bf0ba5a610e",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "grid__s_ctrl_a8__le_q10__op": {
+      "instance_type": "c7i.4xlarge",
+      "job_id": "klt-sim-aebab24a5f87",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "grid__s_ctrl_a8__le_q10__sp_band": {
+      "instance_type": "c7i.4xlarge",
+      "job_id": "klt-sim-072bccd9e6b2",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "grid__s_ctrl_a8__le_q10__sp_stab": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-ad10385a22c6",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "grid__s_ctrl_a8__le_q20__noise": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-4b0416e44d35",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "grid__s_ctrl_a8__le_q20__op": {
+      "instance_type": "c7i.4xlarge",
+      "job_id": "klt-sim-a49684c99df5",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "grid__s_ctrl_a8__le_q20__sp_band": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-275b721a7269",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "grid__s_ctrl_a8__le_q20__sp_stab": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-e683050159bc",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "grid__s_ctrl_a8__le_q5__noise": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-92d5f3622d9a",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "grid__s_ctrl_a8__le_q5__op": {
+      "instance_type": "c7i.4xlarge",
+      "job_id": "klt-sim-8a4c6803e7ef",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "grid__s_ctrl_a8__le_q5__sp_band": {
+      "instance_type": "c7i.4xlarge",
+      "job_id": "klt-sim-46d4a588cacb",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "grid__s_ctrl_a8__le_q5__sp_stab": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-ed856bfefd06",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "grid__s_fixi_a80__ideal__noise": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-c21315d4b50e",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "grid__s_fixi_a80__ideal__op": {
+      "instance_type": "c7i.4xlarge",
+      "job_id": "klt-sim-c7f87902fb38",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "grid__s_fixi_a80__ideal__sp_band": {
+      "instance_type": "c7i.4xlarge",
+      "job_id": "klt-sim-6b73fda9aeb6",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "grid__s_fixi_a80__ideal__sp_stab": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-c03a23a91a69",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "grid__s_fixi_a80__lc_em__noise": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-794fd904f887",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "grid__s_fixi_a80__lc_em__op": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-d90dc30c1c72",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "grid__s_fixi_a80__lc_em__sp_band": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-c579dd545bc2",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "grid__s_fixi_a80__lc_em__sp_stab": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-06b79bd2cf82",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "grid__s_fixi_a80__le_q10__noise": {
+      "instance_type": "c7i.4xlarge",
+      "job_id": "klt-sim-4bded0a17866",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "grid__s_fixi_a80__le_q10__op": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-f7513bfd804b",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "grid__s_fixi_a80__le_q10__sp_band": {
+      "instance_type": "c7i.4xlarge",
+      "job_id": "klt-sim-e756f19762ec",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "grid__s_fixi_a80__le_q10__sp_stab": {
+      "instance_type": "c7i.4xlarge",
+      "job_id": "klt-sim-ba3de6dc8efa",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "grid__s_fixi_a80__le_q20__noise": {
+      "instance_type": "c7i.4xlarge",
+      "job_id": "klt-sim-119d29d710b8",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "grid__s_fixi_a80__le_q20__op": {
+      "instance_type": "c7i.4xlarge",
+      "job_id": "klt-sim-bdef567d8aa7",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "grid__s_fixi_a80__le_q20__sp_band": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-a80743027f9b",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "grid__s_fixi_a80__le_q20__sp_stab": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-cdb7ee5e52a7",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "grid__s_fixi_a80__le_q5__noise": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-9ac491fc320e",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "grid__s_fixi_a80__le_q5__op": {
+      "instance_type": "c7i.4xlarge",
+      "job_id": "klt-sim-f930dc2b9ebb",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "grid__s_fixi_a80__le_q5__sp_band": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-8c45b2c94333",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "grid__s_fixi_a80__le_q5__sp_stab": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-c7ff6eaabd7b",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_ctrl_a8__d0__noise": {
+      "instance_type": "c7i.4xlarge",
+      "job_id": "klt-sim-51189dcfe9da",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_ctrl_a8__d0__op": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-f745ed3088d2",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_ctrl_a8__d0__sp_band": {
+      "instance_type": "c7i.4xlarge",
+      "job_id": "klt-sim-1639f454cd91",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_ctrl_a8__dm1__noise": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-e50e4f9e1723",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_ctrl_a8__dm1__op": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-9c352635d9c8",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_ctrl_a8__dm1__sp_band": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-9be3d4052f3a",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_ctrl_a8__dm2__noise": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-223b942d16a6",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_ctrl_a8__dm2__op": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-3e6577ca9082",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_ctrl_a8__dm2__sp_band": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-48c71f529e34",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_ctrl_a8__dm3__noise": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-7a574b807154",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_ctrl_a8__dm3__op": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-3772560c6323",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_ctrl_a8__dm3__sp_band": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-7bc1083548fe",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_ctrl_a8__dp1__noise": {
+      "instance_type": "c7i.4xlarge",
+      "job_id": "klt-sim-4833f1f0eb93",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_ctrl_a8__dp1__op": {
+      "instance_type": "c7i.4xlarge",
+      "job_id": "klt-sim-90030048a728",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_ctrl_a8__dp1__sp_band": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-d4f4528a34b4",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_ctrl_a8__dp2__noise": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-0ee16d7e92b5",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_ctrl_a8__dp2__op": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-3853553e269d",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_ctrl_a8__dp2__sp_band": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-6272302df095",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_ctrl_a8__dp3__noise": {
+      "instance_type": "c7i.4xlarge",
+      "job_id": "klt-sim-b93760423883",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_ctrl_a8__dp3__op": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-60d180b3ce84",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_ctrl_a8__dp3__sp_band": {
+      "instance_type": "c7i.4xlarge",
+      "job_id": "klt-sim-fbd1795ea4f7",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_fixi_a80__d0__noise": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-1a97ebf78391",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_fixi_a80__d0__op": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-538a05dfa8c8",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_fixi_a80__d0__sp_band": {
+      "instance_type": "c7i.4xlarge",
+      "job_id": "klt-sim-e21a6c0cad81",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_fixi_a80__dm1__noise": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-8636172c9a4a",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_fixi_a80__dm1__op": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-70104d1d6d91",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_fixi_a80__dm1__sp_band": {
+      "instance_type": "c7i.4xlarge",
+      "job_id": "klt-sim-a35f95cf1904",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_fixi_a80__dm2__noise": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-19b74aa544e0",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_fixi_a80__dm2__op": {
+      "instance_type": "m6i.4xlarge",
+      "job_id": "klt-sim-f75ea8214e04",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_fixi_a80__dm2__sp_band": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-98a8e8014eaf",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_fixi_a80__dm3__noise": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-6fb80a5c3516",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_fixi_a80__dm3__op": {
+      "instance_type": "c7i.4xlarge",
+      "job_id": "klt-sim-5bbb964c4c83",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_fixi_a80__dm3__sp_band": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-e73924f1d15f",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_fixi_a80__dp1__noise": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-936761ed2509",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_fixi_a80__dp1__op": {
+      "instance_type": "c7i.4xlarge",
+      "job_id": "klt-sim-2c1cdfa107fb",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_fixi_a80__dp1__sp_band": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-524cc0f7f6bd",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_fixi_a80__dp2__noise": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-efc65c6bcd0b",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_fixi_a80__dp2__op": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-ef55b8e697ff",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_fixi_a80__dp2__sp_band": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-522b392e473c",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_fixi_a80__dp3__noise": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-3e0a8537c64b",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_fixi_a80__dp3__op": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-72d5907447e7",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "split__s_fixi_a80__dp3__sp_band": {
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-8bcc7a6fccf6",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    }
+  },
+  "n_issues": 0,
+  "nf_limit_db": 1.5,
+  "pdc_limit_mw": 10.0,
+  "record_id": "20261210-061700-7ce43348",
+  "schema": "core-envelope-campaign-summary/1",
+  "set": "campaign",
+  "synthetic_fixture": false
+}

@@ -22,9 +22,11 @@ stamped SYNTHETIC and refused under sim/lna-core-envelope/records/ so a fixture
 can never become evidence.
 
 Publication hold: the op-convergence band of the control-replay rule is
-proposed, not operator-ratified (OP_BAND_RATIFIED). While it is not, a campaign
-that passes under the ruled comparison is reduced and marked PUBLICATION HELD,
-and the runner does not copy it to records/ (see run_core_envelope_campaign.sh).
+published under only while OP_BAND_RATIFIED is True (the operator ratified it
+on 2026-12-10; OP_BAND_RATIFICATION cites the ruling). While it is False a
+campaign that passes under the ruled comparison is reduced and marked
+PUBLICATION HELD, and the runner does not copy it to records/ (see
+run_core_envelope_campaign.sh).
 
 Resume: `--list-complete` prints the requests whose report is already collected
 and valid, so the runner re-submits only the rest of an interrupted collection.
@@ -125,16 +127,25 @@ OP_CONVERGENCE_BAND_REL = 5e-4
 OP_BAND_DERIVATION = {"replay_deck_residual_rel_max": 3.736e-4, "reference_residual_rel_max": 9.14e-5,
                       "sum_rel": 4.650e-4, "band_rel": OP_CONVERGENCE_BAND_REL}
 
-# Ratification state of that band. The operator ruled (2026-12-10, #58 option a)
-# "stored precision plus an operator-ratified DC op-convergence band"; the VALUE
-# above is this module's proposal and is not ratified (Judge note on #661,
-# Champion hold of 2026-12-10). While this is False a campaign is collected and
-# reduced but never published: the runner writes corners/<id>/HELD instead of
-# copying to records/, and `publish <id>` refuses. Flip it only in a change that
-# cites the operator's recorded ruling, and fill `ruling` from that record.
-OP_BAND_RATIFIED = False
-OP_BAND_RATIFICATION = {"ratified": OP_BAND_RATIFIED, "band_rel": OP_CONVERGENCE_BAND_REL, "ruling": "",
-                        "note": "proposed in #661 from the measured op residuals; not operator-ratified"}
+# Ratification state of that band. The value above was proposed in #661 from
+# the measured op residuals and held unratified (Judge note on #661, Champion
+# hold of 2026-12-10) until the operator ruled. Operator ruling of 2026-12-10
+# (attended /fleet-decide round 20261210-r35, question r35-q20, option a):
+# "ratify the relative DC operating-point convergence band of 5e-4 (0.05%) for
+# milestone B control replay", applied to the identified DC quantities only;
+# RF/noise differences stay outside it. Record:
+# https://github.com/2AMLogic/sg13g2-lna/issues/58#issuecomment-7598840854
+# While this is False a campaign is collected and reduced but never published:
+# the runner writes corners/<id>/HELD instead of copying to records/, and
+# `publish <id>` refuses. Turn it back only in a change that cites the
+# operator's recorded ruling, and keep `ruling` pointing at that record.
+OP_BAND_RATIFIED = True
+OP_BAND_RATIFICATION = {"ratified": OP_BAND_RATIFIED, "band_rel": OP_CONVERGENCE_BAND_REL,
+                        "ruling": "operator ruling 2026-12-10 (/fleet-decide round 20261210-r35, r35-q20, "
+                                  "option a): "
+                                  "https://github.com/2AMLogic/sg13g2-lna/issues/58#issuecomment-7598840854",
+                        "scope": "DC quantities only: ic1 and pdc of the milestone-B control replay",
+                        "note": "derived in #661 from the measured op residuals; ratified 2026-12-10"}
 
 # An RF/noise value that is not equal to the reference once stored the same way
 # but differs from it by no more than ONE stored unit (the last stored digit) is
@@ -586,7 +597,9 @@ def markdown(summary, cases, splits, issues, replay_note, synthetic):
         cc = summary.get("control_comparison")
         if cc:
             b = cc["op_band"]
-            L += ["Comparison rule (operator ruling on #58, option a): stored precision plus a stated DC "
+            L += ["Comparison rule (operator rulings on #58: option a; the op band "
+                  + ("ratified 2026-12-10, r35-q20" if cc["op_band_ratified"] else "NOT operator-ratified")
+                  + "): stored precision plus a stated DC "
                   f"op-convergence band of {b['band_rel']:g} relative on ic1/pdc only "
                   f"(replay-deck residual {b['replay_deck_residual_rel_max']:g} + reference residual "
                   f"{b['reference_residual_rel_max']:g} = {b['sum_rel']:g}, rounded up). The strict "
@@ -598,10 +611,13 @@ def markdown(summary, cases, splits, issues, replay_note, synthetic):
                 L += [f"- {u['column']} at {u['corner_label']}/{u['temp_c']:g} C/{u['vdd_v']:.2f} V: "
                       f"replay {u['replay_value']!r} vs reference {u['reference_value']!r} "
                       f"(rel {u['rel_diff']:.2e}). Follow-up: {u['followup']}." for u in cc["unresolved"]]
-                L += [""]
+                L += ["", "The single-cell follow-up, where it has been run, is kept beside this "
+                      f"reduction under corners/{summary['record_id']}/rf-followup/ (rf_followup.py). "
+                      "It is read beside these values and changes none of them.", ""]
     if replay_note and not OP_BAND_RATIFIED:
         L += ["**PUBLICATION HELD**: the op-convergence band "
-              f"{OP_CONVERGENCE_BAND_REL:g} is proposed, not operator-ratified (Judge note on #661). "
+              f"{OP_CONVERGENCE_BAND_REL:g} is not operator-ratified (no ruling is recorded in "
+              "reduce_core_envelope_campaign.py). "
               "This reduction is a collected campaign awaiting a ruling, not a published record: "
               "the runner does not copy it to records/ and `publish` refuses until the band is ratified.", ""]
     for cid, s in cases.items():

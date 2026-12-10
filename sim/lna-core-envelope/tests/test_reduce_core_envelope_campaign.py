@@ -487,6 +487,20 @@ class RuledReplayComparisonTests(unittest.TestCase):
         self.assertEqual(c(10.7524, 10.7522, "s21_db_min"), "drift")
         self.assertEqual(c(11.8455 * 1.0003, 11.8455, "s21_db_min"), "drift")
 
+    def test_the_record_points_beside_each_unresolved_value_to_its_followup(self):
+        u = {"column": "s21_db_min", "corner_label": "typ", "temp_c": -40.0, "vdd_v": 1.62,
+             "replay_value": 11.0, "reference_value": 10.9999, "rel_diff": 1e-5, "stored_unit_abs": 1e-4,
+             "followup": "single-cell re-run"}
+        summary = {"record_id": "t", "set": "campaign", "complete": True, "control_comparison": {
+            "op_band": R.OP_BAND_DERIVATION, "strict_tolerance_rel": 1e-6,
+            "strict_baseline": {"note": "", "n_differences": 1}, "unresolved": [u],
+            "op_band_ratified": R.OP_BAND_RATIFIED}}
+        md = R.markdown(summary, {}, [], [], "note", False)
+        self.assertIn("UNRESOLVED (1;", md)
+        self.assertIn("s21_db_min at typ/-40 C/1.62 V: replay 11.0 vs reference 10.9999", md)
+        self.assertIn("corners/t/rf-followup/", md)
+        self.assertIn("changes none of them", md)
+
     def test_band_is_derived_not_blanket(self):
         d = R.OP_BAND_DERIVATION
         self.assertGreaterEqual(R.OP_CONVERGENCE_BAND_REL, d["sum_rel"])
@@ -500,28 +514,38 @@ class RuledReplayComparisonTests(unittest.TestCase):
         d = R.OP_BAND_RATIFICATION
         self.assertEqual(d["ratified"], R.OP_BAND_RATIFIED)
         self.assertEqual(d["band_rel"], R.OP_CONVERGENCE_BAND_REL)
-        if not R.OP_BAND_RATIFIED:
+        if R.OP_BAND_RATIFIED:
+            # A ratified band names the operator's recorded ruling and its scope.
+            self.assertIn("issues/58#issuecomment-", d["ruling"])
+            self.assertIn("2026-12-10", d["ruling"])
+            self.assertEqual(d["scope"], "DC quantities only: ic1 and pdc of the milestone-B control replay")
+        else:
             self.assertEqual(d["ruling"], "")   # nothing may cite a ruling that was not made
 
 
 class PublicationHold(ControlReplay):
-    """The op band is proposed, not ratified: a reduction says so until a
-    recorded ruling flips OP_BAND_RATIFIED."""
+    """A reduction says whether the band its replay was judged under is
+    ratified, and is held only while OP_BAND_RATIFIED is False."""
 
     def test_an_unratified_band_marks_the_reduction_held(self):
         self.build()
-        self.assertEqual(self.reduce(reference_csv=self.reference()), 0, self.err)
-        self.assertFalse(self.summary()["control_comparison"]["op_band_ratified"])
+        with patch.object(R, "OP_BAND_RATIFIED", False):
+            self.assertEqual(self.reduce(reference_csv=self.reference()), 0, self.err)
+            self.assertFalse(self.summary()["control_comparison"]["op_band_ratified"])
         md = (self.out / "t-summary.md").read_text()
         self.assertIn("PUBLICATION HELD", md)
         self.assertIn("not operator-ratified", md)
+        self.assertIn("NOT operator-ratified", md)
 
     def test_a_ratified_band_carries_no_hold(self):
         self.build()
         with patch.object(R, "OP_BAND_RATIFIED", True):
             self.assertEqual(self.reduce(reference_csv=self.reference()), 0, self.err)
             self.assertTrue(self.summary()["control_comparison"]["op_band_ratified"])
-        self.assertNotIn("PUBLICATION HELD", (self.out / "t-summary.md").read_text())
+        md = (self.out / "t-summary.md").read_text()
+        self.assertNotIn("PUBLICATION HELD", md)
+        self.assertIn("ratified 2026-12-10, r35-q20", md)
+        self.assertNotIn("rf-followup/", md)      # nothing is unresolved here: no pointer to a follow-up
 
     def test_without_a_reference_nothing_is_held_or_compared(self):
         self.build()

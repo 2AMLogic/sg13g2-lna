@@ -45,13 +45,14 @@
 #     smoke-only results are never written under records/.
 #   * PUBLICATION HOLD: the control-replay comparison rule judges the replay at
 #     the reference's stored precision plus a DC op-convergence band whose value
-#     (OP_CONVERGENCE_BAND_REL in reduce_core_envelope_campaign.py) is PROPOSED,
-#     not operator-ratified (Judge note on #661). While the reducer reports it
-#     unratified, `campaign` collects and reduces but never copies to records/:
-#     it writes corners/<id>/HELD and exits 5. `publish <record-id>` is the
-#     offline release, with no fleet run: it re-reduces the collected reports
-#     and copies to records/ only when the band is ratified, the set is a
-#     complete campaign, the control replay holds and nothing is synthetic.
+#     (OP_CONVERGENCE_BAND_REL in reduce_core_envelope_campaign.py) the
+#     operator ratified on 2026-12-10 (OP_BAND_RATIFICATION cites the ruling).
+#     The hold stays in force for an unratified band: while the reducer reports
+#     it unratified, `campaign` collects and reduces but never copies to
+#     records/: it writes corners/<id>/HELD and exits 5. `publish <record-id>`
+#     is the offline release, with no fleet run: it re-reduces the collected
+#     reports and copies to records/ only when the band is ratified, the set is
+#     a complete campaign, the control replay holds and nothing is synthetic.
 #   * RESUME: an interrupted collection continues with CORE_ENV_RESUME=1 and the
 #     same CORE_ENV_RECORD_ID. The request set must still verify against its
 #     manifest; a request whose report is already collected and valid is not
@@ -130,7 +131,7 @@ publish_record() {
     return 4
   fi
   if ! python3 -I "${RED}" --op-band-status >/dev/null; then
-    echo "run_core_envelope_campaign.sh: publish: PUBLICATION HELD: the control-replay rule's op-convergence band is proposed, not operator-ratified (Judge note on #661): $(python3 -I "${RED}" --op-band-status). Nothing published." >&2
+    echo "run_core_envelope_campaign.sh: publish: PUBLICATION HELD: the control-replay rule's op-convergence band is not operator-ratified: $(python3 -I "${RED}" --op-band-status). Nothing published." >&2
     return 5
   fi
   client="$(summary_field "${red_out}/${rid}-summary.json" client_version_checked)"
@@ -332,7 +333,7 @@ if (( RC != 0 )); then
 fi
 if [[ "${MODE}" == control ]]; then
   if (( BAND_HELD )); then
-    echo "run_core_envelope_campaign.sh: control replay holds under the ruled comparison, whose op-convergence band is NOT operator-ratified (Judge note on #661): not evidence until it is (reduction in ${CORNERS}/reduction/). A control-only set is never published to records/."
+    echo "run_core_envelope_campaign.sh: control replay holds under the ruled comparison, whose op-convergence band is NOT operator-ratified: not evidence until it is (reduction in ${CORNERS}/reduction/). A control-only set is never published to records/."
   else
     echo "run_core_envelope_campaign.sh: control replay holds under the ruled comparison (stored precision + ratified op band; reduction in ${CORNERS}/reduction/). A control-only set is never published to records/."
   fi
@@ -344,7 +345,7 @@ if (( BAND_HELD )); then
   {
     echo "record_id=${RECORD_ID}"
     echo "held_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-    echo "reason=the control-replay rule's op-convergence band is proposed, not operator-ratified (Judge note on #661)"
+    echo "reason=the control-replay rule's op-convergence band is not operator-ratified (see OP_BAND_RATIFICATION)"
     echo "band=${BAND}"
     echo "release=once the operator's ruling is recorded in reduce_core_envelope_campaign.py (OP_BAND_RATIFIED): run_core_envelope_campaign.sh publish ${RECORD_ID}"
   } > "${CORNERS}/HELD"
