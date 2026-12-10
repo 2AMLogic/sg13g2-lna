@@ -471,10 +471,6 @@ class ControlReplay(Base):
         self.assertEqual(pce.CONTROL_RTOL, R.REPLAY_REL_TOL)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class RuledReplayComparisonTests(unittest.TestCase):
     """Operator ruling on #58 (option a): stored precision + a stated op band."""
 
@@ -499,3 +495,110 @@ class RuledReplayComparisonTests(unittest.TestCase):
         self.assertEqual(R.REPLAY_REL_TOL, 1e-6)  # strict tolerance unchanged
         self.assertEqual(set(R.OP_REFERENCE), {"pdc_w", "ic1_a"})
         self.assertEqual({t for _, t in R.REPLAY_COLUMNS}, set(R.REFERENCE_STORAGE))
+
+    def test_ratification_record_matches_the_flag(self):
+        d = R.OP_BAND_RATIFICATION
+        self.assertEqual(d["ratified"], R.OP_BAND_RATIFIED)
+        self.assertEqual(d["band_rel"], R.OP_CONVERGENCE_BAND_REL)
+        if not R.OP_BAND_RATIFIED:
+            self.assertEqual(d["ruling"], "")   # nothing may cite a ruling that was not made
+
+
+class PublicationHold(ControlReplay):
+    """The op band is proposed, not ratified: a reduction says so until a
+    recorded ruling flips OP_BAND_RATIFIED."""
+
+    def test_an_unratified_band_marks_the_reduction_held(self):
+        self.build()
+        self.assertEqual(self.reduce(reference_csv=self.reference()), 0, self.err)
+        self.assertFalse(self.summary()["control_comparison"]["op_band_ratified"])
+        md = (self.out / "t-summary.md").read_text()
+        self.assertIn("PUBLICATION HELD", md)
+        self.assertIn("not operator-ratified", md)
+
+    def test_a_ratified_band_carries_no_hold(self):
+        self.build()
+        with patch.object(R, "OP_BAND_RATIFIED", True):
+            self.assertEqual(self.reduce(reference_csv=self.reference()), 0, self.err)
+            self.assertTrue(self.summary()["control_comparison"]["op_band_ratified"])
+        self.assertNotIn("PUBLICATION HELD", (self.out / "t-summary.md").read_text())
+
+    def test_without_a_reference_nothing_is_held_or_compared(self):
+        self.build()
+        self.assertEqual(self.reduce(), 0, self.err)
+        self.assertIsNone(self.summary()["control_comparison"])
+        self.assertNotIn("PUBLICATION HELD", (self.out / "t-summary.md").read_text())
+
+    def test_band_status_exit_code_follows_the_flag(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = R.main(["--op-band-status"])
+        self.assertEqual(rc, 0 if R.OP_BAND_RATIFIED else 1)
+        self.assertEqual(json.loads(out.getvalue()), R.OP_BAND_RATIFICATION)
+        with patch.object(R, "OP_BAND_RATIFIED", True), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(R.main(["--op-band-status"]), 0)
+
+
+class ResumeListing(Base):
+    """`--list-complete`: what the runner may skip when it resumes."""
+
+    def unstamp(self):
+        for path in self.cd.glob("*.report.json"):
+            report = json.loads(path.read_text())
+            del report["synthetic_fixture"]
+            path.write_text(json.dumps(report))
+
+    def listing(self):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            rc = R.main(["--list-complete", "--snapshot-dir", str(self.snap), "--corners-dir", str(self.cd),
+                         "--client-version", "klt 0.7.0"])
+        return rc, out.getvalue().split()
+
+    def rewrite(self, stem, mutate):
+        path = self.cd / f"{stem}.report.json"
+        doc = json.loads(path.read_text())
+        mutate(doc)
+        path.write_text(json.dumps(doc))
+
+    def test_every_collected_request_is_listed(self):
+        self.build()
+        self.unstamp()
+        rc, stems = self.listing()
+        self.assertEqual(rc, 0)
+        self.assertEqual(len(stems), 82)
+
+    def test_fixtures_are_never_collected_evidence(self):
+        self.build()
+        self.assertEqual(self.listing(), (0, []))
+
+    def test_missing_failed_foreign_and_mismatched_reports_are_not_listed(self):
+        self.build()
+        self.unstamp()
+        (self.cd / "grid__s_fixi_a80__ideal__noise.report.json").unlink()
+        self.rewrite("grid__s_ctrl_a8__ideal__sp_stab", lambda d: d["corners"][3].update(status="error"))
+        self.rewrite("grid__s_ctrl_a8__ideal__op", lambda d: d["environment"].update(netlist_sha256="0" * 64))
+        self.rewrite("grid__s_ctrl_a8__ideal__sp_band",
+                     lambda d: d["environment"]["remote"].update(runner_klt_version="0.6.0"))
+        self.rewrite("grid__s_fixi_a80__le_q5__op", lambda d: d["corners"][0]["measurements"].pop(0))
+        rc, stems = self.listing()
+        self.assertEqual(rc, 0)
+        self.assertEqual(len(stems), 77)
+        for stem in ("grid__s_ctrl_a8__ideal__sp_stab", "grid__s_ctrl_a8__ideal__op",
+                     "grid__s_ctrl_a8__ideal__sp_band", "grid__s_fixi_a80__ideal__noise",
+                     "grid__s_fixi_a80__le_q5__op"):
+            self.assertNotIn(stem, stems)
+        self.assertIn("grid__s_ctrl_a8__ideal__noise", stems)
+
+    def test_needs_the_directories(self):
+        out = io.StringIO()
+        with contextlib.redirect_stderr(out), self.assertRaises(SystemExit) as cm:
+            R.main(["--list-complete", "--snapshot-dir", str(self.snap)])
+        self.assertEqual(cm.exception.code, 2)
+        with contextlib.redirect_stderr(out), self.assertRaises(SystemExit) as cm:
+            R.main([])
+        self.assertEqual(cm.exception.code, 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

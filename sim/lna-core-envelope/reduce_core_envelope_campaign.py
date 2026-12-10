@@ -21,6 +21,14 @@ Reports carrying `"synthetic_fixture": true` are test fixtures: outputs are
 stamped SYNTHETIC and refused under sim/lna-core-envelope/records/ so a fixture
 can never become evidence.
 
+Publication hold: the op-convergence band of the control-replay rule is
+proposed, not operator-ratified (OP_BAND_RATIFIED). While it is not, a campaign
+that passes under the ruled comparison is reduced and marked PUBLICATION HELD,
+and the runner does not copy it to records/ (see run_core_envelope_campaign.sh).
+
+Resume: `--list-complete` prints the requests whose report is already collected
+and valid, so the runner re-submits only the rest of an interrupted collection.
+
 NF quantities (kept distinct, per the ratified NF row at T0 = 290 K):
   nf290_db_worst     50 Ohm-source NF at 290 K from the .noise bench, band max of
                      the 11 sampled points. This is the quantity compared with
@@ -116,6 +124,17 @@ OP_REFERENCE = ("pdc_w", "ic1_a")
 OP_CONVERGENCE_BAND_REL = 5e-4
 OP_BAND_DERIVATION = {"replay_deck_residual_rel_max": 3.736e-4, "reference_residual_rel_max": 9.14e-5,
                       "sum_rel": 4.650e-4, "band_rel": OP_CONVERGENCE_BAND_REL}
+
+# Ratification state of that band. The operator ruled (2026-12-10, #58 option a)
+# "stored precision plus an operator-ratified DC op-convergence band"; the VALUE
+# above is this module's proposal and is not ratified (Judge note on #661,
+# Champion hold of 2026-12-10). While this is False a campaign is collected and
+# reduced but never published: the runner writes corners/<id>/HELD instead of
+# copying to records/, and `publish <id>` refuses. Flip it only in a change that
+# cites the operator's recorded ruling, and fill `ruling` from that record.
+OP_BAND_RATIFIED = False
+OP_BAND_RATIFICATION = {"ratified": OP_BAND_RATIFIED, "band_rel": OP_CONVERGENCE_BAND_REL, "ruling": "",
+                        "note": "proposed in #661 from the measured op residuals; not operator-ratified"}
 
 # An RF/noise value that is not equal to the reference once stored the same way
 # but differs from it by no more than ONE stored unit (the last stored digit) is
@@ -495,9 +514,30 @@ def control_replay_ruled(rows, reference_csv: Path):
             + ", ".join(f"{k} {v}" for k, v in counts.items()) + f"; worst op-band difference {worst_op:.3e}")
     detail = {"rule": "stored precision plus a stated DC op-convergence band (operator ruling, #58 option a)",
               "strict_tolerance_rel": REPLAY_REL_TOL, "op_band": OP_BAND_DERIVATION,
+              "op_band_ratified": OP_BAND_RATIFIED,
               "unresolved_max_stored_units": UNRESOLVED_MAX_STORED_UNITS,
               "counts": counts, "worst_op_band_rel": worst_op, "unresolved": unresolved}
     return note, issues, detail
+
+
+def complete_requests(snapshot_dir: Path, corners_dir: Path, client_version: str | None = None) -> list[str]:
+    """Stems of the requests whose collected report needs no further submission:
+    present and readable, from the requested netlist, runner equal to the
+    client, every expected cell valid, and not a synthetic fixture. Everything
+    else is re-submitted by the runner's resume path, so an interrupted
+    collection continues without re-running the requests already on disk."""
+    man, data, issues, _, _ = read_requests(snapshot_dir, corners_dir, client_version,
+                                            verify_report_identity=True)
+    bad = {i["stem"] for i in issues}
+    out = []
+    for r in man["requests"]:
+        stem = r["stem"]
+        if stem in bad or CAMP.load_report_envelope(Path(corners_dir) / f"{stem}.report.json")["synthetic"]:
+            continue
+        got = data.get(stem) or {}
+        if all((got.get(LVC.norm_key(*c)) or {}).get("valid") for c in r["expected_cells"]):
+            out.append(stem)
+    return out
 
 
 # =============================================================================
@@ -559,6 +599,11 @@ def markdown(summary, cases, splits, issues, replay_note, synthetic):
                       f"replay {u['replay_value']!r} vs reference {u['reference_value']!r} "
                       f"(rel {u['rel_diff']:.2e}). Follow-up: {u['followup']}." for u in cc["unresolved"]]
                 L += [""]
+    if replay_note and not OP_BAND_RATIFIED:
+        L += ["**PUBLICATION HELD**: the op-convergence band "
+              f"{OP_CONVERGENCE_BAND_REL:g} is proposed, not operator-ratified (Judge note on #661). "
+              "This reduction is a collected campaign awaiting a ruling, not a published record: "
+              "the runner does not copy it to records/ and `publish` refuses until the band is ratified.", ""]
     for cid, s in cases.items():
         if s["kind"] != "grid":
             continue
@@ -641,13 +686,28 @@ def run(snapshot_dir, corners_dir, out_dir, client_version=None, reference_csv=N
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--snapshot-dir", required=True)
-    p.add_argument("--corners-dir", required=True)
-    p.add_argument("--out-dir", required=True)
+    p.add_argument("--snapshot-dir", default="")
+    p.add_argument("--corners-dir", default="")
+    p.add_argument("--out-dir", default="")
     p.add_argument("--client-version", default="", help="`klt --version` text; enables the runner/client check")
     p.add_argument("--reference-summary", default="",
                    help="committed control reference (lna-characterization *-summary.csv) for the replay")
+    p.add_argument("--list-complete", action="store_true",
+                   help="print the stems of the requests already collected and valid (runner resume path)")
+    p.add_argument("--op-band-status", action="store_true",
+                   help="print the op-convergence band's ratification record; exit 1 while it is not ratified")
     a = p.parse_args(argv)
+    if a.op_band_status:
+        print(json.dumps(OP_BAND_RATIFICATION, sort_keys=True))
+        return 0 if OP_BAND_RATIFIED else 1
+    if a.list_complete:
+        if not (a.snapshot_dir and a.corners_dir):
+            p.error("--list-complete needs --snapshot-dir and --corners-dir")
+        for stem in complete_requests(Path(a.snapshot_dir), Path(a.corners_dir), a.client_version or None):
+            print(stem)
+        return 0
+    if not (a.snapshot_dir and a.corners_dir and a.out_dir):
+        p.error("--snapshot-dir, --corners-dir and --out-dir are required")
     return run(a.snapshot_dir, a.corners_dir, a.out_dir, a.client_version or None, a.reference_summary or None)
 
 

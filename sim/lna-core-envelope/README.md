@@ -17,6 +17,7 @@
 - [Model limitations](#model-limitations)
 - [Regeneration](#regeneration)
 - [Emitter-array and cascode-split campaign (issue #58, milestone A: offline preparation)](#emitter-array-and-cascode-split-campaign-issue-58-milestone-a-offline-preparation)
+  - [Publication hold, resume and `publish` (#58 milestone B)](#publication-hold-resume-and-publish-58-milestone-b)
 
 ## What question this answers, and why it needed its own bench
 
@@ -451,8 +452,9 @@ need the fleet gate below. Evidence from that milestone goes in
 | `core_envelope_campaign.py` | `gen` (requests + netlists + `campaign-manifest.json`), `verify-snapshot`, `verify-gate`, `check-client`. Offline. Sets: `gate`, `campaign`, `control`, `control-tight`. |
 | `reduce_core_envelope_campaign.py` | Reducer: validates every report against the manifest, derives the measured columns, classifies bias, replays the control. Offline. |
 | `attribute_control_drift.py` | Diagnostic: says what each control-replay difference is made of. Not a gate; changes neither the tolerance nor the reference. |
-| `run_core_envelope_campaign.sh` | Fleet runner: `gate`, `control`, `control-tight`, `campaign`, batch backend only, stop-on-error. Not run by CI. |
-| `tests/test_core_envelope_campaign.py`, `tests/test_reduce_core_envelope_campaign.py`, `tests/test_attribute_control_drift.py` | Offline tests (run in CI with the rest of `tests/`). |
+| `run_core_envelope_campaign.sh` | Fleet runner: `gate`, `control`, `control-tight`, `campaign`, batch backend only, stop-on-error, resumable, publication hold; `publish <record-id>` releases a held campaign offline. Not run by CI. |
+| `tests/test_core_envelope_campaign.py`, `tests/test_reduce_core_envelope_campaign.py`, `tests/test_attribute_control_drift.py`, `tests/test_run_core_envelope_campaign*.py` | Offline tests (run in CI with the rest of `tests/`). |
+| `tests/runner_mirror.py` | Offline harness for the runner: a mirror of this directory with private output directories and a stub `klt`. No fleet, no simulator. |
 | `tests/synthetic_reports.py` | **Synthetic** report generator: invented numbers, every report carries `"synthetic_fixture": true`, reducer output is stamped SYNTHETIC and refused under `records/`. Not evidence. |
 
 ### What is generated
@@ -599,13 +601,85 @@ CORE_ENV_GATE_VERDICT=sim/lna-core-envelope/corners/<gate-id>/gate-verdict.json 
 - **Stop on error.** The runner refuses any backend other than `batch` (exit 3)
   and never retries or falls back locally; any non-zero `klt sim` exit stops
   the run at once, whether or not a report was written (exit 4,
-  `corners/<id>/STOPPED`). Reduction goes to `corners/<id>/reduction/` and is
-  copied to `records/` only when the reducer exits 0 (complete, control replay
+  `corners/<id>/STOPPED`). Reduction goes to `corners/<id>/reduction/` and
+  reaches `records/` only when the reducer exits 0 (complete, control replay
   holds), `summary.json` has `synthetic_fixture: false` and `complete: true`,
-  and none of the four `records/<id>-*` targets exists yet (all four are
-  checked before any is copied, so a clash cannot leave a partial publish). Failed, partial or smoke-only results are never
+  the op-convergence band is ratified (next section: until then the campaign
+  is held), and none of the four `records/<id>-*` targets exists yet (all four
+  are checked before any is copied, so a clash cannot leave a partial publish). Failed, partial or smoke-only results are never
   published. Do not run `run_core_envelope.sh` (the serial local grid) on a
   shared worker.
+
+### Publication hold, resume and `publish` (#58 milestone B)
+
+The op-convergence band under "Control replay comparison rule" below is
+**proposed, not operator-ratified** (Judge note on #661; Champion hold of
+2026-12-10: no campaign pass/fail judged under it is evidence until the
+operator ratifies the value, and the ratification question belongs in a
+decision request, not in the spec). The runner enforces that:
+
+- `campaign` collects the 82 requests and reduces them. When the reduction is
+  complete and the control replay holds, nothing is copied to `records/`
+  while `OP_BAND_RATIFIED` is `False` in the reducer: the runner writes
+  `corners/<id>/HELD` (record id, time, reason, the band's status record and
+  the release command), prints `PUBLICATION HELD` and exits 5. The reduction
+  under `corners/<id>/reduction/` carries
+  `control_comparison.op_band_ratified: false` and a `PUBLICATION HELD` line.
+  It is a collected campaign awaiting a ruling, not a record. The raw reports
+  under `corners/<id>/` are committed as they complete.
+- The never-publish guards come first: a synthetic, incomplete or drifting
+  reduction is refused (exit 2 or 3) whatever the band's state.
+- `control` ends by saying whether the band its replay was judged under is
+  ratified.
+- `run_core_envelope_campaign.sh publish <record-id>` is the offline release:
+  no `klt`, no fleet run. Once a ruling is recorded (a change that sets
+  `OP_BAND_RATIFIED = True` and cites it), it reduces the collected reports
+  again into `corners/<id>/publication/`, so the published summary carries the
+  ratification state in force, and copies the four `records/<id>-*` files only
+  when that is a complete campaign with a holding replay and nothing
+  synthetic. It exits 5 while the band is unratified, and 4 for an unknown
+  record or a second publication.
+
+A long collection outlives one Builder session (the first milestone-B campaign,
+on 2026-12-10, was cut off with its unpushed evidence on one host). The runner
+therefore collects in bounded, resumable invocations:
+
+```bash
+export KLT_SIM_BACKEND=batch PDK_ROOT=/path/to/pdk
+# a client pinned to the batch runner's exact klt version, never the host's dev build
+PATH="/path/to/venv-klt-<runner-version>/bin:$PATH"
+G=sim/lna-core-envelope/corners/<gate-id>/gate-verdict.json
+R=<record-id>            # fixed, so every invocation continues the same record
+CORE_ENV_GATE_VERDICT=$G CORE_ENV_RECORD_ID=$R CORE_ENV_MAX_REQUESTS=4 CORE_ENV_DEADLINE_S=420 \
+    sim/lna-core-envelope/run_core_envelope_campaign.sh campaign      # -> PAUSED
+CORE_ENV_GATE_VERDICT=$G CORE_ENV_RECORD_ID=$R CORE_ENV_RESUME=1 CORE_ENV_MAX_REQUESTS=4 CORE_ENV_DEADLINE_S=420 \
+    sim/lna-core-envelope/run_core_envelope_campaign.sh campaign      # continues it
+```
+
+- `CORE_ENV_MAX_REQUESTS=N` and `CORE_ENV_DEADLINE_S=S` bound one invocation:
+  it stops cleanly (exit 0, `PAUSED`, nothing reduced or published) once it
+  has made N new submissions, or once S seconds have passed and it has
+  submitted at least one request (no request starts after that). Either limit
+  is off at `0`.
+- `CORE_ENV_RESUME=1` continues an unfinished collection of the same record id
+  and mode; the request set must still verify against its manifest. A request
+  whose report is already collected and valid is not re-submitted
+  (`reduce_core_envelope_campaign.py --list-complete`: present and readable,
+  from the requested netlist, runner equal to the client, every expected cell
+  valid, not a fixture). One the previous invocation stopped on is
+  re-submitted however complete its report looks. A report left by an
+  interrupted or failed attempt is moved to `corners/<id>/superseded/`, never
+  overwritten. `corners/<id>/collection.log` is the per-invocation ledger.
+- Without `CORE_ENV_RESUME=1` an existing record id is refused, as before.
+  A collection that already has its reduction is not resumed: `publish` is
+  its next step.
+- Commit and push `corners/<id>/` and `netlist-snapshots/<id>/` as they
+  complete; the evidence must not live on one host.
+
+Exit codes: 0 finished or paused; 2 usage or incomplete reduction; 3 refused
+before any submit (backend, client, gate) or control-replay drift; 4 stopped
+on an error or an existing record id; 5 collected and reduced, publication
+held.
 
 ### Control replay, convergence probe and drift attribution (#58)
 
@@ -756,8 +830,10 @@ applies it per value, in this order:
 Applied to the committed replay (offline, `--client-version "klt 0.9.0"`):
 83 within tolerance, 167 stored precision, 17 op band (worst 3.734e-4), 3
 unresolved, 0 drift: `s21_db_min` at `typ` and `bcs`/-40 C/1.62 V and
-`nf290_db_3pt_worst` at `fs`/-40 C/1.80 V. The band is the operator's to
-ratify in the PR; the unit tests pin its derivation.
+`nf290_db_3pt_worst` at `fs`/-40 C/1.80 V. The unit tests pin its derivation.
+The value is the operator's to ratify; until then `OP_BAND_RATIFIED` is
+`False` and a campaign judged under the rule is held, not published
+("Publication hold, resume and `publish`").
 
 The fleet client must equal the runner's `klt` exactly. On 2026-12-10 the
 host's `klt 0.10.1.dev1514+g361873286a7c` failed the gate against runner
