@@ -41,3 +41,15 @@
 20261210-064720 submitted grid__s_fixi_a80__le_q10__sp_stab
 20261210-064720 submitted grid__s_fixi_a80__le_q20__noise
 20261210-064720 paused after 9 submission(s) and 526 s
+20261210-065642 campaign record 20261210-061700-7ce43348 client klt 0.10.0 backend batch resumed
+20261210-065642 submitted grid__s_fixi_a80__le_q20__op
+20261210-065642 submitted grid__s_fixi_a80__le_q20__sp_band
+20261210-065642 submitted grid__s_fixi_a80__le_q20__sp_stab
+20261210-065642 submitted grid__s_fixi_a80__le_q5__noise
+20261210-065642 submitted grid__s_fixi_a80__le_q5__op
+20261210-065642 submitted grid__s_fixi_a80__le_q5__sp_band
+20261210-065642 submitted grid__s_fixi_a80__le_q5__sp_stab
+20261210-065642 submitted split__s_ctrl_a8__d0__noise
+20261210-065642 submitted split__s_ctrl_a8__d0__op
+20261210-065642 submitted split__s_ctrl_a8__d0__sp_band
+20261210-065642 paused after 10 submission(s) and 709 s
