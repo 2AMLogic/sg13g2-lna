@@ -1,3 +1,11 @@
 20261210-061712 campaign record 20261210-061700-7ce43348 client klt 0.10.0 backend batch started
 20261210-061712 submitted grid__s_ctrl_a8__ideal__noise
 20261210-061712 paused after 1 submission(s) and 89 s
+20261210-061939 campaign record 20261210-061700-7ce43348 client klt 0.10.0 backend batch resumed
+20261210-061939 submitted grid__s_ctrl_a8__ideal__op
+20261210-061939 submitted grid__s_ctrl_a8__ideal__sp_band
+20261210-061939 submitted grid__s_ctrl_a8__ideal__sp_stab
+20261210-061939 submitted grid__s_ctrl_a8__lc_em__noise
+20261210-061939 submitted grid__s_ctrl_a8__lc_em__op
+20261210-061939 submitted grid__s_ctrl_a8__lc_em__sp_band
+20261210-061939 paused after 6 submission(s) and 413 s
