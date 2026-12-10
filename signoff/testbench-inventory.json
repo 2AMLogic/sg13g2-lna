@@ -2811,7 +2811,7 @@
     "sim/lna-core-envelope/records/20261210-061700-7ce43348-summary.json": "sha256:8dfaeeba953595611c0fcec218615add7c7938c1b8814602552a57ed824404dc",
     "sim/lna-core-envelope/records/20261210-061700-7ce43348-summary.md": "sha256:aa80b4f8bcf70d21c8349b770f9b0ce3fee2913492b575ce0a5e022a1ae9ffac",
     "sim/lna-core-envelope/reduce_core_envelope_campaign.py": "sha256:a280ccd3109e08027a95e610ff6e6f34562c2ab7b9898ddb899bdf90e84659b1",
-    "sim/lna-core-envelope/rf_followup.py": "sha256:147a6246e69a9316edfff7b33e40b508493ec72aa387d890c0c26d584b46d217",
+    "sim/lna-core-envelope/rf_followup.py": "sha256:801aa218b19d9a08c6ece64b7431808682b26f9c9b07a5ba67ac5ba724e5ce53",
     "sim/lna-core-envelope/run_core_envelope.sh": "sha256:cdc26a71fd5055c34848354f019092003c3308ae1db6ae6fe678eb91f38e4668",
     "sim/lna-core-envelope/run_core_envelope_campaign.sh": "sha256:9509f83efef524f58967c07722b51969dcc5fed08af02ca19f58b6ca40e78f8d",
     "sim/lna-core-envelope/testbench/tb_core_envelope.spice.tmpl": "sha256:f789ab2988ff9c305a9a2d7e4d1aefd2c28061ad13e3b821b720b65f007579f7",

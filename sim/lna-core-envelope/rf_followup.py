@@ -366,13 +366,13 @@ def staged_inputs(reports: list[dict]) -> tuple[dict, dict]:
     every preloaded OSDI model, as the campaign reports record them. Reports
     that disagree with each other are refused."""
     libs, osdi = {}, {}
-    for rep in reports:
-        env = rep["environment"]
-        l = {i["name"]: i["source_sha256"] for i in env["staged_model_inputs"]}
-        o = {i["name"]: i["sha256"] for i in (env["remote"].get("runner_osdi_preload") or [])}
-        if (libs and libs != l) or (osdi and osdi != o):
+    for report in reports:
+        env = report["environment"]
+        lib = {i["name"]: i["source_sha256"] for i in env["staged_model_inputs"]}
+        osd = {i["name"]: i["sha256"] for i in (env["remote"].get("runner_osdi_preload") or [])}
+        if (libs and libs != lib) or (osdi and osdi != osd):
             raise SystemExit("rf_followup: the campaign reports do not all stage the same PDK inputs")
-        libs, osdi = l, o
+        libs, osdi = lib, osd
     return libs, osdi
 
 
@@ -577,7 +577,8 @@ def converged_value(column: str, rows: list[dict]) -> dict | None:
                 continue
             agreement = abs(f["quantity_db"] - c["quantity_db"])
         else:
-            others = [abs(r["quantity_db"] - c["quantity_db"]) for l, r in camp.items() if l != lv]
+            others = [abs(r["quantity_db"] - c["quantity_db"])
+                      for level, r in camp.items() if level != lv]
             if not others:
                 continue
             agreement = min(others)
