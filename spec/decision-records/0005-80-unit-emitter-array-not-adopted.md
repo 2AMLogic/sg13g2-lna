@@ -80,9 +80,9 @@ and are excluded from its counts:
 Worst hot cell, both cores `wcs`/125 °C/1.62 V: NF 3.7759 dB (committed) and
 **1.9116 dB** (array), a gap to the row of **0.412 dB**; NFmin@290 3.4239 and
 **1.8702 dB**, a gap of **0.370 dB**. Best hot cell, `bcs`/125 °C/1.98 V: NF
-1.6332 dB, NFmin@290 1.6007 dB. The array's gap to 1.5 dB at 125 °C is
-0.90–0.91 dB at the three `wcs` cells, 0.25–0.26 dB at the `typ`, `sf` and
-`fs` cells and 0.13–0.14 dB at the `bcs` cells: `wcs` is the binding corner.
+1.6332 dB, NFmin@290 1.6007 dB. At 125 °C the array's NF exceeds 1.5 dB by
+0.40–0.41 dB at `wcs`, 0.25–0.26 dB at `typ`, `sf` and `fs`, and 0.13–0.14 dB
+at `bcs`. The binding corner is `wcs`.
 Bias over the box: the array draws I_C1 2.95–3.93 mA at V_CE1 0.64–1.16 V and
 V_CE2 0.79–1.01 V (`J_C` 0.32–0.43 mA/µm²); the committed core 3.66–4.15 mA
 at V_CE1 0.58–1.06 V and V_CE2 0.88–1.08 V.

@@ -21,8 +21,8 @@ Reports carrying `"synthetic_fixture": true` are test fixtures: outputs are
 stamped SYNTHETIC and refused under sim/lna-core-envelope/records/ so a fixture
 can never become evidence.
 
-Publication hold: the op-convergence band of the control-replay rule is
-published under only while OP_BAND_RATIFIED is True (the operator ratified it
+Publication hold: results using the control-replay rule's op-convergence band
+are published only while OP_BAND_RATIFIED is True (the operator ratified it
 on 2026-12-10; OP_BAND_RATIFICATION cites the ruling). While it is False a
 campaign that passes under the ruled comparison is reduced and marked
 PUBLICATION HELD, and the runner does not copy it to records/ (see

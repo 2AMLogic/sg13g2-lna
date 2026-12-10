@@ -561,9 +561,9 @@ bias point is forward-active.
 |---|---|---|
 | cells with NF < 1.5 dB | **0/45** | **30/45**: 15/15 at −40 °C, 15/15 at 27 °C, **0/15 at 125 °C** |
 | NF at −40 / 27 / 125 °C (dB) | 1.843–2.485 / 2.329–3.012 / 3.043–3.776 | 0.842–0.964 / 1.146–1.319 / **1.633–1.912** |
-| NFmin@290 at 125 °C (dB) | 2.849–3.424 | **1.601–1.870** |
+| NFmin@290 at 125 °C (dB) | 2.848–3.424 | **1.601–1.870** |
 | worst 125 °C gap to 1.5 dB: NF / NFmin@290 (dB) | 2.276 / 1.924 | **0.412 / 0.370** |
-| loss left for #27's matching network, 1.5 − NFmin@290 (dB), at −40 / 27 / 125 °C | −0.722…−0.239 / −1.218…−0.692 / −1.924…−1.349 | **0.704…0.569 / 0.395…0.214 / −0.370…−0.101** |
+| loss left for #27's matching network, 1.5 − NFmin@290 (dB), at −40 / 27 / 125 °C | −0.722…−0.239 / −1.218…−0.692 / −1.924…−1.348 | **0.704…0.569 / 0.395…0.214 / −0.370…−0.101** |
 | P_dc (mW); cells under 10 mW | 7.19–9.77; 45/45 | 5.29–8.41; 45/45 |
 | \|S21\| unmatched (dB) | 10.27–12.22 | 10.77–13.01 |
 | cells with μ < 1 somewhere in 10 MHz–30 GHz | 45/45 (min 0.99999592) | 45/45 (min 0.99994909) |
@@ -573,11 +573,11 @@ bias point is forward-active.
 
 Both worst 125 °C gaps and both stability minima are at `wcs`/125 °C/1.62 V;
 the best hot cell is `bcs`/125 °C/1.98 V (`s_fixi_a80`: NF 1.633, NFmin@290
-1.601 dB). The unmatched \|S21\| is the raw measurement, not the Gain row,
-which binds the matched DUT (#27's networks): it shows the array adds
-0.5–0.8 dB unmatched. The four control cells not counted are `marginal`
-because Q1's base-collector junction is forward biased by more than 0.3 V;
-they are in the record, flagged, and no pass count includes them.
+1.601 dB). The Gain row applies to the matched DUT with #27's networks. For
+unmatched \|S21\|, the array raises the lower end of the measured range by
+0.5 dB and the upper end by 0.8 dB. The four control cells excluded from the
+pass counts are flagged `marginal` in the record because Q1's base-collector
+junction is forward biased by more than 0.3 V.
 
 **Loss basis, each stated separately** (`s_fixi_a80`; `s_ctrl_a8` is 0/45 on
 every basis, with NF gaps of 2.28–2.54 dB):
