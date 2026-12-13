@@ -7,6 +7,14 @@
 
 ## Entries
 
+### 2026-12-13
+
+- **PR #664**: chore(loom): resync installed Loom to v0.20.125
+
+### 2026-12-10
+
+- **PR #661**: sim: judge core-envelope control replay at stored precision plus a derived op band; live gate on klt 0.10.0
+
 ### 2026-12-08
 
 - **PR #659**: chore(loom): resync installed Loom to v0.20.112
