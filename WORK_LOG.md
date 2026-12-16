@@ -9,6 +9,7 @@
 
 ### 2026-12-16
 
+- **PR #668**: chore(loom): resync installed Loom to v0.20.144
 - **PR #666**: chore(loom): resync installed Loom to v0.20.136
 
 ### 2026-12-13
@@ -441,4 +442,3 @@
 
 - **Issue #217** (closed): signoff: attest T1 item 10 (repo hygiene) with a tool-produced klt signoff --attest 10 envelope
 - **PR #218**: feat(signoff): attest T1 item 10 with an audited repo-hygiene inventory
-
