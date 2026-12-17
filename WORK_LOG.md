@@ -7,6 +7,10 @@
 
 ## Entries
 
+### 2026-12-17
+
+- **PR #670**: Bump Repo Skills 0.27.8 -> 0.29.20
+
 ### 2026-12-16
 
 - **PR #668**: chore(loom): resync installed Loom to v0.20.144
