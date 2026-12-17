@@ -363,7 +363,11 @@ a target-spec row.
   `spec/decision-records/0004-achievable-gain-nf-power-envelope.md`; every
   variant except the control is a **probe**, nothing under `design/`
   changes because of it, and no number here is a `target-spec.md`
-  conformance claim.
+  conformance claim. Issue #58 adds the batch-fleet campaign of the first
+  lever DR-0004 lists as untried, record `20261210-061700-7ce43348`: the
+  committed core against the 80-unit array `s_fixi_a80` on five loss
+  bases and a 7-point cascode-divider sweep, evidence for
+  `spec/decision-records/0005-80-unit-emitter-array-not-adopted.md`.
 - **[`lna-matching-feasibility/`](lna-matching-feasibility/README.md)** —
   issue #186: a **nominal-cell-only** matching-network feasibility study
   for #27. One characterization run measures the committed DUT's input

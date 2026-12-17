@@ -1,0 +1,103 @@
+20261210-061712 campaign record 20261210-061700-7ce43348 client klt 0.10.0 backend batch started
+20261210-061712 submitted grid__s_ctrl_a8__ideal__noise
+20261210-061712 paused after 1 submission(s) and 89 s
+20261210-061939 campaign record 20261210-061700-7ce43348 client klt 0.10.0 backend batch resumed
+20261210-061939 submitted grid__s_ctrl_a8__ideal__op
+20261210-061939 submitted grid__s_ctrl_a8__ideal__sp_band
+20261210-061939 submitted grid__s_ctrl_a8__ideal__sp_stab
+20261210-061939 submitted grid__s_ctrl_a8__lc_em__noise
+20261210-061939 submitted grid__s_ctrl_a8__lc_em__op
+20261210-061939 submitted grid__s_ctrl_a8__lc_em__sp_band
+20261210-061939 paused after 6 submission(s) and 413 s
+20261210-062706 campaign record 20261210-061700-7ce43348 client klt 0.10.0 backend batch resumed
+20261210-062706 submitted grid__s_ctrl_a8__lc_em__sp_stab
+20261210-062706 submitted grid__s_ctrl_a8__le_q10__noise
+20261210-062706 submitted grid__s_ctrl_a8__le_q10__op
+20261210-062706 submitted grid__s_ctrl_a8__le_q10__sp_band
+20261210-062706 submitted grid__s_ctrl_a8__le_q10__sp_stab
+20261210-062706 submitted grid__s_ctrl_a8__le_q20__noise
+20261210-062706 submitted grid__s_ctrl_a8__le_q20__op
+20261210-062706 submitted grid__s_ctrl_a8__le_q20__sp_band
+20261210-062706 paused after 8 submission(s) and 504 s
+20261210-063611 campaign record 20261210-061700-7ce43348 client klt 0.10.0 backend batch resumed
+20261210-063611 submitted grid__s_ctrl_a8__le_q20__sp_stab
+20261210-063611 submitted grid__s_ctrl_a8__le_q5__noise
+20261210-063611 submitted grid__s_ctrl_a8__le_q5__op
+20261210-063611 submitted grid__s_ctrl_a8__le_q5__sp_band
+20261210-063611 submitted grid__s_ctrl_a8__le_q5__sp_stab
+20261210-063611 submitted grid__s_fixi_a80__ideal__noise
+20261210-063611 submitted grid__s_fixi_a80__ideal__op
+20261210-063611 submitted grid__s_fixi_a80__ideal__sp_band
+20261210-063611 submitted grid__s_fixi_a80__ideal__sp_stab
+20261210-063611 paused after 9 submission(s) and 650 s
+20261210-064720 campaign record 20261210-061700-7ce43348 client klt 0.10.0 backend batch resumed
+20261210-064720 submitted grid__s_fixi_a80__lc_em__noise
+20261210-064720 submitted grid__s_fixi_a80__lc_em__op
+20261210-064720 submitted grid__s_fixi_a80__lc_em__sp_band
+20261210-064720 submitted grid__s_fixi_a80__lc_em__sp_stab
+20261210-064720 submitted grid__s_fixi_a80__le_q10__noise
+20261210-064720 submitted grid__s_fixi_a80__le_q10__op
+20261210-064720 submitted grid__s_fixi_a80__le_q10__sp_band
+20261210-064720 submitted grid__s_fixi_a80__le_q10__sp_stab
+20261210-064720 submitted grid__s_fixi_a80__le_q20__noise
+20261210-064720 paused after 9 submission(s) and 526 s
+20261210-065642 campaign record 20261210-061700-7ce43348 client klt 0.10.0 backend batch resumed
+20261210-065642 submitted grid__s_fixi_a80__le_q20__op
+20261210-065642 submitted grid__s_fixi_a80__le_q20__sp_band
+20261210-065642 submitted grid__s_fixi_a80__le_q20__sp_stab
+20261210-065642 submitted grid__s_fixi_a80__le_q5__noise
+20261210-065642 submitted grid__s_fixi_a80__le_q5__op
+20261210-065642 submitted grid__s_fixi_a80__le_q5__sp_band
+20261210-065642 submitted grid__s_fixi_a80__le_q5__sp_stab
+20261210-065642 submitted split__s_ctrl_a8__d0__noise
+20261210-065642 submitted split__s_ctrl_a8__d0__op
+20261210-065642 submitted split__s_ctrl_a8__d0__sp_band
+20261210-065642 paused after 10 submission(s) and 709 s
+20261210-070904 campaign record 20261210-061700-7ce43348 client klt 0.10.0 backend batch resumed
+20261210-070904 submitted split__s_ctrl_a8__dm1__noise
+20261210-070904 submitted split__s_ctrl_a8__dm1__op
+20261210-070904 submitted split__s_ctrl_a8__dm1__sp_band
+20261210-070904 submitted split__s_ctrl_a8__dm2__noise
+20261210-070904 submitted split__s_ctrl_a8__dm2__op
+20261210-070904 submitted split__s_ctrl_a8__dm2__sp_band
+20261210-070904 submitted split__s_ctrl_a8__dm3__noise
+20261210-070904 submitted split__s_ctrl_a8__dm3__op
+20261210-070904 submitted split__s_ctrl_a8__dm3__sp_band
+20261210-070904 submitted split__s_ctrl_a8__dp1__noise
+20261210-070904 paused after 10 submission(s) and 730 s
+20261210-072141 campaign record 20261210-061700-7ce43348 client klt 0.10.0 backend batch resumed
+20261210-072141 submitted split__s_ctrl_a8__dp1__op
+20261210-072141 submitted split__s_ctrl_a8__dp1__sp_band
+20261210-072141 submitted split__s_ctrl_a8__dp2__noise
+20261210-072141 submitted split__s_ctrl_a8__dp2__op
+20261210-072141 submitted split__s_ctrl_a8__dp2__sp_band
+20261210-072141 submitted split__s_ctrl_a8__dp3__noise
+20261210-072141 submitted split__s_ctrl_a8__dp3__op
+20261210-072141 submitted split__s_ctrl_a8__dp3__sp_band
+20261210-072141 submitted split__s_fixi_a80__d0__noise
+20261210-072141 submitted split__s_fixi_a80__d0__op
+20261210-072141 paused after 10 submission(s) and 650 s
+20261210-073312 campaign record 20261210-061700-7ce43348 client klt 0.10.0 backend batch resumed
+20261210-073312 submitted split__s_fixi_a80__d0__sp_band
+20261210-073312 submitted split__s_fixi_a80__dm1__noise
+20261210-073312 submitted split__s_fixi_a80__dm1__op
+20261210-073312 submitted split__s_fixi_a80__dm1__sp_band
+20261210-073312 submitted split__s_fixi_a80__dm2__noise
+20261210-073312 submitted split__s_fixi_a80__dm2__op
+20261210-073312 submitted split__s_fixi_a80__dm2__sp_band
+20261210-073312 submitted split__s_fixi_a80__dm3__noise
+20261210-073312 submitted split__s_fixi_a80__dm3__op
+20261210-073312 submitted split__s_fixi_a80__dm3__sp_band
+20261210-073312 submitted split__s_fixi_a80__dp1__noise
+20261210-073312 submitted split__s_fixi_a80__dp1__op
+20261210-073312 submitted split__s_fixi_a80__dp1__sp_band
+20261210-073312 submitted split__s_fixi_a80__dp2__noise
+20261210-073312 submitted split__s_fixi_a80__dp2__op
+20261210-073312 submitted split__s_fixi_a80__dp2__sp_band
+20261210-073312 submitted split__s_fixi_a80__dp3__noise
+20261210-201332 campaign record 20261210-061700-7ce43348 client klt 0.10.0 backend batch resumed
+20261210-201332 submitted split__s_fixi_a80__dp3__noise
+20261210-201332 submitted split__s_fixi_a80__dp3__op
+20261210-201332 submitted split__s_fixi_a80__dp3__sp_band
+20261210-201332 loop finished; 3 submission(s) this invocation
+20261210-201332 collected and reduced; PUBLICATION HELD (op band not ratified)

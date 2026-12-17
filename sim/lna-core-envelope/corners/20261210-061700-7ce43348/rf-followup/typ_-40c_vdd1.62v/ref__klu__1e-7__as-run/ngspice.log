@@ -1,0 +1,170 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * sg13g2-lna -- matched-circuit s-parameter / nf / stability bench (issue #18)
+
+Doing analysis at TEMP = -40.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+ Reference value :  0.00000e+00
+No. of Data Rows : 1
+OP ic1 0.00387004 ic2 0.00386719 ib1 2.77992E-06 vce1 0.586855 vce2 1.03314 vbe1 0.898094 idd 0.00461454 pdc 0.00747555
+Doing analysis at TEMP = -40.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+ Reference value :  2.40000e+09
+No. of Data Rows : 11
+fu_s21_db_min = 1.184252365971118e+01
+INBAND_DAT_WRITTEN /home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-49/sim/lna-characterization/corners/20260926-122301-088c734/sp_typ_-40c_vdd1.62v.inband.dat
+Doing analysis at TEMP = -40.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+ Reference value :  1.00000e+07
+No. of Data Rows : 140
+STAB_DAT_WRITTEN /home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-49/sim/lna-characterization/corners/20260926-122301-088c734/sp_typ_-40c_vdd1.62v.stability.dat
+Doing analysis at TEMP = -40.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+ Reference value :  2.40000e+09
+No. of Data Rows : 1
+GAIN lo 11.9637
+Doing analysis at TEMP = -40.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+NF lo  
+Doing analysis at TEMP = -40.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+ Reference value :  2.44175e+09
+No. of Data Rows : 1
+GAIN mid 11.9036
+Doing analysis at TEMP = -40.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+NF mid  
+Doing analysis at TEMP = -40.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+ Reference value :  2.48350e+09
+No. of Data Rows : 1
+GAIN hi 11.8425
+Doing analysis at TEMP = -40.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+NF hi  
+BENCH_COMPLETE
+
+
+The temperature limiting function received NaN.
+Please check your power dissipation and improve your heat sink Rth!
+    This message will be shown only once.
+
+Note: Starting dynamic gmin stepping
+Warning: Dynamic gmin stepping failed
+Note: Starting true gmin stepping
+Warning: singular matrix:  check node q.xa.xq2.qnpn13g2#collCI
+
+Warning: True gmin stepping failed
+Note: Starting source stepping
+Warning: source stepping failed
+Note: Transient op started
+Note: Transient op finished successfully
+Note: Starting dynamic gmin stepping
+Warning: Dynamic gmin stepping failed
+Note: Starting true gmin stepping
+Warning: singular matrix:  check node q.xa.xq2.qnpn13g2#collCI
+
+Warning: True gmin stepping failed
+Note: Starting source stepping
+Warning: source stepping failed
+Note: Transient op started
+Note: Transient op finished successfully
+Note: Starting dynamic gmin stepping
+Warning: Dynamic gmin stepping failed
+Note: Starting true gmin stepping
+Warning: singular matrix:  check node q.xa.xq2.qnpn13g2#collCI
+
+Warning: True gmin stepping failed
+Note: Starting source stepping
+Warning: source stepping failed
+Note: Transient op started
+Note: Transient op finished successfully
+Note: Starting dynamic gmin stepping
+Warning: Dynamic gmin stepping failed
+Note: Starting true gmin stepping
+Warning: singular matrix:  check node q.xa.xq2.qnpn13g2#collCI
+
+Warning: True gmin stepping failed
+Note: Starting source stepping
+Warning: source stepping failed
+Note: Transient op started
+Note: Transient op finished successfully
+Error: Noise simulation is not (yet) supported with 'option KLU'.
+    Use 'option sparse' instead.
+doAnalyses: operation not supported
+
+noise simulation(s) aborted
+Warning from checkvalid: vector inoise_spectrum is not available or has zero length.
+Error: RHS "1 + (inoise_spectrum^2)/(4*1.380649e-23*290*50)" invalid
+Warning from checkvalid: vector inoise_spectrum is not available or has zero length.
+Error: RHS "1 + (inoise_spectrum^2)/(4*1.380649e-23*300.15*50)" invalid
+Warning from checkvalid: vector f290 is not available or has zero length.
+Error: RHS "10*log10(f290)" invalid
+Warning from checkvalid: vector f30015 is not available or has zero length.
+Error: RHS "10*log10(f30015)" invalid
+Error: &nf290: no such variable.
+Error: &nf30015: no such variable.
+Note: Starting dynamic gmin stepping
+Warning: Dynamic gmin stepping failed
+Note: Starting true gmin stepping
+Warning: singular matrix:  check node q.xa.xq2.qnpn13g2#collCI
+
+Warning: True gmin stepping failed
+Note: Starting source stepping
+Warning: source stepping failed
+Note: Transient op started
+Note: Transient op finished successfully
+Error: Noise simulation is not (yet) supported with 'option KLU'.
+    Use 'option sparse' instead.
+doAnalyses: operation not supported
+
+noise simulation(s) aborted
+Warning from checkvalid: vector inoise_spectrum is not available or has zero length.
+Error: RHS "1 + (inoise_spectrum^2)/(4*1.380649e-23*290*50)" invalid
+Warning from checkvalid: vector inoise_spectrum is not available or has zero length.
+Error: RHS "1 + (inoise_spectrum^2)/(4*1.380649e-23*300.15*50)" invalid
+Warning from checkvalid: vector f290m is not available or has zero length.
+Error: RHS "10*log10(f290m)" invalid
+Warning from checkvalid: vector f30015m is not available or has zero length.
+Error: RHS "10*log10(f30015m)" invalid
+Error: &nf290m: no such variable.
+Error: &nf30015m: no such variable.
+Note: Starting dynamic gmin stepping
+Warning: Dynamic gmin stepping failed
+Note: Starting true gmin stepping
+Warning: singular matrix:  check node q.xa.xq2.qnpn13g2#collCI
+
+Warning: True gmin stepping failed
+Note: Starting source stepping
+Warning: source stepping failed
+Note: Transient op started
+Note: Transient op finished successfully
+Error: Noise simulation is not (yet) supported with 'option KLU'.
+    Use 'option sparse' instead.
+doAnalyses: operation not supported
+
+noise simulation(s) aborted
+Warning from checkvalid: vector inoise_spectrum is not available or has zero length.
+Error: RHS "1 + (inoise_spectrum^2)/(4*1.380649e-23*290*50)" invalid
+Warning from checkvalid: vector inoise_spectrum is not available or has zero length.
+Error: RHS "1 + (inoise_spectrum^2)/(4*1.380649e-23*300.15*50)" invalid
+Warning from checkvalid: vector f290h is not available or has zero length.
+Error: RHS "10*log10(f290h)" invalid
+Warning from checkvalid: vector f30015h is not available or has zero length.
+Error: RHS "10*log10(f30015h)" invalid
+Error: &nf290h: no such variable.
+Error: &nf30015h: no such variable.
+Error: incomplete or empty netlist
+       or no ".plot", ".print", or ".fourier" lines in batch mode;
+no simulations run!

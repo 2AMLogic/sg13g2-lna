@@ -1,0 +1,53 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * klt sim -- generated corner deck, do not edit
+
+Doing analysis at TEMP = 125.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+
+The temperature limiting function received NaN.
+Please check your power dissipation and improve your heat sink Rth!
+    This message will be shown only once.
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+
+No. of Data Rows : 140
+klt_expr_begin mu_min
+mu_min = 9.99973158e-01
+klt_expr_end
+klt_expr_begin n_mu_lt1
+n_mu_lt1 = 7.30000000e+01
+klt_expr_end
+klt_expr_begin f_mu_lt1_lo_hz
+f_mu_lt1_lo_hz = 1.00000000e+07
+klt_expr_end
+klt_expr_begin f_mu_lt1_hi_hz
+f_mu_lt1_hi_hz = 6.30957344e+08
+klt_expr_end
+klt_expr_begin k_min
+k_min = -9.6653678e-02
+klt_expr_end
+klt_expr_begin n_k_lt1
+n_k_lt1 = 7.30000000e+01
+klt_expr_end
+klt_expr_begin s11_mag_max
+s11_mag_max = 8.42726571e-01
+klt_expr_end
+klt_expr_begin s22_mag_max
+s22_mag_max = 1.00000000e+00
+klt_expr_end
+klt_expr_begin n_s22_gt1
+n_s22_gt1 = 0.00000000e+00
+klt_expr_end
+klt_expr_begin s11_mag_gt1_n
+s11_mag_gt1_n = 0.00000000e+00
+klt_expr_end
+klt_expr_begin n_pts
+n_pts = 1.40000000e+02
+klt_expr_end
+ngspice-47 done

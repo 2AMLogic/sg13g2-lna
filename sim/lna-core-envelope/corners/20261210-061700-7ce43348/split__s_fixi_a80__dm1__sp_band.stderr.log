@@ -1,0 +1,5 @@
+klt: batch job klt-sim-a35f95cf1904 submitting to s3://<bucket>/jobs/klt-sim-a35f95cf1904
+klt sim: batch job klt-sim-a35f95cf1904: submitted
+klt sim: batch job klt-sim-a35f95cf1904 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-a35f95cf1904`
+klt sim: batch job klt-sim-a35f95cf1904 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-a35f95cf1904: done
