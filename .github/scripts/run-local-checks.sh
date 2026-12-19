@@ -51,28 +51,6 @@ skip() {
   summary+=("SKIP: $1"); n_skip=$((n_skip+1))
 }
 
-# Mirrors the workflow's shell-lint discovery snippet, then lints.
-shell_lint() {
-  local files=() f
-  mapfile -d '' -t files < <(
-    {
-      git ls-files -z -- 'sim/*.sh' 'layout/*.sh' '.github/scripts/*.sh'
-      git ls-files -z -- '.github/scripts/*' | while IFS= read -r -d '' f; do
-        case "${f##*/}" in *.*) continue ;; esac
-        if head -n 1 "$f" | grep -Eq '^#![[:space:]]*(/usr/bin/env[[:space:]]+)?(/[^[:space:]]*/)?bash([[:space:]]|$)'; then
-          printf '%s\0' "$f"
-        fi
-      done
-    } | sort -z -u
-  )
-  if [ "${#files[@]}" -eq 0 ]; then
-    echo "ERROR: no shell scripts discovered; refusing to pass an empty lint" >&2
-    return 1
-  fi
-  printf '%s\n' "${files[@]}"
-  shellcheck --shell=bash --severity=warning "${files[@]}"
-}
-
 # --- pinned release klt resolution (issue #357; shared by the attest and
 # signoff jobs below): the host klt when it matches the signoff pin,
 # otherwise a throwaway uvx wrapper dir prepended to PATH for exactly those
@@ -262,13 +240,14 @@ step "results-table-drift: 290 K narrative check" python3 -I sim/lna-characteriz
 # --- job: local-checks-drift
 step "local-checks-drift: self-test" .github/scripts/test-run-local-checks.sh
 
-# --- job: shell-lint (pinned ShellCheck 0.10.0, never installed here)
+# --- job: shell-lint (pinned ShellCheck 0.10.0, never installed here; the
+# workflow's own lint command, .github/scripts/shell-lint.sh, does the rest)
 if ! command -v shellcheck >/dev/null 2>&1; then
   skip "shell-lint (shellcheck not on PATH; CI uses pinned 0.10.0)"
 elif ! shellcheck --version | grep -qx 'version: 0.10.0'; then
   skip "shell-lint (shellcheck is not exactly 0.10.0)"
 else
-  step "shell-lint: shellcheck 0.10.0" shell_lint
+  step "shell-lint: shellcheck 0.10.0" .github/scripts/shell-lint.sh
 fi
 
 echo

@@ -129,9 +129,9 @@
       "sha256": "sha256:a6988ba7366c365b9d623c459d1ec11f89f752e709849725c0502ce7f8a8fa6c"
     },
     ".github/scripts/test-run-local-checks.sh": {
-      "bytes": 14520,
+      "bytes": 13304,
       "role": "script of a declared CI command",
-      "sha256": "sha256:1edd87a80d7af91904363925618e32a619ca342a173b8ce92dcff03f66dd1ca7"
+      "sha256": "sha256:5444054748df75b3019a76c6764bc3798d23e149e63ed3fd76c58571112539a5"
     },
     "sim/models/check_sources.sh": {
       "bytes": 1830,
@@ -312,9 +312,9 @@
       "sha256": "sha256:ccec72aa63ae169af098a1238e3bb336d5cadb71621a642dffafae4fadc715fe"
     },
     ".github/workflows/signoff.yml": {
-      "bytes": 32612,
+      "bytes": 31970,
       "role": "CI workflow",
-      "sha256": "sha256:f7bd1b9dbe9bd491f5e568c44425438e95e60d69cad9b954c2f1f3c200d53c5f"
+      "sha256": "sha256:913d09b0ae2e9cd463e8ffc0610c830da0d70ce89b10ec6717f1c7d6f7c45782"
     },
     "LICENSE": {
       "bytes": 11358,
@@ -322,9 +322,9 @@
       "sha256": "sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
     },
     "README.md": {
-      "bytes": 17284,
+      "bytes": 16985,
       "role": "README stating the block, its spec table pointer and the reproduction index",
-      "sha256": "sha256:956c6330770d196ff8be6fb4f9588609b03b2e171f84f58c0322b74fd63ab61c"
+      "sha256": "sha256:5c408fb1823e1774ab7786d65ae036e3e48bbf1f8d3ce813cea3fe49899f4c49"
     },
     "spec/target-spec.md": {
       "bytes": 38988,

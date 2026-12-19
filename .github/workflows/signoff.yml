@@ -652,10 +652,12 @@ jobs:
   # files under .github/scripts/ whose first line is a Bash shebang; Python
   # checks are excluded). ShellCheck is pinned to 0.10.0 from the official
   # release tarball and verified against a committed sha256 before it runs.
-  # Explicit Bash dialect (covers the source-only sim/env.sh), warning
+  # Discovery and lint invocation live in .github/scripts/shell-lint.sh, the
+  # one command the local runner and the README also run (issue #672):
+  # explicit Bash dialect (covers the source-only sim/env.sh), warning
   # threshold, no -x (no host-dependent source following), no suppressions
-  # added here. Serial, one process. Install failure, empty discovery and any
-  # lint finding all fail the job (bash -e -o pipefail).
+  # added there. Serial, one process. Install failure, empty discovery and any
+  # lint finding all fail the job; the script lints itself.
   shell-lint:
     runs-on: ubuntu-latest
     steps:
@@ -684,22 +686,4 @@ jobs:
           shellcheck --version | grep -qx 'version: 0.10.0'
 
       - name: Lint tracked first-party Bash
-        run: |
-          set -euo pipefail
-          mapfile -d '' -t files < <(
-            {
-              git ls-files -z -- 'sim/*.sh' 'layout/*.sh' '.github/scripts/*.sh'
-              git ls-files -z -- '.github/scripts/*' | while IFS= read -r -d '' f; do
-                case "${f##*/}" in *.*) continue ;; esac
-                if head -n 1 "$f" | grep -Eq '^#![[:space:]]*(/usr/bin/env[[:space:]]+)?(/[^[:space:]]*/)?bash([[:space:]]|$)'; then
-                  printf '%s\0' "$f"
-                fi
-              done
-            } | sort -z -u
-          )
-          if [ "${#files[@]}" -eq 0 ]; then
-            echo "ERROR: no shell scripts discovered; refusing to pass an empty lint" >&2
-            exit 1
-          fi
-          printf '%s\n' "${files[@]}"
-          shellcheck --shell=bash --severity=warning "${files[@]}"
+        run: .github/scripts/shell-lint.sh

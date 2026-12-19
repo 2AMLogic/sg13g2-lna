@@ -26,18 +26,17 @@
 #     `--base "$MG_BASE"`, `--base "$PR_BASE"` and the bare no-base form
 #     for pushes to main that check-repo-hygiene.py pins verbatim; the
 #     runner mirrors with its `--base` step plus the bare no-base step.
-#   - "Lint tracked first-party Bash": body (minus `set -euo pipefail`,
-#     `exit 1` read as `return 1`) must equal the runner's shell_lint()
-#     body line for line, and the runner must run `step ... shell_lint`.
-# Single-line install steps ("Install pinned klt") are likewise never mirrored.
+# The shell-lint command (.github/scripts/shell-lint.sh, issue #672) is a
+# single-line `run:`, so the whole-command comparison covers it like any
+# other command. Single-line install steps ("Install pinned klt") are
+# likewise never mirrored.
 #
 # Cases:
 #   1. the committed runner matches the workflow               -> passes
 #   2. each `step` statement deleted, one at a time, from a copy -> FAILS
-#   3. a line removed from the copied shell-lint discovery       -> FAILS
-#   4. an unhandled `run: |` step added to a workflow copy       -> FAILS
-#   5. extraction found a sane number of commands (no vacuous pass)
-#   6. an attest step (items 1, 9, 10) removed from a copy       -> FAILS;
+#   3. an unhandled `run: |` step added to a workflow copy       -> FAILS
+#   4. extraction found a sane number of commands (no vacuous pass)
+#   5. an attest step (items 1, 9, 10) removed from a copy       -> FAILS;
 #      the runner must also keep a pinned-klt fallback for the gated
 #      attest/signoff steps (issue #357: without one they are always
 #      skipped on dev-build hosts, the #355 failure shape)
@@ -60,7 +59,7 @@ BASE_WF='"origin/${{ github.base_ref }}"'
 BASE_RN='"$base"'
 # Literal string: the runner's sim-append-only step command (issue #391) —
 # the mirror of the workflow block, filtered from the whole-command diff
-# like `shell_lint` is.
+# like the two check-signoff.sh commands below are.
 # shellcheck disable=SC2016
 SIM_RN='.github/scripts/check-sim-append-only --base "$base"'
 # Literal strings: the runner's two check-signoff.sh step commands
@@ -119,18 +118,18 @@ runner_steps() {
 
 # check <workflow> <runner>: print every drift problem; return 1 if any.
 check() {
-  local wf="$1" rn="$2" d kind name cmd line probs=0 inlint=0 insim=0 insign=0
+  local wf="$1" rn="$2" d kind name cmd line probs=0 insim=0 insign=0
   d="$(mktemp -d -p "$TMP")"
-  : > "$d/wf"; : > "$d/lint"; : > "$d/simblock"; : > "$d/signblock"
+  : > "$d/wf"; : > "$d/simblock"; : > "$d/signblock"
   wf_records "$wf" > "$d/rec"
   while IFS=$'\t' read -r kind name cmd; do
     case "$kind" in
       CMD)
-        inlint=0; insim=0; insign=0
+        insim=0; insign=0
         case "$name" in "Install pinned klt") continue ;; esac
         printf '%s\n' "${cmd//"$BASE_WF"/"$BASE_RN"}" >> "$d/wf" ;;
       BLOCK)
-        inlint=0; insim=0; insign=0
+        insim=0; insign=0
         case "$name" in
           "Install pinned ShellCheck 0.10.0") ;;
           "Install pinned klt") ;;
@@ -144,17 +143,12 @@ check() {
               || { echo "runner does not probe for the pinned xschem version"; probs=1; } ;;
           "No committed sim/ evidence modified, deleted or renamed") insim=1 ;;
           "T1 verdict of record is current") insign=1 ;;
-          "Lint tracked first-party Bash") inlint=1 ;;
           *) echo "unhandled block-scalar step '$name' (teach this test how the runner mirrors it)"; probs=1 ;;
         esac ;;
       BODY)
         line="$name"
         if [ "$insim" -eq 1 ]; then printf '%s\n' "$line" >> "$d/simblock"; fi
-        if [ "$insign" -eq 1 ]; then printf '%s\n' "$line" >> "$d/signblock"; fi
-        if [ "$inlint" -eq 1 ] && [ "$line" != "set -euo pipefail" ]; then
-          [ "$line" = "exit 1" ] && line="return 1"
-          printf '%s\n' "$line" >> "$d/lint"
-        fi ;;
+        if [ "$insign" -eq 1 ]; then printf '%s\n' "$line" >> "$d/signblock"; fi ;;
     esac
   done < "$d/rec"
 
@@ -162,7 +156,7 @@ check() {
   # select the merge-group base from the event and end in the checker
   # invocation (`--base "$BASE"`), and the runner must run the same
   # invocation with its `--base` flag (`--base "$base"`). That runner step
-  # is then excluded from the whole-command diff below (as `shell_lint` is):
+  # is then excluded from the whole-command diff below:
   # the block's CI event plumbing has no local equivalent, the runner's
   # `--base` option is the stand-in documented in its header. Every drift
   # direction still fails loudly: block edits fail the two checks above,
@@ -199,8 +193,8 @@ check() {
     || { echo "runner has no step running check-signoff.sh with --base"; probs=1; }
   grep -qxF -- "$SIGN_BARE" "$d/rn_all" \
     || { echo "runner has no step running the no-base check-signoff.sh (pushes to main)"; probs=1; }
-  grep -vxF shell_lint "$d/rn_all" | grep -vxF -- "$SIM_RN" \
-    | grep -vxF -- "$SIGN_RN" | grep -vxF -- "$SIGN_BARE" > "$d/rn"
+  grep -vxF -- "$SIM_RN" "$d/rn_all" | grep -vxF -- "$SIGN_RN" \
+    | grep -vxF -- "$SIGN_BARE" > "$d/rn"
   while IFS= read -r cmd; do
     grep -qxF -- "$cmd" "$d/rn" || { echo "runner has no step running: $cmd"; probs=1; }
   done < "$d/wf"
@@ -209,21 +203,10 @@ check() {
     diff "$d/wf" "$d/rn" | sed 's/^/  /'
     probs=1
   fi
-  [ "$(grep -cxF shell_lint "$d/rn_all")" -eq 1 ] \
-    || { echo "runner must run exactly one 'step ... shell_lint'"; probs=1; }
-
-  awk '/^shell_lint\(\) \{/ {f=1; next} f && /^\}/ {f=0} f' "$rn" \
-    | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' \
-    | grep -vE '^(local |$)' > "$d/fn"
-  if [ ! -s "$d/lint" ] || ! diff -q "$d/lint" "$d/fn" >/dev/null; then
-    echo "runner shell_lint() differs from the workflow lint block:"
-    diff "$d/lint" "$d/fn" | sed 's/^/  /'
-    probs=1
-  fi
   [ "$probs" -eq 0 ]
 }
 
-# 5. sanity: extraction is not vacuous.
+# 4. sanity: extraction is not vacuous.
 n="$(wf_records "$WF" | grep -c '^CMD')"
 s="$(runner_steps "$RUNNER" | wc -l)"
 if [ "$n" -ge 17 ] && [ "$s" -ge 18 ]; then ok "extracted $n workflow run: commands, $s runner steps"
@@ -242,19 +225,14 @@ while IFS=$'\t' read -r lno cmd; do
   else ok "drift detected when step at line $lno is deleted: $cmd"; fi
 done < <(runner_steps "$RUNNER")
 
-# 3. drop one line of the copied discovery snippet.
-grep -vF "sort -z -u" "$RUNNER" > "$TMP/mutant.sh"
-if check "$WF" "$TMP/mutant.sh" >/dev/null; then bad "editing the shell_lint discovery snippet was not detected"
-else ok "drift detected when the shell_lint discovery snippet is edited"; fi
-
-# 4. an unhandled block-scalar step must fail loudly, not be skipped.
+# 3. an unhandled block-scalar step must fail loudly, not be skipped.
 { cat "$WF"; printf '      - name: Some future multi-line step\n        run: |\n          ./new-check\n'; } > "$TMP/wf.yml"
 if out="$(check "$TMP/wf.yml" "$RUNNER")"; then bad "unhandled 'run: |' step was silently ignored"
 elif echo "$out" | grep -qF "unhandled block-scalar step 'Some future multi-line step'"; then
   ok "unhandled 'run: |' step fails loudly"
 else bad "unhandled 'run: |' step failed for the wrong reason: $out"; fi
 
-# 6. attest coverage (issue #357): the drift gate had no attest-specific
+# 5. attest coverage (issue #357): the drift gate had no attest-specific
 # case, so nothing failed loudly when the three attest steps went missing
 # from the runner. Each must be removable only at the cost of a FAIL, and
 # the runner must keep a pinned-klt (uvx) fallback so the steps actually
