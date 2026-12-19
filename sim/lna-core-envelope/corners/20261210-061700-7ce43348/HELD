@@ -1,0 +1,5 @@
+record_id=20261210-061700-7ce43348
+held_at=2026-12-10T20:16:55Z
+reason=the control-replay rule's op-convergence band is proposed, not operator-ratified (Judge note on #661)
+band={"band_rel": 0.0005, "note": "proposed in #661 from the measured op residuals; not operator-ratified", "ratified": false, "ruling": ""}
+release=once the operator's ruling is recorded in reduce_core_envelope_campaign.py (OP_BAND_RATIFIED): run_core_envelope_campaign.sh publish 20261210-061700-7ce43348

@@ -1,0 +1,987 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * sg13g2-lna -- matched-circuit s-parameter / nf / stability bench (issue #18)
+
+Doing analysis at TEMP = -40.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+DC solution failed -
+
+Last Node Voltages
+------------------
+
+Node                                   Last Voltage        Previous Iter
+----                                   ------------        -------------
+vdda                                            1.8                  1.8
+pin                                            -nan                 -nan
+pout                                           -nan                 -nan
+xa.outn                                        -nan                 -nan
+xa.vb2                                         -nan                 -nan
+xa.casc                                        -nan                 -nan
+xa.xq2.s1                                      -nan                 -nan
+xa.xq2.t                                       -nan                 -nan
+xa.b1                                          -nan                 -nan
+xa.e1                                          -nan                 -nan
+xa.xq1.s1                                      -nan                 -nan
+xa.xq1.t                                       -nan                 -nan
+xa.nc_b                                        -nan                 -nan
+xa.nc_a                                        -nan                 -nan
+xa.nc_e                                        -nan                 -nan
+xa.xqb.s1                                      -nan                 -nan
+xa.xqb.t                                       -nan                 -nan
+xa.xqa.s1                                      -nan                 -nan
+xa.xqa.t                                       -nan                 -nan
+xa.vbg                                         -nan                 -nan
+xa.cb3                                         -nan                 -nan
+xa.xqc.s1                                      -nan                 -nan
+xa.xqc.t                                       -nan                 -nan
+xa.gsvo                                        -nan                 -nan
+xa.es                                          -nan                 -nan
+xa.dn                                          -nan                 -nan
+xa.vl                                          -nan                 -nan
+xa.bref                                        -nan                 -nan
+xa.xq3.s1                                      -nan                 -nan
+xa.xq3.t                                       -nan                 -nan
+vddb                                            1.8                  1.8
+vin                                               0                    0
+nfin                                           -nan                 -nan
+nfout                                          -nan                 -nan
+xb.outn                                        -nan                 -nan
+xb.vb2                                         -nan                 -nan
+xb.casc                                        -nan                 -nan
+xb.xq2.s1                                      -nan                 -nan
+xb.xq2.t                                       -nan                 -nan
+xb.b1                                          -nan                 -nan
+xb.e1                                          -nan                 -nan
+xb.xq1.s1                                      -nan                 -nan
+xb.xq1.t                                       -nan                 -nan
+xb.nc_b                                        -nan                 -nan
+xb.nc_a                                        -nan                 -nan
+xb.nc_e                                        -nan                 -nan
+xb.xqb.s1                                      -nan                 -nan
+xb.xqb.t                                       -nan                 -nan
+xb.xqa.s1                                      -nan                 -nan
+xb.xqa.t                                       -nan                 -nan
+xb.vbg                                         -nan                 -nan
+xb.cb3                                         -nan                 -nan
+xb.xqc.s1                                      -nan                 -nan
+xb.xqc.t                                       -nan                 -nan
+xb.gsvo                                        -nan                 -nan
+xb.es                                          -nan                 -nan
+xb.dn                                          -nan                 -nan
+xb.vl                                          -nan                 -nan
+xb.bref                                        -nan                 -nan
+xb.xq3.s1                                      -nan                 -nan
+xb.xq3.t                                       -nan                 -nan
+l.xb.lc#branch                                 -nan                 -nan
+l.xb.le#branch                                 -nan                 -nan
+l.xa.lc#branch                                 -nan                 -nan
+l.xa.le#branch                                 -nan                 -nan
+vin#branch                                     -nan                 -nan
+vddb#branch                                    -nan                 -nan
+vp2#branch                                     -nan                 -nan
+vp1#branch                                     -nan                 -nan
+vdda#branch                                    -nan                 -nan
+
+OP ic1 -NAN ic2 -NAN ib1 -NAN vce1  vce2  vbe1  idd  pdc 
+Doing analysis at TEMP = -40.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+AC operating point failed -
+
+Last Node Voltages
+------------------
+
+Node                                   Last Voltage        Previous Iter
+----                                   ------------        -------------
+vdda                                            1.8                  1.8
+pin                                            -nan                 -nan
+pout                                           -nan                 -nan
+xa.outn                                        -nan                 -nan
+xa.vb2                                         -nan                 -nan
+xa.casc                                        -nan                 -nan
+xa.xq2.s1                                      -nan                 -nan
+xa.xq2.t                                        nan                  nan
+xa.b1                                          -nan                 -nan
+xa.e1                                          -nan                 -nan
+xa.xq1.s1                                      -nan                 -nan
+xa.xq1.t                                        nan                  nan
+xa.nc_b                                         nan                  nan
+xa.nc_a                                         nan                  nan
+xa.nc_e                                         nan                  nan
+xa.xqb.s1                                      -nan                 -nan
+xa.xqb.t                                       -nan                 -nan
+xa.xqa.s1                                      -nan                 -nan
+xa.xqa.t                                        nan                  nan
+xa.vbg                                          nan                  nan
+xa.cb3                                         -nan                 -nan
+xa.xqc.s1                                      -nan                 -nan
+xa.xqc.t                                        nan                  nan
+xa.gsvo                                         nan                  nan
+xa.es                                           nan                  nan
+xa.dn                                           nan                  nan
+xa.vl                                           nan                  nan
+xa.bref                                         nan                  nan
+xa.xq3.s1                                      -nan                 -nan
+xa.xq3.t                                        nan                  nan
+vddb                                            1.8                  1.8
+vin                                               0                    0
+nfin                                           -nan                 -nan
+nfout                                          -nan                 -nan
+xb.outn                                        -nan                 -nan
+xb.vb2                                         -nan                 -nan
+xb.casc                                        -nan                 -nan
+xb.xq2.s1                                      -nan                 -nan
+xb.xq2.t                                        nan                  nan
+xb.b1                                          -nan                 -nan
+xb.e1                                          -nan                 -nan
+xb.xq1.s1                                      -nan                 -nan
+xb.xq1.t                                       -nan                 -nan
+xb.nc_b                                        -nan                 -nan
+xb.nc_a                                        -nan                 -nan
+xb.nc_e                                        -nan                 -nan
+xb.xqb.s1                                      -nan                 -nan
+xb.xqb.t                                       -nan                 -nan
+xb.xqa.s1                                      -nan                 -nan
+xb.xqa.t                                       -nan                 -nan
+xb.vbg                                         -nan                 -nan
+xb.cb3                                         -nan                 -nan
+xb.xqc.s1                                      -nan                 -nan
+xb.xqc.t                                       -nan                 -nan
+xb.gsvo                                        -nan                 -nan
+xb.es                                          -nan                 -nan
+xb.dn                                          -nan                 -nan
+xb.vl                                          -nan                 -nan
+xb.bref                                        -nan                 -nan
+xb.xq3.s1                                      -nan                 -nan
+xb.xq3.t                                        nan                  nan
+l.xb.lc#branch                                 -nan                 -nan
+l.xb.le#branch                                 -nan                 -nan
+l.xa.lc#branch                                 -nan                 -nan
+l.xa.le#branch                                 -nan                 -nan
+vin#branch                                     -nan                 -nan
+vddb#branch                                    -nan                 -nan
+vp2#branch                                     -nan                 -nan
+vp1#branch                                     -nan                 -nan
+vdda#branch                                     nan                  nan
+
+INBAND_DAT_WRITTEN /home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-49/sim/lna-characterization/corners/20260926-122301-088c734/sp_fs_-40c_vdd1.80v.inband.dat
+Doing analysis at TEMP = -40.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+AC operating point failed -
+
+Last Node Voltages
+------------------
+
+Node                                   Last Voltage        Previous Iter
+----                                   ------------        -------------
+vdda                                            1.8                  1.8
+pin                                            -nan                 -nan
+pout                                           -nan                 -nan
+xa.outn                                        -nan                 -nan
+xa.vb2                                         -nan                 -nan
+xa.casc                                        -nan                 -nan
+xa.xq2.s1                                      -nan                 -nan
+xa.xq2.t                                        nan                  nan
+xa.b1                                          -nan                 -nan
+xa.e1                                          -nan                 -nan
+xa.xq1.s1                                      -nan                 -nan
+xa.xq1.t                                        nan                  nan
+xa.nc_b                                         nan                  nan
+xa.nc_a                                         nan                  nan
+xa.nc_e                                         nan                  nan
+xa.xqb.s1                                      -nan                 -nan
+xa.xqb.t                                       -nan                 -nan
+xa.xqa.s1                                      -nan                 -nan
+xa.xqa.t                                        nan                  nan
+xa.vbg                                          nan                  nan
+xa.cb3                                         -nan                 -nan
+xa.xqc.s1                                      -nan                 -nan
+xa.xqc.t                                        nan                  nan
+xa.gsvo                                         nan                  nan
+xa.es                                           nan                  nan
+xa.dn                                           nan                  nan
+xa.vl                                           nan                  nan
+xa.bref                                         nan                  nan
+xa.xq3.s1                                      -nan                 -nan
+xa.xq3.t                                        nan                  nan
+vddb                                            1.8                  1.8
+vin                                               0                    0
+nfin                                           -nan                 -nan
+nfout                                          -nan                 -nan
+xb.outn                                        -nan                 -nan
+xb.vb2                                         -nan                 -nan
+xb.casc                                        -nan                 -nan
+xb.xq2.s1                                      -nan                 -nan
+xb.xq2.t                                        nan                  nan
+xb.b1                                          -nan                 -nan
+xb.e1                                          -nan                 -nan
+xb.xq1.s1                                      -nan                 -nan
+xb.xq1.t                                       -nan                 -nan
+xb.nc_b                                        -nan                 -nan
+xb.nc_a                                        -nan                 -nan
+xb.nc_e                                        -nan                 -nan
+xb.xqb.s1                                      -nan                 -nan
+xb.xqb.t                                       -nan                 -nan
+xb.xqa.s1                                      -nan                 -nan
+xb.xqa.t                                       -nan                 -nan
+xb.vbg                                         -nan                 -nan
+xb.cb3                                         -nan                 -nan
+xb.xqc.s1                                      -nan                 -nan
+xb.xqc.t                                       -nan                 -nan
+xb.gsvo                                        -nan                 -nan
+xb.es                                          -nan                 -nan
+xb.dn                                          -nan                 -nan
+xb.vl                                          -nan                 -nan
+xb.bref                                        -nan                 -nan
+xb.xq3.s1                                      -nan                 -nan
+xb.xq3.t                                        nan                  nan
+l.xb.lc#branch                                 -nan                 -nan
+l.xb.le#branch                                 -nan                 -nan
+l.xa.lc#branch                                 -nan                 -nan
+l.xa.le#branch                                 -nan                 -nan
+vin#branch                                     -nan                 -nan
+vddb#branch                                    -nan                 -nan
+vp2#branch                                     -nan                 -nan
+vp1#branch                                     -nan                 -nan
+vdda#branch                                     nan                  nan
+
+STAB_DAT_WRITTEN /home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-49/sim/lna-characterization/corners/20260926-122301-088c734/sp_fs_-40c_vdd1.80v.stability.dat
+Doing analysis at TEMP = -40.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+AC operating point failed -
+
+Last Node Voltages
+------------------
+
+Node                                   Last Voltage        Previous Iter
+----                                   ------------        -------------
+vdda                                            1.8                  1.8
+pin                                            -nan                 -nan
+pout                                           -nan                 -nan
+xa.outn                                        -nan                 -nan
+xa.vb2                                         -nan                 -nan
+xa.casc                                        -nan                 -nan
+xa.xq2.s1                                      -nan                 -nan
+xa.xq2.t                                        nan                  nan
+xa.b1                                          -nan                 -nan
+xa.e1                                          -nan                 -nan
+xa.xq1.s1                                      -nan                 -nan
+xa.xq1.t                                        nan                  nan
+xa.nc_b                                         nan                  nan
+xa.nc_a                                         nan                  nan
+xa.nc_e                                         nan                  nan
+xa.xqb.s1                                      -nan                 -nan
+xa.xqb.t                                       -nan                 -nan
+xa.xqa.s1                                      -nan                 -nan
+xa.xqa.t                                        nan                  nan
+xa.vbg                                          nan                  nan
+xa.cb3                                         -nan                 -nan
+xa.xqc.s1                                      -nan                 -nan
+xa.xqc.t                                        nan                  nan
+xa.gsvo                                         nan                  nan
+xa.es                                           nan                  nan
+xa.dn                                           nan                  nan
+xa.vl                                           nan                  nan
+xa.bref                                         nan                  nan
+xa.xq3.s1                                      -nan                 -nan
+xa.xq3.t                                        nan                  nan
+vddb                                            1.8                  1.8
+vin                                               0                    0
+nfin                                           -nan                 -nan
+nfout                                          -nan                 -nan
+xb.outn                                        -nan                 -nan
+xb.vb2                                         -nan                 -nan
+xb.casc                                        -nan                 -nan
+xb.xq2.s1                                      -nan                 -nan
+xb.xq2.t                                        nan                  nan
+xb.b1                                          -nan                 -nan
+xb.e1                                          -nan                 -nan
+xb.xq1.s1                                      -nan                 -nan
+xb.xq1.t                                       -nan                 -nan
+xb.nc_b                                        -nan                 -nan
+xb.nc_a                                        -nan                 -nan
+xb.nc_e                                        -nan                 -nan
+xb.xqb.s1                                      -nan                 -nan
+xb.xqb.t                                       -nan                 -nan
+xb.xqa.s1                                      -nan                 -nan
+xb.xqa.t                                       -nan                 -nan
+xb.vbg                                         -nan                 -nan
+xb.cb3                                         -nan                 -nan
+xb.xqc.s1                                      -nan                 -nan
+xb.xqc.t                                       -nan                 -nan
+xb.gsvo                                        -nan                 -nan
+xb.es                                          -nan                 -nan
+xb.dn                                          -nan                 -nan
+xb.vl                                          -nan                 -nan
+xb.bref                                        -nan                 -nan
+xb.xq3.s1                                      -nan                 -nan
+xb.xq3.t                                        nan                  nan
+l.xb.lc#branch                                 -nan                 -nan
+l.xb.le#branch                                 -nan                 -nan
+l.xa.lc#branch                                 -nan                 -nan
+l.xa.le#branch                                 -nan                 -nan
+vin#branch                                     -nan                 -nan
+vddb#branch                                    -nan                 -nan
+vp2#branch                                     -nan                 -nan
+vp1#branch                                     -nan                 -nan
+vdda#branch                                     nan                  nan
+
+GAIN lo 
+Doing analysis at TEMP = -40.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Last Node Voltages
+------------------
+
+Node                                   Last Voltage        Previous Iter
+----                                   ------------        -------------
+vdda                                            1.8                  1.8
+pin                                            -nan                 -nan
+pout                                           -nan                 -nan
+xa.outn                                        -nan                 -nan
+xa.vb2                                         -nan                 -nan
+xa.casc                                        -nan                 -nan
+xa.xq2.s1                                      -nan                 -nan
+xa.xq2.t                                        nan                  nan
+xa.b1                                          -nan                 -nan
+xa.e1                                          -nan                 -nan
+xa.xq1.s1                                      -nan                 -nan
+xa.xq1.t                                        nan                  nan
+xa.nc_b                                         nan                  nan
+xa.nc_a                                         nan                  nan
+xa.nc_e                                         nan                  nan
+xa.xqb.s1                                      -nan                 -nan
+xa.xqb.t                                       -nan                 -nan
+xa.xqa.s1                                      -nan                 -nan
+xa.xqa.t                                        nan                  nan
+xa.vbg                                          nan                  nan
+xa.cb3                                         -nan                 -nan
+xa.xqc.s1                                      -nan                 -nan
+xa.xqc.t                                        nan                  nan
+xa.gsvo                                         nan                  nan
+xa.es                                           nan                  nan
+xa.dn                                           nan                  nan
+xa.vl                                           nan                  nan
+xa.bref                                         nan                  nan
+xa.xq3.s1                                      -nan                 -nan
+xa.xq3.t                                        nan                  nan
+vddb                                            1.8                  1.8
+vin                                               0                    0
+nfin                                           -nan                 -nan
+nfout                                          -nan                 -nan
+xb.outn                                        -nan                 -nan
+xb.vb2                                         -nan                 -nan
+xb.casc                                        -nan                 -nan
+xb.xq2.s1                                      -nan                 -nan
+xb.xq2.t                                        nan                  nan
+xb.b1                                          -nan                 -nan
+xb.e1                                          -nan                 -nan
+xb.xq1.s1                                      -nan                 -nan
+xb.xq1.t                                       -nan                 -nan
+xb.nc_b                                        -nan                 -nan
+xb.nc_a                                        -nan                 -nan
+xb.nc_e                                        -nan                 -nan
+xb.xqb.s1                                      -nan                 -nan
+xb.xqb.t                                       -nan                 -nan
+xb.xqa.s1                                      -nan                 -nan
+xb.xqa.t                                       -nan                 -nan
+xb.vbg                                         -nan                 -nan
+xb.cb3                                         -nan                 -nan
+xb.xqc.s1                                      -nan                 -nan
+xb.xqc.t                                       -nan                 -nan
+xb.gsvo                                        -nan                 -nan
+xb.es                                          -nan                 -nan
+xb.dn                                          -nan                 -nan
+xb.vl                                          -nan                 -nan
+xb.bref                                        -nan                 -nan
+xb.xq3.s1                                      -nan                 -nan
+xb.xq3.t                                        nan                  nan
+l.xb.lc#branch                                 -nan                 -nan
+l.xb.le#branch                                 -nan                 -nan
+l.xa.lc#branch                                 -nan                 -nan
+l.xa.le#branch                                 -nan                 -nan
+vin#branch                                     -nan                 -nan
+vddb#branch                                    -nan                 -nan
+vp2#branch                                     -nan                 -nan
+vp1#branch                                     -nan                 -nan
+vdda#branch                                     nan                  nan
+
+NF lo  
+Doing analysis at TEMP = -40.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+AC operating point failed -
+
+Last Node Voltages
+------------------
+
+Node                                   Last Voltage        Previous Iter
+----                                   ------------        -------------
+vdda                                            1.8                  1.8
+pin                                            -nan                 -nan
+pout                                           -nan                 -nan
+xa.outn                                        -nan                 -nan
+xa.vb2                                         -nan                 -nan
+xa.casc                                        -nan                 -nan
+xa.xq2.s1                                      -nan                 -nan
+xa.xq2.t                                        nan                  nan
+xa.b1                                          -nan                 -nan
+xa.e1                                          -nan                 -nan
+xa.xq1.s1                                      -nan                 -nan
+xa.xq1.t                                        nan                  nan
+xa.nc_b                                         nan                  nan
+xa.nc_a                                         nan                  nan
+xa.nc_e                                         nan                  nan
+xa.xqb.s1                                      -nan                 -nan
+xa.xqb.t                                       -nan                 -nan
+xa.xqa.s1                                      -nan                 -nan
+xa.xqa.t                                        nan                  nan
+xa.vbg                                          nan                  nan
+xa.cb3                                         -nan                 -nan
+xa.xqc.s1                                      -nan                 -nan
+xa.xqc.t                                        nan                  nan
+xa.gsvo                                         nan                  nan
+xa.es                                           nan                  nan
+xa.dn                                           nan                  nan
+xa.vl                                           nan                  nan
+xa.bref                                         nan                  nan
+xa.xq3.s1                                      -nan                 -nan
+xa.xq3.t                                        nan                  nan
+vddb                                            1.8                  1.8
+vin                                               0                    0
+nfin                                           -nan                 -nan
+nfout                                          -nan                 -nan
+xb.outn                                        -nan                 -nan
+xb.vb2                                         -nan                 -nan
+xb.casc                                        -nan                 -nan
+xb.xq2.s1                                      -nan                 -nan
+xb.xq2.t                                        nan                  nan
+xb.b1                                          -nan                 -nan
+xb.e1                                          -nan                 -nan
+xb.xq1.s1                                      -nan                 -nan
+xb.xq1.t                                       -nan                 -nan
+xb.nc_b                                        -nan                 -nan
+xb.nc_a                                        -nan                 -nan
+xb.nc_e                                        -nan                 -nan
+xb.xqb.s1                                      -nan                 -nan
+xb.xqb.t                                       -nan                 -nan
+xb.xqa.s1                                      -nan                 -nan
+xb.xqa.t                                       -nan                 -nan
+xb.vbg                                         -nan                 -nan
+xb.cb3                                         -nan                 -nan
+xb.xqc.s1                                      -nan                 -nan
+xb.xqc.t                                       -nan                 -nan
+xb.gsvo                                        -nan                 -nan
+xb.es                                          -nan                 -nan
+xb.dn                                          -nan                 -nan
+xb.vl                                          -nan                 -nan
+xb.bref                                        -nan                 -nan
+xb.xq3.s1                                      -nan                 -nan
+xb.xq3.t                                        nan                  nan
+l.xb.lc#branch                                 -nan                 -nan
+l.xb.le#branch                                 -nan                 -nan
+l.xa.lc#branch                                 -nan                 -nan
+l.xa.le#branch                                 -nan                 -nan
+vin#branch                                     -nan                 -nan
+vddb#branch                                    -nan                 -nan
+vp2#branch                                     -nan                 -nan
+vp1#branch                                     -nan                 -nan
+vdda#branch                                     nan                  nan
+
+GAIN mid 
+Doing analysis at TEMP = -40.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Last Node Voltages
+------------------
+
+Node                                   Last Voltage        Previous Iter
+----                                   ------------        -------------
+vdda                                            1.8                  1.8
+pin                                            -nan                 -nan
+pout                                           -nan                 -nan
+xa.outn                                        -nan                 -nan
+xa.vb2                                         -nan                 -nan
+xa.casc                                        -nan                 -nan
+xa.xq2.s1                                      -nan                 -nan
+xa.xq2.t                                        nan                  nan
+xa.b1                                          -nan                 -nan
+xa.e1                                          -nan                 -nan
+xa.xq1.s1                                      -nan                 -nan
+xa.xq1.t                                        nan                  nan
+xa.nc_b                                         nan                  nan
+xa.nc_a                                         nan                  nan
+xa.nc_e                                         nan                  nan
+xa.xqb.s1                                      -nan                 -nan
+xa.xqb.t                                       -nan                 -nan
+xa.xqa.s1                                      -nan                 -nan
+xa.xqa.t                                        nan                  nan
+xa.vbg                                          nan                  nan
+xa.cb3                                         -nan                 -nan
+xa.xqc.s1                                      -nan                 -nan
+xa.xqc.t                                        nan                  nan
+xa.gsvo                                         nan                  nan
+xa.es                                           nan                  nan
+xa.dn                                           nan                  nan
+xa.vl                                           nan                  nan
+xa.bref                                         nan                  nan
+xa.xq3.s1                                      -nan                 -nan
+xa.xq3.t                                        nan                  nan
+vddb                                            1.8                  1.8
+vin                                               0                    0
+nfin                                           -nan                 -nan
+nfout                                          -nan                 -nan
+xb.outn                                        -nan                 -nan
+xb.vb2                                         -nan                 -nan
+xb.casc                                        -nan                 -nan
+xb.xq2.s1                                      -nan                 -nan
+xb.xq2.t                                        nan                  nan
+xb.b1                                          -nan                 -nan
+xb.e1                                          -nan                 -nan
+xb.xq1.s1                                      -nan                 -nan
+xb.xq1.t                                       -nan                 -nan
+xb.nc_b                                        -nan                 -nan
+xb.nc_a                                        -nan                 -nan
+xb.nc_e                                        -nan                 -nan
+xb.xqb.s1                                      -nan                 -nan
+xb.xqb.t                                       -nan                 -nan
+xb.xqa.s1                                      -nan                 -nan
+xb.xqa.t                                       -nan                 -nan
+xb.vbg                                         -nan                 -nan
+xb.cb3                                         -nan                 -nan
+xb.xqc.s1                                      -nan                 -nan
+xb.xqc.t                                       -nan                 -nan
+xb.gsvo                                        -nan                 -nan
+xb.es                                          -nan                 -nan
+xb.dn                                          -nan                 -nan
+xb.vl                                          -nan                 -nan
+xb.bref                                        -nan                 -nan
+xb.xq3.s1                                      -nan                 -nan
+xb.xq3.t                                        nan                  nan
+l.xb.lc#branch                                 -nan                 -nan
+l.xb.le#branch                                 -nan                 -nan
+l.xa.lc#branch                                 -nan                 -nan
+l.xa.le#branch                                 -nan                 -nan
+vin#branch                                     -nan                 -nan
+vddb#branch                                    -nan                 -nan
+vp2#branch                                     -nan                 -nan
+vp1#branch                                     -nan                 -nan
+vdda#branch                                     nan                  nan
+
+NF mid  
+Doing analysis at TEMP = -40.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+AC operating point failed -
+
+Last Node Voltages
+------------------
+
+Node                                   Last Voltage        Previous Iter
+----                                   ------------        -------------
+vdda                                            1.8                  1.8
+pin                                            -nan                 -nan
+pout                                           -nan                 -nan
+xa.outn                                        -nan                 -nan
+xa.vb2                                         -nan                 -nan
+xa.casc                                        -nan                 -nan
+xa.xq2.s1                                      -nan                 -nan
+xa.xq2.t                                        nan                  nan
+xa.b1                                          -nan                 -nan
+xa.e1                                          -nan                 -nan
+xa.xq1.s1                                      -nan                 -nan
+xa.xq1.t                                        nan                  nan
+xa.nc_b                                         nan                  nan
+xa.nc_a                                         nan                  nan
+xa.nc_e                                         nan                  nan
+xa.xqb.s1                                      -nan                 -nan
+xa.xqb.t                                       -nan                 -nan
+xa.xqa.s1                                      -nan                 -nan
+xa.xqa.t                                        nan                  nan
+xa.vbg                                          nan                  nan
+xa.cb3                                         -nan                 -nan
+xa.xqc.s1                                      -nan                 -nan
+xa.xqc.t                                        nan                  nan
+xa.gsvo                                         nan                  nan
+xa.es                                           nan                  nan
+xa.dn                                           nan                  nan
+xa.vl                                           nan                  nan
+xa.bref                                         nan                  nan
+xa.xq3.s1                                      -nan                 -nan
+xa.xq3.t                                        nan                  nan
+vddb                                            1.8                  1.8
+vin                                               0                    0
+nfin                                           -nan                 -nan
+nfout                                          -nan                 -nan
+xb.outn                                        -nan                 -nan
+xb.vb2                                         -nan                 -nan
+xb.casc                                        -nan                 -nan
+xb.xq2.s1                                      -nan                 -nan
+xb.xq2.t                                        nan                  nan
+xb.b1                                          -nan                 -nan
+xb.e1                                          -nan                 -nan
+xb.xq1.s1                                      -nan                 -nan
+xb.xq1.t                                       -nan                 -nan
+xb.nc_b                                        -nan                 -nan
+xb.nc_a                                        -nan                 -nan
+xb.nc_e                                        -nan                 -nan
+xb.xqb.s1                                      -nan                 -nan
+xb.xqb.t                                       -nan                 -nan
+xb.xqa.s1                                      -nan                 -nan
+xb.xqa.t                                       -nan                 -nan
+xb.vbg                                         -nan                 -nan
+xb.cb3                                         -nan                 -nan
+xb.xqc.s1                                      -nan                 -nan
+xb.xqc.t                                       -nan                 -nan
+xb.gsvo                                        -nan                 -nan
+xb.es                                          -nan                 -nan
+xb.dn                                          -nan                 -nan
+xb.vl                                          -nan                 -nan
+xb.bref                                        -nan                 -nan
+xb.xq3.s1                                      -nan                 -nan
+xb.xq3.t                                        nan                  nan
+l.xb.lc#branch                                 -nan                 -nan
+l.xb.le#branch                                 -nan                 -nan
+l.xa.lc#branch                                 -nan                 -nan
+l.xa.le#branch                                 -nan                 -nan
+vin#branch                                     -nan                 -nan
+vddb#branch                                    -nan                 -nan
+vp2#branch                                     -nan                 -nan
+vp1#branch                                     -nan                 -nan
+vdda#branch                                     nan                  nan
+
+GAIN hi 
+Doing analysis at TEMP = -40.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Last Node Voltages
+------------------
+
+Node                                   Last Voltage        Previous Iter
+----                                   ------------        -------------
+vdda                                            1.8                  1.8
+pin                                            -nan                 -nan
+pout                                           -nan                 -nan
+xa.outn                                        -nan                 -nan
+xa.vb2                                         -nan                 -nan
+xa.casc                                        -nan                 -nan
+xa.xq2.s1                                      -nan                 -nan
+xa.xq2.t                                        nan                  nan
+xa.b1                                          -nan                 -nan
+xa.e1                                          -nan                 -nan
+xa.xq1.s1                                      -nan                 -nan
+xa.xq1.t                                        nan                  nan
+xa.nc_b                                         nan                  nan
+xa.nc_a                                         nan                  nan
+xa.nc_e                                         nan                  nan
+xa.xqb.s1                                      -nan                 -nan
+xa.xqb.t                                       -nan                 -nan
+xa.xqa.s1                                      -nan                 -nan
+xa.xqa.t                                        nan                  nan
+xa.vbg                                          nan                  nan
+xa.cb3                                         -nan                 -nan
+xa.xqc.s1                                      -nan                 -nan
+xa.xqc.t                                        nan                  nan
+xa.gsvo                                         nan                  nan
+xa.es                                           nan                  nan
+xa.dn                                           nan                  nan
+xa.vl                                           nan                  nan
+xa.bref                                         nan                  nan
+xa.xq3.s1                                      -nan                 -nan
+xa.xq3.t                                        nan                  nan
+vddb                                            1.8                  1.8
+vin                                               0                    0
+nfin                                           -nan                 -nan
+nfout                                          -nan                 -nan
+xb.outn                                        -nan                 -nan
+xb.vb2                                         -nan                 -nan
+xb.casc                                        -nan                 -nan
+xb.xq2.s1                                      -nan                 -nan
+xb.xq2.t                                        nan                  nan
+xb.b1                                          -nan                 -nan
+xb.e1                                          -nan                 -nan
+xb.xq1.s1                                      -nan                 -nan
+xb.xq1.t                                       -nan                 -nan
+xb.nc_b                                        -nan                 -nan
+xb.nc_a                                        -nan                 -nan
+xb.nc_e                                        -nan                 -nan
+xb.xqb.s1                                      -nan                 -nan
+xb.xqb.t                                       -nan                 -nan
+xb.xqa.s1                                      -nan                 -nan
+xb.xqa.t                                       -nan                 -nan
+xb.vbg                                         -nan                 -nan
+xb.cb3                                         -nan                 -nan
+xb.xqc.s1                                      -nan                 -nan
+xb.xqc.t                                       -nan                 -nan
+xb.gsvo                                        -nan                 -nan
+xb.es                                          -nan                 -nan
+xb.dn                                          -nan                 -nan
+xb.vl                                          -nan                 -nan
+xb.bref                                        -nan                 -nan
+xb.xq3.s1                                      -nan                 -nan
+xb.xq3.t                                        nan                  nan
+l.xb.lc#branch                                 -nan                 -nan
+l.xb.le#branch                                 -nan                 -nan
+l.xa.lc#branch                                 -nan                 -nan
+l.xa.le#branch                                 -nan                 -nan
+vin#branch                                     -nan                 -nan
+vddb#branch                                    -nan                 -nan
+vp2#branch                                     -nan                 -nan
+vp1#branch                                     -nan                 -nan
+vdda#branch                                     nan                  nan
+
+NF hi  
+BENCH_COMPLETE
+
+
+The temperature limiting function received NaN.
+Please check your power dissipation and improve your heat sink Rth!
+    This message will be shown only once.
+
+Note: Starting dynamic gmin stepping
+Warning: Dynamic gmin stepping failed
+Note: Starting true gmin stepping
+Warning: True gmin stepping failed
+Note: Starting source stepping
+Warning: source stepping failed
+Note: Transient op started
+Error: Transient op failed, timestep too small
+
+
+Error: The operating point could not be simulated successfully.
+    Any of the following steps may fail.!
+
+doAnalyses: OP:  Timestep too small; trouble with xb.xqb:npn13g2_nx_vbic-instance q.xb.xqb.qnpn13g2
+
+
+op simulation(s) aborted
+Warning from checkvalid: vector xa.casc is not available or has zero length.
+Error: RHS "v(xa.casc) - v(xa.e1)" invalid
+Warning from checkvalid: vector xa.outn is not available or has zero length.
+Error: RHS "v(xa.outn) - v(xa.casc)" invalid
+Warning from checkvalid: vector xa.b1 is not available or has zero length.
+Error: RHS "v(xa.b1) - v(xa.e1)" invalid
+Warning from checkvalid: vector vdda#branch is not available or has zero length.
+Error: RHS "-i(vdda)" invalid
+Warning from checkvalid: vector vdda#branch is not available or has zero length.
+Error: RHS "1.80 * (-i(vdda))" invalid
+Error: &vce1: no such variable.
+Error: &vce2: no such variable.
+Error: &vbe1: no such variable.
+Error: &idd: no such variable.
+Error: &pdc: no such variable.
+Note: Starting dynamic gmin stepping
+Warning: Dynamic gmin stepping failed
+Note: Starting true gmin stepping
+Warning: True gmin stepping failed
+Note: Starting source stepping
+Warning: source stepping failed
+Note: Transient op started
+Error: Transient op failed, timestep too small
+
+
+Error: The operating point could not be simulated successfully.
+    Any of the following steps may fail.!
+
+doAnalyses: SP:  Timestep too small; frequency = 0: trouble with xa.xq1:npn13g2_nx_vbic-instance q.xa.xq1.qnpn13g2
+
+
+sp simulation(s) aborted
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "s_1_1*s_2_2 - s_1_2*s_2_1" invalid
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "(1 - mag(s_1_1)^2 - mag(s_2_2)^2 + mag(dlt)^2)/(2*mag(s_1_2*s_2_1))" invalid
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "(1 - mag(s_1_1)^2)/(mag(s_2_2 - conj(s_1_1)*dlt) + mag(s_1_2*s_2_1))" invalid
+Error: no such vector s_1_1
+Note: Starting dynamic gmin stepping
+Warning: Dynamic gmin stepping failed
+Note: Starting true gmin stepping
+Warning: True gmin stepping failed
+Note: Starting source stepping
+Warning: source stepping failed
+Note: Transient op started
+Error: Transient op failed, timestep too small
+
+
+Error: The operating point could not be simulated successfully.
+    Any of the following steps may fail.!
+
+doAnalyses: SP:  Timestep too small; frequency = 0: trouble with xa.xq1:npn13g2_nx_vbic-instance q.xa.xq1.qnpn13g2
+
+
+sp simulation(s) aborted
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "s_1_1*s_2_2 - s_1_2*s_2_1" invalid
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "(1 - mag(s_1_1)^2 - mag(s_2_2)^2 + mag(dltb)^2)/(2*mag(s_1_2*s_2_1))" invalid
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "(1 - mag(s_1_1)^2)/(mag(s_2_2 - conj(s_1_1)*dltb) + mag(s_1_2*s_2_1))" invalid
+Error: no such vector kfacb
+Note: Starting dynamic gmin stepping
+Warning: Dynamic gmin stepping failed
+Note: Starting true gmin stepping
+Warning: True gmin stepping failed
+Note: Starting source stepping
+Warning: source stepping failed
+Note: Transient op started
+Error: Transient op failed, timestep too small
+
+
+Error: The operating point could not be simulated successfully.
+    Any of the following steps may fail.!
+
+doAnalyses: AC:  Timestep too small; frequency = 0: trouble with xa.xq1:npn13g2_nx_vbic-instance q.xa.xq1.qnpn13g2
+
+
+ac simulation(s) aborted
+Warning from checkvalid: vector nfout is not available or has zero length.
+Error: RHS "db(2*v(nfout))" invalid
+Error: &g_lo: no such variable.
+Note: Starting dynamic gmin stepping
+Warning: Dynamic gmin stepping failed
+Note: Starting true gmin stepping
+Warning: True gmin stepping failed
+Note: Starting source stepping
+Warning: source stepping failed
+Note: Transient op started
+Error: Transient op failed, timestep too small
+
+
+Error: The operating point could not be simulated successfully.
+    Any of the following steps may fail.!
+
+
+Error: NOISE operating point failed -
+doAnalyses: NOISE:  Timestep too small; frequency = 0: trouble with xa.xq1:npn13g2_nx_vbic-instance q.xa.xq1.qnpn13g2
+
+
+noise simulation(s) aborted
+Warning from checkvalid: vector inoise_spectrum is not available or has zero length.
+Error: RHS "1 + (inoise_spectrum^2)/(4*1.380649e-23*290*50)" invalid
+Warning from checkvalid: vector inoise_spectrum is not available or has zero length.
+Error: RHS "1 + (inoise_spectrum^2)/(4*1.380649e-23*300.15*50)" invalid
+Warning from checkvalid: vector f290 is not available or has zero length.
+Error: RHS "10*log10(f290)" invalid
+Warning from checkvalid: vector nf290 is not available or has zero length.
+Warning from checkvalid: vector f30015 is not available or has zero length.
+Error: RHS "10*log10(f30015)" invalid
+Error: &nf290: no such variable.
+Error: &nf30015: no such variable.
+Note: Starting dynamic gmin stepping
+Warning: Dynamic gmin stepping failed
+Note: Starting true gmin stepping
+Warning: True gmin stepping failed
+Note: Starting source stepping
+Warning: source stepping failed
+Note: Transient op started
+Error: Transient op failed, timestep too small
+
+
+Error: The operating point could not be simulated successfully.
+    Any of the following steps may fail.!
+
+doAnalyses: AC:  Timestep too small; frequency = 0: trouble with xa.xq1:npn13g2_nx_vbic-instance q.xa.xq1.qnpn13g2
+
+
+ac simulation(s) aborted
+Warning from checkvalid: vector nfout is not available or has zero length.
+Error: RHS "db(2*v(nfout))" invalid
+Error: &g_mid: no such variable.
+Note: Starting dynamic gmin stepping
+Warning: Dynamic gmin stepping failed
+Note: Starting true gmin stepping
+Warning: True gmin stepping failed
+Note: Starting source stepping
+Warning: source stepping failed
+Note: Transient op started
+Error: Transient op failed, timestep too small
+
+
+Error: The operating point could not be simulated successfully.
+    Any of the following steps may fail.!
+
+
+Error: NOISE operating point failed -
+doAnalyses: NOISE:  Timestep too small; frequency = 0: trouble with xa.xq1:npn13g2_nx_vbic-instance q.xa.xq1.qnpn13g2
+
+
+noise simulation(s) aborted
+Warning from checkvalid: vector inoise_spectrum is not available or has zero length.
+Error: RHS "1 + (inoise_spectrum^2)/(4*1.380649e-23*290*50)" invalid
+Warning from checkvalid: vector inoise_spectrum is not available or has zero length.
+Error: RHS "1 + (inoise_spectrum^2)/(4*1.380649e-23*300.15*50)" invalid
+Warning from checkvalid: vector f290m is not available or has zero length.
+Error: RHS "10*log10(f290m)" invalid
+Warning from checkvalid: vector nf290m is not available or has zero length.
+Warning from checkvalid: vector f30015m is not available or has zero length.
+Error: RHS "10*log10(f30015m)" invalid
+Error: &nf290m: no such variable.
+Error: &nf30015m: no such variable.
+Note: Starting dynamic gmin stepping
+Warning: Dynamic gmin stepping failed
+Note: Starting true gmin stepping
+Warning: True gmin stepping failed
+Note: Starting source stepping
+Warning: source stepping failed
+Note: Transient op started
+Error: Transient op failed, timestep too small
+
+
+Error: The operating point could not be simulated successfully.
+    Any of the following steps may fail.!
+
+doAnalyses: AC:  Timestep too small; frequency = 0: trouble with xa.xq1:npn13g2_nx_vbic-instance q.xa.xq1.qnpn13g2
+
+
+ac simulation(s) aborted
+Warning from checkvalid: vector nfout is not available or has zero length.
+Error: RHS "db(2*v(nfout))" invalid
+Error: &g_hi: no such variable.
+Note: Starting dynamic gmin stepping
+Warning: Dynamic gmin stepping failed
+Note: Starting true gmin stepping
+Warning: True gmin stepping failed
+Note: Starting source stepping
+Warning: source stepping failed
+Note: Transient op started
+Error: Transient op failed, timestep too small
+
+
+Error: The operating point could not be simulated successfully.
+    Any of the following steps may fail.!
+
+
+Error: NOISE operating point failed -
+doAnalyses: NOISE:  Timestep too small; frequency = 0: trouble with xa.xq1:npn13g2_nx_vbic-instance q.xa.xq1.qnpn13g2
+
+
+noise simulation(s) aborted
+Warning from checkvalid: vector inoise_spectrum is not available or has zero length.
+Error: RHS "1 + (inoise_spectrum^2)/(4*1.380649e-23*290*50)" invalid
+Warning from checkvalid: vector inoise_spectrum is not available or has zero length.
+Error: RHS "1 + (inoise_spectrum^2)/(4*1.380649e-23*300.15*50)" invalid
+Warning from checkvalid: vector f290h is not available or has zero length.
+Error: RHS "10*log10(f290h)" invalid
+Warning from checkvalid: vector nf290h is not available or has zero length.
+Warning from checkvalid: vector f30015h is not available or has zero length.
+Error: RHS "10*log10(f30015h)" invalid
+Error: &nf290h: no such variable.
+Error: &nf30015h: no such variable.
+Error: incomplete or empty netlist
+       or no ".plot", ".print", or ".fourier" lines in batch mode;
+no simulations run!

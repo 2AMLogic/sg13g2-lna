@@ -49,6 +49,6 @@ def write_reports(snapshot_dir: Path, corners_dir: Path, client="0.7.0", runner=
                "corners": corners,
                "environment": {"netlist_sha256": r["netlist_sha256"],
                                "remote": {"job_id": "SYNTHETIC", "instance_type": "none",
-                                          "runner_klt_version": runner, "state": "done"}}}
+                                          "runner_klt_version": runner, "state": "done", "exit_code": "0"}}}
         (Path(corners_dir) / f"{r['stem']}.report.json").write_text(json.dumps(doc))
     return man
