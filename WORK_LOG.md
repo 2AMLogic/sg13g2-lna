@@ -7,6 +7,23 @@
 
 ## Entries
 
+### 2026-12-17
+
+- **PR #670**: Bump Repo Skills 0.27.8 -> 0.29.20
+
+### 2026-12-16
+
+- **PR #668**: chore(loom): resync installed Loom to v0.20.144
+- **PR #666**: chore(loom): resync installed Loom to v0.20.136
+
+### 2026-12-13
+
+- **PR #664**: chore(loom): resync installed Loom to v0.20.125
+
+### 2026-12-10
+
+- **PR #661**: sim: judge core-envelope control replay at stored precision plus a derived op band; live gate on klt 0.10.0
+
 ### 2026-12-08
 
 - **PR #659**: chore(loom): resync installed Loom to v0.20.112
@@ -429,38 +446,3 @@
 
 - **Issue #217** (closed): signoff: attest T1 item 10 (repo hygiene) with a tool-produced klt signoff --attest 10 envelope
 - **PR #218**: feat(signoff): attest T1 item 10 with an audited repo-hygiene inventory
-
-### 2026-10-15
-
-- **Issue #182** (closed): signoff: attest T1 design sources with an audited artifact inventory
-- **PR #183**: signoff: attest T1 item 1 with an audited design-source inventory
-
-### 2026-10-14
-
-- **Issue #46** (closed): README: embed the fleet burndown chart (one line)
-
-### 2026-10-11
-
-- **Issue #202** (closed): sim: fix tank-probe drive in the #200 requirements study and complete the run
-- **Issue #207** (closed): sim: correct ideal-choke isolation attribution in the requirements reducer
-- **PR #210**: sim: correct ideal-choke isolation attribution in the requirements reducer (#207)
-- **Issue #208** (closed): Build/runtime failure on main: testbench inventory rejects layout/run_native_drc.py
-- **PR #209**: signoff: classify layout/run_native_drc.py in the testbench inventory (#208)
-- **Issue #128** (closed): sim: keep partially failed core-envelope campaigns resumable
-- **PR #206**: sim: keep partially failed core-envelope campaigns resumable
-- **Issue #200** (closed): sim: quantify feed-isolation and input-Q requirements after the Le study NO-GO
-- **PR #205**: sim: voltage-driven tank probe and completed input-Q/feed-isolation requirements run (#200, #202)
-- **Issue #185** (closed): layout: add a version-checked native PDK DRC runner and provenance checks
-- **PR #204**: layout: version-checked native PDK DRC runner and provenance checks
-- **PR #203**: sim: #200 requirements study -- declaration and stopped first run (probe control)
-- **Issue #198** (closed): sim: jointly choose emitter degeneration and input match for the finite base feed
-- **PR #199**: sim: joint Le / input-match study on the finite base feed (#198): NO-GO, noise floor binds
-- **Issue #179** (closed): Auditor guard review: retain destructive reset and cleanup protection
-- **Issue #174** (closed): Auditor guard review: retain unresolved-variable removal protection
-- **Issue #153** (closed): Auditor guard review: retain shared stash protection
-- **Issue #195** (closed): signoff: attest shipped measurement benches with an audited T1 item-9 inventory
-- **PR #197**: signoff: attest shipped measurement benches with an audited T1 item-9 inventory
-- **Issue #180** (closed): sim: bind manifest-backed RF aggregates to declared campaign points
-- **PR #196**: sim: bind RF campaign aggregates to manifest-declared points (#180)
-- **Issue #124** (closed): Auditor guard review: retain main-checkout write confinement
-
