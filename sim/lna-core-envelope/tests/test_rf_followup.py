@@ -623,6 +623,21 @@ class EndToEnd(Base):
                     self.assertEqual(self.fake.calls, [])
                     self.assertFalse(self.out.exists())
 
+    def test_non_utf8_model_comment_preserves_dependency_and_source_hash(self):
+        models = self.fx.pdk / "models"
+        parent = models / "a_mod.lib"
+        child = models / "a_parm.lib"
+        parent.write_bytes(b'* emitter area in \xb5m\xb2\n.include "a_parm.lib"\n')
+        hashes = [{"name": p.name, "source_sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
+                  for p in (parent, child)]
+        report = {"environment": {"staged_model_inputs": hashes, "remote": {"runner_osdi_preload": []}}}
+        built = [{"runs": [{"text": f'.lib "{parent}" typ\n'}], "report": report}]
+
+        self.assertEqual(F.pdk_identity(built, self.fx.pdk)["problems"], [])
+        report["environment"]["staged_model_inputs"] = hashes[:1]  # omit the included file
+        with self.assertRaisesRegex(ValueError, r"missing hashes for a_parm\.lib"):
+            F.pdk_identity(built, self.fx.pdk)
+
     def test_pdk_inventory_rejects_missing_hashes_duplicates_and_inconsistent_reports(self):
         path = sorted(self.fx.corners.glob("*.report.json"))[0]
         original = json.loads(path.read_text())

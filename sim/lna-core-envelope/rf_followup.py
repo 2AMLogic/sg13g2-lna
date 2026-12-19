@@ -390,8 +390,10 @@ def required_pdk_inputs(built: list[dict], pdk: Path) -> tuple[set[str], set[str
         if path.name in models:
             continue
         models.add(path.name)
+        # The directives are ASCII, but comments in the SG13G2 model files contain non-UTF-8 bytes.
+        source = path.read_text(encoding="utf-8", errors="surrogateescape")
         for directive, args in re.findall(r"^\s*(\.lib|\.include|\.inc)\s+([^\n]+)$",
-                                           path.read_text(), re.M | re.I):
+                                           source, re.M | re.I):
             tokens = shlex.split(args)
             if directive.lower() == ".lib" and len(tokens) == 1:
                 continue  # section definition
