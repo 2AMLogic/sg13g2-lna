@@ -21,6 +21,7 @@ as a killed session leaves it; resume re-submits exactly that request.
 Scenario D, record `ratified`: a complete campaign collected under the
 ratified source publishes straight from `campaign`.
 """
+import fcntl
 import json
 import shutil
 import unittest
@@ -245,11 +246,9 @@ class FailedRequest(unittest.TestCase):
         self.assertEqual(calls[0], FIRST)
         c = self.m.corners("failed")
         self.assertFalse((c / "STOPPED").exists())
-        superseded = glob_names("*", c / "superseded")
-        self.assertEqual(len(superseded), 3)   # STOPPED, the report and its stderr log
-        self.assertTrue(any(s.endswith("-STOPPED") for s in superseded))
-        self.assertTrue(any(s.endswith(f"-{FIRST}.report.json") for s in superseded))
-        self.assertTrue(any(s.endswith(f"-{FIRST}.stderr.log") for s in superseded))
+        archived = next((c / "superseded").glob("attempt-*"))
+        self.assertEqual(glob_names("*", archived),
+                         sorted(["STOPPED", f"{FIRST}.report.json", f"{FIRST}.stderr.log"]))
         self.assertFalse((c / "HELD").exists())            # collected under the ratified band
         self.assertEqual(published(self.m, "failed"), sorted(f"failed-{s}" for s in SUFFIXES))
 
@@ -262,7 +261,11 @@ class CutReport(unittest.TestCase):
         cls.man = json.loads((cls.m.campaign_reports() / "campaign-manifest.json").read_text())
         cls.stems = sorted(r["stem"] for r in cls.man["requests"])
         cls.m.run("campaign", record_id="cut", CORE_ENV_MAX_REQUESTS=2)
-        (cls.m.corners("cut") / f"{cls.stems[0]}.report.json").write_text('{"corners": [')
+        c = cls.m.corners("cut")
+        (c / f"{cls.stems[0]}.report.json").write_text('{"corners": [')
+        # An interrupted reducer may have written a CSV without a summary.
+        (c / "reduction").mkdir()
+        (c / "reduction" / "cut-cells.csv").write_text("incomplete CSV")
         cls.resumed, cls.calls_resumed = cls.m.run("campaign", record_id="cut", CORE_ENV_RESUME=1)
 
     def test_only_the_damaged_report_is_resubmitted_and_the_damaged_file_kept(self):
@@ -271,11 +274,11 @@ class CutReport(unittest.TestCase):
         self.assertEqual(published(self.m, "cut"), sorted(f"cut-{s}" for s in SUFFIXES))
         self.assertEqual(calls, [self.stems[0]] + self.stems[2:])
         c = self.m.corners("cut")
-        kept = sorted(p.name for p in (c / "superseded").iterdir())
-        self.assertEqual(len(kept), 2)   # the truncated report and its stderr log
-        self.assertTrue(kept[0].endswith(f"-{self.stems[0]}.report.json"))
-        self.assertEqual((c / "superseded" / kept[0]).read_text(), '{"corners": [')
-        self.assertTrue(kept[1].endswith(f"-{self.stems[0]}.stderr.log"))
+        archived = next((c / "superseded").glob("attempt-*"))
+        self.assertEqual(glob_names("*", archived),
+                         [f"{self.stems[0]}.report.json", f"{self.stems[0]}.stderr.log", "reduction"])
+        self.assertEqual((archived / "reduction" / "cut-cells.csv").read_text(), "incomplete CSV")
+        self.assertEqual((archived / f"{self.stems[0]}.report.json").read_text(), '{"corners": [')
         self.assertEqual(sum(1 for s in self.stems if (c / f"{s}.report.json").is_file()), len(self.stems))
 
 
@@ -308,6 +311,80 @@ class InvalidEvidence(unittest.TestCase):
         self.assertIn("invalid_report_identity grid__s_fixi_a80__ideal__noise", r.stderr)
         self.assertEqual(published(m, "foreign"), [])
 
+    def test_resume_after_rejected_reduction_retries_only_the_invalid_report(self):
+        m = rm.Mirror()
+        self.addCleanup(m.close)
+        m.campaign_reports()
+        stem = "grid__s_fixi_a80__ideal__noise"
+        report = m.reports / f"{stem}.report.json"
+        original = report.read_bytes()
+        doc = json.loads(original)
+        doc["environment"]["remote"].update(state="failed", exit_code=1)
+        report.write_text(json.dumps(doc))
+
+        rid = "rejected"
+        r, calls = m.run("campaign", record_id=rid)
+        self.assertEqual((r.returncode, len(calls)), (2, 82), r.stderr)
+        self.assertIn(f"unsuccessful_batch {stem}", r.stderr)
+        self.assertEqual(published(m, rid), [])
+        c = m.corners(rid)
+        failed_reduction = {p.name: p.read_bytes() for p in (c / "reduction").iterdir()}
+        failed_report = (c / report.name).read_bytes()
+        valid_reports = {p.name: p.read_bytes() for p in c.glob("*.report.json")
+                         if p.name != report.name}
+        self.assertEqual(len(valid_reports), 81)
+
+        # A partial append-only publication must refuse both entry points
+        # before submitting jobs or moving diagnostics.
+        records = m.exp / "records"
+        records.mkdir(exist_ok=True)
+        target = records / f"{rid}-split.csv"
+        target.write_bytes(b"existing evidence")
+        r, calls = m.run("campaign", record_id=rid, CORE_ENV_RESUME=1)
+        self.assertEqual((r.returncode, calls), (4, []), r.stderr)
+        r, calls = m.run("publish", rid, gate=False)
+        self.assertEqual((r.returncode, calls), (4, []), r.stderr)
+        self.assertEqual(published(m, rid), [target.name])
+        self.assertEqual(target.read_bytes(), b"existing evidence")
+        target.unlink()
+
+        # Simulate an active invocation holding the manifest lock.
+        manifest = m.exp / "netlist-snapshots" / rid / "campaign-manifest.json"
+        with manifest.open("rb") as active:
+            fcntl.flock(active, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            r, calls = m.run("campaign", record_id=rid, CORE_ENV_RESUME=1)
+            self.assertEqual((r.returncode, calls), (4, []), r.stderr)
+            self.assertIn("cannot lock record", r.stderr)
+            r, calls = m.run("publish", rid, gate=False)
+            self.assertEqual((r.returncode, calls), (4, []), r.stderr)
+            self.assertIn("cannot lock record", r.stderr)
+        self.assertEqual({p.name: p.read_bytes() for p in (c / "reduction").iterdir()},
+                         failed_reduction)
+        self.assertEqual(glob_names("*", c / "superseded"), [])
+
+        # A second failed attempt also archives its evidence without loss.
+        r, calls = m.run("campaign", record_id=rid, CORE_ENV_RESUME=1)
+        self.assertEqual((r.returncode, calls), (2, [stem]), r.stderr)
+        self.assertEqual(published(m, rid), [])
+        first_archive = next((c / "superseded").glob("attempt-*"))
+        second_reduction = {p.name: p.read_bytes() for p in (c / "reduction").iterdir()}
+
+        report.write_bytes(original)
+        r, calls = m.run("campaign", record_id=rid, CORE_ENV_RESUME=1)
+        self.assertEqual((r.returncode, calls), (0, [stem]), r.stderr)
+        self.assertEqual(published(m, rid), sorted(f"{rid}-{s}" for s in SUFFIXES))
+        self.assertEqual({name: (c / name).read_bytes() for name in valid_reports}, valid_reports)
+        archives = set((c / "superseded").glob("attempt-*"))
+        self.assertEqual(len(archives), 2)
+        second_archive = (archives - {first_archive}).pop()
+        for archive, reduction in ((first_archive, failed_reduction), (second_archive, second_reduction)):
+            self.assertEqual((archive / report.name).read_bytes(), failed_report)
+            self.assertEqual({p.name: p.read_bytes() for p in (archive / "reduction").iterdir()},
+                             reduction)
+        # A successful reduction and publication remain append-only.
+        r, calls = m.run("campaign", record_id=rid, CORE_ENV_RESUME=1)
+        self.assertEqual((r.returncode, calls), (4, []), r.stderr)
+
     def test_offline_publish_rejects_invalid_collected_reports(self):
         rid = "20261210-061700-7ce43348"
         source = rm.EXP / "corners" / rid
@@ -339,6 +416,20 @@ class InvalidEvidence(unittest.TestCase):
                     self.assertEqual((r.returncode, calls), (2, []), r.stderr)
                     self.assertIn(f"{kind} grid__s_fixi_a80__ideal__noise", r.stderr)
                     self.assertEqual(published(m, rid), [])
+                    failed_publication = {p.name: p.read_bytes()
+                                          for p in (c / "publication").iterdir()}
+                    shutil.copyfile(source / array, c / array)
+                    r, calls = m.run("publish", rid, gate=False)
+                    self.assertEqual((r.returncode, calls), (0, []), r.stderr)
+                    self.assertEqual(published(m, rid), sorted(f"{rid}-{s}" for s in SUFFIXES))
+                    archived = next((c / "superseded").glob("attempt-*")) / "publication"
+                    self.assertEqual({p.name: p.read_bytes() for p in archived.iterdir()},
+                                     failed_publication)
+                    for name in published(m, rid):
+                        self.assertEqual((m.exp / "records" / name).read_bytes(),
+                                         (rm.EXP / "records" / name).read_bytes())
+                    r, calls = m.run("publish", rid, gate=False)
+                    self.assertEqual((r.returncode, calls), (4, []), r.stderr)
                 finally:
                     m.close()
 

@@ -38,7 +38,7 @@ exit "${rc}"
 
 # Everything the runner and its python helpers call; nothing else is on PATH,
 # so a test can never reach a real klt.
-TOOLS = ("bash", "basename", "cat", "date", "dirname", "git", "grep", "head", "mkdir", "mv", "python3", "wc")
+TOOLS = ("bash", "basename", "cat", "date", "dirname", "git", "grep", "head", "mkdir", "mktemp", "mv", "python3", "wc")
 
 
 def generator(exp):

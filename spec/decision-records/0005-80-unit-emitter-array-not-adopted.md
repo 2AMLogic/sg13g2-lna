@@ -150,11 +150,14 @@ support adoption.
 
 ## Alternatives considered
 
-- **Adopt `s_fixi_a80` now** — not chosen. It fails the row at all 15 cells
-  at 125 °C, by 0.37–0.41 dB on ideal passives and 0.46–0.75 dB once any
-  passive loss is charged, while costing ten times the emitter area and
-  about seven times the input capacitance and leaving the stability failure
-  in place. Improved NF alone does not carry that cost.
+- **Adopt `s_fixi_a80` now** — not chosen. The 50 Ω-source NF at 290 K
+  exceeds 1.5 dB at all 15 cells at 125 °C, by 0.133–0.412 dB on ideal
+  passives. At the worst hot cell (`wcs`/125 °C/1.62 V) the NF gap is
+  0.412 dB on ideal passives and 0.501–0.811 dB across the four passive-loss
+  cases. The corresponding worst-cell NFmin@290 gaps are 0.370 dB and
+  0.458–0.746 dB. The array costs ten times the emitter area and about seven
+  times the input capacitance and leaves the stability failure in place.
+  Improved NF alone does not carry that cost.
 - **Adopt a smaller array (`s_fixi_a20`, `s_fixi_a40`)** — not chosen. Record
   `20260926-180931-90b07a0` has them at 12 and 27 of 45 cells under the row
   on NFmin@290, and at 0 of 15 hot cells: the same binding limit for less

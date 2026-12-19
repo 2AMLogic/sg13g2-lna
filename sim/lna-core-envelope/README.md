@@ -571,9 +571,12 @@ bias point is forward-active.
 | emitter area per RF HBT (µm²) | 0.9216 | 9.216 |
 | `cin_ff_mid` at `typ`/27 °C/1.80 V (fF), and over the box | 32.0, 25.2–40.1 | 219.7, 168.5–318.8 |
 
-Both worst 125 °C gaps and both stability minima are at `wcs`/125 °C/1.62 V;
+Both cores' worst 125 °C NF and NFmin@290 gaps are at `wcs`/125 °C/1.62 V;
 the best hot cell is `bcs`/125 °C/1.98 V (`s_fixi_a80`: NF 1.633, NFmin@290
-1.601 dB). The Gain row applies to the matched DUT with #27's networks. For
+1.601 dB). The stability minima over the 45 ideal-passive cells are at
+`bcs`/−40 °C/1.98 V for the control (0.99999592) and
+`wcs`/−40 °C/1.62 V for the array (0.99994909).
+The Gain row applies to the matched DUT with #27's networks. For
 unmatched \|S21\|, the array raises the lower end of the measured range by
 0.5 dB and the upper end by 0.8 dB. The four control cells excluded from the
 pass counts are flagged `marginal` in the record because Q1's base-collector
@@ -759,8 +762,15 @@ CORE_ENV_GATE_VERDICT=$G CORE_ENV_RECORD_ID=$R CORE_ENV_RESUME=1 CORE_ENV_MAX_RE
   interrupted or failed attempt is moved to `corners/<id>/superseded/`, never
   overwritten. `corners/<id>/collection.log` is the per-invocation ledger.
 - Without `CORE_ENV_RESUME=1` an existing record id is refused, as before.
-  A collection that already has its reduction is not resumed: `publish` is
-  its next step.
+  A collection with a complete, live reduction and no control drift is
+  finished: use `publish` to release a held campaign. If the reduction was
+  rejected or interrupted, resume the same id to collect only invalid or
+  missing reports. Before re-reduction, the prior `reduction/` diagnostics
+  are moved into a unique directory under `corners/<id>/superseded/` along
+  with any superseded reports from that invocation. Any existing
+  `records/<id>-*` output, including a partially published set, prevents
+  further submission or publication for that id. A manifest lock prevents
+  overlapping invocations from moving or publishing the same record's files.
 - Commit and push `corners/<id>/` and `netlist-snapshots/<id>/` as they
   complete; the evidence must not live on one host.
 

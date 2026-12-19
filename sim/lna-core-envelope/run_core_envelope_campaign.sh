@@ -59,8 +59,10 @@
 #     re-submitted (reduce_core_envelope_campaign.py --list-complete), while one
 #     the previous invocation stopped on is re-submitted whatever its report
 #     looks like. A report left by an interrupted or failed attempt is moved to
-#     corners/<id>/superseded/, never overwritten. CORE_ENV_MAX_REQUESTS=N and
-#     CORE_ENV_DEADLINE_S=S stop an invocation cleanly (exit 0, PAUSED) once it
+#     corners/<id>/superseded/attempt-*/, never overwritten. Rejected reduction
+#     and publication attempts are also archived there before retry. Completed
+#     reductions and any existing records/ files stay append-only.
+#     CORE_ENV_MAX_REQUESTS=N and CORE_ENV_DEADLINE_S=S stop an invocation cleanly (exit 0, PAUSED) once it
 #     has made N new submissions, or once S seconds have passed and at least one
 #     request was submitted (no request starts after that), so a long campaign
 #     is collected in bounded invocations; corners/<id>/collection.log is the
@@ -99,9 +101,9 @@ summary_field() {
 }
 
 # Never publish a synthetic fixture, an incomplete summary or a partial set.
-# Exits the script (2) when the summary may not reach records/.
+# Returns 2 when the summary may not reach records/.
 refuse_unpublishable() {
-  python3 -I - "$1" <<'PYEOF' || exit 2
+  python3 -I - "$1" <<'PYEOF' || return 2
 import json, sys
 s = json.load(open(sys.argv[1]))
 if s.get("synthetic_fixture") is not False:
@@ -113,30 +115,92 @@ if s.get("control_drift"):
 PYEOF
 }
 
+# A rejected or interrupted reduction may leave some or all diagnostic files.
+# Only a complete, publishable reduction closes the collection, even while held.
+reduction_ready() {
+  local dir="$1" rid="$2" sfx
+  for sfx in "${SUFFIXES[@]}"; do
+    [[ -f "${dir}/${rid}-${sfx}" ]] || return 1
+  done
+  refuse_unpublishable "${dir}/${rid}-summary.json" >/dev/null 2>&1
+}
+
+# Any existing record file (including a partial publication) protects the id.
+refuse_existing_records() {
+  local rid="$1" sfx target
+  for sfx in "${SUFFIXES[@]}"; do
+    target="${RECORDS}/${rid}-${sfx}"
+    if [[ -e "${target}" || -L "${target}" ]]; then
+      echo "run_core_envelope_campaign.sh: ${target} exists; a record is published once (records are append-only). Nothing published." >&2
+      return 4
+    fi
+  done
+}
+
+# Lock the immutable manifest for the lifetime of this shell. A second
+# invocation must not archive a reduction or publication still being written.
+# Python locks the inherited descriptor; it remains open in the runner.
+lock_record() {
+  exec 9< "$1/campaign-manifest.json" || return 4
+  python3 -I - "$1" <<'PYEOF' || return 4
+import fcntl, sys
+try:
+    fcntl.flock(9, fcntl.LOCK_EX | fcntl.LOCK_NB)
+except OSError as exc:
+    sys.exit(f"run_core_envelope_campaign.sh: cannot lock record {sys.argv[1]}: {exc}")
+PYEOF
+}
+
+# Keep all superseded diagnostics from this invocation together. A unique
+# directory also protects earlier attempts made within the same second.
+SUPERSEDED_DIR=""
+archive_superseded() {
+  local corn="$1" path="$2"
+  if [[ -z "${SUPERSEDED_DIR}" ]]; then
+    mkdir -p "${corn}/superseded"
+    SUPERSEDED_DIR="$(mktemp -d "${corn}/superseded/attempt-XXXXXXXX")"
+  fi
+  mv "${path}" "${SUPERSEDED_DIR}/"
+}
+
+publish_outputs() {
+  local dir="$1" rid="$2" sfx
+  for sfx in "${SUFFIXES[@]}"; do
+    [[ -f "${dir}/${rid}-${sfx}" ]] || { echo "run_core_envelope_campaign.sh: reduction lacks ${rid}-${sfx}; NOT publishing." >&2; return 2; }
+  done
+  refuse_existing_records "${rid}" || return 4
+  mkdir -p "${RECORDS}" || return 4
+  for sfx in "${SUFFIXES[@]}"; do
+    ( set -o noclobber; cat "${dir}/${rid}-${sfx}" > "${RECORDS}/${rid}-${sfx}" ) || return 4
+  done
+}
+
 # publish <record-id>: the offline release of a collected campaign. No klt and
 # no fleet: the reports already under corners/<record-id>/ are reduced again,
 # so the published summary carries the ratification state in force now.
 # The reducer checks each live report against its requested netlist and
 # requires a matching runner version and successful batch result.
 publish_record() {
-  local rid="$1" snap corn red_out pub client rc=0 sfx
+  local rid="$1" snap corn red_out pub client rc=0
   snap="${SCRIPT_DIR}/netlist-snapshots/${rid}"
   corn="${SCRIPT_DIR}/corners/${rid}"
   red_out="${corn}/reduction"
   pub="${corn}/publication"
+  refuse_existing_records "${rid}" || return 4
   if [[ ! -f "${snap}/campaign-manifest.json" || ! -f "${red_out}/${rid}-summary.json" ]]; then
     echo "run_core_envelope_campaign.sh: publish: ${rid} is not a collected and reduced record (need netlist-snapshots/${rid}/campaign-manifest.json and corners/${rid}/reduction/${rid}-summary.json). Nothing published." >&2
     return 4
   fi
-  if [[ -e "${pub}" ]]; then
-    echo "run_core_envelope_campaign.sh: publish: ${pub} exists; a record is published once. Nothing published." >&2
-    return 4
-  fi
+  lock_record "${snap}" || return 4
+  refuse_existing_records "${rid}" || return 4
   if ! python3 -I "${RED}" --op-band-status >/dev/null; then
     echo "run_core_envelope_campaign.sh: publish: PUBLICATION HELD: the control-replay rule's op-convergence band is not operator-ratified: $(python3 -I "${RED}" --op-band-status). Nothing published." >&2
     return 5
   fi
   client="$(summary_field "${red_out}/${rid}-summary.json" client_version_checked)"
+  if [[ -e "${pub}" ]]; then
+    archive_superseded "${corn}" "${pub}"
+  fi
   python3 -I "${RED}" --snapshot-dir "${snap}" --corners-dir "${corn}" --out-dir "${pub}" \
     --client-version "${client}" --reference-summary "${REFERENCE}" || rc=$?
   if (( rc != 0 )); then
@@ -147,18 +211,8 @@ publish_record() {
     echo "run_core_envelope_campaign.sh: publish: ${rid} is not a campaign set; a control-only or gate set is never published. Nothing published." >&2
     return 2
   fi
-  refuse_unpublishable "${pub}/${rid}-summary.json"
-  for sfx in "${SUFFIXES[@]}"; do
-    [[ -f "${pub}/${rid}-${sfx}" ]] || { echo "run_core_envelope_campaign.sh: reduction lacks ${rid}-${sfx}; NOT publishing." >&2; return 2; }
-    if [[ -e "${RECORDS}/${rid}-${sfx}" ]]; then
-      echo "run_core_envelope_campaign.sh: ${RECORDS}/${rid}-${sfx} exists; records are append-only. Nothing published." >&2
-      return 4
-    fi
-  done
-  mkdir -p "${RECORDS}"
-  for sfx in "${SUFFIXES[@]}"; do
-    ( set -o noclobber; cat "${pub}/${rid}-${sfx}" > "${RECORDS}/${rid}-${sfx}" )
-  done
+  refuse_unpublishable "${pub}/${rid}-summary.json" || return 2
+  publish_outputs "${pub}" "${rid}" || return $?
   echo "run_core_envelope_campaign.sh: published ${RECORDS}/${rid}-{cells.csv,split.csv,summary.json,summary.md} (offline, from ${corn}; no fleet run)"
   return 0
 }
@@ -211,6 +265,7 @@ fi
 
 # An existing record id is resumed only on request, and only when it is this
 # mode's own unfinished collection. Anything else stays append-only.
+refuse_existing_records "${RECORD_ID}" || exit 4
 RESUMING=0
 if [[ -e "${SNAP}" || -e "${CORNERS}" ]]; then
   why=""
@@ -224,7 +279,13 @@ m = json.load(open(sys.argv[1]))
 sys.exit(0 if (m.get("set"), m.get("record_id")) == (sys.argv[2], sys.argv[3]) else 1)
 PYEOF
   fi
-  [[ -z "${why}" && -e "${CORNERS}/reduction" ]] && why="its collection is already reduced; release it with: run_core_envelope_campaign.sh publish ${RECORD_ID}"
+  if [[ -z "${why}" ]]; then
+    lock_record "${SNAP}" || exit 4
+    refuse_existing_records "${RECORD_ID}" || exit 4
+  fi
+  if [[ -z "${why}" ]] && reduction_ready "${CORNERS}/reduction" "${RECORD_ID}"; then
+    why="its collection is already reduced; release it with: run_core_envelope_campaign.sh publish ${RECORD_ID}"
+  fi
   [[ -z "${why}" && -f "${CORNERS}/gate-verdict.json" ]] && why="its gate already has a verdict"
   if [[ -n "${why}" ]]; then
     echo "run_core_envelope_campaign.sh: ${SNAP} or ${CORNERS} exists and ${why} (CORE_ENV_RESUME=1 continues an interrupted collection of the same record id)." >&2
@@ -248,10 +309,16 @@ if (( RESUMING )); then
       failed="${failed//[[:space:]]/}"
       if [[ -n "${failed}" ]]; then FAILED="${FAILED}${failed} "; fi
     done < "${CORNERS}/STOPPED"
-    mv "${CORNERS}/STOPPED" "${CORNERS}/superseded/${STAMP}-STOPPED"
+    archive_superseded "${CORNERS}" "${CORNERS}/STOPPED"
   fi
 else
   python3 -I "${GEN}" gen --record-id "${RECORD_ID}" --set "${MODE}" --backend batch --git-sha "${GIT_SHA}"
+  lock_record "${SNAP}" || exit 4
+  refuse_existing_records "${RECORD_ID}" || exit 4
+  if [[ -e "${CORNERS}" ]]; then
+    echo "run_core_envelope_campaign.sh: collection ${RECORD_ID} already started; use CORE_ENV_RESUME=1." >&2
+    exit 4
+  fi
   python3 -I "${GEN}" verify-snapshot --snapshot-dir "${SNAP}"
   mkdir -p "${CORNERS}"
   echo "run_core_envelope_campaign.sh: ${MODE} record ${RECORD_ID}; client ${KLT_VERSION}; backend batch"
@@ -280,10 +347,9 @@ for req in "${SNAP}"/*.request.json; do
   fi
   # A report left by an interrupted or failed attempt is kept, not overwritten.
   if [[ -e "${report}" || -e "${errlog}" || -e "${art}" ]]; then
-    mkdir -p "${CORNERS}/superseded"
     for old in "${report}" "${errlog}" "${art}"; do
       if [[ -e "${old}" ]]; then
-        mv "${old}" "${CORNERS}/superseded/${STAMP}-${old##*/}"
+        archive_superseded "${CORNERS}" "${old}"
       fi
     done
   fi
@@ -327,8 +393,12 @@ fi
 # and the publication hold below.
 BAND_HELD=0
 BAND="$(python3 -I "${RED}" --op-band-status)" || BAND_HELD=1
+RED_OUT="${CORNERS}/reduction"
+if [[ -e "${RED_OUT}" ]]; then
+  archive_superseded "${CORNERS}" "${RED_OUT}"
+fi
 RC=0
-python3 -I "${RED}" --snapshot-dir "${SNAP}" --corners-dir "${CORNERS}" --out-dir "${CORNERS}/reduction" \
+python3 -I "${RED}" --snapshot-dir "${SNAP}" --corners-dir "${CORNERS}" --out-dir "${RED_OUT}" \
   --client-version "${KLT_VERSION}" --reference-summary "${REFERENCE}" || RC=$?
 if (( RC != 0 )); then
   echo "run_core_envelope_campaign.sh: reduction exit ${RC}; NOT published to records/ (see ${CORNERS}/reduction/)." >&2
@@ -342,8 +412,7 @@ if [[ "${MODE}" == control ]]; then
   fi
   exit 0
 fi
-RED_OUT="${CORNERS}/reduction"
-refuse_unpublishable "${RED_OUT}/${RECORD_ID}-summary.json"
+refuse_unpublishable "${RED_OUT}/${RECORD_ID}-summary.json" || exit 2
 if (( BAND_HELD )); then
   {
     echo "record_id=${RECORD_ID}"
@@ -356,13 +425,6 @@ if (( BAND_HELD )); then
   echo "run_core_envelope_campaign.sh: PUBLICATION HELD: campaign ${RECORD_ID} is collected and reduced under a comparison rule whose op-convergence band is not operator-ratified. Nothing is copied to records/ (see ${CORNERS}/HELD). Release after the ruling with: $0 publish ${RECORD_ID}"
   exit 5
 fi
-for sfx in "${SUFFIXES[@]}"; do
-  [[ -f "${RED_OUT}/${RECORD_ID}-${sfx}" ]] || { echo "run_core_envelope_campaign.sh: reduction lacks ${RECORD_ID}-${sfx}; NOT publishing." >&2; exit 2; }
-  [[ -e "${RECORDS}/${RECORD_ID}-${sfx}" ]] && { echo "run_core_envelope_campaign.sh: ${RECORDS}/${RECORD_ID}-${sfx} exists; records are append-only. Nothing published." >&2; exit 4; }
-done
-mkdir -p "${RECORDS}"
-for sfx in "${SUFFIXES[@]}"; do
-  ( set -o noclobber; cat "${RED_OUT}/${RECORD_ID}-${sfx}" > "${RECORDS}/${RECORD_ID}-${sfx}" )
-done
+publish_outputs "${RED_OUT}" "${RECORD_ID}"
 echo "${STAMP} published to records/" >> "${LEDGER}"
 echo "run_core_envelope_campaign.sh: published ${RECORDS}/${RECORD_ID}-{cells.csv,split.csv,summary.json,summary.md}"
