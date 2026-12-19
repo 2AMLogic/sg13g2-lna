@@ -28,7 +28,8 @@ operating point, or failure). A run whose op came through the pseudo-transient,
 or that failed, is retained and is never read as a converged value.
 
 Checked before anything is judged (a failed check leaves no valid verdict):
-  * this PDK is the one the fleet staged (source hashes in the campaign report)
+  * this PDK is the one the fleet staged (each participating report records
+    the hashes of the model library closure and the OSDI preloads)
   * the reference deck reproduces the committed reference evidence on this
     engine: its OP and NF log lines and its in-band table, digit for digit
   * the campaign deck reproduces the fleet's log values (identically at the
@@ -45,8 +46,9 @@ Judged per value, with V the tightest converged value:
   Where a usable tight reference solve exists, V requires agreement between
   the decks at a shared level (TIGHT_AGREEMENT_DB). For noise with no usable
   tight reference solve, the campaign deck must agree at two usable levels,
-  and V is read as the reference deck's too: at matched default-tolerance
-  solver paths the two decks' noise values agree to within 1e-12 dB.
+  and a usable default-tolerance campaign path must reproduce the usable
+  reference value within PATH_REPRODUCTION_DB before V can be attributed
+  to both decks.
 
 Exit codes: 0 results written and every check held; 2 usage or a refusal
 (unsupported column, PDK mismatch, existing output, over the deck cap); 3
@@ -61,6 +63,7 @@ import json
 import math
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -361,24 +364,85 @@ def fleet_agreement(mine: dict, fleet: dict) -> dict:
 # identity
 # =============================================================================
 
-def staged_inputs(reports: list[dict]) -> tuple[dict, dict]:
-    """{name: source sha256} of every staged model input and {name: sha256} of
-    every preloaded OSDI model, as the campaign reports record them. Reports
-    that disagree with each other are refused."""
+def required_pdk_inputs(built: list[dict], pdk: Path) -> tuple[set[str], set[str]]:
+    """Find the PDK files loaded by the rendered decks.
+
+    The fleet stages the library dependency closure across all sections.
+    Follow file-bearing .lib and .include/.inc directives in the local
+    PDK libraries, using the same flat model filenames as the reports.
+    """
+    models, preloads = set(), set()
+    pending = []
+    for b in built:
+        for r in b["runs"]:
+            for directive, args in re.findall(r"^\s*(\.lib|pre_osdi)\s+([^\n]+)$", r["text"], re.M | re.I):
+                path = Path(shlex.split(args)[0])
+                if directive.lower() == ".lib":
+                    pending.append(path)
+                elif path.parent == pdk / "osdi":
+                    preloads.add(path.name)
+                else:
+                    raise ValueError(f"OSDI preload outside the local PDK: {path}")
+    while pending:
+        path = Path(os.path.abspath(pending.pop()))
+        if path.parent != pdk / "models":
+            raise ValueError(f"model library outside the local PDK models directory: {path}")
+        if path.name in models:
+            continue
+        models.add(path.name)
+        for directive, args in re.findall(r"^\s*(\.lib|\.include|\.inc)\s+([^\n]+)$",
+                                           path.read_text(), re.M | re.I):
+            tokens = shlex.split(args)
+            if directive.lower() == ".lib" and len(tokens) == 1:
+                continue  # section definition
+            if len(tokens) != (2 if directive.lower() == ".lib" else 1):
+                raise ValueError(f"unsupported model directive in {path}: {directive} {args}")
+            pending.append(path.parent / os.path.expandvars(tokens[0]))
+    return models, preloads
+
+
+def report_hashes(entries, digest_key: str, required: set[str], label: str) -> dict:
+    """Validate a report's inventory before using it for identity checks."""
+    if not isinstance(entries, list):
+        raise ValueError(f"{label}: missing hash inventory")
+    hashes = {}
+    for entry in entries:
+        name = entry.get("name") if isinstance(entry, dict) else None
+        digest = entry.get(digest_key) if isinstance(entry, dict) else None
+        if (not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+", name)
+                or name in (".", "..") or name in hashes
+                or not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest)):
+            raise ValueError(f"{label}: invalid or duplicate hash entry for {name!r}")
+        hashes[name] = digest
+    missing = required - hashes.keys()
+    if missing:
+        raise ValueError(f"{label}: missing hashes for {', '.join(sorted(missing))}")
+    return hashes
+
+
+def staged_inputs(reports: list[dict], required_libs: set[str], required_osdi: set[str]) -> tuple[dict, dict]:
+    """Require complete inventories from each report before comparing them."""
     libs, osdi = {}, {}
-    for report in reports:
+    for i, report in enumerate(reports, 1):
         env = report["environment"]
-        lib = {i["name"]: i["source_sha256"] for i in env["staged_model_inputs"]}
-        osd = {i["name"]: i["sha256"] for i in (env["remote"].get("runner_osdi_preload") or [])}
-        if (libs and libs != lib) or (osdi and osdi != osd):
-            raise SystemExit("rf_followup: the campaign reports do not all stage the same PDK inputs")
+        remote = env.get("remote") or {}
+        if not isinstance(remote, dict):
+            raise ValueError(f"campaign report {i}: invalid remote environment")
+        label = f"campaign report {i} ({remote.get('job_id', 'unknown job')})"
+        lib = report_hashes(env.get("staged_model_inputs"), "source_sha256", required_libs,
+                            f"{label} staged_model_inputs")
+        osd = report_hashes(remote.get("runner_osdi_preload"), "sha256", required_osdi,
+                            f"{label} runner_osdi_preload")
+        if i > 1 and (libs != lib or osdi != osd):
+            raise ValueError("the campaign reports do not all stage the same PDK inputs")
         libs, osdi = lib, osd
     return libs, osdi
 
 
-def pdk_identity(reports: list[dict], pdk: Path) -> dict:
-    """Compare this PDK's files with what the fleet staged."""
-    libs, osdi = staged_inputs(reports)
+def pdk_identity(built: list[dict], pdk: Path) -> dict:
+    """Compare this PDK's files with what each participating fleet report identifies."""
+    required_libs, required_osdi = required_pdk_inputs(built, pdk)
+    libs, osdi = staged_inputs([b["report"] for b in built], required_libs, required_osdi)
     out = {"pdk": str(pdk), "model_inputs": [], "osdi": [], "problems": []}
     for name, want in sorted(libs.items()):
         f = pdk / "models" / name
@@ -570,7 +634,8 @@ def converged_value(column: str, rows: list[dict]) -> dict | None:
     """Choose the tightest agreeing pair of usable tight results.
 
     For noise only, if no usable tight reference exists, compare the
-    campaign's usable levels with each other.
+    campaign's usable levels with each other. The caller must also establish
+    the default-path agreement before using that candidate for both decks.
     """
     solver = COLUMNS[column]["converged_solver"]
     camp = {r["level"]: r for r in rows if r["deck"] == "camp" and r["level"] and r["usable"]
@@ -644,7 +709,6 @@ def judge(built: dict, rows: list[dict]) -> dict:
         checks["reference_inband_table_identical"] = (
             inband.is_file() and committed["inband"].is_file()
             and inband.read_bytes() == committed["inband"].read_bytes())
-    converged = converged_value(column, rows)
     tight = {f"{r['solver']}/{r['level']}": r["quantity_db"] for r in rows
              if r["deck"] == "camp" and r["level"]}
     out = {"corner_label": entry["corner_label"], "temp_c": entry["temp_c"], "vdd_v": entry["vdd_v"],
@@ -662,7 +726,12 @@ def judge(built: dict, rows: list[dict]) -> dict:
                                      if finite(r["quantity_db"])},
         "reference_reproduced_on_campaign_deck_by": [
             sq for sq, r in variants.items() if sq != "as-run"
-            and r["usable"] and abs(r["quantity_db"] - ref["quantity_db"]) <= PATH_REPRODUCTION_DB]}
+            and ref["usable"] and r["usable"]
+            and abs(r["quantity_db"] - ref["quantity_db"]) <= PATH_REPRODUCTION_DB]}
+    converged = converged_value(column, rows)
+    if (converged and converged["comparison"] == "campaign_levels"
+            and not out["default_tolerance"]["reference_reproduced_on_campaign_deck_by"]):
+        converged = None
     out["tight"] = {"converged": converged, "campaign_deck_db": tight,
                     "reference_deck_db": {f"{r['solver']}/{r['level']}": r["quantity_db"] for r in rows
                                           if r["deck"] == "ref" and r["level"]},
@@ -820,7 +889,11 @@ def main(argv=None) -> int:
     if not shutil.which("ngspice"):
         print("rf_followup: ngspice not on PATH.", file=sys.stderr)
         return 2
-    identity = pdk_identity([b["report"] for b in built], ctx["pdk"])
+    try:
+        identity = pdk_identity(built, ctx["pdk"])
+    except (OSError, ValueError) as exc:
+        print(f"rf_followup: cannot verify PDK identity: {exc}", file=sys.stderr)
+        return 2
     for x in identity["problems"]:
         print("rf_followup: this PDK is not the one the fleet staged: " + x, file=sys.stderr)
     if identity["problems"]:

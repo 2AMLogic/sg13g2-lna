@@ -554,8 +554,9 @@ precision, 17 in the op band (worst 3.734e-4), 3 unresolved, 0 drift.
 **Against the RATIFIED row values** (NF < 1.5 dB at T0 = 290 K, P_dc < 10 mW,
 Gain (S21) > 15 dB). NF is `nf290_db_worst`, the 50 Ω-source NF at 290 K, the
 quantity the NF row compares; `nfmin290` is the `sp` NFmin re-referenced to
-290 K, a noise-match bound. Ideal-passive basis; cells counted only where the
-bias point is forward-active.
+290 K, a noise-match bound. Ideal-passive basis. NF pass counts include only
+cells with a forward-active bias point. The power counts include all measured
+cells.
 
 | | `s_ctrl_a8` (committed, 8 units) | `s_fixi_a80` (80 units) |
 |---|---|---|
@@ -579,7 +580,7 @@ the best hot cell is `bcs`/125 °C/1.98 V (`s_fixi_a80`: NF 1.633, NFmin@290
 The Gain row applies to the matched DUT with #27's networks. For
 unmatched \|S21\|, the array raises the lower end of the measured range by
 0.5 dB and the upper end by 0.8 dB. The four control cells excluded from the
-pass counts are flagged `marginal` in the record because Q1's base-collector
+NF pass counts are flagged `marginal` in the record because Q1's base-collector
 junction is forward biased by more than 0.3 V.
 
 **Loss basis, each stated separately** (`s_fixi_a80`; `s_ctrl_a8` is 0/45 on
@@ -966,7 +967,8 @@ pseudo-transient operating point, or failure). Convergence evidence requires
 a successful solver exit, with one exception for a reference-deck S-parameter
 result printed before ngspice-47's documented KLU noise error. Failed and
 interrupted logs are retained. The tool judges nothing unless this PDK is the
-one the fleet staged, the reference deck reproduces the
+one the fleet staged (each participating report identifies the model library
+closure and all OSDI preloads by hash), the reference deck reproduces the
 committed evidence digit for digit (OP and NF log lines, in-band table), and
 the campaign deck reproduces the fleet's log values and the reduction's
 replay value.
@@ -989,7 +991,8 @@ stored under `<cell>/<column>/<run>`, so two unresolved columns at the same
 cell have independent logs and decks. The result records the comparison that
 established V: agreement between usable reference and campaign solves at a
 shared tight level, or, for noise without a usable tight reference, agreement
-between two usable campaign levels.
+between two usable campaign levels plus a usable default campaign path that
+reproduces the usable reference within `PATH_REPRODUCTION_DB`.
 
 **Result** (`corners/20261210-061700-7ce43348/rf-followup/`: `summary.md`,
 `results.json`, one directory per deck with its exact deck, `.spiceinit` and

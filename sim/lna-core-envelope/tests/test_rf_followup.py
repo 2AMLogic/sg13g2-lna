@@ -233,8 +233,10 @@ class Fixture:
         self.root = root
         self.pdk_root = root / "pdk-root"
         self.pdk = self.pdk_root / "ihp-sg13g2" / "libs.tech" / "ngspice"
-        files = {"models": {"cornerHBT.lib": "* synthetic cornerHBT\n", "cornerMOShv.lib": "* synthetic mos\n",
-                            "a_mod.lib": "* synthetic model\n"},
+        files = {"models": {"cornerHBT.lib": '.lib hbt_typ\n.lib "a_mod.lib" typ\n.endl\n',
+                            "cornerMOShv.lib": "* synthetic mos\n",
+                            "a_mod.lib": '.lib typ\n.inc "a_parm.lib"\n.endl\n',
+                            "a_parm.lib": "* synthetic model parameters\n"},
                  "osdi": {"psp103.osdi": "osdi-1", "psp103_nqs.osdi": "osdi-2", "mosvar.osdi": "osdi-3"}}
         for d, fs in files.items():
             (self.pdk / d).mkdir(parents=True)
@@ -395,6 +397,32 @@ class EndToEnd(Base):
         md = (self.out / "summary.md").read_text().split("## `nf290_db_3pt_worst`")[1]
         self.assertIn("the two decks agree", md)
         self.assertNotIn("the reference deck has no converged solve", md)
+
+    def test_campaign_only_noise_fallback_needs_a_usable_default_path_match(self):
+        source = ("camp", "sparse", None, "source-stepping")
+        cases = (
+            FakeNgspice(values={source: 2.1000004}),
+            FakeNgspice(notes={source: TRANSIENT}),
+            FakeNgspice(notes={("ref", "sparse", None, "as-run"): TRANSIENT}),
+        )
+        for i, fake in enumerate(cases):
+            with self.subTest(case=i):
+                self.out = self.fx.root / f"out-unmatched-{i}"
+                # For the transient reference case retain its committed log
+                # echoes, so the absence of usable path evidence drives the verdict.
+                def solve(run_dir):
+                    rc, log = fake(run_dir)
+                    return rc, log.replace(OP_LINE_MOVED, OP_LINE)
+
+                self.assertEqual(self.run_main(fake=solve), 0, self.stderr)
+                nf = self.results()["entries"][1]
+                self.assertTrue(nf["checks_passed"])
+                self.assertEqual(nf["default_tolerance"]["reference_reproduced_on_campaign_deck_by"], [])
+                self.assertEqual(nf["verdict"], "undetermined")
+                self.assertIsNone(nf["tight"]["converged"])
+                self.assertIsNone(nf["residuals_db"]["reference_to_converged"])
+                self.assertEqual(nf["tight"]["campaign_deck_db"]["sparse/1e-7"], 2.0999984)
+                self.assertEqual(nf["tight"]["campaign_deck_db"]["sparse/1e-5"], 2.0999984)
 
     def test_interrupted_tight_campaign_runs_are_retained_but_never_usable(self):
         for status in (-9, 1, None):
@@ -559,6 +587,59 @@ class EndToEnd(Base):
         self.assertIn("not the one the fleet staged", self.stderr)
         self.assertEqual(self.fake.calls, [])
         self.assertFalse(self.out.exists())
+
+    def test_each_report_must_identify_all_required_pdk_inputs(self):
+        paths = sorted(self.fx.corners.glob("*.report.json"))
+        original = [json.loads(p.read_text()) for p in paths]
+        # The same omissions from both reports must fail just as an omission
+        # from the first or last report fails.
+        cases = (
+            ("staged_model_inputs", None, "missing hash inventory"),
+            ("staged_model_inputs", [], "cornerHBT.lib"),
+            ("staged_model_inputs", "cornerMOShv.lib", "cornerMOShv.lib"),
+            ("staged_model_inputs", "a_parm.lib", "a_parm.lib"),
+            ("runner_osdi_preload", None, "missing hash inventory"),
+            ("runner_osdi_preload", [], "psp103.osdi"),
+            ("runner_osdi_preload", "mosvar.osdi", "mosvar.osdi"),
+        )
+        for selected in ((0,), (1,), (0, 1)):
+            for field, missing, message in cases:
+                with self.subTest(selected=selected, field=field, missing=missing):
+                    for i, (path, report) in enumerate(zip(paths, original)):
+                        doc = json.loads(json.dumps(report))
+                        if i in selected:
+                            env = doc["environment"]
+                            target = env if field == "staged_model_inputs" else env["remote"]
+                            if missing is None:
+                                del target[field]
+                            elif missing == []:
+                                target[field] = []
+                            else:
+                                target[field] = [r for r in target[field] if r["name"] != missing]
+                        path.write_text(json.dumps(doc))
+                    self.assertEqual(self.run_main(), 2, self.stderr)
+                    self.assertIn(field, self.stderr)
+                    self.assertIn(message, self.stderr)
+                    self.assertEqual(self.fake.calls, [])
+                    self.assertFalse(self.out.exists())
+
+    def test_pdk_inventory_rejects_missing_hashes_duplicates_and_inconsistent_reports(self):
+        path = sorted(self.fx.corners.glob("*.report.json"))[0]
+        original = json.loads(path.read_text())
+        for case in ("missing_hash", "duplicate", "different_hash"):
+            with self.subTest(case=case):
+                doc = json.loads(json.dumps(original))
+                entries = doc["environment"]["staged_model_inputs"]
+                if case == "missing_hash":
+                    entries[0]["source_sha256"] = None
+                elif case == "duplicate":
+                    entries.append(entries[0])
+                else:
+                    entries[0]["source_sha256"] = "0" * 64
+                path.write_text(json.dumps(doc))
+                self.assertEqual(self.run_main(), 2, self.stderr)
+                self.assertEqual(self.fake.calls, [])
+                self.assertFalse(self.out.exists())
 
     def test_output_is_written_once(self):
         self.assertEqual(self.run_main(), 0, self.stderr)
