@@ -8,6 +8,7 @@ The stub logs each `klt sim` call's request path to $STUB_LOG and prints
 $STUB_REPORTS/<request-stem>.report.json, exiting with the status in
 $STUB_REPORTS/<request-stem>.rc (0 when there is no such file). With
 $STUB_SLEEP_S set it first sleeps that many seconds, standing in for a job.
+STUB_INTERRUPT_STEM simulates a killed runner after a request writes its report.
 """
 import importlib.util
 import json
@@ -31,6 +32,7 @@ if [[ -n "${STUB_SLEEP_S:-}" ]]; then python3 -c "import time; time.sleep(${STUB
 request="${2##*/}"
 stem="${request%.request.json}"
 cat "${STUB_REPORTS}/${stem}.report.json"
+if [[ "${STUB_INTERRUPT_STEM:-}" == "${stem}" ]]; then kill -KILL "${PPID}"; fi
 rc=0
 [[ -f "${STUB_REPORTS}/${stem}.rc" ]] && rc="$(cat "${STUB_REPORTS}/${stem}.rc")"
 exit "${rc}"
@@ -38,7 +40,8 @@ exit "${rc}"
 
 # Everything the runner and its python helpers call; nothing else is on PATH,
 # so a test can never reach a real klt.
-TOOLS = ("bash", "basename", "cat", "date", "dirname", "git", "grep", "head", "mkdir", "mktemp", "mv", "python3", "wc")
+TOOLS = ("bash", "basename", "cat", "cp", "date", "dirname", "git", "grep", "head",
+         "mkdir", "mktemp", "mv", "python3", "rm", "wc")
 
 
 def generator(exp):

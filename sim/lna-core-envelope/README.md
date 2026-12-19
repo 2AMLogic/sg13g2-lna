@@ -756,10 +756,12 @@ CORE_ENV_GATE_VERDICT=$G CORE_ENV_RECORD_ID=$R CORE_ENV_RESUME=1 CORE_ENV_MAX_RE
   whose report is already collected and valid is not re-submitted
   (`reduce_core_envelope_campaign.py --list-complete`: present and readable,
   from the requested netlist, runner equal to the client, batch state `done`
-  and exit code zero, every expected cell valid, not a fixture). One the
-  previous invocation stopped on is re-submitted however complete its report
-  looks. A report left by an
-  interrupted or failed attempt is moved to `corners/<id>/superseded/`, never
+  and exit code zero, every expected cell valid, not a fixture). Each request
+  listed in `STOPPED` is re-submitted however complete its report looks. Its
+  marker survives pauses and interruptions until its own client invocation
+  succeeds. Offline publication refuses while any request is outstanding.
+  A report left by an interrupted or failed attempt is moved to
+  `corners/<id>/superseded/`, never
   overwritten. `corners/<id>/collection.log` is the per-invocation ledger.
 - Without `CORE_ENV_RESUME=1` an existing record id is refused, as before.
   A collection with a complete, live reduction and no control drift is

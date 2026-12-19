@@ -57,8 +57,10 @@
 #     same CORE_ENV_RECORD_ID. The request set must still verify against its
 #     manifest; a request whose report is already collected and valid is not
 #     re-submitted (reduce_core_envelope_campaign.py --list-complete), while one
-#     the previous invocation stopped on is re-submitted whatever its report
-#     looks like. A report left by an interrupted or failed attempt is moved to
+#     listed in STOPPED is re-submitted whatever its report looks like.
+#     STOPPED tracks each outstanding invocation across pauses and interruptions
+#     until that request succeeds; publication refuses an active marker.
+#     A report left by an interrupted or failed attempt is moved to
 #     corners/<id>/superseded/attempt-*/, never overwritten. Rejected reduction
 #     and publication attempts are also archived there before retry. Completed
 #     reductions and any existing records/ files stay append-only.
@@ -155,12 +157,50 @@ PYEOF
 # directory also protects earlier attempts made within the same second.
 SUPERSEDED_DIR=""
 archive_superseded() {
-  local corn="$1" path="$2"
+  local corn="$1" path="$2" mode="${3:-move}"
   if [[ -z "${SUPERSEDED_DIR}" ]]; then
     mkdir -p "${corn}/superseded"
     SUPERSEDED_DIR="$(mktemp -d "${corn}/superseded/attempt-XXXXXXXX")"
   fi
-  mv "${path}" "${SUPERSEDED_DIR}/"
+  if [[ "${mode}" == copy ]]; then
+    cp "${path}" "${SUPERSEDED_DIR}/"
+  else
+    mv "${path}" "${SUPERSEDED_DIR}/"
+  fi
+}
+
+# STOPPED is the outstanding-request ledger, including a submission whose
+# client result has not yet been observed. Change only the named entry and
+# replace the file atomically under the manifest lock. An interrupted retry
+# leaves the old or new pending entry in place, even with a complete report.
+update_stopped() {
+  local stem="$1" status="${2:-}" line
+  local marker="${CORNERS}/STOPPED" tmp="${CORNERS}/.STOPPED.tmp"
+  {
+    if [[ -f "${marker}" ]]; then
+      while IFS= read -r line || [[ -n "${line}" ]]; do
+        if [[ "${line}" != "${stem}:"* ]]; then
+          printf '%s\n' "${line}"
+        fi
+      done < "${marker}"
+    fi
+    if [[ -n "${status}" ]]; then
+      printf '%s: %s\n' "${stem}" "${status}"
+    fi
+  } > "${tmp}"
+  if [[ -s "${tmp}" ]]; then
+    mv "${tmp}" "${marker}"
+  else
+    rm -f "${marker}" "${tmp}"
+  fi
+}
+
+refuse_stopped() {
+  local marker="$1/STOPPED"
+  if [[ -e "${marker}" ]]; then
+    echo "run_core_envelope_campaign.sh: outstanding requests in ${marker}; resume the collection to retry them. Nothing published." >&2
+    return 4
+  fi
 }
 
 publish_outputs() {
@@ -193,6 +233,7 @@ publish_record() {
   fi
   lock_record "${snap}" || return 4
   refuse_existing_records "${rid}" || return 4
+  refuse_stopped "${corn}" || return 4
   if ! python3 -I "${RED}" --op-band-status >/dev/null; then
     echo "run_core_envelope_campaign.sh: publish: PUBLICATION HELD: the control-replay rule's op-convergence band is not operator-ratified: $(python3 -I "${RED}" --op-band-status). Nothing published." >&2
     return 5
@@ -283,7 +324,7 @@ PYEOF
     lock_record "${SNAP}" || exit 4
     refuse_existing_records "${RECORD_ID}" || exit 4
   fi
-  if [[ -z "${why}" ]] && reduction_ready "${CORNERS}/reduction" "${RECORD_ID}"; then
+  if [[ -z "${why}" && ! -e "${CORNERS}/STOPPED" ]] && reduction_ready "${CORNERS}/reduction" "${RECORD_ID}"; then
     why="its collection is already reduced; release it with: run_core_envelope_campaign.sh publish ${RECORD_ID}"
   fi
   [[ -z "${why}" && -f "${CORNERS}/gate-verdict.json" ]] && why="its gate already has a verdict"
@@ -302,14 +343,14 @@ if (( RESUMING )); then
   DONE_TEXT="$(python3 -I "${RED}" --list-complete --snapshot-dir "${SNAP}" --corners-dir "${CORNERS}" --client-version "${KLT_VERSION}")" || {
     echo "run_core_envelope_campaign.sh: cannot tell which requests are already collected; STOPPING." >&2; exit 4; }
   mkdir -p "${CORNERS}/superseded"
-  # A request the last invocation stopped on is re-submitted even if its
-  # report looks complete: a non-zero `klt sim` exit is not a collected request.
+  # All pending requests are re-submitted even if their reports look complete.
+  # Archive the previous diagnostics without removing any outstanding entries.
   if [[ -f "${CORNERS}/STOPPED" ]]; then
     while IFS=: read -r failed rest; do
       failed="${failed//[[:space:]]/}"
       if [[ -n "${failed}" ]]; then FAILED="${FAILED}${failed} "; fi
     done < "${CORNERS}/STOPPED"
-    archive_superseded "${CORNERS}" "${CORNERS}/STOPPED"
+    archive_superseded "${CORNERS}" "${CORNERS}/STOPPED" copy
   fi
 else
   python3 -I "${GEN}" gen --record-id "${RECORD_ID}" --set "${MODE}" --backend batch --git-sha "${GIT_SHA}"
@@ -353,6 +394,9 @@ for req in "${SNAP}"/*.request.json; do
       fi
     done
   fi
+  # Mark before launching the client so even a complete report written just
+  # before an interruption cannot be collected without a successful retry.
+  update_stopped "${stem}" "in progress"
   echo "run_core_envelope_campaign.sh: klt sim ${stem}"
   echo "${STAMP} submitted ${stem}" >> "${LEDGER}"
   submitted=$((submitted + 1))
@@ -361,7 +405,7 @@ for req in "${SNAP}"/*.request.json; do
   if [[ "${MODE}" == control-tight ]]; then
     if ! python3 -I "${GEN}" check-probe-report "${report}" "${req}" "${KLT_VERSION}" --exit-code "${rc}" 2>> "${errlog}"; then
       echo "run_core_envelope_campaign.sh: ${stem} returned an invalid probe report (see ${errlog}); STOPPING." >&2
-      echo "${stem}: rc=${rc} (invalid probe report)" >> "${CORNERS}/STOPPED"
+      update_stopped "${stem}" "rc=${rc} (invalid probe report)"
       exit 4
     fi
     if (( rc != 0 )); then
@@ -369,10 +413,12 @@ for req in "${SNAP}"/*.request.json; do
     fi
   elif (( rc != 0 )); then
     echo "run_core_envelope_campaign.sh: ${stem} exited ${rc} (see ${errlog}); STOPPING. Nothing is published; no local fallback." >&2
-    echo "${stem}: rc=${rc}" >> "${CORNERS}/STOPPED"
+    update_stopped "${stem}" "rc=${rc}"
     exit 4
   fi
+  update_stopped "${stem}"
 done
+refuse_stopped "${CORNERS}" || exit 4
 echo "${STAMP} loop finished; ${submitted} submission(s) this invocation" >> "${LEDGER}"
 
 if [[ "${MODE}" == gate ]]; then

@@ -24,6 +24,7 @@ ratified source publishes straight from `campaign`.
 import fcntl
 import json
 import shutil
+import signal
 import unittest
 from pathlib import Path
 
@@ -296,6 +297,128 @@ class RatifiedAtCollection(unittest.TestCase):
         self.assertEqual(published(m, "ratified"), sorted(f"ratified-{s}" for s in SUFFIXES))
         self.assertTrue(json.loads((m.exp / "records" / "ratified-summary.json").read_text())
                         ["control_comparison"]["op_band_ratified"])
+
+
+class StoppedRecovery(unittest.TestCase):
+    def test_offline_publish_refuses_a_stopped_request_with_a_valid_report(self):
+        m = rm.Mirror()
+        self.addCleanup(m.close)
+        m.campaign_reports()
+        stem = "grid__s_fixi_a80__ideal__noise"
+        report = m.reports / f"{stem}.report.json"
+        original = report.read_bytes()
+        doc = json.loads(original)
+        doc["environment"]["remote"].update(state="failed", exit_code=1)
+        report.write_text(json.dumps(doc))
+
+        rid = "stopped-publication"
+        r, calls = m.run("campaign", record_id=rid)
+        self.assertEqual((r.returncode, len(calls)), (2, 82), r.stderr)
+        # Retrying the invalid report produces valid-looking JSON, but its
+        # client still fails. The prior reduction must not authorize publish.
+        report.write_bytes(original)
+        rc = m.reports / f"{stem}.rc"
+        rc.write_text("4")
+        r, calls = m.run("campaign", record_id=rid, CORE_ENV_RESUME=1)
+        self.assertEqual((r.returncode, calls), (4, [stem]), r.stderr)
+        c = m.corners(rid)
+        self.assertEqual((c / "STOPPED").read_text(), f"{stem}: rc=4\n")
+        self.assertEqual((c / report.name).read_bytes(), original)
+        # Preserve even an existing failed publication's diagnostics on refusal.
+        pub = c / "publication"
+        pub.mkdir()
+        diagnostic = pub / "diagnostic.txt"
+        diagnostic.write_text("prior publication rejected")
+        archives = set((c / "superseded").glob("attempt-*"))
+        r, calls = m.run("publish", rid, gate=False)
+        self.assertEqual((r.returncode, calls), (4, []), r.stderr)
+        self.assertIn("STOPPED", r.stderr)
+        self.assertEqual(published(m, rid), [])
+        self.assertEqual((c / "STOPPED").read_text(), f"{stem}: rc=4\n")
+        self.assertEqual(diagnostic.read_text(), "prior publication rejected")
+        self.assertEqual(set((c / "superseded").glob("attempt-*")), archives)
+
+        rc.unlink()
+        r, calls = m.run("campaign", record_id=rid, CORE_ENV_RESUME=1)
+        self.assertEqual((r.returncode, calls), (0, [stem]), r.stderr)
+        self.assertFalse((c / "STOPPED").exists())
+        self.assertEqual(published(m, rid), sorted(f"{rid}-{s}" for s in SUFFIXES))
+
+    def test_interrupted_client_with_a_complete_report_still_needs_retry(self):
+        m = rm.Mirror()
+        self.addCleanup(m.close)
+        m.campaign_reports()
+        rid = "interrupted-client"
+        r, calls = m.run("campaign", record_id=rid, STUB_INTERRUPT_STEM=FIRST)
+        self.assertEqual((r.returncode, calls), (-signal.SIGKILL, [FIRST]), r.stderr)
+        c = m.corners(rid)
+        name = f"{FIRST}.report.json"
+        self.assertEqual((c / name).read_bytes(), (m.reports / name).read_bytes())
+        self.assertEqual((c / "STOPPED").read_text(), f"{FIRST}: in progress\n")
+        self.assertEqual(published(m, rid), [])
+        r, calls = m.run("campaign", record_id=rid, CORE_ENV_RESUME=1, CORE_ENV_MAX_REQUESTS=1)
+        self.assertEqual((r.returncode, calls), (0, [FIRST]), r.stderr)
+        self.assertIn("PAUSED", r.stdout)
+        self.assertFalse((c / "STOPPED").exists())
+        archived = next((c / "superseded").glob("attempt-*"))
+        self.assertEqual((archived / name).read_bytes(), (c / name).read_bytes())
+        self.assertEqual((archived / "STOPPED").read_text(), f"{FIRST}: in progress\n")
+
+    def test_stopped_request_survives_a_bounded_resume(self):
+        self.check_bounded_resume(earlier_retry_fails=False)
+
+    def test_multiple_stopped_requests_survive_a_bounded_resume(self):
+        self.check_bounded_resume(earlier_retry_fails=True)
+
+    def check_bounded_resume(self, *, earlier_retry_fails):
+        m = rm.Mirror()
+        self.addCleanup(m.close)
+        m.campaign_reports()
+        op = "grid__s_ctrl_a8__ideal__op"
+        noise = m.reports / f"{FIRST}.report.json"
+        original = noise.read_bytes()
+        doc = json.loads(original)
+        doc["environment"]["remote"].update(state="failed", exit_code=1)
+        noise.write_text(json.dumps(doc))
+        op_rc = m.reports / f"{op}.rc"
+        op_rc.write_text("4")
+        rid = "stopped-resume"
+        r, calls = m.run("campaign", record_id=rid)
+        self.assertEqual((r.returncode, calls), (4, [FIRST, op]), r.stderr)
+        c = m.corners(rid)
+        self.assertEqual((c / "STOPPED").read_text(), f"{op}: rc=4\n")
+
+        # An earlier retry can itself fail while op still needs a retry.
+        noise.write_bytes(original)
+        if earlier_retry_fails:
+            noise_rc = m.reports / f"{FIRST}.rc"
+            noise_rc.write_text("4")
+            r, calls = m.run("campaign", record_id=rid, CORE_ENV_RESUME=1)
+            self.assertEqual((r.returncode, calls), (4, [FIRST]), r.stderr)
+            self.assertEqual(set((c / "STOPPED").read_text().splitlines()),
+                             {f"{FIRST}: rc=4", f"{op}: rc=4"})
+            noise_rc.unlink()
+        r, calls = m.run("campaign", record_id=rid, CORE_ENV_RESUME=1, CORE_ENV_MAX_REQUESTS=1)
+        self.assertEqual((r.returncode, calls), (0, [FIRST]), r.stderr)
+        self.assertIn("PAUSED", r.stdout)
+        self.assertEqual((c / "STOPPED").read_text(), f"{op}: rc=4\n")
+        self.assertEqual(published(m, rid), [])
+        r, calls = m.run("campaign", record_id=rid, CORE_ENV_RESUME=1)
+        self.assertEqual((r.returncode, calls), (4, [op]), r.stderr)
+        self.assertEqual((c / "STOPPED").read_text(), f"{op}: rc=4\n")
+        self.assertEqual(published(m, rid), [])
+
+        op_rc.unlink()
+        with Unratified(m):
+            r, calls = m.run("campaign", record_id=rid, CORE_ENV_RESUME=1)
+        self.assertEqual((r.returncode, len(calls)), (5, 81), r.stderr)
+        self.assertEqual(calls[0], op)
+        self.assertNotIn(FIRST, calls)
+        self.assertFalse((c / "STOPPED").exists())
+        self.assertEqual(published(m, rid), [])
+        r, calls = m.run("publish", rid, gate=False)
+        self.assertEqual((r.returncode, calls), (0, []), r.stderr)
+        self.assertEqual(published(m, rid), sorted(f"{rid}-{s}" for s in SUFFIXES))
 
 
 class InvalidEvidence(unittest.TestCase):
