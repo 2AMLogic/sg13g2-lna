@@ -181,7 +181,8 @@ edit "$T" .github/workflows/signoff.yml 's.replace("\n          if [ \"$EVENT\""
 expect "dedent after a blank line still ends the run: block" 1 "$T" "not run by CI job 'sim-append-only'"
 
 # 6. stale hash: any inventoried file or command script changed
-for f in README.md LICENSE spec/target-spec.md .github/scripts/check-signoff.sh sim/models/check_sources.sh; do
+for f in README.md LICENSE spec/target-spec.md .github/scripts/check-signoff.sh \
+         .github/scripts/shell-lint.sh sim/models/check_sources.sh; do
   case_tree; edit "$T" "$f" 's + "\n# touched\n"'
   expect "changed $f without refresh is stale" 1 "$T" "STALE: $f" "is stale"
 done
