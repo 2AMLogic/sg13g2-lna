@@ -962,8 +962,11 @@ at the default tolerances along three solver paths: as the fleet ran it, with
 the reference deck's explicit `op` before the analysis, and with source
 stepping forced. Every run records how ngspice reached each DC operating
 point (plain Newton, a dynamic-gmin, gmin or source-stepping homotopy, the
-pseudo-transient operating point, or failure). The tool judges nothing unless
-this PDK is the one the fleet staged, the reference deck reproduces the
+pseudo-transient operating point, or failure). Convergence evidence requires
+a successful solver exit, with one exception for a reference-deck S-parameter
+result printed before ngspice-47's documented KLU noise error. Failed and
+interrupted logs are retained. The tool judges nothing unless this PDK is the
+one the fleet staged, the reference deck reproduces the
 committed evidence digit for digit (OP and NF log lines, in-band table), and
 the campaign deck reproduces the fleet's log values and the reduction's
 replay value.
@@ -981,13 +984,19 @@ python3 -I sim/lna-core-envelope/rf_followup.py \
 
 With `--plan` added it prints the decks it would solve and exits. Otherwise
 it is written once per output directory, caps itself at 60 decks, and exits 3,
-leaving no valid verdict, when a reproduction check fails.
+leaving no valid verdict, when a reproduction check fails. New runs are
+stored under `<cell>/<column>/<run>`, so two unresolved columns at the same
+cell have independent logs and decks. The result records the comparison that
+established V: agreement between usable reference and campaign solves at a
+shared tight level, or, for noise without a usable tight reference, agreement
+between two usable campaign levels.
 
 **Result** (`corners/20261210-061700-7ce43348/rf-followup/`: `summary.md`,
 `results.json`, one directory per deck with its exact deck, `.spiceinit` and
 full log). Every check holds, and all three values are `convergence_explains`.
-Values in dB; V is the tightest converged value, both decks agreeing to all
-printed digits:
+Values in dB. V is the tightest converged value supported by the paired
+decks (S21) or by agreement between usable campaign levels (the fs noise
+fallback described below):
 
 | value | reference | replay | V | reference − V | replay − V |
 |---|---:|---:|---:|---:|---:|

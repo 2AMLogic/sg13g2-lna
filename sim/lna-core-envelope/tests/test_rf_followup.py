@@ -13,6 +13,7 @@ import io
 import json
 import math
 import re
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -228,7 +229,7 @@ def fleet_print(log: str) -> str:
 class Fixture:
     """A synthetic campaign record and its committed reference, on disk."""
 
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, *, same_cell=False):
         self.root = root
         self.pdk_root = root / "pdk-root"
         self.pdk = self.pdk_root / "ihp-sg13g2" / "libs.tech" / "ngspice"
@@ -246,6 +247,8 @@ class Fixture:
         self.requests = []
         self.cells = [("typ", -40.0, 1.62, "sp_band", "mos_tt", False, "s21_db_min", 10.5),
                       ("fs", -40.0, 1.8, "noise", "mos_fs", True, "nf290_db_3pt_worst", 2.1)]
+        if same_cell:
+            self.cells[1] = ("typ", -40.0, 1.62, "noise", "mos_tt", True, "nf290_db_3pt_worst", 2.1)
         unresolved = []
         for label, temp, vdd, analysis, mos, noise, column, stored in self.cells:
             stem = f"grid__s_ctrl_a8__ideal__{analysis}"
@@ -256,7 +259,7 @@ class Fixture:
             cdir = self.corners / f"{stem}.artifacts" / f"{label}_{mos}"
             cdir.mkdir(parents=True)
             (cdir / "corner.cir").write_text(corner)
-            scratch = root / "scratch" / label
+            scratch = root / "scratch" / f"{label}-{analysis}"
             scratch.mkdir(parents=True)
             (scratch / "corner.cir").write_text(F.render_campaign(corner, netlist, self.pdk, None, "sparse",
                                                                   "as-run"))
@@ -269,7 +272,7 @@ class Fixture:
                                "replay_value": replay, "reference_value": stored})
             ref_stem = F.reference_stem(label, temp, vdd)
             (self.ref_snapshots / f"{ref_stem}.spice").write_text(ref_deck(label, temp, vdd, mos))
-            ref_run = root / "scratch" / f"ref-{label}"
+            ref_run = root / "scratch" / f"ref-{label}-{analysis}"
             ref_run.mkdir()
             deck = F.render_reference((self.ref_snapshots / f"{ref_stem}.spice").read_text(), ref_run,
                                       self.pdk, None, "sparse", column)
@@ -359,11 +362,110 @@ class EndToEnd(Base):
                          (["dynamic_gmin"] * 9, ["dynamic_gmin"]))
         self.assertEqual((nf["column"], nf["verdict"]), ("nf290_db_3pt_worst", "convergence_explains"))
         self.assertAlmostEqual(nf["residuals_db"]["reference_to_converged"], 6.0e-6, places=12)
+        self.assertEqual(nf["tight"]["converged"]["comparison"], "campaign_levels")
+        self.assertIn("the reference deck has no converged solve", (self.out / "summary.md").read_text())
         self.assertEqual(nf["default_tolerance"]["reference_reproduced_on_campaign_deck_by"],
                          ["source-stepping"])
         self.assertEqual(nf["tight"]["not_converged_runs"],
                          ["ref__sparse__1e-6__as-run", "ref__sparse__1e-8__as-run",
                           "camp__sparse__1e-6__as-run", "camp__sparse__1e-8__as-run"])
+
+    def test_noise_uses_paired_results_when_the_reference_converges(self):
+        keys = [("ref", "sparse", lv, "as-run") for lv in F.SP_SPARSE_LEVELS]
+        notes = dict.fromkeys(keys + [("camp", "sparse", lv, "as-run")
+                                     for lv in F.SP_SPARSE_LEVELS], GMIN)
+        # Both references are usable, but the decks disagree at both shared levels.
+        fake = FakeNgspice(values=dict.fromkeys(keys, 2.1000044), notes=notes)
+        self.assertEqual(self.run_main(fake=fake), 0, self.stderr)
+        nf = self.results()["entries"][1]
+        self.assertEqual(nf["verdict"], "undetermined")
+        self.assertIsNone(nf["tight"]["converged"])
+        self.assertTrue(nf["checks_passed"])
+
+        # Only the looser shared level agrees. A tighter campaign-only pair
+        # must not override a usable reference.
+        self.out = self.fx.root / "out-paired"
+        fake = FakeNgspice(values={keys[0]: 2.0999984, keys[1]: 2.1000044}, notes=notes)
+        self.assertEqual(self.run_main(fake=fake), 0, self.stderr)
+        nf = self.results()["entries"][1]
+        conv = nf["tight"]["converged"]
+        self.assertEqual((nf["verdict"], conv["comparison"], conv["level"], conv["comparison_level"]),
+                         ("convergence_explains", "paired_decks", "1e-6", "1e-6"))
+        self.assertEqual(conv["deck_agreement_db"], 0.0)
+        md = (self.out / "summary.md").read_text().split("## `nf290_db_3pt_worst`")[1]
+        self.assertIn("the two decks agree", md)
+        self.assertNotIn("the reference deck has no converged solve", md)
+
+    def test_interrupted_tight_campaign_runs_are_retained_but_never_usable(self):
+        for status in (-9, 1, None):
+            with self.subTest(status=status):
+                def interrupted(run_dir):
+                    rc, log = self.fake(run_dir)
+                    kind, _, level, _, _ = deck_key((run_dir / "corner.cir").read_text())
+                    return (status if kind == "camp" and level else rc), log
+
+                self.out = self.fx.root / f"out-interrupted-{status}"
+                self.assertEqual(self.run_main(fake=interrupted), 0, self.stderr)
+                for entry in self.results()["entries"]:
+                    self.assertEqual(entry["verdict"], "undetermined")
+                    tight = [r for r in entry["runs"] if r["deck"] == "camp" and r["level"]]
+                    self.assertTrue(any(r["quantity_db"] is not None for r in tight))
+                    for row in tight:
+                        self.assertEqual(row["exit_code"], status)
+                        self.assertFalse(row["usable"])
+                        self.assertNotIn("note", row)
+                        self.assertTrue((self.out / row["dir"] / "ngspice.log").is_file())
+
+    def test_interrupted_default_runs_invalidate_reproduction(self):
+        for deck in ("ref", "camp"):
+            with self.subTest(deck=deck):
+                def interrupted(run_dir):
+                    rc, log = self.fake(run_dir)
+                    kind, _, level, sequence, _ = deck_key((run_dir / "corner.cir").read_text())
+                    return (-9 if kind == deck and level is None and sequence == "as-run" else rc), log
+
+                self.out = self.fx.root / f"out-default-{deck}"
+                self.assertEqual(self.run_main(fake=interrupted), 3, self.stderr)
+                for entry in self.results()["entries"]:
+                    self.assertFalse(entry["checks"]["default_runs_completed"])
+                    self.assertEqual(entry["verdict"], "invalid")
+
+    def test_klu_reference_exception_requires_the_documented_noise_error(self):
+        for status, error, before in ((1, "Error: unrelated solver error", False),
+                                      (-9, F.KLU_NOISE_ERROR, False),
+                                      (1, F.KLU_NOISE_ERROR, True)):
+            with self.subTest(status=status, error=error, before=before):
+                def interrupted(run_dir):
+                    rc, log = self.fake(run_dir)
+                    kind, solver, level, _, _ = deck_key((run_dir / "corner.cir").read_text())
+                    if kind == "ref" and solver == "klu" and level:
+                        if before:
+                            return status, error + "\n" + log.replace(F.KLU_NOISE_ERROR, "")
+                        return status, log.replace(F.KLU_NOISE_ERROR, error)
+                    return rc, log
+
+                self.out = self.fx.root / f"out-unsupported-{status}-{before}"
+                self.assertEqual(self.run_main(fake=interrupted), 0, self.stderr)
+                s21 = self.results()["entries"][0]
+                self.assertEqual(s21["verdict"], "undetermined")
+                ref = next(r for r in s21["runs"] if r["name"] == "ref__klu__1e-8__as-run")
+                self.assertFalse(ref["usable"])
+                self.assertNotIn("note", ref)
+                self.assertIn(error, (self.out / ref["dir"] / "ngspice.log").read_text())
+
+    def test_two_columns_at_the_same_cell_have_distinct_run_directories(self):
+        self.fx = Fixture(self.fx.root / "same-cell", same_cell=True)
+        self.assertEqual(self.run_main(), 0, self.stderr)
+        entries = self.results()["entries"]
+        self.assertEqual({e["corner_label"] for e in entries}, {"typ"})
+        self.assertTrue(all(e["checks_passed"] for e in entries))
+        paths = [r["dir"] for e in entries for r in e["runs"]]
+        self.assertEqual(len(paths), 23)
+        self.assertEqual(len(set(paths)), 23)
+        for entry in entries:
+            for row in entry["runs"]:
+                self.assertIn(entry["column"], Path(row["dir"]).parts)
+                self.assertTrue((self.out / row["dir"] / "ngspice.log").is_file())
 
     def test_runs_that_came_through_the_pseudo_transient_are_kept_and_flagged(self):
         self.assertEqual(self.run_main(), 0, self.stderr)
@@ -597,6 +699,15 @@ class Decks(Base):
 
 
 class Logs(unittest.TestCase):
+    def test_timeout_preserves_partial_output(self):
+        timeout = subprocess.TimeoutExpired("ngspice", F.DECK_TIMEOUT_S,
+                                            output=b"printed value\n", stderr=b"solver note\n")
+        with patch.object(F.subprocess, "run", side_effect=timeout):
+            rc, log = F.real_solver(Path("."))
+        self.assertIsNone(rc)
+        self.assertIn("printed value\nsolver note", log)
+        self.assertIn("did not finish within", log)
+
     def test_every_way_an_operating_point_can_be_reached(self):
         self.assertEqual(F.op_paths("Circuit: x\nNo. of Data Rows : 1\n"), ["newton"])
         self.assertEqual(F.op_paths("\n".join(GMIN)), ["dynamic_gmin"])
@@ -730,9 +841,13 @@ class Output(unittest.TestCase):
                          ("n/a", "n/a", "1.500000000", "n/a", "+1.0000e-05"))
 
     def test_the_converged_value_is_described_by_what_backs_it(self):
-        conv = {"value_db": 1.0, "solver": "klu", "level": "1e-8", "deck_agreement_db": 0.0}
+        conv = {"value_db": 1.0, "solver": "klu", "level": "1e-8", "deck_agreement_db": 0.0,
+                "comparison": "paired_decks", "comparison_level": "1e-8"}
         self.assertIn("the two decks agree within 0.0e+00 dB",
                       F.converged_text({"column": "s21_db_min", "tight": {"converged": conv}}))
+        self.assertIn("the two decks agree", F.converged_text(
+            {"column": "nf290_db_3pt_worst", "tight": {"converged": conv}}))
+        conv = {**conv, "solver": "sparse", "comparison": "campaign_levels", "comparison_level": "1e-7"}
         self.assertIn("the reference deck has no converged solve here",
                       F.converged_text({"column": "nf290_db_3pt_worst", "tight": {"converged": conv}}))
         self.assertEqual(F.converged_text({"column": "s21_db_min", "tight": {"converged": None}}),

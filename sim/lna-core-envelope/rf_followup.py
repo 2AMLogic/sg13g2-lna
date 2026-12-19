@@ -42,12 +42,11 @@ Judged per value, with V the tightest converged value:
   convergence_explains the difference when V exists and the reference's
       default-tolerance value moves at least MIN_REFERENCE_SHARE of the
       difference to reach V.
-  Where both decks converge tightly, V is taken only when they agree
-  (TIGHT_AGREEMENT_DB). Where only the campaign deck converges (noise: the
-  reference deck falls to the pseudo-transient op, and KLU does not run that
-  deck), the nearest other usable level must agree instead, and V is read as
-  the reference deck's too: at matched default-tolerance solver paths the two
-  decks' noise values agree to within 1e-12 dB.
+  Where a usable tight reference solve exists, V requires agreement between
+  the decks at a shared level (TIGHT_AGREEMENT_DB). For noise with no usable
+  tight reference solve, the campaign deck must agree at two usable levels,
+  and V is read as the reference deck's too: at matched default-tolerance
+  solver paths the two decks' noise values agree to within 1e-12 dB.
 
 Exit codes: 0 results written and every check held; 2 usage or a refusal
 (unsupported column, PDK mismatch, existing output, over the deck cap); 3
@@ -86,6 +85,7 @@ PATH_REPRODUCTION_DB = 1e-10
 MIN_REFERENCE_SHARE = 0.5
 
 USABLE_PATHS = ("newton", "dynamic_gmin", "gmin", "source_stepping")
+KLU_NOISE_ERROR = "Error: Noise simulation is not (yet) supported with 'option KLU'."
 # level -> (reltol, the `.options` text); 1e-6 and 1e-8 are the fleet probe's levels
 TOLS = {"1e-4": (1e-4, "reltol=1e-4 vntol=1e-7 abstol=1e-13"),
         "1e-5": (1e-5, "reltol=1e-5 vntol=1e-8 abstol=1e-14"),
@@ -410,8 +410,10 @@ def real_solver(run_dir: Path) -> tuple:
     try:
         r = subprocess.run(["ngspice", "-b", "corner.cir"], cwd=run_dir, capture_output=True,
                            text=True, timeout=DECK_TIMEOUT_S, env=env)
-    except subprocess.TimeoutExpired:
-        return None, f"rf_followup: ngspice did not finish within {DECK_TIMEOUT_S} s"
+    except subprocess.TimeoutExpired as exc:
+        # TimeoutExpired carries partial output as bytes, even with text=True.
+        log = b"".join(part or b"" for part in (exc.stdout, exc.stderr)).decode(errors="replace")
+        return None, log + f"\nrf_followup: ngspice did not finish within {DECK_TIMEOUT_S} s"
     return r.returncode, r.stdout + r.stderr
 
 
@@ -473,7 +475,7 @@ def build(entry: dict, ctx: dict, out_root: Path) -> dict:
     cell = out_root / cell_dir_name(label, temp, vdd)
     runs = []
     for deck, solver, level, sequence in plan(column):
-        run_dir = cell / run_name(deck, solver, level, sequence)
+        run_dir = cell / column / run_name(deck, solver, level, sequence)
         if run_dir.exists():
             raise SystemExit(f"rf_followup: {run_dir} exists; a follow-up is written once (an "
                              "interrupted one leaves no results.json: remove its directory to rerun)")
@@ -516,7 +518,7 @@ def execute(built: dict, solver) -> list[dict]:
         paths = op_paths(log)
         if paths == ["newton"] and not finite(q):
             paths = ["no_result"]        # the deck printed no compared value and no homotopy note
-        row.update(dir=f"{built['cell'].name}/{r['name']}",
+        row.update(dir=r["dir"].relative_to(built["cell"].parent).as_posix(),
                    deck_sha256=hashlib.sha256(r["text"].encode()).hexdigest(),
                    exit_code=rc, op_paths=paths, quantity_db=q)
         if r["deck"] == "camp":
@@ -524,10 +526,16 @@ def execute(built: dict, solver) -> list[dict]:
         else:
             row["echoes"] = reference_echoes(log)
             row["op"] = op_values(log)
-        row["usable"] = finite(q) and all(p in USABLE_PATHS for p in row["op_paths"])
-        if row["usable"] and rc:
-            # ngspice-47 cannot run the noise analysis under KLU: the reference
-            # deck stops there, after its S-parameters were printed.
+        # ngspice-47 exits 1 after the reference deck's unsupported KLU noise
+        # analysis. Its earlier S-parameter result is usable if it converged.
+        before_error, marker, _ = log.partition(KLU_NOISE_ERROR)
+        klu_noise_failure = (
+            rc == 1 and r["deck"] == "ref" and r["solver"] == "klu"
+            and names["from_table"] and marker
+            and finite(printed_values(before_error).get("fu_s21_db_min")))
+        row["usable"] = (finite(q) and all(p in USABLE_PATHS for p in row["op_paths"])
+                         and (rc == 0 or bool(klu_noise_failure)))
+        if row["usable"] and klu_noise_failure:
             row["note"] = ("exited non-zero after the compared value was printed: the noise analysis "
                            "does not run under KLU")
         rows.append(row)
@@ -559,32 +567,35 @@ def reported_corner(report: dict, entry: dict) -> dict:
 
 
 def converged_value(column: str, rows: list[dict]) -> dict | None:
-    """The tightest level at which the campaign deck, and (S-parameters) the
-    reference deck with it, solved the column to a converged operating point."""
+    """Choose the tightest agreeing pair of usable tight results.
+
+    For noise only, if no usable tight reference exists, compare the
+    campaign's usable levels with each other.
+    """
     solver = COLUMNS[column]["converged_solver"]
-    both = COLUMNS[column]["from_table"]
     camp = {r["level"]: r for r in rows if r["deck"] == "camp" and r["level"] and r["usable"]
             and r["solver"] == solver}
     ref = {r["level"]: r for r in rows if r["deck"] == "ref" and r["level"] and r["usable"]
            and r["solver"] == solver}
+    paired = COLUMNS[column]["from_table"] or bool(ref)
     for lv in LEVELS_TIGHTEST_FIRST:
         c = camp.get(lv)
         if c is None:
             continue
-        if both:
-            f = ref.get(lv)
-            if f is None:
-                continue
-            agreement = abs(f["quantity_db"] - c["quantity_db"])
+        if paired:
+            comparison = "paired_decks"
+            other = ref.get(lv)
         else:
-            others = [abs(r["quantity_db"] - c["quantity_db"])
-                      for level, r in camp.items() if level != lv]
-            if not others:
-                continue
-            agreement = min(others)
+            comparison = "campaign_levels"
+            other = min((r for level, r in camp.items() if level != lv),
+                        key=lambda r: abs(r["quantity_db"] - c["quantity_db"]), default=None)
+        if other is None:
+            continue
+        agreement = abs(other["quantity_db"] - c["quantity_db"])
         if agreement <= TIGHT_AGREEMENT_DB:
             return {"value_db": c["quantity_db"], "level": lv, "solver": solver,
-                    "deck_agreement_db": agreement}
+                    "deck_agreement_db": agreement, "comparison": comparison,
+                    "comparison_level": other["level"]}
     return None
 
 
@@ -616,6 +627,8 @@ def judge(built: dict, rows: list[dict]) -> dict:
     report_values = {m["name"]: m["value"]
                      for m in reported_corner(built["report"], entry)["measurements"]}
     checks = {
+        "default_runs_completed": (ref["exit_code"] == 0 and camp["exit_code"] == 0
+                                   and finite(ref["quantity_db"]) and finite(replay)),
         "reference_log_lines_identical": (committed["echoes"] is not None
                                           and ref["echoes"] == committed["echoes"]
                                           and len(ref["echoes"]["nf"]) == 3 and len(ref["echoes"]["op"]) == 1),
@@ -632,7 +645,8 @@ def judge(built: dict, rows: list[dict]) -> dict:
             inband.is_file() and committed["inband"].is_file()
             and inband.read_bytes() == committed["inband"].read_bytes())
     converged = converged_value(column, rows)
-    tight = {f"{r['solver']}/{r['level']}": r["quantity_db"] for r in rows if r["level"]}
+    tight = {f"{r['solver']}/{r['level']}": r["quantity_db"] for r in rows
+             if r["deck"] == "camp" and r["level"]}
     out = {"corner_label": entry["corner_label"], "temp_c": entry["temp_c"], "vdd_v": entry["vdd_v"],
            "column": column, "replay_value": entry["replay_value"],
            "reference_value": entry["reference_value"],
@@ -640,14 +654,15 @@ def judge(built: dict, rows: list[dict]) -> dict:
            "op_paths": {"reference": ref["op_paths"], "replay": camp["op_paths"]},
            "checks": checks, "checks_passed": all(checks.values()), "runs": rows,
            "fleet_agreement": fleet_agreement(camp["values"], fleet)}
-    variants = {r["sequence"]: r["quantity_db"] for r in rows if r["deck"] == "camp" and not r["level"]}
+    variants = {r["sequence"]: r for r in rows if r["deck"] == "camp" and not r["level"]}
     out["default_tolerance"] = {
         "reference_db": ref["quantity_db"], "replay_db": replay,
         "difference_db": replay - ref["quantity_db"],
-        "campaign_deck_by_path_db": {k: v for k, v in variants.items() if finite(v)},
+        "campaign_deck_by_path_db": {k: r["quantity_db"] for k, r in variants.items()
+                                     if finite(r["quantity_db"])},
         "reference_reproduced_on_campaign_deck_by": [
-            sq for sq, v in variants.items() if sq != "as-run"
-            and finite(v) and abs(v - ref["quantity_db"]) <= PATH_REPRODUCTION_DB]}
+            sq for sq, r in variants.items() if sq != "as-run"
+            and r["usable"] and abs(r["quantity_db"] - ref["quantity_db"]) <= PATH_REPRODUCTION_DB]}
     out["tight"] = {"converged": converged, "campaign_deck_db": tight,
                     "reference_deck_db": {f"{r['solver']}/{r['level']}": r["quantity_db"] for r in rows
                                           if r["deck"] == "ref" and r["level"]},
@@ -701,9 +716,13 @@ def converged_text(e: dict) -> str:
     v = e["tight"]["converged"]
     if not v:
         return "not established"
-    how = (f"the two decks agree within {v['deck_agreement_db']:.1e} dB" if COLUMNS[e["column"]]["from_table"]
-           else f"the nearest usable level agrees within {v['deck_agreement_db']:.1e} dB; the reference "
-                "deck has no converged solve here")
+    comparison = v.get("comparison", "paired_decks" if COLUMNS[e["column"]]["from_table"] else "campaign_levels")
+    if comparison == "paired_decks":
+        how = f"the two decks agree within {v['deck_agreement_db']:.1e} dB"
+    else:
+        level = (f" at reltol {v['comparison_level']}" if "comparison_level" in v else "")
+        how = (f"another usable campaign level{level} agrees within {v['deck_agreement_db']:.1e} dB; "
+               "the reference deck has no converged solve here")
     return f"**{fmt(v['value_db'])} dB** (`{v['solver']}`, reltol {v['level']}; {how})"
 
 
