@@ -632,7 +632,8 @@ invalid input, 3 control-replay drift.
 
 The reducer never drops anything silently: missing/unreadable reports, missing,
 duplicate, unexpected or failed cells, absent/null/non-finite measurements,
-runner/client version mismatch and snapshot tampering are each recorded as an
+incorrect report netlist hashes, staged-PDK mismatches, unverified runner/client
+versions, unsuccessful batch jobs and snapshot tampering are each recorded as an
 issue; the case is then marked INCOMPLETE and no `N/45` claim is printed.
 The control (`grid__s_ctrl_a8__ideal`) is replayed against
 `sim/lna-characterization/records/20260926-122301-088c734-summary.csv` at the
@@ -751,9 +752,10 @@ CORE_ENV_GATE_VERDICT=$G CORE_ENV_RECORD_ID=$R CORE_ENV_RESUME=1 CORE_ENV_MAX_RE
   and mode; the request set must still verify against its manifest. A request
   whose report is already collected and valid is not re-submitted
   (`reduce_core_envelope_campaign.py --list-complete`: present and readable,
-  from the requested netlist, runner equal to the client, every expected cell
-  valid, not a fixture). One the previous invocation stopped on is
-  re-submitted however complete its report looks. A report left by an
+  from the requested netlist, runner equal to the client, batch state `done`
+  and exit code zero, every expected cell valid, not a fixture). One the
+  previous invocation stopped on is re-submitted however complete its report
+  looks. A report left by an
   interrupted or failed attempt is moved to `corners/<id>/superseded/`, never
   overwritten. `corners/<id>/collection.log` is the per-invocation ledger.
 - Without `CORE_ENV_RESUME=1` an existing record id is refused, as before.

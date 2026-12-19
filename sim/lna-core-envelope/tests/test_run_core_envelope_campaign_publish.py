@@ -22,6 +22,7 @@ Scenario D, record `ratified`: a complete campaign collected under the
 ratified source publishes straight from `campaign`.
 """
 import json
+import shutil
 import unittest
 from pathlib import Path
 
@@ -292,6 +293,54 @@ class RatifiedAtCollection(unittest.TestCase):
         self.assertEqual(published(m, "ratified"), sorted(f"ratified-{s}" for s in SUFFIXES))
         self.assertTrue(json.loads((m.exp / "records" / "ratified-summary.json").read_text())
                         ["control_comparison"]["op_band_ratified"])
+
+
+class InvalidEvidence(unittest.TestCase):
+    def test_live_campaign_rejects_same_shape_foreign_report(self):
+        m = rm.Mirror()
+        self.addCleanup(m.close)
+        m.campaign_reports()
+        array = "grid__s_fixi_a80__ideal__noise.report.json"
+        shutil.copyfile(m.reports / f"{FIRST}.report.json", m.reports / array)
+        r, calls = m.run("campaign", record_id="foreign")
+        self.assertEqual(len(calls), 82)
+        self.assertEqual(r.returncode, 2, r.stderr)
+        self.assertIn("invalid_report_identity grid__s_fixi_a80__ideal__noise", r.stderr)
+        self.assertEqual(published(m, "foreign"), [])
+
+    def test_offline_publish_rejects_invalid_collected_reports(self):
+        rid = "20261210-061700-7ce43348"
+        source = rm.EXP / "corners" / rid
+        array = "grid__s_fixi_a80__ideal__noise.report.json"
+        for name, kind in (("wrong netlist", "invalid_report_identity"),
+                           ("missing runner", "version_mismatch"),
+                           ("failed batch", "unsuccessful_batch")):
+            with self.subTest(name=name):
+                m = rm.Mirror()
+                try:
+                    shutil.copytree(rm.EXP / "netlist-snapshots" / rid,
+                                    m.exp / "netlist-snapshots" / rid)
+                    c = m.corners(rid)
+                    c.mkdir(parents=True)
+                    for path in source.glob("*.report.json"):
+                        shutil.copyfile(path, c / path.name)
+                    shutil.copytree(source / "reduction", c / "reduction")
+                    if name == "wrong netlist":
+                        shutil.copyfile(c / f"{FIRST}.report.json", c / array)
+                    else:
+                        doc = json.loads((c / array).read_text())
+                        remote = doc["environment"]["remote"]
+                        if name == "missing runner":
+                            del remote["runner_klt_version"]
+                        else:
+                            remote.update(state="failed", exit_code=1)
+                        (c / array).write_text(json.dumps(doc))
+                    r, calls = m.run("publish", rid, gate=False)
+                    self.assertEqual((r.returncode, calls), (2, []), r.stderr)
+                    self.assertIn(f"{kind} grid__s_fixi_a80__ideal__noise", r.stderr)
+                    self.assertEqual(published(m, rid), [])
+                finally:
+                    m.close()
 
 
 if __name__ == "__main__":

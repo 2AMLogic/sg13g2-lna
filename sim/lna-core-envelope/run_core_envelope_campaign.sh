@@ -116,6 +116,8 @@ PYEOF
 # publish <record-id>: the offline release of a collected campaign. No klt and
 # no fleet: the reports already under corners/<record-id>/ are reduced again,
 # so the published summary carries the ratification state in force now.
+# The reducer checks each live report against its requested netlist and
+# requires a matching runner version and successful batch result.
 publish_record() {
   local rid="$1" snap corn red_out pub client rc=0 sfx
   snap="${SCRIPT_DIR}/netlist-snapshots/${rid}"
@@ -321,7 +323,8 @@ if [[ "${MODE}" == control-tight ]]; then
 fi
 
 # Reduce into the corners dir first; records/ is reached only through the
-# never-publish guards and the publication hold below.
+# same live-report validation as offline publish, the never-publish guards
+# and the publication hold below.
 BAND_HELD=0
 BAND="$(python3 -I "${RED}" --op-band-status)" || BAND_HELD=1
 RC=0

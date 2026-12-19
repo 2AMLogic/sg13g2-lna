@@ -216,8 +216,13 @@ def classify_bias(op: dict) -> dict:
 # =============================================================================
 
 def read_requests(snapshot_dir: Path, corners_dir: Path, client_version: str | None, *, manifest=None,
-                  verify_report_identity=False):
-    """-> (data, issues, synthetic). data[(stem)] -> {key: {values, valid}}"""
+                  verify_report_identity=False, require_batch_success=False):
+    """-> (manifest, data, issues, synthetic, jobs).
+
+    Campaign reductions and resume require successful, identified batch runs
+    for live reports. Diagnostic probe readers can inspect failed runs, and
+    synthetic fixtures can omit batch metadata when reduced offline.
+    """
     man = CAMP.load_manifest(snapshot_dir) if manifest is None else manifest
     issues = []
     data = {}
@@ -233,17 +238,20 @@ def read_requests(snapshot_dir: Path, corners_dir: Path, client_version: str | N
     for r in man["requests"]:
         expected = [LVC.norm_key(*c) for c in r["expected_cells"]]
         rep = corners_dir / f"{r['stem']}.report.json"
-        digest = r["netlist_sha256"] if verify_report_identity else None
-        env = CAMP.load_report_envelope(rep, expected_netlist_sha256=digest)
+        env = CAMP.load_report_envelope(rep)
+        synthetic = synthetic or env["synthetic"]
         if env["error"]:
             if env["error"] == "no_report":
                 issue("missing_report", r, detail=f"no {rep.name}")
-            elif env["error"] == "invalid_report_identity":
-                issue(env["error"], r, detail=env["detail"])
             else:
                 issue("unreadable_report", r, detail=f"{rep.name}: {env['detail']}")
             continue
-        synthetic = synthetic or env["synthetic"]
+        live_batch = require_batch_success and not env["synthetic"]
+        if verify_report_identity or live_batch:
+            why = CAMP.report_identity_problem(env["environment"], env["remote"], r["netlist_sha256"])
+            if why:
+                issue("invalid_report_identity", r, detail=why)
+                continue
         if env["corners"] is None:
             issue("unreadable_report", r, detail=f"{rep.name}: 'corners' is not a list")
             continue
@@ -252,10 +260,21 @@ def read_requests(snapshot_dir: Path, corners_dir: Path, client_version: str | N
         remote = env["remote"]
         if remote:
             jobs[r["stem"]] = env["job"]
-        if client_version and "runner_klt_version" in remote:
-            rv = remote["runner_klt_version"]
+        if live_batch or (client_version and "runner_klt_version" in remote):
+            rv = remote.get("runner_klt_version")
             if not CAMP.versions_match(rv, client_version):
                 issue("version_mismatch", r, detail=f"runner klt {rv} != client klt {client_version}")
+                if live_batch:
+                    continue
+        if live_batch:
+            state, exit_code = remote.get("state"), remote.get("exit_code")
+            successful_exit = exit_code == "0" or (type(exit_code) is int and exit_code == 0)
+            if state != "done" or not successful_exit:
+                issue("unsuccessful_batch", r, detail=f"remote state={state!r}, exit_code={exit_code!r}; expected done/0")
+                continue
+            if remote.get("runner_compatibility") not in (None, "match"):
+                issue("version_mismatch", r, detail=f"runner_compatibility is {remote['runner_compatibility']!r}")
+                continue
 
         def emit(kind, cell=None, measurement=None, detail=""):
             issue(kind, r, cell=cell, measurement=measurement, detail=detail)
@@ -534,11 +553,11 @@ def control_replay_ruled(rows, reference_csv: Path):
 def complete_requests(snapshot_dir: Path, corners_dir: Path, client_version: str | None = None) -> list[str]:
     """Stems of the requests whose collected report needs no further submission:
     present and readable, from the requested netlist, runner equal to the
-    client, every expected cell valid, and not a synthetic fixture. Everything
-    else is re-submitted by the runner's resume path, so an interrupted
+    client, successful batch exit, every expected cell valid, and not a synthetic
+    fixture. Everything else is re-submitted by the runner's resume path, so an interrupted
     collection continues without re-running the requests already on disk."""
     man, data, issues, _, _ = read_requests(snapshot_dir, corners_dir, client_version,
-                                            verify_report_identity=True)
+                                            verify_report_identity=True, require_batch_success=True)
     bad = {i["stem"] for i in issues}
     out = []
     for r in man["requests"]:
@@ -651,7 +670,8 @@ def markdown(summary, cases, splits, issues, replay_note, synthetic):
 
 def run(snapshot_dir, corners_dir, out_dir, client_version=None, reference_csv=None) -> int:
     snapshot_dir, corners_dir, out_dir = Path(snapshot_dir), Path(corners_dir), Path(out_dir)
-    man, data, issues, synthetic, jobs = read_requests(snapshot_dir, corners_dir, client_version)
+    man, data, issues, synthetic, jobs = read_requests(snapshot_dir, corners_dir, client_version,
+                                                        require_batch_success=True)
     problems = CAMP.verify_snapshot(snapshot_dir)
     for p in problems:
         issues.append({"kind": "snapshot_drift", "case": "-", "analysis": "-", "stem": "-",
@@ -705,7 +725,7 @@ def main(argv=None):
     p.add_argument("--snapshot-dir", default="")
     p.add_argument("--corners-dir", default="")
     p.add_argument("--out-dir", default="")
-    p.add_argument("--client-version", default="", help="`klt --version` text; enables the runner/client check")
+    p.add_argument("--client-version", default="", help="`klt --version` text; required to validate live batch reports")
     p.add_argument("--reference-summary", default="",
                    help="committed control reference (lna-characterization *-summary.csv) for the replay")
     p.add_argument("--list-complete", action="store_true",

@@ -41,9 +41,9 @@ exit "${rc}"
 TOOLS = ("bash", "basename", "cat", "date", "dirname", "git", "grep", "head", "mkdir", "mv", "python3", "wc")
 
 
-def generator():
-    """The generator module under test (loaded from this directory's parent)."""
-    spec = importlib.util.spec_from_file_location("core_envelope_campaign", EXP / "core_envelope_campaign.py")
+def generator(exp):
+    """Load the generator from the mirror so relative model paths match the runner."""
+    spec = importlib.util.spec_from_file_location("core_envelope_campaign", exp / "core_envelope_campaign.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -140,7 +140,7 @@ class Mirror:
         synthetic_reports.py fixture whose `synthetic_fixture` flag is removed,
         so the runner treats the whole set as collected fleet output. The
         invented numbers stay inside the mirror's private records/."""
-        snap = generator().generate("stub-src", "campaign", self.exp)
+        snap = generator(self.exp).generate("stub-src", "campaign", self.exp)
         syn.write_reports(snap, self.reports, client="klt " + client, runner=client)
         for rep in committed("corners/control-20261207-070842-840bead5/grid__s_ctrl_a8__ideal__*.report.json"):
             shutil.copyfile(rep, self.reports / rep.name)

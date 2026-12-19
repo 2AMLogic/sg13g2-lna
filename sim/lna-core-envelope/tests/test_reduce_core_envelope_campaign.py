@@ -614,6 +614,39 @@ class ResumeListing(Base):
             self.assertNotIn(stem, stems)
         self.assertIn("grid__s_ctrl_a8__ideal__noise", stems)
 
+    def test_batch_identity_and_success_are_required_for_live_reports(self):
+        self.build()
+        self.unstamp()
+        defects = {
+            "grid__s_ctrl_a8__ideal__op": ("version_mismatch", lambda r: r.pop("runner_klt_version")),
+            "grid__s_fixi_a80__ideal__noise": ("unsuccessful_batch", lambda r: r.update(state="failed", exit_code=1)),
+            "grid__s_fixi_a80__ideal__op": ("unsuccessful_batch", lambda r: r.pop("state")),
+            "grid__s_fixi_a80__ideal__sp_band": ("unsuccessful_batch", lambda r: r.pop("exit_code")),
+            "grid__s_fixi_a80__ideal__sp_stab": ("unsuccessful_batch", lambda r: r.update(exit_code=False)),
+            "grid__s_ctrl_a8__ideal__sp_band": ("version_mismatch", lambda r: r.update(runner_compatibility="mismatch")),
+        }
+        for stem, (_, mutate) in defects.items():
+            self.rewrite(stem, lambda d: mutate(d["environment"]["remote"]))
+        # Both integer and string zero are supported by the report reader.
+        self.rewrite("grid__s_ctrl_a8__ideal__noise", lambda d: d["environment"]["remote"].update(exit_code=0))
+        rc, stems = self.listing()
+        self.assertEqual(rc, 0)
+        self.assertEqual(len(stems), 82 - len(defects))
+        self.assertTrue(set(stems).isdisjoint(defects))
+        self.assertIn("grid__s_ctrl_a8__ideal__noise", stems)
+        self.assertEqual(self.reduce(client_version="klt 0.7.0"), 2, self.err)
+        summary = self.summary()
+        self.assertFalse(summary["complete"])
+        self.assertEqual({i["stem"]: i["kind"] for i in summary["issues"]},
+                         {stem: kind for stem, (kind, _) in defects.items()})
+
+    def test_live_reports_need_a_client_version_to_verify_runner_identity(self):
+        self.build()
+        self.unstamp()
+        self.assertEqual(R.complete_requests(self.snap, self.cd), [])
+        self.assertEqual(self.reduce(), 2, self.err)
+        self.assertFalse(self.summary()["complete"])
+
     def test_needs_the_directories(self):
         out = io.StringIO()
         with contextlib.redirect_stderr(out), self.assertRaises(SystemExit) as cm:
