@@ -65,7 +65,8 @@ class ProbeRunner(unittest.TestCase):
         exec_dir = tempfile.TemporaryDirectory(dir=HERE)
         self.addCleanup(exec_dir.cleanup)
         bindir = Path(exec_dir.name)
-        for name in ("bash", "basename", "cat", "date", "dirname", "git", "grep", "head", "mkdir", "python3"):
+        for name in ("bash", "basename", "cat", "date", "dirname", "git", "grep", "head", "mkdir",
+                     "mv", "python3", "rm"):
             (bindir / name).symlink_to(shutil.which(name))
         (bindir / "klt").write_text(STUB)
         (bindir / "klt").chmod(0o755)

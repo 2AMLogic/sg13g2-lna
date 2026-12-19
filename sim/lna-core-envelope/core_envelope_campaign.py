@@ -582,12 +582,13 @@ def load_report_envelope(path: str | Path, *, expected_netlist_sha256: str | Non
       error      None | "no_report" | "unreadable_report" | "malformed_report" | "invalid_report_identity"
       detail     the reason for the error, or ""
       synthetic  True unless `synthetic_fixture` is absent or False
+      environment  report environment, or {} when absent or not a dict
       remote     environment.remote, or {} when absent or not a dict
       malformed  "" | "environment" | "remote" -- present but not a dict
       job        job_id / instance_type / runner_klt_version / state from remote
       corners    the `corners` list, or None when it is not a list
     """
-    env = {"error": None, "detail": "", "synthetic": False, "remote": {},
+    env = {"error": None, "detail": "", "synthetic": False, "environment": {}, "remote": {},
            "malformed": "", "job": {}, "corners": None, "corner_count": None}
     p = Path(path)
     if not p.is_file():
@@ -607,6 +608,7 @@ def load_report_envelope(path: str | Path, *, expected_netlist_sha256: str | Non
     if not isinstance(environment, dict):
         env["malformed"] = "environment"
         environment = {}
+    env["environment"] = environment
     remote = environment.get("remote", {})
     if not isinstance(remote, dict):
         env["malformed"] = "remote"
