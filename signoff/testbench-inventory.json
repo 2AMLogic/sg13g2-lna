@@ -2561,6 +2561,100 @@
         "other": "klt >= 0.7.0 (sim/pdk.json klt_variant_campaign)",
         "pdk": "sim/pdk.json (IHP-Open-PDK v0.3.0, variant ihp-sg13g2)"
       }
+    },
+    {
+      "bench_generators": [
+        "sim/lna-characterization/lna_variant_campaign.py"
+      ],
+      "classification": "present-dut",
+      "cold_start": [
+        {
+          "command": "LNA_VARIANTS=matched LNA_ANALYSES=sp_stab sim/lna-characterization/run_lna_variant.sh",
+          "doc": "sim/lna-characterization/README.md",
+          "kind": "run",
+          "needs": [
+            "klt >= 0.7.0",
+            "a fleet runner image that supports it, or a local ngspice >= 46",
+            "PDK_ROOT/PDK",
+            "OSDI models"
+          ]
+        },
+        {
+          "command": "python3 -I sim/lna-characterization/lna_variant_campaign.py summarize --corners-dir sim/lna-characterization/corners/20261221-193859-cbf1fdf6 --analyses sp_stab --variants matched --summary-csv /tmp/check-summary.csv --compare-csv /tmp/check-compare.csv --stability-csv /tmp/check-stability.csv --headlines-md /tmp/check-headlines.md --coverage-json /tmp/check-coverage.json",
+          "doc": "sim/lna-characterization/README.md",
+          "kind": "replay",
+          "needs": [
+            "python3 stdlib",
+            "no PDK, no ngspice"
+          ]
+        }
+      ],
+      "docs": [
+        "sim/lna-characterization/README.md"
+      ],
+      "dut": "present",
+      "family": "lna-characterization",
+      "id": "lna-char-delta-issue-679",
+      "limitations": "Characterization only: no limit is declared on any measurement, and the record supplies the Stability row's reported |Delta| without a verdict on the row (the verdict is the operator's). Deterministic PVT corners only -- no device-mismatch or passive-tolerance evidence. The trace is 40 points per decade, so a feature narrower than 1/40 decade between samples can be missed. The four complex S-parameters are retained at four anchor points per cell only (report size); the other 136 points of each cell carry ngspice's |Delta| without the S-parameters to re-derive it. The item-5 matched_sp_stab envelope was not re-run and still omits |Delta|. The fleet ngspice-47 binary differs from the November records' build; the eleven shared measurements reproduce the committed slices exactly at all 45 cells.",
+      "records": [
+        {
+          "corners": {
+            "files": 143,
+            "git_blob_digest": "sha256:83696e442e93124133ec9bcde2c7f7ac3fb4f59007d49961e30e9ed33af53bce"
+          },
+          "id": "20261221-193859-cbf1fdf6",
+          "netlist_snapshots": {
+            "files": 2,
+            "git_blob_digest": "sha256:10573913cbc70f1760daba23196b543c7ed312314b57e976a38704391c9e1ad8"
+          },
+          "published_files": [
+            "sim/lna-characterization/records/20261221-193859-cbf1fdf6-compare.csv",
+            "sim/lna-characterization/records/20261221-193859-cbf1fdf6-stability.csv",
+            "sim/lna-characterization/records/20261221-193859-cbf1fdf6-summary.csv",
+            "sim/lna-characterization/records/20261221-193859-cbf1fdf6.md",
+            "sim/lna-characterization/records/20261221-193859-cbf1fdf6.pdk-provenance.json"
+          ]
+        },
+        {
+          "corners": {
+            "files": 0,
+            "git_blob_digest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "id": "issue-679-matched-dut-determinant",
+          "netlist_snapshots": {
+            "files": 0,
+            "git_blob_digest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "published_files": [
+            "sim/lna-characterization/records/issue-679-matched-dut-determinant.md"
+          ]
+        }
+      ],
+      "reducers": [
+        "sim/lna-characterization/lna_variant_campaign.py"
+      ],
+      "replay_checks": [
+        "sim/lna-characterization/tests/test_lna_variant_campaign.py"
+      ],
+      "result_status": "published",
+      "runners": [
+        "sim/lna-characterization/campaign_requests.sh",
+        "sim/lna-characterization/run_lna_variant.sh"
+      ],
+      "shared": [
+        "runner-common",
+        "pdk-pin",
+        "osdi-build",
+        "dut-netlist",
+        "em-model"
+      ],
+      "summary": "Issue #679: the Stability row's |Delta| = |S11*S22 - S12*S21| at every one of the 140 points of the 10 MHz-30 GHz sweep, at all 45 PVT cells of the committed matched DUT (sha256 151aec66ade8f052...), through the issue #56 harness with LNA_ANALYSES=sp_stab on the Spot batch fleet (one job, klt-sim-d7cfc28f6ee1, runner klt 0.10.0, ngspice-47). 6300 samples, all finite, |Delta| < 1 at every sample (largest 0.998614357 at the 29.85 GHz sweep ceiling in every cell); mu, k, max |S11| and max |S22| reproduce the three committed slices exactly at all 45 cells; at four anchor points per cell |Delta| is re-derived from the committed complex S-parameters to within 5.9e-9. The evidence record issue-679-matched-dut-determinant carries the per-cell table, the bench-equivalence anchor, the reproducibility audit and every solver warning (nonconvergence at the five 1.620 V/-40 C cells; all measurements returned).",
+      "tool_pins": {
+        "ngspice": "ngspice via klt sim (fleet runner 47)",
+        "osdi_models": true,
+        "other": "klt >= 0.7.0 (sim/pdk.json klt_variant_campaign)",
+        "pdk": "sim/pdk.json (IHP-Open-PDK v0.3.0, variant ihp-sg13g2)"
+      }
     }
   ],
   "excluded_bench_like_paths": {
@@ -2717,10 +2811,10 @@
     "sim/lna-bias-pvt/tests/test_mc_campaign.py": "sha256:fe240c0effbb97e4b9a8ee4c4fd601c5d2c58e58ee2a917a32f1492ccb47fee7",
     "sim/lna-bias-pvt/tests/test_reduce_biasop.py": "sha256:83118b28df19600737795c8619f30c9b9df5d5a44d018ebc693008c40bcedb39",
     "sim/lna-bias-pvt/tests/test_startup_waveform_audit.py": "sha256:931e4fbe0ee1a7c1dbd442617c8dba77a87a8f141f3433d332355383db792380",
-    "sim/lna-characterization/README.md": "sha256:4f461a168302b878e56daf68fb8b9a3e85e32022b76a13ec378279dc9428f6cf",
+    "sim/lna-characterization/README.md": "sha256:35796bf5102ed29ddd9047468a1ac47f27c7da7e57d56547e7612ce9aab823ad",
     "sim/lna-characterization/campaign_requests.sh": "sha256:52bdebd2126bf67b730b995947f58b917dbcc3849fd1dab721e18282e1551af6",
     "sim/lna-characterization/gen_spec_envelopes.py": "sha256:38d72939b4a36dd27375eb920dace8e7e006d2a8aac5af12b9f2809d5f794b72",
-    "sim/lna-characterization/lna_variant_campaign.py": "sha256:93b2c6d15b9202e73545b02721b1e70ee8d8ab859b947372072e32ab5109126a",
+    "sim/lna-characterization/lna_variant_campaign.py": "sha256:d8d67b5ae2fe17dedd77979ad5c2234937cb5e55edd2d2804cc745074ea6d9da",
     "sim/lna-characterization/parse_lna_sweep.py": "sha256:1e88995b1e8ae92890aa345a64ecdcc0e7d8a15a72c31b2998e57cbad67ee303",
     "sim/lna-characterization/records/20260918-210908-4293920-iip3.csv": "sha256:9dd508231693cfa438c19c93d4dfe6ccc45b8e00ad245459410a7ddd5b1d4f8d",
     "sim/lna-characterization/records/20260918-210908-4293920-sparam.csv": "sha256:b7cb25ed8d8b405a36d3c1f6f6c738b19383fc88ce6702790aa9c99e9612a38e",
@@ -2777,26 +2871,32 @@
     "sim/lna-characterization/records/20261117-040629-30d1235a-iip3.csv": "sha256:4340c2dd29e170d02420f3ea767de3620281c9106b0a513bddd7885975303a6d",
     "sim/lna-characterization/records/20261117-040629-30d1235a.md": "sha256:b313490107a4c0ca04bc6a97e0ae77513b9308583843a0918016a7e9b8ea373c",
     "sim/lna-characterization/records/20261117-040629-30d1235a.pdk-provenance.json": "sha256:cfc05055463206753923dbbf71de47879ec1c8469ec8bbfe0a8fe7a7551a5682",
+    "sim/lna-characterization/records/20261221-193859-cbf1fdf6-compare.csv": "sha256:0b0d446ca86a51fdd45d19bf1c77851e2721d753b6345d8e66c835661bce9d39",
+    "sim/lna-characterization/records/20261221-193859-cbf1fdf6-stability.csv": "sha256:ae966209c933c320650bee4128e21c86db35d10a416f0e69ee61d4ee2cf0d405",
+    "sim/lna-characterization/records/20261221-193859-cbf1fdf6-summary.csv": "sha256:c124f55acd749623eca3771cd58509ce1e8335156a18275b243e24a4b7b0ef83",
+    "sim/lna-characterization/records/20261221-193859-cbf1fdf6.md": "sha256:ada2e027e027a28fd613b7ff14e86b2564b7dd5751a908d3087398384842fead",
+    "sim/lna-characterization/records/20261221-193859-cbf1fdf6.pdk-provenance.json": "sha256:cfc05055463206753923dbbf71de47879ec1c8469ec8bbfe0a8fe7a7551a5682",
     "sim/lna-characterization/records/issue-258-xout-bleed-convergence-20261116.md": "sha256:53eee615518d19ac477d903c2835d16dfa796e76e007f98be2752f0b8fc01cd0",
     "sim/lna-characterization/records/issue-258-xout-bleed-convergence.md": "sha256:c020167a0731cb2f4e00da9214c15538ea384ea24c1a7269d24b65e2903365bc",
     "sim/lna-characterization/records/issue-27-matched-dut-provenance.md": "sha256:3038efb1284858f21da10ff1e66d2328de97ca20a8ae88d76f514f70820943c7",
     "sim/lna-characterization/records/issue-27-matched-pvt-verdict.md": "sha256:923252dfcaf4edc613de5dc32a75416498327fb4dd744f892148a685b071ce54",
+    "sim/lna-characterization/records/issue-679-matched-dut-determinant.md": "sha256:20d2aabd122b40e48b1af662843135698a7a5e7bf7203015ec4141d133f5e17b",
     "sim/lna-characterization/reduce_spec_envelopes.py": "sha256:5245764ee0a42e9a20fca6c638beb10e0451b6076e2d7eadf90a659ce1485c04",
     "sim/lna-characterization/render_results.py": "sha256:9e9c76d2f9f10f04ca3b016fe51a006405c166c534767b54e7a38c92cd754dc7",
     "sim/lna-characterization/run_lna_iip3.sh": "sha256:5d06c3cdf897d64d12f85e2dfdc9e69a2f0cbc67049d691eec3d47585760ef2a",
     "sim/lna-characterization/run_lna_sweep.sh": "sha256:012e5fdf97fc1c4082907b11e97ceb809ff55bf37bc4d23b454c32ae3f29f76b",
-    "sim/lna-characterization/run_lna_variant.sh": "sha256:55d3ddf40b4eed8d3255ddfe40fbe9401b8feea240f9cb6999f9ae8f6cd3ae4e",
+    "sim/lna-characterization/run_lna_variant.sh": "sha256:8768e194ddf01fef895b02afa005f2b4a3a4ce09893dfd089f2c3bacd7cbd347",
     "sim/lna-characterization/run_spec_envelopes.sh": "sha256:34a140e55dc0333a03b0b20ad8256c762feb0186f08e54fce632286bd12f0950",
     "sim/lna-characterization/testbench/tb_lna_iip3.spice.tmpl": "sha256:eda18bdb0fb22b389d50ce5ec1326f2b2da2ed207c7cc75895d05c58766efd98",
     "sim/lna-characterization/testbench/tb_lna_sparam.spice.tmpl": "sha256:7b2fc01379680b7a611e0f23f252b32033c597737b4d5a79267785035cde2943",
     "sim/lna-characterization/testbench/tb_resistor_noise_temp_probe.spice": "sha256:14d069161e9155af578d027fa4cc859d6cab33dca68be6871528b94922515b54",
-    "sim/lna-characterization/tests/test_lna_variant_campaign.py": "sha256:2bfd45b45efa4c9038a4871e35621b746b6e7df6f0fa0acd1e44edc43a3e5452",
+    "sim/lna-characterization/tests/test_lna_variant_campaign.py": "sha256:ad7dd8539484483b9a504162afe6c7a21db1bc04640a66468669ce5ab13a7a02",
     "sim/lna-characterization/tests/test_parse_lna_sweep.py": "sha256:026104408ab50ec98e85156da5833bdd61140c716daef4fbccd924ca30627377",
     "sim/lna-characterization/tests/test_render_results.py": "sha256:f338c815416b0d61517c715e5e47f54a69cb7cd72d3847fc88be11b0ef798f41",
     "sim/lna-characterization/views/20260926-122301-088c734-nfmin290.csv": "sha256:f419185943f2d86a25f14b93954d2daca8d3c6358227ad6b14b814d3497eaaf7",
     "sim/lna-core-envelope/README.md": "sha256:fe73c97990f418ac6b985f53c678d85c7035c0d9d558173188884dbcfc8d2f5e",
     "sim/lna-core-envelope/attribute_control_drift.py": "sha256:5b157fc7a874a5b34d7c4907c8221dad7fec612c65049686530944d55a3f9aeb",
-    "sim/lna-core-envelope/core_envelope_campaign.py": "sha256:ce699dfe2a3bc4562279c184fd54104707a56c7059bb6ac25dcc4b281fa2e1dd",
+    "sim/lna-core-envelope/core_envelope_campaign.py": "sha256:5496ec7d6d84b45cc0153cbf73eb36f87905380cc01141a7a0866d1cbf110ab7",
     "sim/lna-core-envelope/core_envelope_lifecycle.py": "sha256:32840dd2684900205ab2c40191de8c7ae229386c1437262e2cb80f9ca62a9bd8",
     "sim/lna-core-envelope/derive_committed_record_envelope.py": "sha256:ee7873a6416d9c2c6b49664745c44fdb2213a2a43e40d1c01e4007fa223ed36f",
     "sim/lna-core-envelope/dut/lna_2stage.spice.tmpl": "sha256:8e7f6abe62cb725bf2308461a5481e75e7e6c53c4892aff068d0f4c61696f59e",

@@ -1774,6 +1774,70 @@
         "other": "klt >= 0.7.0 (sim/pdk.json klt_variant_campaign)",
         "pdk": "sim/pdk.json (IHP-Open-PDK v0.3.0, variant ihp-sg13g2)"
       }
+    },
+    {
+      "bench_generators": [
+        "sim/lna-characterization/lna_variant_campaign.py"
+      ],
+      "classification": "present-dut",
+      "cold_start": [
+        {
+          "command": "LNA_VARIANTS=matched LNA_ANALYSES=sp_stab sim/lna-characterization/run_lna_variant.sh",
+          "doc": "sim/lna-characterization/README.md",
+          "kind": "run",
+          "needs": [
+            "klt >= 0.7.0",
+            "a fleet runner image that supports it, or a local ngspice >= 46",
+            "PDK_ROOT/PDK",
+            "OSDI models"
+          ]
+        },
+        {
+          "command": "python3 -I sim/lna-characterization/lna_variant_campaign.py summarize --corners-dir sim/lna-characterization/corners/20261221-193859-cbf1fdf6 --analyses sp_stab --variants matched --summary-csv /tmp/check-summary.csv --compare-csv /tmp/check-compare.csv --stability-csv /tmp/check-stability.csv --headlines-md /tmp/check-headlines.md --coverage-json /tmp/check-coverage.json",
+          "doc": "sim/lna-characterization/README.md",
+          "kind": "replay",
+          "needs": [
+            "python3 stdlib",
+            "no PDK, no ngspice"
+          ]
+        }
+      ],
+      "docs": [
+        "sim/lna-characterization/README.md"
+      ],
+      "dut": "present",
+      "family": "lna-characterization",
+      "id": "lna-char-delta-issue-679",
+      "limitations": "Characterization only: no limit is declared on any measurement, and the record supplies the Stability row's reported |Delta| without a verdict on the row (the verdict is the operator's). Deterministic PVT corners only -- no device-mismatch or passive-tolerance evidence. The trace is 40 points per decade, so a feature narrower than 1/40 decade between samples can be missed. The four complex S-parameters are retained at four anchor points per cell only (report size); the other 136 points of each cell carry ngspice's |Delta| without the S-parameters to re-derive it. The item-5 matched_sp_stab envelope was not re-run and still omits |Delta|. The fleet ngspice-47 binary differs from the November records' build; the eleven shared measurements reproduce the committed slices exactly at all 45 cells.",
+      "record_ids": [
+        "20261221-193859-cbf1fdf6",
+        "issue-679-matched-dut-determinant"
+      ],
+      "reducers": [
+        "sim/lna-characterization/lna_variant_campaign.py"
+      ],
+      "replay_checks": [
+        "sim/lna-characterization/tests/test_lna_variant_campaign.py"
+      ],
+      "result_status": "published",
+      "runners": [
+        "sim/lna-characterization/campaign_requests.sh",
+        "sim/lna-characterization/run_lna_variant.sh"
+      ],
+      "shared": [
+        "runner-common",
+        "pdk-pin",
+        "osdi-build",
+        "dut-netlist",
+        "em-model"
+      ],
+      "summary": "Issue #679: the Stability row's |Delta| = |S11*S22 - S12*S21| at every one of the 140 points of the 10 MHz-30 GHz sweep, at all 45 PVT cells of the committed matched DUT (sha256 151aec66ade8f052...), through the issue #56 harness with LNA_ANALYSES=sp_stab on the Spot batch fleet (one job, klt-sim-d7cfc28f6ee1, runner klt 0.10.0, ngspice-47). 6300 samples, all finite, |Delta| < 1 at every sample (largest 0.998614357 at the 29.85 GHz sweep ceiling in every cell); mu, k, max |S11| and max |S22| reproduce the three committed slices exactly at all 45 cells; at four anchor points per cell |Delta| is re-derived from the committed complex S-parameters to within 5.9e-9. The evidence record issue-679-matched-dut-determinant carries the per-cell table, the bench-equivalence anchor, the reproducibility audit and every solver warning (nonconvergence at the five 1.620 V/-40 C cells; all measurements returned).",
+      "tool_pins": {
+        "ngspice": "ngspice via klt sim (fleet runner 47)",
+        "osdi_models": true,
+        "other": "klt >= 0.7.0 (sim/pdk.json klt_variant_campaign)",
+        "pdk": "sim/pdk.json (IHP-Open-PDK v0.3.0, variant ihp-sg13g2)"
+      }
     }
   ],
   "excluded_bench_like_paths": {
