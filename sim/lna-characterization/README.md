@@ -22,7 +22,7 @@ rather than on this campaign's numbers.
 
 ### Which DUT each record describes — read this before quoting any number
 
-This directory holds **twelve** append-only characterization records, and
+This directory holds **thirteen** append-only characterization records, and
 they characterize **six different circuits** (six distinct DUT sha256s). A
 number quoted from the wrong one is a statement about a design that no
 longer exists. The two `issue-258-xout-bleed-convergence*.md` files are
@@ -30,13 +30,17 @@ convergence notes for the #258 xout DC bleed, and
 `issue-27-matched-pvt-verdict.md` is the #27 verdict synthesis for the
 matched DUT (45-cell PVT assembly + the `|S22| > 1` anomaly probe);
 these are not characterization records and are deliberately not rows of
-this table. The one exception is `issue-27-matched-dut-provenance.md`
-(issue #380): the per-slice provenance record that DR-0004's Amendment
-2026-11-17 requires before a Builder quotes the #27 verdict in a
-`spec/target-spec.md` disclosure cell. It is a synthesis with no new
-simulation, and it is a row of this table because the refreshed cells cite
-it under that amendment's condition 5 (a `present-dut` standing in this
-register).
+this table. The two named records that are rows are
+`issue-27-matched-dut-provenance.md` (issue #380): the per-slice provenance
+record that DR-0004's Amendment 2026-11-17 requires before a Builder quotes
+the #27 verdict in a `spec/target-spec.md` disclosure cell, a synthesis with
+no new simulation, carried as a row because the refreshed cells cite it
+under that amendment's condition 5; and `issue-679-matched-dut-determinant.md`
+(issue #679): the evidence record of the broadband |Δ| run on the matched DUT
+(the dated record `20261221-193859-cbf1fdf6` plus its bench-equivalence,
+reproducibility and solver-warning audit), carried as a row because the
+Stability row's status cell cites it. Both have a `present-dut` standing in
+this register.
 
 The Standing column uses [`signoff/README.md`](../../signoff/README.md)'s
 taxonomy. The DUT committed on `main` today is
@@ -59,6 +63,8 @@ xout); only the records listing that sha are `present-dut`.
 | `20261116-023212-eacd53a` | `151aec66ade8f052` | issue #56 harness, variant `matched`: the committed DUT verbatim (`dd6c5be`) | single-temperature slice (−40 °C, 15/45 cells) | **present-dut** |
 | `20261117-040629-30d1235a` | `151aec66ade8f052` | issue #337 two-tone IIP3 on the committed matched DUT, the ratified `tb_lna_iip3.spice.tmpl` protocol via `run_lna_iip3.sh` (deck reproduces the template's control sequence; template unchanged) | full grid (45/45 cells, two drive levels per cell + the nominal cell's 0.5/4/8 mV extras) | **present-dut** |
 | `issue-27-matched-dut-provenance` | `151aec66ade8f052` | issue #380 per-slice provenance record for the matched DUT ([`records/issue-27-matched-dut-provenance.md`](records/issue-27-matched-dut-provenance.md)): ties every `issue-27-matched-pvt-verdict` figure to its slice, analysis, column, engine build, model provenance, solver warnings and coverage gaps, and verifies the item-5 deck chain — no new simulation | synthesis of the three slices above plus the item-5 envelopes (the 45 cells covered as a set; no limit graded over all 45) | **present-dut** |
+| `20261221-193859-cbf1fdf6` | `151aec66ade8f052` | issue #56 harness, variant `matched`, analysis `sp_stab` only (`LNA_ANALYSES`): the broadband sweep with \|Δ\| retained at all 140 points and the complex S-parameters at four anchor points (issue #679); the deck is byte-identical to the three slices' `matched_sp_stab.spice` | full grid (45/45 cells, one batch job); no limit graded | **present-dut** |
+| `issue-679-matched-dut-determinant` | `151aec66ade8f052` | issue #679 evidence record for the matched DUT ([`records/issue-679-matched-dut-determinant.md`](records/issue-679-matched-dut-determinant.md)): the \|Δ\| trace of record `20261221-193859-cbf1fdf6` at all 45 cells, beside μ, k, max \|S11\| and max \|S22\| reproduced exactly from the slices; bench equivalence, anchor-point reproducibility and every solver warning | the full 45-cell box × the 140-point 10 MHz–30 GHz sweep (6 300 samples) | **present-dut** |
 
 The `Coverage` column is run status, not DUT taxonomy (taxonomy is the
 `Standing` column alone): a `full grid` record spans all 45 PVT cells of
@@ -945,12 +951,15 @@ and runs **one analysis per request**, so each variant is four requests:
 |---|---|---|
 | `<v>_op` | `op` | DC operating point: `ic1`, `ic2`, `ib1`, `ve1`, `vbe1`, `vce1`, `vce2`, `idd`, `pdc`. Added so a variant's gain/NF delta can be attributed -- see "Bias confound" below |
 | `<v>_sp_band` | `sp lin 11 2.4e9 2.4835e9 1` | |S21|, |S11|, |S22| mid-band and worst-in-band; mu, k in-band; ngspice two-port NF and NFmin |
-| `<v>_sp_stab` | `sp dec 40 1e7 3e10` | mu min and #points mu < 1 and the lowest/highest such frequency; k min; max |S11|, max |S22|; #points |S22| > 1 + 1e-6 |
+| `<v>_sp_stab` | `sp dec 40 1e7 3e10` | mu min and #points mu < 1 and the lowest/highest such frequency; k min; max |S11|, max |S22|; #points |S22| > 1 + 1e-6; since issue #679 also the determinant magnitude \|Δ\| = \|S11·S22 − S12·S21\| at every one of the 140 points (`delta_mag_f000`..`f139`) with its per-cell extrema, and the four complex S-parameters with ngspice's mu, k and frequency at four anchor points (see "Matched-DUT broadband \|Δ\|" below) |
 | `<v>_noise` | `noise v(nfout) vin lin 11 2.4e9 2.4835e9` (`--nf-npts`/`LNA_NF_NPTS` for a denser odd grid) | NF at T0 = 290 K at every grid point (`nf290_db_f00`..), lo/mid/hi cross-checks, and the sampled maximum; the reducer adds the worst sample's frequency (Rs, RL noiseless, source noise re-added analytically, as in "Noise figure" above) |
 
 Differences from `run_lna_sweep.sh` to keep in mind: one DUT copy per netlist
-(the original runs two copies in one deck); the stability sweep does not report
-|Delta|; and the NF at 290 K is the 11-point in-band grid (issue #134; was
+(the original runs two copies in one deck); the stability sweep reported no
+|Delta| before issue #679 and now retains it at every sweep point (the
+committed `sp_stab` reports of the 2026-11 slices and the item-5 envelope
+predate that change and carry none); and the NF at 290 K is the 11-point
+in-band grid (issue #134; was
 three-point lo/mid/hi before), with the "worst" taken over the sampled points
 -- a sampled maximum, not a continuous-band bound. The DC operating point **is**
 re-recorded, by the `<v>_op` request above (it was not before this record).
@@ -1140,6 +1149,22 @@ reduction (`|| true` removed) and still writes reports, logs and the record,
 including the failed-request provenance. Optional `--coverage-json` writes a
 deterministic machine-readable summary (no timestamps).
 
+Since issue #679 every `sp_stab` cell is also held to its |Δ| trace before it
+counts: `delta_mag_max`/`delta_mag_min` must equal the extrema of the 140
+retained `delta_mag_f*` samples, `n_pts` must be 140, ngspice's reported
+anchor frequency must equal the grid point (point *i* at 10 MHz·10^(i/40)),
+and at each anchor point |Δ| re-derived from the four retained complex
+S-parameters must equal ngspice's own sample — `inconsistent_delta_extrema`,
+`stab_point_count_mismatch`, `stab_frequency_grid_mismatch` and
+`delta_not_reproducible` are the issue kinds. `--stability-csv` (the runner
+always passes `records/<record-id>-stability.csv`) writes one row per cell
+and sweep point: |Δ| everywhere, the S-parameters, ngspice's mu/k/frequency
+and the re-derived |Δ|/mu/k at the anchor points. `--analyses` (the runner's
+`LNA_ANALYSES`) narrows the analyses that must be complete, so a run of one
+analysis alone — `gen --analyses sp_stab` — is not failed for the reports it
+never produced; reports of other analyses that happen to be present are
+indexed but not required, and the headlines say which analyses were run.
+
 For the `ideal` baseline the summary lists, per ratified row of
 `spec/target-spec.md`, the measurement, its frequency sampling, port convention,
 target, worst-cell identity (ties: first cell in canonical grid order) and
@@ -1242,6 +1267,69 @@ it) requires a decision record of its own. A single-cell plumbing check runs
 with `LNA_IIP3_SMOKE=1` — same "not a PVT campaign, do not commit" rule as
 every smoke mode here.
 
+## Matched-DUT broadband |Δ| (issue #679)
+
+The ratified Stability row names |Δ| = |S11·S22 − S12·S21| as a reported
+quantity beside μ and k over the 10 MHz–30 GHz sweep, and every broadband
+report of the matched DUT — the three #27 slices and the item-5 envelope —
+reported `mu_min`, `k_min`, `s11_mag_max` and `s22_mag_max` without it. Record
+`20261221-193859-cbf1fdf6` is that measurement: the campaign's `sp_stab`
+bench with its measurement list extended to retain |Δ| at each of the 140
+sweep points, on the committed matched DUT, across the full 45-cell PVT box,
+as one `klt sim` job on the Spot batch fleet. The deck is byte-identical to
+the slices' `matched_sp_stab.spice`, and the eleven measurements the slices
+carried come back exactly equal at all 45 cells, so the |Δ| evidence sits
+beside the same μ, k, max |S11| and max |S22| values the spec row cites.
+[`records/issue-679-matched-dut-determinant.md`](records/issue-679-matched-dut-determinant.md)
+is the evidence record: the per-cell table, the trace, the anchor-point
+re-derivation and every solver warning.
+
+**Cold start** (the same conventions as every runner here; `LNA_ANALYSES`
+runs and reduces only the named analyses, `LNA_VARIANTS` only the named
+variant — the record's claim names both subsets):
+
+```bash
+export PDK_ROOT=/path/to/ihp-open-pdk PDK=ihp-sg13g2
+LNA_VARIANTS=matched LNA_ANALYSES=sp_stab sim/lna-characterization/run_lna_variant.sh
+```
+
+What it measures beyond the slices' eleven quantities: `delta_mag_f000` …
+`delta_mag_f139` = `mag(s_1_1*s_2_2 - s_1_2*s_2_1)[i]` (ngspice's own |Δ|
+at point *i*, 10 MHz·10^(i/40)); `delta_mag_max`/`delta_mag_min`; and at
+four anchor points — 0 (the sweep floor, where `mu_min` and `s22_mag_max`
+sit), 95 and 96 (the two grid points either side of the ratified band) and
+139 (the sweep ceiling) — the four complex S-parameters with ngspice's
+`mu_f<i>`, `k_f<i>` and `f<i>_hz`. The anchors exist so a point of the trace
+is independently reproducible from the report alone; the four S-parameters
+of all 140 points would make the `klt sim` report about 24 MB instead of
+3.6 MB, and the other 136 points of each cell carry |Δ| only. The core-envelope
+campaign (§`sim/lna-core-envelope`) keeps the eleven-measurement `sp_stab`
+list its committed control replay was collected with.
+
+**Reduce/replay without ngspice** (the committed report is sufficient; the
+five derived files come back byte-identical):
+
+```bash
+python3 -I sim/lna-characterization/lna_variant_campaign.py summarize \
+  --corners-dir sim/lna-characterization/corners/20261221-193859-cbf1fdf6 \
+  --analyses sp_stab --variants matched \
+  --summary-csv /tmp/check-summary.csv --compare-csv /tmp/check-compare.csv \
+  --stability-csv /tmp/check-stability.csv --headlines-md /tmp/check-headlines.md \
+  --coverage-json /tmp/check-coverage.json
+diff /tmp/check-stability.csv sim/lna-characterization/records/20261221-193859-cbf1fdf6-stability.csv
+```
+
+**Standing of the result.** |Δ| < 1 at all 6 300 samples (largest
+0.998614357, at the 29.85 GHz sweep ceiling in every cell), with k > 1 and
+μ > 1 at every cell — the three stability views agree. This supplies the
+row's missing reported quantity; **it is not a verdict on the row**. The row's
+status is the operator's, and its stated caveat is unchanged: μ and max |S22|
+keep their sub-ppm margin at the 10 MHz floor, set by the Q ≈ 10 inductor-loss
+model, and any inductor re-model re-runs the gate. The item-5
+`matched_sp_stab` envelope still carries the eleven-measurement request and
+still omits |Δ|; giving the graded envelope the trace is a new envelope
+record, not an edit of that one.
+
 ## What these numbers do and do not license
 
 **Do**: treat the three complete `present-dut` slices — `20261106-054735-64b37ae`
@@ -1263,7 +1351,11 @@ size the *missing* input matching network — and to argue about whether the
 ratified NF row is reachable at this bias point at all (it is not, see
 "The three questions" above); use the broadband μ/|S11|/|S22| data as the
 stability baseline the matching network has now been re-checked against
-(verdict record above).
+(verdict record above). For the Stability row's |Δ|, cite record
+`20261221-193859-cbf1fdf6` and its evidence record
+[`records/issue-679-matched-dut-determinant.md`](records/issue-679-matched-dut-determinant.md)
+(§Matched-DUT broadband |Δ|): the slices carry none, and the item-5 envelope
+still does not.
 
 **Do not**: quote any number here as "meets spec" without its bench, its
 record, and the stated conditionality — the ratified S11/S22/gain/stability
@@ -1276,7 +1368,7 @@ gain/NF/S11/S22 as achievable silicon performance (no layout parasitics,
 package or mismatch, §Model limitations); read the NF row as anything but
 failing (0/45 cells, attributed, not relaxed); quote k
 without μ beside it (§Why k is ill-conditioned); mix numbers **across**
-records (§Which DUT each record describes — the twelve records are six
+records (§Which DUT each record describes — the thirteen records are six
 different circuits); treat the corner spread as a statistical (mismatch)
 spread, or call any RF row non-statistical (§Model limitations item 6); or read a `|S22| > 1` / μ count off the summary CSV
 without checking the raw `*.stability.dat` tables, whose ppm-scale residues
