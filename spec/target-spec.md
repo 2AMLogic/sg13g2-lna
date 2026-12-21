@@ -205,17 +205,46 @@ self-heating beyond the VBIC thermal network at ambient. These gaps gate
 the *verification* of the ratified rows — they do not weaken the ratified
 values themselves.
 
-## Statistical coverage (T1 item 6) — no statistical evidence exists yet
+<a name="statistical-coverage-t1-item-6--no-statistical-evidence-exists-yet"></a>
+
+## Statistical coverage (T1 item 6) — one pre-match DC mismatch campaign, no qualifying evidence
 
 **This section only discloses coverage. It does not ratify, relax or
 re-scope anything.** Every value and binding condition in the ratified
-target table above, and every decision record, is unchanged. Today **no
-row of this specification has statistical (mismatch / Monte Carlo)
-evidence.** Every committed number is a deterministic result on the 45-cell
-corner grid above, and this repo has not run any Monte Carlo campaign.
-Corner spread (for example `I_C1` 3.657–4.151 mA across the box) is
-process/temperature/supply spread. It is not a mismatch distribution and
-does not stand in for one.
+target table above, and every decision record, is unchanged. The heading
+and the campaign statements below were corrected by decision record
+[0006](decision-records/0006-statistical-coverage-names-the-pre-match-dc-campaign.md);
+the anchor above keeps links to the former heading working.
+
+**One statistical campaign is committed, and it measured the pre-match
+DUT.** Record `20261105-080636-5383b49`
+([summary](../sim/lna-bias-pvt/records/20261105-080636-5383b49-mc-summary.md),
+issue [#90](https://github.com/2AMLogic/sg13g2-lna/issues/90)) is a DC
+device-mismatch Monte Carlo of the full LNA netlist as it stood before the
+matching networks. Its DUT sha256 `23f9445b…768d1` is the netlist now frozen
+as `sim/pre-match-dut/lna.pre27.spice`, not the matched
+`design/netlist/lna.spice` on `main` (`151aec66…212ec64`).
+
+- **Bench:** one operating point (27 °C, VDD 1.80 V), DC `op` only, base
+  seed 68001, sections `hbt_typ_mismatch` + `mos_tt_mismatch`, ngspice-46,
+  PDK pin `v0.3.0`, fleet runner klt 0.9.0.
+- **Runs:** 200 of 200 usable mismatch samples; a same-seed replay as a
+  second fleet job (200 ordered samples, maximum difference 0); and a
+  separate 20-sample control on the nominal sections with mismatch disabled,
+  in which all 19 recorded quantities had zero spread. The seven
+  observables `ic1`, `ic3`, `ib1`, `vb1`, `vbref`, `idd` and `pdc` were
+  compared with deterministic record `20260921-173552-2aeafef` and agreed
+  within a relative tolerance of 1e-4.
+- **Observables:** `I_C1`, total `I_DD` and `P_dc`, beside the other bias
+  currents and node voltages and the ten sampled device parameters, all
+  read back per sample.
+
+**No row of this specification has statistical (mismatch / Monte Carlo)
+evidence on the matched DUT, and no row has evidence that T1 item 6 can
+grade.** Every number in the ratified target table above is a deterministic
+corner result, not a sampled one. Corner spread (for example `I_C1`
+3.657–4.151 mA across the box) is process/temperature/supply spread. It is
+not a mismatch distribution and does not stand in for one.
 
 Two sources of statistical spread are kept apart here, because the existing
 benches relate to them differently:
@@ -226,13 +255,24 @@ benches relate to them differently:
   and `mos_tt_stat` in `cornerMOShv.lib` (section names read from the local
   install, 2026-10-10). These sections apply to the DUT's real PDK devices:
   the `npn13G2` HBTs and the DR-0003 core's `sg13_hv_pmos`/`sg13_hv_nmos`.
-  **No committed bench loads them.**
-  [`sim/lna-bias-pvt`](../sim/lna-bias-pvt/README.md) §"Method limits"
-  and [`sim/lna-characterization`](../sim/lna-characterization/README.md)
-  §"PVT grid and corner scope" both use the nominal sections only. It is
-  also **not yet verified** that loading these sections actually injects
-  stochastic parameters into the instantiated devices. That check is a
-  stated prerequisite of the campaign below, not something assumed here.
+  **The fleet DC mismatch campaign loads `hbt_typ_mismatch` and
+  `mos_tt_mismatch` and supplies the 200-sample distribution**
+  ([`sim/lna-bias-pvt`](../sim/lna-bias-pvt/README.md) §"Full-DUT DC
+  mismatch campaign (issue #90)"). The separate
+  [local activation probe](../sim/lna-bias-pvt/corners/mc-activation-probe-20261010/probe_mm.spice)
+  also loads both sections and supplies activation evidence from one
+  sample per run at one operating point. The PVT benches use the nominal
+  sections only (the same README's §"Method limits", and
+  [`sim/lna-characterization`](../sim/lna-characterization/README.md)
+  §"PVT grid and corner scope"). The fleet record
+  `20261105-080636-5383b49` measures that the sampling reaches the
+  instantiated devices: all ten per-sample read-backs vary (the `area`
+  factor of the six HBTs and `delvto` of four MOS devices), their sample
+  standard deviations are tabulated beside the PDK's stated sigmas,
+  corr(ln `I_C1`, ln(`q1_area`/`q3_area`)) is 0.9883, and the
+  mismatch-disabled control shows no spread. The `bcs`/`wcs` HBT sections,
+  the other MOS mismatch sections and both `*_stat` sections are loaded by
+  no committed bench, and no RF bench loads any mismatch section.
 - **Passive tolerance. No existing bench covers it.** Every R, C and L in
   the DUT is a generic ideal SPICE primitive with no tolerance, tempco or
   statistical model. See `sim/lna-characterization` §"Model limitations"
@@ -241,15 +281,16 @@ benches relate to them differently:
   (`resistors_stat.lib`, `capacitors_stat.lib`) parameterize PDK passive
   devices, which the DUT does not instantiate. No inductor model exists at
   all ([#5](https://github.com/2AMLogic/sg13g2-lna/issues/5)). As a result,
-  a device-mismatch Monte Carlo on the current netlist would still hold
-  every R, L and C at its exact value. **Resistor-ratio, capacitor and
-  inductor tolerance stay unmeasured even after such a run.**
+  the committed device-mismatch campaign held every passive at its exact
+  value (its record lists resistor/passive tolerance as unmeasured), and
+  the same run on the current netlist would hold every R, L and C exact
+  too. **Resistor-ratio, capacitor and inductor tolerance are unmeasured.**
 
 Per-row statistical standing:
 
 | Ratified row | Statistical standing | How device mismatch can reach it | Statistical evidence today |
 |---|---|---|---|
-| **Power (P_dc)**, together with DR-0001's `I_C1 ≤ 4.5 mA` mandate named in its binding conditions | **Initial statistical observables**: `I_C1`, total `I_DD` and `P_dc = VDD·I_DD` of the full committed DUT, as probed by the `sim/lna-bias-pvt` bench | Mismatch among the DR-0003 core's mirror/servo devices and the HBTs moves the bias current, so it also moves `I_DD` and `P_dc` | **None.** Monte Carlo evidence is absent until a completed campaign record exists. The thin corner margin (worst cell 0.23 mW under the bar) makes this the first row to measure |
+| **Power (P_dc)**, together with DR-0001's `I_C1 ≤ 4.5 mA` mandate named in its binding conditions | **Initial statistical observables**: `I_C1`, total `I_DD` and `P_dc = VDD·I_DD` of the full committed DUT, as probed by the `sim/lna-bias-pvt` bench | Mismatch among the DR-0003 core's mirror/servo devices and the HBTs moves the bias current, so it also moves `I_DD` and `P_dc` | **A pre-match DC observation at one operating point. None on the matched DUT, and none that grades the row.** Record `20261105-080636-5383b49` (pre-match DUT `23f9445b…768d1`, 27 °C, 1.80 V, 200 usable samples; mean and sample standard deviation): `I_C1` 4.0423 and 0.59516 mA, `I_DD` 4.8169 and 0.59809 mA, `P_dc` 8.6704 and 1.0766 mW. It counts **31 of 200** samples with `I_C1` > 4.5 mA and **20 of 200** with `P_dc` ≥ 10 mW (equality counts), and it states that these are finite-sample observations at one operating point, not a qualified yield figure and not a `klt yield` verdict. The thin corner margin (worst cell 0.23 mW under the bar) is why this row was measured first |
 | **Gain (S21)**, **Noise figure**, **IIP3** | **Statistically unmeasured** | Through the operating point (`I_C1`, `V_CE`), which the characterization bench records beside every number, and through the HBT's own model parameters | **None** |
 | **Input match (S11)**, **Output match (S22)** | **Statistically unmeasured.** These rows are *not* classified as inherently non-statistical | The device's input and output impedances depend on its bias point and parameters. The passives are fixed only because the model makes them ideal, and that is the uncovered tolerance axis above, not evidence of zero spread | **None** |
 | **Stability** (μ, with k, \|Δ\| and the negative-resistance check) | **Statistically unmeasured.** *Not* classified as inherently non-statistical | μ is computed from the same S-parameters as above. The broadband deficit is ppm-scale (minimum μ = 0.99999592), so a small spread in either direction cannot be ruled out as negligible | **None** |
@@ -263,29 +304,44 @@ because their physics is non-statistical. Earlier proposal text in
 S-parameters and stability as non-statistical. **This specification does
 not adopt that classification.**
 
-**The planned campaign, and what it can and cannot establish.** The first
-statistical campaign is tracked by
-[#90](https://github.com/2AMLogic/sg13g2-lna/issues/90). **It is open and
-has not been run.** No result from it exists or is cited here. As scoped, it
-is a fleet-submitted `klt sim` `monte_carlo` request on the full committed
-DUT through the `sim/lna-bias-pvt` bench, at a single nominal point
-(27 °C, 1.80 V, nominal process sections). It reports the DC observables
-above. Even once its record exists, that distribution:
+**The committed campaign, and what it does and does not establish.** The
+first statistical campaign was tracked by
+[#90](https://github.com/2AMLogic/sg13g2-lna/issues/90), which is closed.
+**It ran on 2026-11-05 and its record is `20261105-080636-5383b49`**,
+described at the top of this section. It was a fleet-submitted `klt sim`
+`monte_carlo` request on the pre-match snapshot used for that run, now
+frozen as `sim/pre-match-dut/lna.pre27.spice` with recorded DUT sha256
+`23f9445b…768d1`, through the `sim/lna-bias-pvt` bench, at a single nominal
+point (27 °C, 1.80 V, typ sections with per-instance mismatch). It reports the DC
+observables above. That distribution:
 
+- describes the **pre-match DUT**, not the matched DUT on `main`. No
+  statistical run of any kind exists on the matched netlist;
 - describes **one operating point**, not the 45-cell PVT box, so it
   establishes **no full-PVT yield**;
-- covers **device mismatch only**, and only to the extent the campaign
-  demonstrates that the sampling actually reaches the instantiated models.
-  It covers **no passive tolerance**;
+- covers **device mismatch only**, as far as the record's read-backs show
+  the sampling reaching the instantiated models (see the device-mismatch
+  item above). It covers **no passive tolerance**;
 - covers the **DC rows only**. It establishes **no statistical compliance
-  for Gain, NF, IIP3, S11, S22 or Stability**, since no RF bench is in its
+  for Gain, NF, IIP3, S11, S22 or Stability**, since no RF bench was in its
   scope;
-- is a sample of finite size. An observed tail count against the
-  `I_C1 ≤ 4.5 mA` or `< 10 mW` bar is an observation, **not a qualified
-  yield estimate and not a `klt yield` verdict**.
+- is a sample of finite size. Its tail counts against the `I_C1 ≤ 4.5 mA`
+  and `< 10 mW` bars are observations, **not a qualified yield estimate and
+  not a `klt yield` verdict**.
 
-Until that record exists, this section is the T1 item 6 statement for this
-block: **no statistical evidence for any row.**
+**The T1 item 6 statement for this block.**
+[`signoff/t1-report.json`](../signoff/t1-report.json) grades item 6 `unmet`
+with reason `no_evidence` and no citation, because `signoff/manifest.json`
+cites nothing for it. The committed campaign does not move that grade, for
+the two reasons [`signoff/README.md`](../signoff/README.md) gives: item 6
+accepts only a `klt yield` envelope and the record is an ngspice Monte
+Carlo summary, and the record measured the pre-match netlist. Four things
+are outstanding, with no committed evidence of any kind: a `klt yield`
+envelope on the matched DUT; a statistical measurement of any RF row;
+passive tolerance; and statistical yield across the PVT box. Which of them
+this block pursues, or whether item 6 is declared a gap, is an open
+direction question in [`ROADMAP.md`](../ROADMAP.md) and is not decided
+here.
 
 ## Open items that gate verification of the ratified rows
 
