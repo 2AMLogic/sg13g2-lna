@@ -80,6 +80,27 @@ GOOD = {  # passes every ratified row
     "mu_min": 1.5, "nf290_db_worst": 1.2,
 }
 
+# Invented complex S-parameters, the same at every anchor point, and the
+# self-consistent sp_stab set built from them: |Delta| = 0.5 at the other
+# points, the exact |S11*S22 - S12*S21| at the anchors (issue #679).
+SYNTH_S = {"s11": 0.2 + 0.1j, "s12": 1e-3 + 0.5e-3j, "s21": 5 - 2j, "s22": 0.1 - 0.05j}
+
+
+def synth_stab():
+    vals = {n: 0.5 for n in V.delta_sample_names()}
+    vals["n_pts"] = float(V.N_STAB)
+    freqs = V.stab_freqs()
+    for i in V.stab_anchor_points():
+        s11, s12, s21, s22 = (SYNTH_S[t] for t in ("s11", "s12", "s21", "s22"))
+        vals[f"delta_mag_f{i:03d}"] = abs(V.delta_from_s(s11, s12, s21, s22))
+        vals[f"f{i:03d}_hz"] = freqs[i]
+        vals[f"mu_f{i:03d}"], vals[f"k_f{i:03d}"] = V.mu_k_from_s(s11, s12, s21, s22)
+        for tag, s in zip(("s11", "s12", "s21", "s22"), (s11, s12, s21, s22)):
+            vals[f"{tag}_re_f{i:03d}"], vals[f"{tag}_im_f{i:03d}"] = s.real, s.imag
+    samples = [vals[n] for n in V.delta_sample_names()]
+    vals["delta_mag_max"], vals["delta_mag_min"] = max(samples), min(samples)
+    return vals
+
 
 def synth_values(analysis, overrides=None):
     vals = {m["name"]: 1.0 for m in V.measurements(analysis)}
@@ -88,6 +109,8 @@ def synth_values(analysis, overrides=None):
         worst = vals["nf290_db_worst"]
         for n in V.nf_sample_names():
             vals[n] = worst
+    if analysis == "sp_stab":
+        vals.update(synth_stab())
     vals.update(overrides or {})
     return vals
 
@@ -110,13 +133,17 @@ def write_reports(d, variants=("ideal",), grid=V.GRID_FULL, mutate=None):
                 json.dumps({"fixture": "synthetic-fixture", "corners": corners}))
 
 
-def run_summ(d, grid=V.GRID_FULL, variants=""):
+def run_summ(d, grid=V.GRID_FULL, variants="", analyses="", stability_csv=False):
     d = Path(d)
     argv = ["summarize", "--corners-dir", str(d), "--summary-csv", str(d / "s.csv"),
             "--compare-csv", str(d / "c.csv"), "--headlines-md", str(d / "h.md"),
             "--coverage-json", str(d / "cov.json"), "--grid", grid]
     if variants:
         argv += ["--variants", variants]
+    if analyses:
+        argv += ["--analyses", analyses]
+    if stability_csv:
+        argv += ["--stability-csv", str(d / "stability.csv")]
     old = sys.argv
     sys.argv = ["x"] + argv
     out, err = io.StringIO(), io.StringIO()
@@ -953,6 +980,193 @@ class NoiseGrid(unittest.TestCase):
         for n in (3, 10, 12, 0, -11):
             with self.assertRaises(SystemExit):
                 V.check_nf_npts(n)
+
+
+class StabilityTrace(unittest.TestCase):
+    """Issue #679: the sp_stab |Delta| trace, its anchor points, the reducer's
+    trace checks, the per-point stability CSV and the --analyses subset.
+    label: synthetic-fixture -- every number below is invented by this module,
+    never circuit evidence."""
+
+    def tearDown(self):
+        V.ANALYSES_REQUIRED = list(V.ANALYSES_ALL)
+
+    def test_grid_anchor_points_and_list_shape(self):
+        self.assertEqual(V.N_STAB, 140)  # the committed sweeps' n_pts
+        f = V.stab_freqs()
+        self.assertEqual(f[0], 1e7)
+        self.assertAlmostEqual(f[-1] / 3e10, 1.0, delta=0.01)  # the last dec point sits just under 30 GHz
+        lo, hi = V.stab_band_bracket()
+        self.assertEqual((lo, hi), (95, 96))
+        self.assertLess(f[lo], V.F_LO)
+        self.assertGreater(f[hi], V.F_HI)
+        self.assertEqual(V.stab_anchor_points(), (0, 95, 96, 139))
+        m = V.measurements("sp_stab")
+        names = [x["name"] for x in m]
+        self.assertEqual(names[:11], [x["name"] for x in V.measurements("sp_stab", stab_trace=False)])
+        self.assertEqual(names[11:13], ["delta_mag_max", "delta_mag_min"])
+        self.assertEqual(names[13:153], V.delta_sample_names())
+        self.assertEqual(len(names), 13 + V.N_STAB + 11 * 4)
+        by = {x["name"]: x["expr"] for x in m}
+        self.assertEqual(by["delta_mag_max"], f"vecmax(mag({V.DLT}))")
+        self.assertEqual(by["delta_mag_min"], f"vecmin(mag({V.DLT}))")
+        self.assertEqual(by["delta_mag_f000"], f"mag({V.DLT})[0]")
+        self.assertEqual(by["delta_mag_f139"], f"mag({V.DLT})[139]")
+        self.assertEqual(by["f095_hz"], "real(frequency[95])")
+        self.assertEqual(by["mu_f000"], f"{V.MU}[0]")
+        self.assertEqual(by["k_f139"], f"{V.K}[139]")
+        for tag, vec in (("s11", "s_1_1"), ("s21", "s_2_1"), ("s12", "s_1_2"), ("s22", "s_2_2")):
+            self.assertEqual(by[f"{tag}_re_f096"], f"real({vec})[96]")
+            self.assertEqual(by[f"{tag}_im_f096"], f"imag({vec})[96]")
+        self.assertEqual([x["unit"] for x in m if re.fullmatch(r"f\d{3}_hz", x["name"])], ["Hz"] * 4)
+        self.assertEqual(len(V.measurements("noise")), 15)  # the other analyses are untouched
+        self.assertIn("140 points", V.stab_grid_text())
+
+    def test_reduction_from_the_four_s_parameters(self):
+        s11, s12, s21, s22 = (SYNTH_S[t] for t in ("s11", "s12", "s21", "s22"))
+        vals = synth_stab()
+        for i in V.stab_anchor_points():
+            self.assertEqual(V.delta_recomputed(vals, i), vals[f"delta_mag_f{i:03d}"])
+            self.assertEqual(V.stab_anchor_s(vals, i), (s11, s12, s21, s22))
+        mu, k = V.mu_k_from_s(s11, s12, s21, s22)
+        self.assertTrue(math.isfinite(mu) and math.isfinite(k) and mu > 1)
+        # a unilateral two-port has an infinite, never NaN, Rollett k
+        self.assertEqual(V.mu_k_from_s(0.1 + 0j, 0j, 0j, 0.2 + 0j)[1], float("inf"))
+
+    def test_stability_csv_and_headlines(self):
+        with tempfile.TemporaryDirectory() as d:
+            write_reports(d, variants=("ideal", "le_q10"))
+            rc, cov, _ = run_summ(d, stability_csv=True)
+            self.assertEqual(rc, 0)
+            self.assertEqual(cov["required_analyses"], V.ANALYSES_ALL)
+            for v in ("ideal", "le_q10"):
+                s = cov["stability_delta_trace"][v]
+                self.assertEqual((s["cells"], s["points"], s["samples"], s["n_ge1"]), (45, 140, 6300, 0))
+                self.assertEqual(s["anchors"], [0, 95, 96, 139])
+            with open(Path(d) / "stability.csv", newline="") as fh:
+                rows = list(csv.DictReader(fh))
+            self.assertEqual(len(rows), 2 * 45 * V.N_STAB)
+            self.assertEqual(list(rows[0]), list(V.STABILITY_CSV_COLUMNS))
+            first = [r for r in rows if (r["variant"], r["corner_label"], r["temp_c"], r["vdd_v"])
+                     == ("ideal", "typ", "-40", "1.62")]
+            self.assertEqual([int(r["point"]) for r in first], list(range(V.N_STAB)))
+            self.assertEqual({r["point"] for r in first if r["s11_re"] != ""}, {"0", "95", "96", "139"})
+            anchor, plain = first[0], first[1]
+            self.assertEqual(plain["delta_mag"], "0.5")
+            for col in ("freq_hz_reported", "s11_re", "s12_im", "s21_re", "s22_im", "mu", "k",
+                        "delta_mag_recomputed", "mu_recomputed", "k_recomputed"):
+                self.assertEqual(plain[col], "", col)
+            self.assertEqual(float(anchor["freq_hz"]), V.stab_freqs()[0])
+            self.assertEqual(float(anchor["freq_hz_reported"]), V.stab_freqs()[0])
+            self.assertEqual(anchor["delta_mag_recomputed"], anchor["delta_mag"])
+            self.assertEqual((float(anchor["s11_re"]), float(anchor["s11_im"])), (0.2, 0.1))
+            self.assertEqual((float(anchor["s21_re"]), float(anchor["s21_im"])), (5.0, -2.0))
+            md = (Path(d) / "h.md").read_text()
+            self.assertIn("|Δ| = |S11·S22 − S12·S21| over the 140-point 10 MHz..30 GHz sweep: "
+                          "45 cells x 140 points = 6300 samples, all finite; 0 with |Δ| ≥ 1", md)
+            anchor_delta = synth_stab()["delta_mag_f000"]
+            self.assertIn(f"largest |Δ| 0.5 at point 1 ({V.stab_freqs()[1] / 1e9:.6g} GHz), typ/-40C/1.62V; "
+                          f"smallest {anchor_delta:.9g} at point 0 ({V.stab_freqs()[0] / 1e9:.6g} GHz), "
+                          "typ/-40C/1.62V", md)
+            # every cell ties at its first 0.5 (point 1): the first point in order wins
+            self.assertIn("per-cell maximum (`delta_mag_max`) spans 0.5 (typ/-40C/1.62V) to 0.5 "
+                          "(typ/-40C/1.62V); it sits at point 1 (0.0105925 GHz) in 45 of 45 cells", md)
+            self.assertIn("max |re-derived − reported| 0 over 180 (cell, point) pairs (tolerance 1e-07)", md)
+            self.assertIn("k min 10 MHz..30 GHz", md)
+            self.assertIn("max |S11| 10 MHz..30 GHz", md)
+            self.assertNotIn("Analyses restricted", md)
+            # without --stability-csv the same reports reduce without the table
+            (Path(d) / "stability.csv").unlink()
+            self.assertEqual(run_summ(d)[0], 0)
+            self.assertFalse((Path(d) / "stability.csv").exists())
+
+    def test_trace_faults_fail_the_cell(self):
+        i = V.stab_anchor_points()[0]
+        cases = [("n_pts", 139.0, "stab_point_count_mismatch", "n_pts"),
+                 ("delta_mag_max", 0.9, "inconsistent_delta_extrema", "delta_mag_max"),
+                 ("delta_mag_min", 0.4, "inconsistent_delta_extrema", "delta_mag_min"),
+                 (f"f{i:03d}_hz", 2e7, "stab_frequency_grid_mismatch", f"f{i:03d}_hz"),
+                 (f"delta_mag_f{i:03d}", 0.4, "delta_not_reproducible", f"delta_mag_f{i:03d}"),
+                 ("delta_mag_f070", float("nan"), "non_finite_value", "delta_mag_f070")]
+        for name, value, kind, meas in cases:
+            def mut(v, a, corners, name=name, value=value):
+                if a == "sp_stab" and v == "le_q10":
+                    for m in corners[0]["measurements"]:
+                        if m["name"] == name:
+                            m["value"] = value
+            with self.subTest(kind=kind, measurement=name), tempfile.TemporaryDirectory() as d:
+                write_reports(d, variants=("ideal", "le_q10"), mutate=mut)
+                rc, cov, _ = run_summ(d, stability_csv=True)
+                self.assertEqual(rc, 2)
+                self.assertIn(kind, kinds(cov))
+                issue = next(x for x in cov["issues"] if x["kind"] == kind)
+                self.assertEqual((issue["variant"], issue["analysis"], issue["cell"], issue["measurement"]),
+                                 ("le_q10", "sp_stab", "typ/-40C/1.62V", meas))
+                self.assertEqual(cov["counts"]["le_q10/sp_stab"], {"expected": 45, "valid": 44})
+                self.assertEqual(cov["stability_delta_trace"]["le_q10"]["cells"], 44)
+                self.assertEqual(cov["stability_delta_trace"]["ideal"]["cells"], 45)
+                with open(Path(d) / "stability.csv", newline="") as fh:
+                    rows = list(csv.DictReader(fh))
+                self.assertEqual(len(rows), (45 + 44) * V.N_STAB)  # the invalid cell contributes no row
+
+    def test_analyses_subset(self):
+        # issue #679's run: sp_stab alone. Complete over it; op, sp_band and
+        # noise are neither required nor evaluated, present or absent.
+        with tempfile.TemporaryDirectory() as d:
+            write_reports(d, variants=("matched",))
+            for an in ("op", "sp_band", "noise"):
+                (Path(d) / f"matched_{an}.report.json").unlink()
+            rc, cov, _ = run_summ(d, variants="matched", analyses="sp_stab", stability_csv=True)
+            self.assertEqual(rc, 0, cov["issues"])
+            self.assertEqual(cov["coverage"], "complete")
+            self.assertEqual(cov["required_analyses"], ["sp_stab"])
+            self.assertEqual(sorted(cov["counts"]), ["matched/sp_stab"])
+            self.assertEqual(cov["stability_delta_trace"]["matched"]["cells"], 45)
+            with open(Path(d) / "stability.csv", newline="") as fh:
+                self.assertEqual(len(list(csv.DictReader(fh))), 45 * V.N_STAB)
+            md = (Path(d) / "h.md").read_text()
+            self.assertIn("Analyses restricted to `sp_stab` (--analyses / LNA_ANALYSES): the campaign's "
+                          "other analyses were not run, are not validated here and nothing below covers "
+                          "them.", md)
+            self.assertNotIn("COVERAGE INCOMPLETE", md)
+            self.assertIn("mid-band [dB]: n/a", md)
+            # without --analyses the same directory is three reports short
+            V.ANALYSES_REQUIRED = list(V.ANALYSES_ALL)
+            rc, cov, _ = run_summ(d, variants="matched")
+            self.assertEqual(rc, 2)
+            self.assertEqual(sorted(i["kind"] for i in cov["issues"]), ["missing_report"] * 3)
+            self.assertNotIn("Analyses restricted", (Path(d) / "h.md").read_text())
+        with tempfile.TemporaryDirectory() as d:
+            # reports of a non-required analysis that are present are indexed, never flagged
+            write_reports(d)
+            rc, cov, _ = run_summ(d, analyses="sp_stab")
+            self.assertEqual(rc, 0, cov["issues"])
+            self.assertNotIn("unexpected_report", kinds(cov))
+            self.assertEqual(sorted(cov["counts"]), ["ideal/sp_stab"])
+            for r in cov["ideal_rows"]:
+                want = ("meets target at all sampled cells" if r["analysis"] == "sp_stab"
+                        else "NOT EVALUATED (analysis not requested)")
+                self.assertEqual(r["verdict"], want, r["row"])
+        for bad in ("sp", "sp_stab,op,sp", "STAB"):
+            argv = ["x", "summarize", "--corners-dir", d, "--summary-csv", f"{d}/s.csv",
+                    "--compare-csv", f"{d}/c.csv", "--headlines-md", f"{d}/h.md", "--analyses", bad]
+            old = sys.argv
+            sys.argv = argv
+            try:
+                with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                    with self.assertRaises(SystemExit) as cm:
+                        V.main()
+            finally:
+                sys.argv = old
+            self.assertIn("--analyses must be a comma list drawn from", str(cm.exception.code), bad)
+
+    def test_wrapper_passes_the_same_analyses_to_gen_and_summarize(self):
+        text = (LNA / "run_lna_variant.sh").read_text()
+        gen_call = text.index('lna_variant_campaign.py" gen')
+        summ_call = text.index('lna_variant_campaign.py" summarize')
+        self.assertIn('GEN_ARGS+=("--analyses=${ANALYSES}")', text[:gen_call])
+        self.assertIn('SUMMARIZE_ARGS+=("--analyses=${ANALYSES}")', text[gen_call:summ_call])
+        self.assertIn('--stability-csv "${RECORDS_DIR}/${RECORD_ID}-stability.csv"', text[gen_call:summ_call])
 
 
 class BiasAttribution(unittest.TestCase):
