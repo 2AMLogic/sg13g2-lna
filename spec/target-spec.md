@@ -231,8 +231,10 @@ as `sim/pre-match-dut/lna.pre27.spice`, not the matched
 - **Runs:** 200 of 200 usable mismatch samples; a same-seed replay as a
   second fleet job (200 ordered samples, maximum difference 0); and a
   separate 20-sample control on the nominal sections with mismatch disabled,
-  in which every observable collapsed to one value that agrees with
-  deterministic record `20260921-173552-2aeafef`.
+  in which all 19 recorded quantities had zero spread. The seven
+  observables `ic1`, `ic3`, `ib1`, `vb1`, `vbref`, `idd` and `pdc` were
+  compared with deterministic record `20260921-173552-2aeafef` and agreed
+  within a relative tolerance of 1e-4.
 - **Observables:** `I_C1`, total `I_DD` and `P_dc`, beside the other bias
   currents and node voltages and the ten sampled device parameters, all
   read back per sample.
@@ -253,13 +255,16 @@ benches relate to them differently:
   and `mos_tt_stat` in `cornerMOShv.lib` (section names read from the local
   install, 2026-10-10). These sections apply to the DUT's real PDK devices:
   the `npn13G2` HBTs and the DR-0003 core's `sg13_hv_pmos`/`sg13_hv_nmos`.
-  **Exactly one committed bench loads any of them: the DC mismatch
-  campaign's, which loads `hbt_typ_mismatch` and `mos_tt_mismatch` only**
+  **The fleet DC mismatch campaign loads `hbt_typ_mismatch` and
+  `mos_tt_mismatch` and supplies the 200-sample distribution**
   ([`sim/lna-bias-pvt`](../sim/lna-bias-pvt/README.md) §"Full-DUT DC
-  mismatch campaign (issue #90)"). The PVT benches use the nominal sections
-  only (the same README's §"Method limits", and
+  mismatch campaign (issue #90)"). The separate
+  [local activation probe](../sim/lna-bias-pvt/corners/mc-activation-probe-20261010/probe_mm.spice)
+  also loads both sections and supplies activation evidence from one
+  sample per run at one operating point. The PVT benches use the nominal
+  sections only (the same README's §"Method limits", and
   [`sim/lna-characterization`](../sim/lna-characterization/README.md)
-  §"PVT grid and corner scope"). For that one bench, record
+  §"PVT grid and corner scope"). The fleet record
   `20261105-080636-5383b49` measures that the sampling reaches the
   instantiated devices: all ten per-sample read-backs vary (the `area`
   factor of the six HBTs and `delvto` of four MOS devices), their sample
@@ -304,9 +309,10 @@ first statistical campaign was tracked by
 [#90](https://github.com/2AMLogic/sg13g2-lna/issues/90), which is closed.
 **It ran on 2026-11-05 and its record is `20261105-080636-5383b49`**,
 described at the top of this section. It was a fleet-submitted `klt sim`
-`monte_carlo` request on the full LNA netlist of that date, the pre-match
-DUT, through the `sim/lna-bias-pvt` bench, at a single nominal point
-(27 °C, 1.80 V, typ sections with per-instance mismatch). It reports the DC
+`monte_carlo` request on the pre-match snapshot used for that run, now
+frozen as `sim/pre-match-dut/lna.pre27.spice` with recorded DUT sha256
+`23f9445b…768d1`, through the `sim/lna-bias-pvt` bench, at a single nominal
+point (27 °C, 1.80 V, typ sections with per-instance mismatch). It reports the DC
 observables above. That distribution:
 
 - describes the **pre-match DUT**, not the matched DUT on `main`. No

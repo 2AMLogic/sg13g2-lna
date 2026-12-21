@@ -91,15 +91,21 @@ No number below is a new measurement. Each is read from a committed file.
   four MOS `delvto` shifts), each tabulated beside the PDK's sigma;
   corr(ln I_C1, ln(q1_area/q3_area)) = 0.9883.
 - **Controls.** The seeded replay compared 200 ordered samples with a
-  maximum difference of 0. The negative control collapsed every observable
-  to one value and agrees with deterministic record
-  `20260921-173552-2aeafef` within a relative tolerance of 1e-4.
+  maximum difference of 0. All 19 recorded quantities had zero spread
+  in the negative control. The seven observables `ic1`, `ic3`, `ib1`,
+  `vb1`, `vbref`, `idd` and `pdc` were compared with deterministic record
+  `20260921-173552-2aeafef` and agreed within a relative tolerance of 1e-4.
 - **Not measured**, in the record's own list: the RF statistical rows,
   resistor and passive tolerance, and anything beyond one operating point.
 
-**The sections no bench loads.** Among the bench generators and runners
-under `sim/`, only `sim/lna-bias-pvt/mc_campaign.py` selects a `*_mismatch`
-section. The PVT runners state that they use the nominal sections
+**Mismatch section coverage.** The fleet campaign runner
+`sim/lna-bias-pvt/mc_campaign.py` selects `hbt_typ_mismatch` and
+`mos_tt_mismatch` for the 200-sample distribution. The separate local
+activation probe
+`sim/lna-bias-pvt/corners/mc-activation-probe-20261010/probe_mm.spice`
+also loads both sections. The bench README's "Activation evidence"
+describes the probe as one sample per run at one operating point.
+The PVT runners state that they use the nominal sections
 (`sim/lna-bias-pvt/README.md` §"Method limits",
 `sim/lna-characterization/README.md` §"PVT grid and corner scope"). No
 bench selects `hbt_bcs_mismatch`, `hbt_wcs_mismatch`, a MOS mismatch

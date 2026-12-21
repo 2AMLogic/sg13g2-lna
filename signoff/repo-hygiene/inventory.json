@@ -338,9 +338,9 @@
       "sha256": "sha256:5c408fb1823e1774ab7786d65ae036e3e48bbf1f8d3ce813cea3fe49899f4c49"
     },
     "spec/target-spec.md": {
-      "bytes": 42657,
+      "bytes": 43071,
       "role": "source of the spec table the README points to",
-      "sha256": "sha256:dbafd5f808af4f61fd58542ad7b5481684de42f3a3d743d00685feb95dd59b3f"
+      "sha256": "sha256:3ec2a77d539d638ebe0d4330ef17e1bc6fdc235dbfc8c08ac2da07999986cbbd"
     }
   },
   "schema_version": 1,
