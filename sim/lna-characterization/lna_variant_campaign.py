@@ -1011,9 +1011,30 @@ def collect_reports(cdir: Path, required_variants, grid: str, nf_npts: int = N_N
             return False
         return True
 
+    legacy_stab_names = [m["name"] for m in measurements("sp_stab", stab_trace=False)]
+    trace_names = {m["name"] for m in measurements("sp_stab")} - set(legacy_stab_names)
+
+    def legacy_stab_request(data):
+        # klt records the original request's measurement count in coverage
+        # and the declared names in the report-level measurement summaries.
+        # Never infer a historical request from missing per-cell samples.
+        coverage = data.get("coverage")
+        declared = data.get("measurements")
+        return (isinstance(coverage, dict)
+                and coverage.get("measurements_declared") == len(legacy_stab_names)
+                and isinstance(declared, list) and len(declared) == len(legacy_stab_names)
+                and all(isinstance(m, dict) and isinstance(m.get("name"), str) for m in declared)
+                and {m["name"] for m in declared} == set(legacy_stab_names))
+
+    def check_legacy_stab(key, values, emit_fn):
+        unexpected = sorted(trace_names.intersection(values))
+        if unexpected:
+            emit_fn("unexpected_stab_trace", cell=key, measurement=unexpected[0],
+                    detail="trace measurements contradict the eleven-measurement declaration")
+            return False
+        return True
+
     def check_stab(key, values, emit_fn):
-        if delta_sample_names()[0] not in values:
-            return True  # a report collected without the |Delta| trace names nothing to check
         samples = [values[n] for n in delta_sample_names()]
         for name, want in (("delta_mag_max", max(samples)), ("delta_mag_min", min(samples))):
             if abs(values[name] - want) > DELTA_EXTREMA_TOL:
@@ -1052,6 +1073,8 @@ def collect_reports(cdir: Path, required_variants, grid: str, nf_npts: int = N_N
         if analysis is None or variant not in VARIANTS:
             issues.append(make_issue("unexpected_report", variant, analysis, detail=rep.name))
             continue
+        if analysis not in ANALYSES_REQUIRED:
+            continue
         seen_reports.add((variant, analysis))
         try:
             data = load_report(rep)
@@ -1062,10 +1085,14 @@ def collect_reports(cdir: Path, required_variants, grid: str, nf_npts: int = N_N
             issues.append(make_issue("unreadable_report", variant, analysis, detail=f"{rep.name}: {e}"))
             continue
 
-        # Only the required analyses are held to the full measurement list; a
-        # report of another analysis that is present is still indexed (pass 1).
+        # Selected analyses alone enter the reduction. Preserve the existing
+        # pass-1 indexing of selected reports for non-required variants.
         names = ([m["name"] for m in measurements(analysis, nf_npts)]
-                 if variant in required_variants and analysis in ANALYSES_REQUIRED else None)
+                 if variant in required_variants else None)
+        check = {"noise": check_nf, "sp_stab": check_stab}.get(analysis)
+        if analysis == "sp_stab" and names is not None and legacy_stab_request(data):
+            names = legacy_stab_names
+            check = check_legacy_stab
         buf = pass2_issues.setdefault((variant, analysis), []) if names is not None else None
 
         def emit(kind, cell=None, measurement=None, detail=""):
@@ -1073,7 +1100,6 @@ def collect_reports(cdir: Path, required_variants, grid: str, nf_npts: int = N_N
             target.append(make_issue(kind, variant, analysis, cell=cell,
                                      measurement=measurement, detail=detail))
 
-        check = {"noise": check_nf, "sp_stab": check_stab}.get(analysis)
         cmap, valid = validate_report_cells(corners, grid_keys, names, emit, check_cell=check)
         cells[(variant, analysis)] = cmap
         if names is not None:
@@ -1329,7 +1355,7 @@ def cmd_summarize(a):
         for rep in cdir.glob("*.report.json"):
             stem = rep.name[: -len(".report.json")]
             an = next((x for x in ANALYSES if stem.endswith("_" + x)), None)
-            if an and stem[: -len(an) - 1] in VARIANTS:
+            if an in ANALYSES_REQUIRED and stem[: -len(an) - 1] in VARIANTS:
                 names.add(stem[: -len(an) - 1])
         req = [v for v in VARIANTS if v in names or v == "ideal"]
     nf_npts = check_nf_npts(getattr(a, "nf_npts", N_NF))
@@ -1354,9 +1380,28 @@ def cmd_summarize(a):
                 f_w, _ = nf_worst_frequency(cell["values"], nf_npts)
                 rows[k]["nf290_f_at_worst_hz"] = f_w
                 rows[k]["nf290_n_samples"] = nf_npts
+    variants = [v for v in VARIANTS if any(k[0] == v for k in rows)]
+
+    # |Delta| trace (issue #679): the per-point table of every valid sp_stab
+    # cell that carries it, and the per-variant evidence behind the headlines.
+    grid_keys = expected_grid(grid)
+    stab = {v: stab_trace_summary(cells, grid_keys, v) for v in variants}
+    stab_csv = getattr(a, "stability_csv", "")
+    if stab_csv:
+        srows = stability_rows(cells, grid_keys, [v for v in variants if stab[v]])
+        if srows:
+            with open(stab_csv, "w", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=list(STABILITY_CSV_COLUMNS))
+                w.writeheader()
+                w.writerows(srows)
+            print(f"summarize: wrote {stab_csv} ({len(srows)} cell x point rows)")
+        else:
+            Path(stab_csv).unlink(missing_ok=True)
+            print("summarize: no valid sp_stab cell carries the |Delta| trace; no stability CSV written",
+                  file=sys.stderr)
+
     if not rows:
         raise SystemExit("summarize: no reports found")
-    variants = [v for v in VARIANTS if any(k[0] == v for k in rows)]
     allcols = []
     for r in rows.values():
         for k in r:
@@ -1373,7 +1418,7 @@ def cmd_summarize(a):
 
     def op_currents(variant):
         """Unique finite I_C1 readings from successful operating-point cells.
-        Attribution includes reports outside the requested coverage set."""
+        Attribution includes selected reports outside the requested variant coverage set."""
         return {key: cell["values"]["ic1"]
                 for key, cell in cells.get((variant, "op"), {}).items()
                 if cell["ok"][0] and not cell["duplicate"] and "ic1" not in cell["dup_meas"]
@@ -1434,23 +1479,6 @@ def cmd_summarize(a):
                           g(base, "n_s22_gt1"), g(r, "n_s22_gt1")])
     print(f"summarize: wrote {a.compare_csv}")
 
-    # |Delta| trace (issue #679): the per-point table of every valid sp_stab
-    # cell that carries it, and the per-variant evidence behind the headlines.
-    grid_keys = expected_grid(grid)
-    stab = {v: stab_trace_summary(cells, grid_keys, v) for v in variants}
-    stab_csv = getattr(a, "stability_csv", "")
-    if stab_csv:
-        srows = stability_rows(cells, grid_keys, [v for v in variants if stab[v]])
-        if srows:
-            with open(stab_csv, "w", newline="") as f:
-                w = csv.DictWriter(f, fieldnames=list(STABILITY_CSV_COLUMNS))
-                w.writeheader()
-                w.writerows(srows)
-            print(f"summarize: wrote {stab_csv} ({len(srows)} cell x point rows)")
-        else:
-            print("summarize: no sp_stab cell carries the |Delta| trace; no stability CSV written",
-                  file=sys.stderr)
-
     # headline text, markdown
     lines = []
 
@@ -1500,7 +1528,7 @@ def cmd_summarize(a):
             lines.append(f"- I_C1 [mA]: {span_scaled(v, 'ic1', 1e3, 4)}")
         if has_ic1 or agg(v, "ve1"):
             lines.append(f"- DC emitter lift v(e1) [mV]: {span_scaled(v, 've1', 1e3, 3)}")
-        if v != "ideal":
+        if v != "ideal" and "op" in ANALYSES_REQUIRED and len(ANALYSES_REQUIRED) > 1:
             pcts = [(p, k) for k, p in ic1_shift.items() if k[0] == v]
             n_grid = len(expected_grid(grid))
             if pcts:
@@ -1536,8 +1564,7 @@ def cmd_summarize(a):
                   "no complete-grid or pass claim may be drawn from this summary.", ""]
     if ANALYSES_REQUIRED != ANALYSES_ALL:
         banner += [f"Analyses restricted to {', '.join(f'`{x}`' for x in ANALYSES_REQUIRED)} "
-                   "(--analyses / LNA_ANALYSES): the campaign's other analyses were not run, are not "
-                   "validated here and nothing below covers them.", ""]
+                   "(--analyses / LNA_ANALYSES). Only the selected analyses are included in this reduction.", ""]
     cov_rows = None
     mcov_rows = None
     if "ideal" in req:
@@ -1991,11 +2018,11 @@ def apply_analyses(spec: str) -> None:
     """Restrict summarize to a subset of analyses (issue #679): a run of just
     `sp_stab` (gen --analyses sp_stab) must not be failed for the op, sp_band
     and noise reports it never produced. Empty spec = all of ANALYSES.
-    Validation runs against the frozen ANALYSES_ALL; stem recognition still
-    uses the full registry, so a report of a non-required analysis that is
-    present is indexed, not flagged."""
+    Recognize report stems using the full registry but exclude unselected
+    analyses from validation and reduction."""
     global ANALYSES_REQUIRED
     if not spec:
+        ANALYSES_REQUIRED = list(ANALYSES_ALL)
         return
     want = [x for x in spec.split(",") if x]
     bad = [x for x in want if x not in ANALYSES_ALL]
@@ -2132,9 +2159,8 @@ def main():
     s.add_argument("--variants", default="",
                    help="comma list of variants that must be complete (default: ideal + any present)")
     s.add_argument("--analyses", default="",
-                   help=f"comma list from {ANALYSES_ALL}: the analyses the run generated and this "
-                        "reduction must find complete (default: all four; issue #679). Reports of "
-                        "other analyses that are present are indexed but not required")
+                   help=f"comma list from {ANALYSES_ALL}: analyses to validate and reduce "
+                        "(default: all four; issue #679). Other analyses are excluded")
     s.add_argument("--stability-csv", default="",
                    help="optional per-(cell, sweep point) |Delta| table of the sp_stab trace "
                         "(issue #679), with the retained complex S-parameters at the anchor points")

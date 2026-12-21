@@ -1125,19 +1125,18 @@ class StabilityTrace(unittest.TestCase):
             with open(Path(d) / "stability.csv", newline="") as fh:
                 self.assertEqual(len(list(csv.DictReader(fh))), 45 * V.N_STAB)
             md = (Path(d) / "h.md").read_text()
-            self.assertIn("Analyses restricted to `sp_stab` (--analyses / LNA_ANALYSES): the campaign's "
-                          "other analyses were not run, are not validated here and nothing below covers "
-                          "them.", md)
+            self.assertIn("Analyses restricted to `sp_stab` (--analyses / LNA_ANALYSES). "
+                          "Only the selected analyses are included in this reduction.", md)
+            self.assertNotIn("Bias attribution:", md)
             self.assertNotIn("COVERAGE INCOMPLETE", md)
             self.assertIn("mid-band [dB]: n/a", md)
             # without --analyses the same directory is three reports short
-            V.ANALYSES_REQUIRED = list(V.ANALYSES_ALL)
             rc, cov, _ = run_summ(d, variants="matched")
             self.assertEqual(rc, 2)
             self.assertEqual(sorted(i["kind"] for i in cov["issues"]), ["missing_report"] * 3)
             self.assertNotIn("Analyses restricted", (Path(d) / "h.md").read_text())
         with tempfile.TemporaryDirectory() as d:
-            # reports of a non-required analysis that are present are indexed, never flagged
+            # Present but unselected analyses contribute neither values nor diagnostics.
             write_reports(d)
             rc, cov, _ = run_summ(d, analyses="sp_stab")
             self.assertEqual(rc, 0, cov["issues"])
@@ -1147,6 +1146,9 @@ class StabilityTrace(unittest.TestCase):
                 want = ("meets target at all sampled cells" if r["analysis"] == "sp_stab"
                         else "NOT EVALUATED (analysis not requested)")
                 self.assertEqual(r["verdict"], want, r["row"])
+                if r["analysis"] != "sp_stab":
+                    self.assertIsNone(r["worst_value"])
+                    self.assertIsNone(r["worst_cell"])
         for bad in ("sp", "sp_stab,op,sp", "STAB"):
             argv = ["x", "summarize", "--corners-dir", d, "--summary-csv", f"{d}/s.csv",
                     "--compare-csv", f"{d}/c.csv", "--headlines-md", f"{d}/h.md", "--analyses", bad]
@@ -1159,6 +1161,98 @@ class StabilityTrace(unittest.TestCase):
             finally:
                 sys.argv = old
             self.assertIn("--analyses must be a comma list drawn from", str(cm.exception.code), bad)
+
+    def test_historical_stability_report_replays_its_declared_measurements(self):
+        with tempfile.TemporaryDirectory() as d:
+            write_reports(d, variants=("matched",))
+            p = Path(d) / "matched_sp_stab.report.json"
+            data = json.loads(p.read_text())
+            legacy = V.measurements("sp_stab", stab_trace=False)
+            names = {m["name"] for m in legacy}
+            # The report's coverage and aggregate measurements describe its
+            # original eleven-measurement request, independent of each cell.
+            data["coverage"] = {"measurements_declared": len(legacy)}
+            data["measurements"] = [{"name": n} for n in sorted(names)]
+            for c in data["corners"]:
+                c["measurements"] = [m for m in c["measurements"] if m["name"] in names]
+            p.write_text(json.dumps(data))
+            rc, cov, _ = run_summ(d, variants="matched", stability_csv=True)
+            self.assertEqual(rc, 0, cov["issues"])
+            self.assertEqual(cov["counts"]["matched/sp_stab"], {"expected": 45, "valid": 45})
+            self.assertEqual(cov["stability_delta_trace"], {})
+            self.assertFalse((Path(d) / "stability.csv").exists())
+            # Trace data inconsistent with the old declaration is rejected.
+            data["corners"][0]["measurements"].append({"name": "delta_mag_f000", "value": 0.5})
+            p.write_text(json.dumps(data))
+            rc, cov, _ = run_summ(d, variants="matched", stability_csv=True)
+            self.assertEqual(rc, 2)
+            self.assertEqual(cov["counts"]["matched/sp_stab"]["valid"], 44)
+            self.assertIn("unexpected_stab_trace", kinds(cov))
+            data["corners"][0]["measurements"].pop()
+            # A trace request with the same incomplete cells must fail.
+            trace = V.measurements("sp_stab")
+            data["coverage"] = {"measurements_declared": len(trace)}
+            data["measurements"] = [{"name": m["name"]} for m in trace]
+            p.write_text(json.dumps(data))
+            rc, cov, _ = run_summ(d, variants="matched", stability_csv=True)
+            self.assertEqual(rc, 2)
+            self.assertEqual(cov["counts"]["matched/sp_stab"]["valid"], 0)
+            self.assertTrue(any(i["measurement"] == "delta_mag_f070" for i in cov["issues"]))
+
+    def test_subset_excludes_unselected_results_from_all_artifacts(self):
+        with tempfile.TemporaryDirectory() as d:
+            write_reports(d, variants=("ideal", "le_q10"))
+            # An unselected, unreadable report and a variant with only an
+            # unselected report must have no bearing on the requested subset.
+            (Path(d) / "ideal_noise.report.json").write_text("{bad json")
+            (Path(d) / "matched_sp_band.report.json").write_text("{bad json")
+            rc, cov, _ = run_summ(d, analyses="op", stability_csv=True)
+            self.assertEqual(rc, 0, cov["issues"])
+            self.assertEqual(sorted(cov["counts"]), ["ideal/op", "le_q10/op"])
+            self.assertEqual(cov["stability_delta_trace"], {})
+            with open(Path(d) / "s.csv", newline="") as f:
+                rows = list(csv.DictReader(f))
+            self.assertEqual(len(rows), 90)
+            self.assertIn("ic1", rows[0])
+            self.assertNotIn("s21_db_mid", rows[0])
+            self.assertNotIn("nf290_db_mid", rows[0])
+            self.assertNotIn("mu_min", rows[0])
+            self.assertTrue(all(r["status"] == "op=ok" for r in rows))
+            with open(Path(d) / "c.csv", newline="") as f:
+                rows = list(csv.DictReader(f))
+            self.assertEqual(len(rows), 45)
+            self.assertTrue(all(r["ic1_pct"] == "+0.00" for r in rows))
+            self.assertTrue(all(not r["d_s21_db"] and not r["d_nf290_db"] and
+                                not r["mu_min_variant"] for r in rows))
+            md = (Path(d) / "h.md").read_text()
+            self.assertIn("|S21| mid-band [dB]: n/a", md)
+            self.assertIn("NF @290 K mid-band [dB]: n/a", md)
+            self.assertIn("mu min 10 MHz..30 GHz: n/a", md)
+            self.assertNotIn("Bias attribution:", md)
+            self.assertFalse((Path(d) / "stability.csv").exists())
+
+    def test_replay_with_no_valid_traces_retires_previous_csv(self):
+        with tempfile.TemporaryDirectory() as d:
+            write_reports(d, variants=("matched",))
+            rc, cov, _ = run_summ(d, variants="matched", analyses="sp_stab", stability_csv=True)
+            self.assertEqual(rc, 0)
+            self.assertTrue((Path(d) / "stability.csv").exists())
+            # A different analysis selection also retires the previous trace.
+            self.assertEqual(run_summ(d, variants="matched", analyses="op", stability_csv=True)[0], 0)
+            self.assertFalse((Path(d) / "stability.csv").exists())
+            self.assertEqual(run_summ(d, variants="matched", analyses="sp_stab", stability_csv=True)[0], 0)
+            p = Path(d) / "matched_sp_stab.report.json"
+            data = json.loads(p.read_text())
+            for c in data["corners"]:
+                for m in c["measurements"]:
+                    if m["name"] == "delta_mag_f070":
+                        m["value"] = None
+            p.write_text(json.dumps(data))
+            rc, cov, _ = run_summ(d, variants="matched", analyses="sp_stab", stability_csv=True)
+            self.assertEqual(rc, 2)
+            self.assertEqual(cov["counts"]["matched/sp_stab"]["valid"], 0)
+            self.assertEqual(cov["stability_delta_trace"], {})
+            self.assertFalse((Path(d) / "stability.csv").exists())
 
     def test_wrapper_passes_the_same_analyses_to_gen_and_summarize(self):
         text = (LNA / "run_lna_variant.sh").read_text()

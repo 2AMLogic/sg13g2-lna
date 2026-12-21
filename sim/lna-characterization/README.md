@@ -1149,21 +1149,28 @@ reduction (`|| true` removed) and still writes reports, logs and the record,
 including the failed-request provenance. Optional `--coverage-json` writes a
 deterministic machine-readable summary (no timestamps).
 
-Since issue #679 every `sp_stab` cell is also held to its |Δ| trace before it
-counts: `delta_mag_max`/`delta_mag_min` must equal the extrema of the 140
-retained `delta_mag_f*` samples, `n_pts` must be 140, ngspice's reported
+Since issue #679 the generator requests the |Δ| trace. Historical reports
+whose report-level measurement summaries and
+`coverage.measurements_declared` record the exact eleven-measurement request
+still replay against those eleven measurements. A missing per-cell sample
+cannot select that historical measurement list. For a trace request each
+`sp_stab` cell is held to its full trace before it counts:
+`delta_mag_max`/`delta_mag_min` must equal the extrema of the 140 retained `delta_mag_f*` samples, `n_pts` must be 140, ngspice's reported
 anchor frequency must equal the grid point (point *i* at 10 MHz·10^(i/40)),
 and at each anchor point |Δ| re-derived from the four retained complex
 S-parameters must equal ngspice's own sample — `inconsistent_delta_extrema`,
 `stab_point_count_mismatch`, `stab_frequency_grid_mismatch` and
-`delta_not_reproducible` are the issue kinds. `--stability-csv` (the runner
+`delta_not_reproducible` are the issue kinds. A cell carrying trace
+measurements under a historical declaration fails with
+`unexpected_stab_trace`. `--stability-csv` (the runner
 always passes `records/<record-id>-stability.csv`) writes one row per cell
 and sweep point: |Δ| everywhere, the S-parameters, ngspice's mu/k/frequency
-and the re-derived |Δ|/mu/k at the anchor points. `--analyses` (the runner's
-`LNA_ANALYSES`) narrows the analyses that must be complete, so a run of one
-analysis alone — `gen --analyses sp_stab` — is not failed for the reports it
-never produced; reports of other analyses that happen to be present are
-indexed but not required, and the headlines say which analyses were run.
+and the re-derived |Δ|/mu/k at the anchor points. When the reduction has
+zero valid trace cells, it removes any previous CSV at the supplied output
+path. `--analyses` (the runner's `LNA_ANALYSES`) selects the analyses to
+validate and reduce, including when other reports are present in the input
+directory. The headlines describe the selected replay scope, and the summary,
+comparisons and coverage use that same selection.
 
 For the `ideal` baseline the summary lists, per ratified row of
 `spec/target-spec.md`, the measurement, its frequency sampling, port convention,
