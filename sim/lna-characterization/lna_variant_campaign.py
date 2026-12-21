@@ -1400,8 +1400,6 @@ def cmd_summarize(a):
             print("summarize: no valid sp_stab cell carries the |Delta| trace; no stability CSV written",
                   file=sys.stderr)
 
-    if not rows:
-        raise SystemExit("summarize: no reports found")
     allcols = []
     for r in rows.values():
         for k in r:

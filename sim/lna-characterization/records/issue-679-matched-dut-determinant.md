@@ -46,7 +46,7 @@ envelopes.
 | Request | [`matched_sp_stab.request.json`](../netlist-snapshots/20261221-193859-cbf1fdf6/matched_sp_stab.request.json), `sp dec 40 1e7 3e10`, 50 Ω `portnum`/`z0` ports, `.options gmin=1e-10 tnom=27` |
 | Cells | process {typ, bcs, wcs, sf, fs} × temperature {−40, 27, 125} °C × supply {1.62, 1.80, 1.98} V = **45**, one job, one report: `corners/20261221-193859-cbf1fdf6/matched_sp_stab.report.json`, `status: pass`, 45 passed, 0 failed, 0 errored, 0 inconclusive |
 | Measurements | 197 per corner: the slices' 11 unchanged plus 186 (§3); `coverage.measurements_with_limits = 0` — characterization, no limit is declared on any of them |
-| Engine | **ngspice-47**, KLU, worker binary `/usr/local/bin/ngspice`, sha256 `b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e`, banner creation date 2026-12-07 — **a different build from the slices'** `39ca1adb…` (built 2026-11-13); bounded in §4 |
+| Engine | **ngspice-47**, KLU, worker binary `/usr/local/bin/ngspice`, sha256 `b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e`, built 2026-12-07. The 125 °C slice used ngspice-46 (`dc859418…`). The 27 °C and −40 °C slices used ngspice-47 (`39ca1adb…`, built 2026-11-13). See §4 for the comparison |
 | Client / runner klt | `0.10.10.dev246+gee6e74a21e78` / `0.10.0` (`runner_compatibility: match`; the slices ran runner `0.9.0`) |
 | Batch job | `klt-sim-d7cfc28f6ee1`, `aws-batch-fleet`, us-east-1, spot `c7i.4xlarge` (8 physical cores), state `done`, exit code 0, 23 s elapsed; per-corner engine runtime 0.115–0.269 s, every engine exit code 0 |
 | Capacity | first submit `klt-sim-edad0b28184c` refused `batch_no_capacity`; `--wait-for-capacity 600` re-submitted (retry 1 of 3) after a 122.9 s wait; the refused job could not be withdrawn by the fleet's provisioner (klayout-tools#10053) and was **cancelled by hand** after collection (`klt sim --cancel`, state `cancelled`) so it would not run the same 45 units for nothing |
@@ -114,8 +114,10 @@ every cell** — `mu_min`, `n_mu_lt1`, `f_mu_lt1_lo_hz`, `f_mu_lt1_hi_hz`,
 `k_min`, `n_k_lt1`, `s11_mag_max`, `s22_mag_max`, `n_s22_gt1`,
 `s11_mag_gt1_n`, `n_pts` (495 corner-measurements; `20261106-054735-64b37ae`
 15 cells, `20261116-022647-eacd53a` 15, `20261116-023212-eacd53a` 15, zero
-differences). That holds across the engine rebuild (`39ca1adb…` →
-`b53a1e33…`) and the runner change (`0.9.0` → `0.10.0`). The |Δ| evidence
+differences). The new ngspice-47 run (`b53a1e33…`, klt runner `0.10.0`)
+reproduces all 165 readings from ngspice-46 (`dc859418…`) at 125 °C and
+all 330 from ngspice-47 (`39ca1adb…`) at 27 °C and −40 °C. All three slices
+used klt runner `0.9.0`. The |Δ| evidence
 below therefore sits beside exactly the μ, k, max |S11| and max |S22| values
 the Stability row already cites: one measurement, not two.
 
@@ -274,8 +276,10 @@ limit, not absorbed.
 ## 7. Solver warnings and diagnostics (every one)
 
 - `nonconvergence` (`Warning: Dynamic gmin stepping failed`), **5 of 45**
-  corners — typ, bcs, wcs, sf, fs at 1.620 V/−40 °C — the same five cells as
-  the −40 °C slice and the item-5 envelopes. Each committed log shows dynamic
+  corners, at 1.620 V/−40 °C for typ, bcs, wcs, sf and fs. The historical
+  −40 °C slice reports the warning at the same five cells. Each of the four
+  item-5 reports covers typ, bcs and wcs and records three warnings, one per
+  process at that voltage and temperature. Each warned log in the new run shows dynamic
   gmin stepping failed, true gmin stepping failed, then **source stepping
   completed** (e.g.
   [`corners/20261221-193859-cbf1fdf6/set/matched_sp_stab/typ_1p620V_n40C/ngspice.log`](../corners/20261221-193859-cbf1fdf6/set/matched_sp_stab/typ_1p620V_n40C/ngspice.log)).

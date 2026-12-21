@@ -293,6 +293,40 @@ class TemperatureSlice(unittest.TestCase):
             self.assertIn(f"only {[125]} of {V.TEMPS_ALL}", md1)
             self.assertNotIn("TEMPERATURE SLICE", md2)
 
+    def test_missing_selected_report_replaces_previous_slice_outputs(self):
+        with tempfile.TemporaryDirectory() as d:
+            directory = Path(d)
+            V.apply_temps("27")
+            write_reports(d, variants=("ideal", "matched"))
+            rc, cov, _ = run_summ(d, variants="matched", analyses="op")
+            self.assertEqual(rc, 0)
+            self.assertEqual(cov["counts"]["matched/op"], {"expected": 15, "valid": 15})
+            with (directory / "c.csv").open() as f:
+                self.assertEqual(len(list(csv.DictReader(f))), 15)
+
+            # Replay a slice with only RF reports into the same output paths.
+            V.apply_temps("125")
+            write_reports(d, variants=("ideal", "matched"))
+            for variant in ("ideal", "matched"):
+                (directory / f"{variant}_op.report.json").unlink()
+            rc, cov, _ = run_summ(d, variants="matched", analyses="op")
+            self.assertEqual(rc, 2)
+            self.assertEqual(cov["coverage"], "incomplete")
+            self.assertEqual(cov["temps"], [125])
+            self.assertEqual(cov["requested_variants"], ["matched"])
+            self.assertEqual(cov["required_analyses"], ["op"])
+            self.assertEqual(cov["counts"], {"matched/op": {"expected": 15, "valid": 0}})
+            self.assertEqual(kinds(cov), ["missing_report"])
+            for name in ("s.csv", "c.csv"):
+                with (directory / name).open() as f:
+                    reader = csv.DictReader(f)
+                    self.assertIn("variant", reader.fieldnames)
+                    self.assertEqual(list(reader), [])
+            headlines = (directory / "h.md").read_text()
+            self.assertIn("COVERAGE INCOMPLETE", headlines)
+            self.assertIn("missing_report", headlines)
+            self.assertNotIn("I_C1 [mA]", headlines)
+
     def test_smoke_slice_names_grid_temp_not_slice_temp(self):
         # Smoke grid's single expected cell is the nominal 27 C cell regardless of
         # the slice (issue #329): the disclosure must name 27, not the slice's 125.
