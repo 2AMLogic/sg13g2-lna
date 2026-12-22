@@ -135,7 +135,8 @@ No open issue is ready to draw today: all seven open issues carry
   netlist — are gone. The pin stays at 0.9.2 because 0.10.9's full-netlist
   `klt lvs` report is not byte-reproducible across processes (only the order
   of its unmapped-class `topology` rows moves; `PYTHONHASHSEED` does not fix
-  it), which breaks the exact-byte binding `lvs_inputs.json` records. The
+  it), which breaks the exact-byte binding `lvs_inputs.json` records. Repeats
+  of 0.9.2 also exposed an intermittent capacitor-combination warning. The
   evaluation's §7 lists every edit the bump needs; precedent: #235, #272. The
   campaign client floor in `sim/pdk.json` is a separate floor by design.
 
