@@ -1,12 +1,12 @@
 # Work Plan
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-20T20:28:34Z (snapshot; compare against live labels)_
+_Generated: 2026-12-22T04:58:47Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-_None._
+- **#682**: feat: report the matched DUT's broadband determinant at all 45 cells *(held: champion ratification hold)*
 
 ## Very Important
 
@@ -20,6 +20,7 @@ _None._
 
 - **#201**: Worker capability request: compatible standalone KLayout for native PDK evidence *(held)*
 - **#230**: T1 item 4 (LVS clean): LVS match with npn13G2 recognized via the PDK runset path *(held)*
+- **#680**: Evaluate klt 0.10.9 on the full-block layout against the 0.9.2 signoff baseline
 
 ## Ready
 
@@ -37,7 +38,8 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-_None._
+- **#679**: Report the broadband S-matrix determinant at all 45 matched-DUT corners
+- **#680**: Evaluate klt 0.10.9 on the full-block layout against the 0.9.2 signoff baseline
 
 ## PRs Awaiting Review
 
@@ -49,7 +51,7 @@ _None._
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-_None._
+- **#682**: feat: report the matched DUT's broadband determinant at all 45 cells — closes #679 *(held: champion ratification hold)*
 
 ## Proposed
 
@@ -61,7 +63,7 @@ Issues carrying `loom:curated`.
 
 ## Proposed (Architect / Hermit)
 
-_None._
+- **#678**: Record the operator’s disposition of the DR-0005 emitter-array recommendation *(architect)* *(held)*
 
 ## Epics
 
@@ -71,15 +73,15 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 0 |
+| Operator merge-risk holds | 1 |
 | Very important | 0 |
-| Important | 2 |
+| Important | 3 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 0 |
+| In Progress (`loom:building`) | 2 |
 | Held, no other bucket | 3 |
 | PRs awaiting review | 0 |
-| Approved PRs awaiting merge | 0 |
+| Approved PRs awaiting merge | 1 |
 | Curated | 3 |
-| Architect / Hermit proposals | 0 |
+| Architect / Hermit proposals | 1 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
