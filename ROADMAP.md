@@ -60,10 +60,11 @@ runs the pre-matching committed core (`sim/pre-match-dut/lna.pre27.spice`),
 not the matched DUT that item 5 grades, so the results in this paragraph
 describe that circuit.
 [Decision record 0005](spec/decision-records/0005-80-unit-emitter-array-not-adopted.md)
-proposes not adopting the 80-unit emitter array, because on that bench it
-still misses the row at all 15 cells at 125 °C, and retires the cascode
-`V_CE` split as an NF lever. Record 0005 is `proposed`, not ruled, and it
-names the next lever: a base-resistance-optimised emitter layout.
+does not adopt the 80-unit emitter array, because on that bench it still
+misses the row at all 15 cells at 125 °C, and retires the cascode `V_CE`
+split as an NF lever. The operator accepted it as written on 2026-12-22
+(#678), and it is `ratified`. It names the next lever: a
+base-resistance-optimised emitter layout.
 
 **Statistical coverage prose disagrees with itself.** `spec/target-spec.md`
 §"Statistical coverage" says no Monte Carlo campaign has run;
@@ -79,10 +80,11 @@ No open issue is ready to draw today: all seven open issues carry
 1. **The LVS chain, items 4, 7 and 11: #201 -> #230 -> #232.** #230 and #201
    are both `loom:important`. The head of the chain waits on an evidence run,
    not on a ruling.
-2. **The NF row, items 5 and 8.** Waits on a ruling on decision record 0005
-   and an issue for the next lever. None is filed. NF is the only row failing
-   the machine grade, not the only ratified requirement still open: the
-   Stability row's `|Δ|` coverage at all 45 cells is outstanding as well.
+2. **The NF row, items 5 and 8.** Waits on an issue for the next lever; none
+   is filed. The ruling on decision record 0005 is recorded (#678,
+   2026-12-22). NF is the only row failing the machine grade, not the only
+   ratified requirement still open: the Stability row's `|Δ|` coverage at all
+   45 cells is outstanding as well.
 
 ## Next
 
@@ -168,7 +170,7 @@ No open issue is ready to draw today: all seven open issues carry
 - Relaxing a ratified row to make a result pass (`CLAUDE.md`). Decision
   record 0004 records Options B and D as not taken.
 - Adopting the 80-unit emitter array, or tuning the cascode `V_CE` split for
-  NF, if decision record 0005 is ruled as proposed.
+  NF (decision record 0005, accepted as written 2026-12-22).
 - A 5 to 6 GHz variant: out of scope without its own decision record
   (`spec/target-spec.md`, Band row).
 - Dropping evidence pins or minting evidence in CI after merge to avoid
@@ -176,18 +178,15 @@ No open issue is ready to draw today: all seven open issues carry
 
 ## Open direction questions
 
-1. Decision record 0005 is still `proposed` although #58 is closed. Does the
-   operator rule it as written (80-unit array not adopted, cascode split
-   retired as an NF lever)?
-2. Should the next NF lever be filed now, and in which order: the bench-only
+1. Should the next NF lever be filed now, and in which order: the bench-only
    `rbm`/`rbi` bracket first, or straight to a drawn and extracted RF cascode
    pair?
-3. Does #230 (LVS through the PDK runset) need #201's completed native DRC
+2. Does #230 (LVS through the PDK runset) need #201's completed native DRC
    run, or only the standalone KLayout capability, now that the workers
    report KLayout 0.30.12? #230's body names #201 as that capability and
    records a block on it; its other dependency, #228, is closed.
-4. For T1 item 6, which route does this block take: add statistical rows to
+3. For T1 item 6, which route does this block take: add statistical rows to
    the spec through a decision record and supply `klt yield` evidence on the
    matched DUT, or declare item 6 a gap? No open issue tracks either.
-5. Is ratifying the IIP3 numeric target part of reaching T1 for this block, or
+4. Is ratifying the IIP3 numeric target part of reaching T1 for this block, or
    does it stay a declared gap?
