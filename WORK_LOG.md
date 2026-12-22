@@ -7,6 +7,12 @@
 
 ## Entries
 
+### 2026-12-22
+
+- **PR #685**: chore(loom): resync installed Loom to v0.20.164
+- **PR #684**: docs: evaluate klt 0.10.9 and retain the 0.9.2 signoff pin
+- **Issue #680** (closed): Evaluate klt 0.10.9 on the full-block layout against the 0.9.2 signoff baseline
+
 ### 2026-12-21
 
 - **PR #681**: docs: cite the pre-match DC campaign in spec statistical coverage
