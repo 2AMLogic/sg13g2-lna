@@ -123,9 +123,10 @@ No open issue is ready to draw today: all seven open issues carry
   the 27 typ/bcs/wcs corners only. No issue is filed for the `|Δ|` reports.
 - **IIP3 numeric target.** Stays DRAFT until its own decision record; the
   measurement protocol is ratified (`spec/target-spec.md`, IIP3 row).
-- **Re-evaluate the `klt` signoff pin bump from 0.9.2 once
-  [klayout-tools#10234](https://github.com/2AMLogic/klayout-tools/issues/10234)
-  is fixed.** 0.10.9 was evaluated on the full-block layout (#680,
+- **Re-evaluate the `klt` signoff pin when a release includes the LVS ordering
+  fix.** The fix merged on 2026-12-22 in
+  [klayout-tools#10261](https://github.com/2AMLogic/klayout-tools/pull/10261).
+  0.10.9 was evaluated on the full-block layout (#680,
   [`signoff/pin-evaluations/0.9.2-to-0.10.9.md`](signoff/pin-evaluations/0.9.2-to-0.10.9.md)):
   every T1 verdict and reason is identical (5/11 met), DRC stays clean with a
   fuller coverage disclosure, and the sg13g2 deck now extracts the three
