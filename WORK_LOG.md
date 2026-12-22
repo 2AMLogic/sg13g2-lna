@@ -7,6 +7,21 @@
 
 ## Entries
 
+### 2026-12-21
+
+- **PR #681**: docs: cite the pre-match DC campaign in spec statistical coverage
+- **PR #676**: docs: refresh the roadmap to 2026-12-21
+- **Issue #677** (closed): Reconcile the spec’s statistical coverage disclosure with the pre-match DC campaign
+
+### 2026-12-19
+
+- **PR #673**: ci: share one ShellCheck lint command across CI and local checks
+- **PR #663**: sim: run the emitter-array and cascode-split campaign on the fleet and propose DR-0005
+- **Issue #672** (closed): Share one ShellCheck lint command across CI and local checks
+- **Issue #622** (closed): Track installed-layout failures in the Loom Guide and jq tests
+- **Issue #516** (closed): Ratification-key review comments are posted truncated — EE findings on PR #381 are unreadable by Doctor and Judge
+- **Issue #58** (closed): design: adopt the larger emitter array and measure the cascode split against the NF row (decision record 0004, Option C, first lever)
+
 ### 2026-12-17
 
 - **PR #670**: Bump Repo Skills 0.27.8 -> 0.29.20
@@ -441,8 +456,3 @@
 
 - **Issue #224** (closed): main CI: matching-feasibility-tests replay fails with last-digit float diffs since 2026-10-21
 - **PR #225**: ci: pin matching-feasibility-tests to ubuntu-24.04
-
-### 2026-10-17
-
-- **Issue #217** (closed): signoff: attest T1 item 10 (repo hygiene) with a tool-produced klt signoff --attest 10 envelope
-- **PR #218**: feat(signoff): attest T1 item 10 with an audited repo-hygiene inventory
