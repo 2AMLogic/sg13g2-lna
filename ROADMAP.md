@@ -123,12 +123,22 @@ No open issue is ready to draw today: all seven open issues carry
   the 27 typ/bcs/wcs corners only. No issue is filed for the `|Δ|` reports.
 - **IIP3 numeric target.** Stays DRAFT until its own decision record; the
   measurement protocol is ratified (`spec/target-spec.md`, IIP3 row).
-- **Evaluate the `klt` signoff pin bump from 0.9.2.** A newer release is
-  already out: upstream published v0.10.9 on 2026-12-20, so the upgrade from
-  the 0.9.2 pin is available for evaluation now. The pin stays at 0.9.2
-  until a bump regenerates the layout and signoff evidence under the new
-  release (precedent: #235, #272); no issue is filed for it. The campaign
-  client floor in `sim/pdk.json` is a separate floor by design.
+- **Re-evaluate the `klt` signoff pin when a release includes the LVS ordering
+  fix.** The fix merged on 2026-12-22 in
+  [klayout-tools#10261](https://github.com/2AMLogic/klayout-tools/pull/10261).
+  0.10.9 was evaluated on the full-block layout (#680,
+  [`signoff/pin-evaluations/0.9.2-to-0.10.9.md`](signoff/pin-evaluations/0.9.2-to-0.10.9.md)):
+  every T1 verdict and reason is identical (5/11 met), DRC stays clean with a
+  fuller coverage disclosure, and the sg13g2 deck now extracts the three
+  spirals as `inductor` devices so the `e1|vss` / `outn|vdd` / `rfin|xin`
+  merge groups — and the supply-to-signal short they wrote into the extracted
+  netlist — are gone. The pin stays at 0.9.2 because 0.10.9's full-netlist
+  `klt lvs` report is not byte-reproducible across processes (only the order
+  of its unmapped-class `topology` rows moves; `PYTHONHASHSEED` does not fix
+  it), which breaks the exact-byte binding `lvs_inputs.json` records. Repeats
+  of 0.9.2 also exposed an intermittent capacitor-combination warning. The
+  evaluation's §7 lists every edit the bump needs; precedent: #235, #272. The
+  campaign client floor in `sim/pdk.json` is a separate floor by design.
 
 ## Blocked and waiting
 

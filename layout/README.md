@@ -159,7 +159,13 @@ section) joined them; `split_net_labels` is now empty.
 spiral extracts as plain wire, so each inductor's two terminals come out as
 one net (`merged_net_labels`: `e1|vss`, `outn|vdd`, `rfin|xin`), and
 `lvs_reference.py` emits no card for `inductor2`. Filed generically as
-`2AMLogic/klayout-tools#6726`.
+`2AMLogic/klayout-tools#6726` — since closed: klt 0.10.9's deck extracts the
+spiral as an `inductor` device and the three merge groups vanish, which also
+stops the extraction writing `vdd`/`vss` onto the spiral-merged signal nets.
+Evaluated on this GDS in
+[`signoff/pin-evaluations/0.9.2-to-0.10.9.md`](../signoff/pin-evaluations/0.9.2-to-0.10.9.md)
+(#680); the pin has not moved, so the groups above are what the committed
+report carries.
 
 **DRC (klt 0.9.2, `drc_report.json`): `clean`, 0 violations**, including the
 new devices. DRC cleanliness is the deck's: the inductor's own `IND` marker
