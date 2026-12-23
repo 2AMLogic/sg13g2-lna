@@ -7,6 +7,14 @@
 
 ## Entries
 
+### 2026-12-23
+
+- **PR #687**: Bump Repo Skills 0.29.20 -> 0.29.29
+- **PR #688**: docs(spec): record the operator's acceptance of DR-0005 as written
+- **PR #682**: feat: report the matched DUT's broadband determinant at all 45 cells
+- **Issue #678** (closed): Record the operator’s disposition of the DR-0005 emitter-array recommendation
+- **Issue #679** (closed): Report the broadband S-matrix determinant at all 45 matched-DUT corners
+
 ### 2026-12-22
 
 - **PR #689**: chore(loom): resync installed Loom to v0.20.165
@@ -459,7 +467,3 @@
 - **Issue #222** (closed): Adopt the common artifact store for sim evidence (manifests in git, bytes via klt artifact)
 - **PR #223**: feat: manifest-forward artifact store writer and CI check for new sim evidence
 
-### 2026-10-23
-
-- **Issue #224** (closed): main CI: matching-feasibility-tests replay fails with last-digit float diffs since 2026-10-21
-- **PR #225**: ci: pin matching-feasibility-tests to ubuntu-24.04
