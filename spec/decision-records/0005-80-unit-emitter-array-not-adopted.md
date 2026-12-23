@@ -1,23 +1,25 @@
 # 0005: The 80-unit emitter array is not adopted — the first Option-C lever leaves every 125 °C cell over the NF row
 
-- **Status**: ratified — accepted as written by operator ruling 2026-12-22
-  (option `a`; issue [#678](https://github.com/2AMLogic/sg13g2-lna/issues/678)).
-  Originally `proposed` 2026-12-10; the text from "Context" on is unchanged.
-- **Date**: 2026-12-10 (proposed) · 2026-12-22 (ratified by the operator's
-  ruling on #678)
+- **Status**: ruled 2026-12-22 — accepted as written (option `a`, issue
+  [#678](https://github.com/2AMLogic/sg13g2-lna/issues/678)). Originally
+  `proposed` 2026-12-10; the text from "Context" on is unchanged.
+- **Date**: 2026-12-10 (proposed) · 2026-12-22 (ruled)
 - **Decided by**: Builder (Loom), issue #58 (proposal) · operator (rjwalters),
-  by ruling on issue #678 (ratification act)
+  by ruling on issue #678
 - **Issue**: [#58](https://github.com/2AMLogic/sg13g2-lna/issues/58)
 
 > **Status update, 2026-12-22 (operator ruling on
-> [#678](https://github.com/2AMLogic/sg13g2-lna/issues/678)):** this record is
-> `ratified`. The operator (rjwalters, attended `/fleet:decide` round
-> `20261222-r47`, `r47-o07`) chose option `a`, accept this record as written,
-> over option `b` (accept the array rejection but keep the cascode split open
-> pending the matched-DUT NF result) and option `c` (defer and name the
-> evidence needed). The proviso below was written while this record was
-> `proposed`: its `proposed` clause no longer applies, and everything else in
-> it still holds. The decision stands as the "Decision" section states it:
+> [#678](https://github.com/2AMLogic/sg13g2-lna/issues/678)):** the operator
+> (rjwalters, attended `/fleet:decide` round `20261222-r47`, `r47-o07`) chose
+> option `a`, accept this record as written, over option `b` (accept the array
+> rejection but keep the cascode split open pending the matched-DUT NF result)
+> and option `c` (defer and name the evidence needed). The status reads
+> `ruled`, as in [DR-0004](0004-achievable-gain-nf-power-envelope.md), and not
+> `ratified`: the TEMPLATE keeps that word for the two-key act on
+> `spec/target-spec.md` rows, and this record binds no row. The proviso below
+> was written while this record was `proposed`. The design decision is now
+> made; the record still ratifies nothing, and everything else in the proviso
+> still holds. The decision stands as the "Decision" section states it:
 >
 > - **The 80-unit emitter array (`s_fixi_a80`) is not adopted.** `design/`
 >   keeps the committed `Nx=8` RF cascode pair and the `w=512u` island mirror.
@@ -29,14 +31,25 @@
 > The ruling is made on the evidence this record states: the pre-match bench
 > (record `20261210-061700-7ce43348`, ideal or bracketed passives, no layout),
 > where the array misses the NF row at all 15 cells at 125 °C and the split
-> moves NF at the hot cells by at most 0.013 dB. It changes no RATIFIED row of
+> moves NF by at most 0.0132 dB from the committed divider at the three hot
+> cells swept. It changes no RATIFIED row of
 > [`spec/target-spec.md`](../target-spec.md) and no earlier record, the NF row
 > is not relaxed, and `design/` is unchanged. It decides neither the
 > matched-DUT NF result for T1 nor the order of any base-resistance
 > experiments: each has its own evidence or decision in
 > [`ROADMAP.md`](../../ROADMAP.md). A later change to this decision is a new
 > record that supersedes this one, per the append-only rule in
-> [`spec/README.md`](../README.md). The original proviso text is preserved:
+> [`spec/README.md`](../README.md).
+>
+> **DUT label in the evidence.** The netlist headers in that record's snapshot
+> name `design/netlist/lna.spice` beside sha256 `23f9445b…`. The path is wrong
+> and the hash is right: the netlist those decks inline is
+> [`sim/pre-match-dut/lna.pre27.spice`](../../sim/pre-match-dut/lna.pre27.spice),
+> as "Evidence" says. The snapshot is append-only and stays as generated; see
+> "Provenance" in
+> [`sim/lna-core-envelope/README.md`](../../sim/lna-core-envelope/README.md).
+>
+> The original proviso text is preserved:
 >
 > **This record changes no RATIFIED row of
 > [`spec/target-spec.md`](../target-spec.md) and no earlier record.** It

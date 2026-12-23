@@ -62,9 +62,9 @@ describe that circuit.
 [Decision record 0005](spec/decision-records/0005-80-unit-emitter-array-not-adopted.md)
 does not adopt the 80-unit emitter array, because on that bench it still
 misses the row at all 15 cells at 125 °C, and retires the cascode `V_CE`
-split as an NF lever. The operator accepted it as written on 2026-12-22
-(#678), and it is `ratified`. It names the next lever: a
-base-resistance-optimised emitter layout.
+split as an NF lever. The operator ruled on 2026-12-22 to accept it as
+written (#678). It names the next lever: a base-resistance-optimised emitter
+layout.
 
 **Statistical coverage prose disagrees with itself.** `spec/target-spec.md`
 §"Statistical coverage" says no Monte Carlo campaign has run;

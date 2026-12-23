@@ -8,6 +8,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import runner_mirror as rm
+
 HERE = Path(__file__).resolve().parent
 EXP = HERE.parent
 SIM = EXP.parent
@@ -73,8 +75,11 @@ class ProbeRunner(unittest.TestCase):
         self.verdict = committed("corners/gate-20261207-065843-*/gate-verdict.json")
         self.reports = root / "stub-reports"
         self.reports.mkdir()
+        fresh = rm.generator(dst).generate("stub-src", "control-tight", root / "fresh")
         for src in sorted(committed("corners/control-tight-*").glob("*.report.json")):
             shutil.copyfile(src, self.reports / src.name)
+            deck = src.name.replace(".report.json", ".spice")
+            rm.restamp(self.reports / src.name, EXP / "netlist-snapshots" / src.parent.name / deck, fresh / deck)
             rc = 0 if json.loads(src.read_text())["status"] == "pass" else 4
             (self.reports / src.name.replace(".report.json", ".rc")).write_text(str(rc))
         self.report = next(self.reports.glob("*klu_r1e-6__op.report.json"))  # first request submitted

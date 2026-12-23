@@ -162,12 +162,22 @@ class Requests(unittest.TestCase):
         self.assertIn("R2a/R2b = 1750/10250", t)
         self.assertIn("Nx=10 m=8", t)
         self.assertIn(".options gmin=1e-10 tnom=27", t)
-        self.assertIn("design/netlist/lna.spice sha256 " + C.sha256_file(C.DESIGN_NETLIST), t)
         n = (self.camp / "grid__s_ctrl_a8__ideal__noise.spice").read_text()
         self.assertIn("Rs vin nfin 50 noisy=0", n)
         self.assertFalse([ln for ln in n.splitlines() if ln.startswith("* VARIANT EDIT")])  # control verbatim
         em = (self.camp / "grid__s_ctrl_a8__lc_em__sp_band.spice").read_text()
         self.assertIn('.include "', em)
+
+    def test_dut_header_names_the_file_it_hashes(self):
+        # The header once named design/netlist/lna.spice beside the frozen pre-match hash.
+        for r in self.man["requests"]:
+            t = (self.camp / r["netlist"]).read_text()
+            hits = re.findall(r"^\* DUT: (\S+) \(frozen pre-match\) sha256 ([0-9a-f]{64}),", t, re.M)
+            self.assertEqual(len(hits), 1, r["stem"])
+            path, sha = hits[0]
+            self.assertEqual(path, "sim/pre-match-dut/lna.pre27.spice")
+            self.assertEqual(C.sha256_file(C.LVC.REPO / path), sha)
+            self.assertEqual(sha, self.man["design_netlist_sha256"])
 
     def test_provenance_and_snapshot_integrity(self):
         self.assertEqual(self.man["status"], "request-set-not-run")

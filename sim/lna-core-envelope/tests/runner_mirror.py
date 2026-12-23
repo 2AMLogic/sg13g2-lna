@@ -10,6 +10,7 @@ $STUB_REPORTS/<request-stem>.rc (0 when there is no such file). With
 $STUB_SLEEP_S set it first sleeps that many seconds, standing in for a job.
 STUB_INTERRUPT_STEM simulates a killed runner after a request writes its report.
 """
+import hashlib
 import importlib.util
 import json
 import shutil
@@ -55,6 +56,24 @@ def generator(exp):
 def committed(pattern):
     """The committed paths under this experiment matching `pattern`."""
     return sorted(EXP.glob(pattern))
+
+
+def restamp(report, committed_deck, fresh_deck):
+    """Point `report`, a test's copy of a committed live report, at the deck the
+    generator writes today. Committed decks name the wrong file on their `* DUT:`
+    comment line (README.md, "Provenance"), so today's deck hashes differently.
+    Refused unless the report belongs to the committed deck and the two decks
+    differ on that one line only."""
+    old, new = Path(committed_deck).read_bytes(), Path(fresh_deck).read_bytes()
+    doc = json.loads(Path(report).read_text())
+    if doc["environment"]["netlist_sha256"] != hashlib.sha256(old).hexdigest():
+        raise AssertionError(f"{Path(report).name} is not a report of {committed_deck}")
+    a, b = old.splitlines(), new.splitlines()
+    diff = [pair for pair in zip(a, b) if pair[0] != pair[1]]
+    if len(a) != len(b) or len(diff) != 1 or not all(ln.startswith(b"* DUT: ") for ln in diff[0]):
+        raise AssertionError(f"{Path(fresh_deck).name}: differs from the committed deck beyond its DUT comment")
+    doc["environment"]["netlist_sha256"] = hashlib.sha256(new).hexdigest()
+    Path(report).write_text(json.dumps(doc))
 
 
 class Mirror:
@@ -147,6 +166,8 @@ class Mirror:
         syn.write_reports(snap, self.reports, client="klt " + client, runner=client)
         for rep in committed("corners/control-20261207-070842-840bead5/grid__s_ctrl_a8__ideal__*.report.json"):
             shutil.copyfile(rep, self.reports / rep.name)
+            deck = rep.name.replace(".report.json", ".spice")
+            restamp(self.reports / rep.name, EXP / "netlist-snapshots" / rep.parent.name / deck, snap / deck)
         for rep in self.reports.glob("*.report.json"):
             doc = json.loads(rep.read_text())
             if doc.get("synthetic_fixture"):
