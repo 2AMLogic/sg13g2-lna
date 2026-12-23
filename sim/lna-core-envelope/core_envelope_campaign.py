@@ -375,7 +375,10 @@ SETS = {"gate": gate_cases, "control": control_cases, "campaign": campaign_cases
 def measurements(analysis: str):
     if analysis == "op":
         return [{"name": n, "expr": e, "unit": u} for n, e, u in OP_MEASUREMENTS]
-    m = LVC.measurements(analysis)
+    # stab_trace=False: the committed control replay (control-20261207-070842)
+    # was collected with the 11-measurement sp_stab list, before issue #679
+    # retained |Delta| at every point; this campaign keeps that list.
+    m = LVC.measurements(analysis, stab_trace=False)
     if analysis == "sp_band":
         m = m + [{"name": n, "expr": e, "unit": u} for n, e, u in SP_BAND_EXTRA]
     return m

@@ -1,0 +1,803 @@
+* klt sim -- generated corner deck, do not edit
+.lib /var/tmp/eda-job-klt-sim-d7cfc28f6ee1/inputs/cornerHBT.lib hbt_typ
+.lib /var/tmp/eda-job-klt-sim-d7cfc28f6ee1/inputs/cornerMOShv.lib mos_sf
+.include /home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-679/sim/lna-characterization/netlist-snapshots/20261221-193859-cbf1fdf6/matched_sp_stab.spice
+.temp 27
+.control
+pre_osdi /opt/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi
+pre_osdi /opt/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi
+pre_osdi /opt/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi
+save all
+alter vdd=1.98
+sp dec 40 1e+07 3e+10
+echo klt_expr_begin mu_min
+let mu_min = vecmin(((1 - mag(s_1_1)^2)/(mag(s_2_2 - conj(s_1_1)*(s_1_1*s_2_2 - s_1_2*s_2_1)) + mag(s_1_2*s_2_1))))
+print mu_min
+echo klt_expr_end
+echo klt_expr_begin n_mu_lt1
+let n_mu_lt1 = mean(((1 - mag(s_1_1)^2)/(mag(s_2_2 - conj(s_1_1)*(s_1_1*s_2_2 - s_1_2*s_2_1)) + mag(s_1_2*s_2_1))) lt 1)*length(frequency)
+print n_mu_lt1
+echo klt_expr_end
+echo klt_expr_begin f_mu_lt1_lo_hz
+let f_mu_lt1_lo_hz = vecmin(mag(frequency) + 1e12*(((1 - mag(s_1_1)^2)/(mag(s_2_2 - conj(s_1_1)*(s_1_1*s_2_2 - s_1_2*s_2_1)) + mag(s_1_2*s_2_1))) ge 1))
+print f_mu_lt1_lo_hz
+echo klt_expr_end
+echo klt_expr_begin f_mu_lt1_hi_hz
+let f_mu_lt1_hi_hz = vecmax(mag(frequency)*(((1 - mag(s_1_1)^2)/(mag(s_2_2 - conj(s_1_1)*(s_1_1*s_2_2 - s_1_2*s_2_1)) + mag(s_1_2*s_2_1))) lt 1))
+print f_mu_lt1_hi_hz
+echo klt_expr_end
+echo klt_expr_begin k_min
+let k_min = vecmin(((1 - mag(s_1_1)^2 - mag(s_2_2)^2 + mag((s_1_1*s_2_2 - s_1_2*s_2_1))^2)/(2*mag(s_1_2*s_2_1))))
+print k_min
+echo klt_expr_end
+echo klt_expr_begin n_k_lt1
+let n_k_lt1 = mean(((1 - mag(s_1_1)^2 - mag(s_2_2)^2 + mag((s_1_1*s_2_2 - s_1_2*s_2_1))^2)/(2*mag(s_1_2*s_2_1))) lt 1)*length(frequency)
+print n_k_lt1
+echo klt_expr_end
+echo klt_expr_begin s11_mag_max
+let s11_mag_max = vecmax(mag(s_1_1))
+print s11_mag_max
+echo klt_expr_end
+echo klt_expr_begin s22_mag_max
+let s22_mag_max = vecmax(mag(s_2_2))
+print s22_mag_max
+echo klt_expr_end
+echo klt_expr_begin n_s22_gt1
+let n_s22_gt1 = mean(mag(s_2_2) gt 1.000001)*length(frequency)
+print n_s22_gt1
+echo klt_expr_end
+echo klt_expr_begin s11_mag_gt1_n
+let s11_mag_gt1_n = mean(mag(s_1_1) gt 1.000001)*length(frequency)
+print s11_mag_gt1_n
+echo klt_expr_end
+echo klt_expr_begin n_pts
+let n_pts = length(frequency)
+print n_pts
+echo klt_expr_end
+echo klt_expr_begin delta_mag_max
+let delta_mag_max = vecmax(mag((s_1_1*s_2_2 - s_1_2*s_2_1)))
+print delta_mag_max
+echo klt_expr_end
+echo klt_expr_begin delta_mag_min
+let delta_mag_min = vecmin(mag((s_1_1*s_2_2 - s_1_2*s_2_1)))
+print delta_mag_min
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f000
+let delta_mag_f000 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[0]
+print delta_mag_f000
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f001
+let delta_mag_f001 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[1]
+print delta_mag_f001
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f002
+let delta_mag_f002 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[2]
+print delta_mag_f002
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f003
+let delta_mag_f003 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[3]
+print delta_mag_f003
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f004
+let delta_mag_f004 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[4]
+print delta_mag_f004
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f005
+let delta_mag_f005 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[5]
+print delta_mag_f005
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f006
+let delta_mag_f006 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[6]
+print delta_mag_f006
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f007
+let delta_mag_f007 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[7]
+print delta_mag_f007
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f008
+let delta_mag_f008 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[8]
+print delta_mag_f008
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f009
+let delta_mag_f009 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[9]
+print delta_mag_f009
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f010
+let delta_mag_f010 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[10]
+print delta_mag_f010
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f011
+let delta_mag_f011 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[11]
+print delta_mag_f011
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f012
+let delta_mag_f012 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[12]
+print delta_mag_f012
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f013
+let delta_mag_f013 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[13]
+print delta_mag_f013
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f014
+let delta_mag_f014 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[14]
+print delta_mag_f014
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f015
+let delta_mag_f015 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[15]
+print delta_mag_f015
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f016
+let delta_mag_f016 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[16]
+print delta_mag_f016
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f017
+let delta_mag_f017 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[17]
+print delta_mag_f017
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f018
+let delta_mag_f018 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[18]
+print delta_mag_f018
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f019
+let delta_mag_f019 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[19]
+print delta_mag_f019
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f020
+let delta_mag_f020 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[20]
+print delta_mag_f020
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f021
+let delta_mag_f021 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[21]
+print delta_mag_f021
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f022
+let delta_mag_f022 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[22]
+print delta_mag_f022
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f023
+let delta_mag_f023 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[23]
+print delta_mag_f023
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f024
+let delta_mag_f024 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[24]
+print delta_mag_f024
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f025
+let delta_mag_f025 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[25]
+print delta_mag_f025
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f026
+let delta_mag_f026 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[26]
+print delta_mag_f026
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f027
+let delta_mag_f027 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[27]
+print delta_mag_f027
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f028
+let delta_mag_f028 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[28]
+print delta_mag_f028
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f029
+let delta_mag_f029 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[29]
+print delta_mag_f029
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f030
+let delta_mag_f030 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[30]
+print delta_mag_f030
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f031
+let delta_mag_f031 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[31]
+print delta_mag_f031
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f032
+let delta_mag_f032 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[32]
+print delta_mag_f032
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f033
+let delta_mag_f033 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[33]
+print delta_mag_f033
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f034
+let delta_mag_f034 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[34]
+print delta_mag_f034
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f035
+let delta_mag_f035 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[35]
+print delta_mag_f035
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f036
+let delta_mag_f036 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[36]
+print delta_mag_f036
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f037
+let delta_mag_f037 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[37]
+print delta_mag_f037
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f038
+let delta_mag_f038 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[38]
+print delta_mag_f038
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f039
+let delta_mag_f039 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[39]
+print delta_mag_f039
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f040
+let delta_mag_f040 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[40]
+print delta_mag_f040
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f041
+let delta_mag_f041 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[41]
+print delta_mag_f041
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f042
+let delta_mag_f042 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[42]
+print delta_mag_f042
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f043
+let delta_mag_f043 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[43]
+print delta_mag_f043
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f044
+let delta_mag_f044 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[44]
+print delta_mag_f044
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f045
+let delta_mag_f045 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[45]
+print delta_mag_f045
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f046
+let delta_mag_f046 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[46]
+print delta_mag_f046
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f047
+let delta_mag_f047 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[47]
+print delta_mag_f047
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f048
+let delta_mag_f048 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[48]
+print delta_mag_f048
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f049
+let delta_mag_f049 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[49]
+print delta_mag_f049
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f050
+let delta_mag_f050 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[50]
+print delta_mag_f050
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f051
+let delta_mag_f051 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[51]
+print delta_mag_f051
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f052
+let delta_mag_f052 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[52]
+print delta_mag_f052
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f053
+let delta_mag_f053 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[53]
+print delta_mag_f053
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f054
+let delta_mag_f054 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[54]
+print delta_mag_f054
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f055
+let delta_mag_f055 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[55]
+print delta_mag_f055
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f056
+let delta_mag_f056 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[56]
+print delta_mag_f056
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f057
+let delta_mag_f057 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[57]
+print delta_mag_f057
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f058
+let delta_mag_f058 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[58]
+print delta_mag_f058
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f059
+let delta_mag_f059 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[59]
+print delta_mag_f059
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f060
+let delta_mag_f060 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[60]
+print delta_mag_f060
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f061
+let delta_mag_f061 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[61]
+print delta_mag_f061
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f062
+let delta_mag_f062 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[62]
+print delta_mag_f062
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f063
+let delta_mag_f063 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[63]
+print delta_mag_f063
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f064
+let delta_mag_f064 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[64]
+print delta_mag_f064
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f065
+let delta_mag_f065 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[65]
+print delta_mag_f065
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f066
+let delta_mag_f066 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[66]
+print delta_mag_f066
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f067
+let delta_mag_f067 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[67]
+print delta_mag_f067
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f068
+let delta_mag_f068 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[68]
+print delta_mag_f068
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f069
+let delta_mag_f069 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[69]
+print delta_mag_f069
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f070
+let delta_mag_f070 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[70]
+print delta_mag_f070
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f071
+let delta_mag_f071 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[71]
+print delta_mag_f071
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f072
+let delta_mag_f072 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[72]
+print delta_mag_f072
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f073
+let delta_mag_f073 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[73]
+print delta_mag_f073
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f074
+let delta_mag_f074 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[74]
+print delta_mag_f074
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f075
+let delta_mag_f075 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[75]
+print delta_mag_f075
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f076
+let delta_mag_f076 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[76]
+print delta_mag_f076
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f077
+let delta_mag_f077 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[77]
+print delta_mag_f077
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f078
+let delta_mag_f078 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[78]
+print delta_mag_f078
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f079
+let delta_mag_f079 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[79]
+print delta_mag_f079
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f080
+let delta_mag_f080 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[80]
+print delta_mag_f080
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f081
+let delta_mag_f081 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[81]
+print delta_mag_f081
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f082
+let delta_mag_f082 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[82]
+print delta_mag_f082
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f083
+let delta_mag_f083 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[83]
+print delta_mag_f083
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f084
+let delta_mag_f084 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[84]
+print delta_mag_f084
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f085
+let delta_mag_f085 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[85]
+print delta_mag_f085
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f086
+let delta_mag_f086 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[86]
+print delta_mag_f086
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f087
+let delta_mag_f087 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[87]
+print delta_mag_f087
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f088
+let delta_mag_f088 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[88]
+print delta_mag_f088
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f089
+let delta_mag_f089 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[89]
+print delta_mag_f089
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f090
+let delta_mag_f090 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[90]
+print delta_mag_f090
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f091
+let delta_mag_f091 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[91]
+print delta_mag_f091
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f092
+let delta_mag_f092 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[92]
+print delta_mag_f092
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f093
+let delta_mag_f093 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[93]
+print delta_mag_f093
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f094
+let delta_mag_f094 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[94]
+print delta_mag_f094
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f095
+let delta_mag_f095 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[95]
+print delta_mag_f095
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f096
+let delta_mag_f096 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[96]
+print delta_mag_f096
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f097
+let delta_mag_f097 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[97]
+print delta_mag_f097
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f098
+let delta_mag_f098 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[98]
+print delta_mag_f098
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f099
+let delta_mag_f099 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[99]
+print delta_mag_f099
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f100
+let delta_mag_f100 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[100]
+print delta_mag_f100
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f101
+let delta_mag_f101 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[101]
+print delta_mag_f101
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f102
+let delta_mag_f102 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[102]
+print delta_mag_f102
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f103
+let delta_mag_f103 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[103]
+print delta_mag_f103
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f104
+let delta_mag_f104 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[104]
+print delta_mag_f104
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f105
+let delta_mag_f105 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[105]
+print delta_mag_f105
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f106
+let delta_mag_f106 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[106]
+print delta_mag_f106
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f107
+let delta_mag_f107 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[107]
+print delta_mag_f107
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f108
+let delta_mag_f108 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[108]
+print delta_mag_f108
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f109
+let delta_mag_f109 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[109]
+print delta_mag_f109
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f110
+let delta_mag_f110 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[110]
+print delta_mag_f110
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f111
+let delta_mag_f111 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[111]
+print delta_mag_f111
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f112
+let delta_mag_f112 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[112]
+print delta_mag_f112
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f113
+let delta_mag_f113 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[113]
+print delta_mag_f113
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f114
+let delta_mag_f114 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[114]
+print delta_mag_f114
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f115
+let delta_mag_f115 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[115]
+print delta_mag_f115
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f116
+let delta_mag_f116 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[116]
+print delta_mag_f116
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f117
+let delta_mag_f117 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[117]
+print delta_mag_f117
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f118
+let delta_mag_f118 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[118]
+print delta_mag_f118
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f119
+let delta_mag_f119 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[119]
+print delta_mag_f119
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f120
+let delta_mag_f120 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[120]
+print delta_mag_f120
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f121
+let delta_mag_f121 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[121]
+print delta_mag_f121
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f122
+let delta_mag_f122 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[122]
+print delta_mag_f122
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f123
+let delta_mag_f123 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[123]
+print delta_mag_f123
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f124
+let delta_mag_f124 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[124]
+print delta_mag_f124
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f125
+let delta_mag_f125 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[125]
+print delta_mag_f125
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f126
+let delta_mag_f126 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[126]
+print delta_mag_f126
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f127
+let delta_mag_f127 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[127]
+print delta_mag_f127
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f128
+let delta_mag_f128 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[128]
+print delta_mag_f128
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f129
+let delta_mag_f129 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[129]
+print delta_mag_f129
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f130
+let delta_mag_f130 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[130]
+print delta_mag_f130
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f131
+let delta_mag_f131 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[131]
+print delta_mag_f131
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f132
+let delta_mag_f132 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[132]
+print delta_mag_f132
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f133
+let delta_mag_f133 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[133]
+print delta_mag_f133
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f134
+let delta_mag_f134 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[134]
+print delta_mag_f134
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f135
+let delta_mag_f135 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[135]
+print delta_mag_f135
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f136
+let delta_mag_f136 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[136]
+print delta_mag_f136
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f137
+let delta_mag_f137 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[137]
+print delta_mag_f137
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f138
+let delta_mag_f138 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[138]
+print delta_mag_f138
+echo klt_expr_end
+echo klt_expr_begin delta_mag_f139
+let delta_mag_f139 = mag((s_1_1*s_2_2 - s_1_2*s_2_1))[139]
+print delta_mag_f139
+echo klt_expr_end
+echo klt_expr_begin f000_hz
+let f000_hz = real(frequency[0])
+print f000_hz
+echo klt_expr_end
+echo klt_expr_begin mu_f000
+let mu_f000 = ((1 - mag(s_1_1)^2)/(mag(s_2_2 - conj(s_1_1)*(s_1_1*s_2_2 - s_1_2*s_2_1)) + mag(s_1_2*s_2_1)))[0]
+print mu_f000
+echo klt_expr_end
+echo klt_expr_begin k_f000
+let k_f000 = ((1 - mag(s_1_1)^2 - mag(s_2_2)^2 + mag((s_1_1*s_2_2 - s_1_2*s_2_1))^2)/(2*mag(s_1_2*s_2_1)))[0]
+print k_f000
+echo klt_expr_end
+echo klt_expr_begin s11_re_f000
+let s11_re_f000 = real(s_1_1)[0]
+print s11_re_f000
+echo klt_expr_end
+echo klt_expr_begin s11_im_f000
+let s11_im_f000 = imag(s_1_1)[0]
+print s11_im_f000
+echo klt_expr_end
+echo klt_expr_begin s21_re_f000
+let s21_re_f000 = real(s_2_1)[0]
+print s21_re_f000
+echo klt_expr_end
+echo klt_expr_begin s21_im_f000
+let s21_im_f000 = imag(s_2_1)[0]
+print s21_im_f000
+echo klt_expr_end
+echo klt_expr_begin s12_re_f000
+let s12_re_f000 = real(s_1_2)[0]
+print s12_re_f000
+echo klt_expr_end
+echo klt_expr_begin s12_im_f000
+let s12_im_f000 = imag(s_1_2)[0]
+print s12_im_f000
+echo klt_expr_end
+echo klt_expr_begin s22_re_f000
+let s22_re_f000 = real(s_2_2)[0]
+print s22_re_f000
+echo klt_expr_end
+echo klt_expr_begin s22_im_f000
+let s22_im_f000 = imag(s_2_2)[0]
+print s22_im_f000
+echo klt_expr_end
+echo klt_expr_begin f095_hz
+let f095_hz = real(frequency[95])
+print f095_hz
+echo klt_expr_end
+echo klt_expr_begin mu_f095
+let mu_f095 = ((1 - mag(s_1_1)^2)/(mag(s_2_2 - conj(s_1_1)*(s_1_1*s_2_2 - s_1_2*s_2_1)) + mag(s_1_2*s_2_1)))[95]
+print mu_f095
+echo klt_expr_end
+echo klt_expr_begin k_f095
+let k_f095 = ((1 - mag(s_1_1)^2 - mag(s_2_2)^2 + mag((s_1_1*s_2_2 - s_1_2*s_2_1))^2)/(2*mag(s_1_2*s_2_1)))[95]
+print k_f095
+echo klt_expr_end
+echo klt_expr_begin s11_re_f095
+let s11_re_f095 = real(s_1_1)[95]
+print s11_re_f095
+echo klt_expr_end
+echo klt_expr_begin s11_im_f095
+let s11_im_f095 = imag(s_1_1)[95]
+print s11_im_f095
+echo klt_expr_end
+echo klt_expr_begin s21_re_f095
+let s21_re_f095 = real(s_2_1)[95]
+print s21_re_f095
+echo klt_expr_end
+echo klt_expr_begin s21_im_f095
+let s21_im_f095 = imag(s_2_1)[95]
+print s21_im_f095
+echo klt_expr_end
+echo klt_expr_begin s12_re_f095
+let s12_re_f095 = real(s_1_2)[95]
+print s12_re_f095
+echo klt_expr_end
+echo klt_expr_begin s12_im_f095
+let s12_im_f095 = imag(s_1_2)[95]
+print s12_im_f095
+echo klt_expr_end
+echo klt_expr_begin s22_re_f095
+let s22_re_f095 = real(s_2_2)[95]
+print s22_re_f095
+echo klt_expr_end
+echo klt_expr_begin s22_im_f095
+let s22_im_f095 = imag(s_2_2)[95]
+print s22_im_f095
+echo klt_expr_end
+echo klt_expr_begin f096_hz
+let f096_hz = real(frequency[96])
+print f096_hz
+echo klt_expr_end
+echo klt_expr_begin mu_f096
+let mu_f096 = ((1 - mag(s_1_1)^2)/(mag(s_2_2 - conj(s_1_1)*(s_1_1*s_2_2 - s_1_2*s_2_1)) + mag(s_1_2*s_2_1)))[96]
+print mu_f096
+echo klt_expr_end
+echo klt_expr_begin k_f096
+let k_f096 = ((1 - mag(s_1_1)^2 - mag(s_2_2)^2 + mag((s_1_1*s_2_2 - s_1_2*s_2_1))^2)/(2*mag(s_1_2*s_2_1)))[96]
+print k_f096
+echo klt_expr_end
+echo klt_expr_begin s11_re_f096
+let s11_re_f096 = real(s_1_1)[96]
+print s11_re_f096
+echo klt_expr_end
+echo klt_expr_begin s11_im_f096
+let s11_im_f096 = imag(s_1_1)[96]
+print s11_im_f096
+echo klt_expr_end
+echo klt_expr_begin s21_re_f096
+let s21_re_f096 = real(s_2_1)[96]
+print s21_re_f096
+echo klt_expr_end
+echo klt_expr_begin s21_im_f096
+let s21_im_f096 = imag(s_2_1)[96]
+print s21_im_f096
+echo klt_expr_end
+echo klt_expr_begin s12_re_f096
+let s12_re_f096 = real(s_1_2)[96]
+print s12_re_f096
+echo klt_expr_end
+echo klt_expr_begin s12_im_f096
+let s12_im_f096 = imag(s_1_2)[96]
+print s12_im_f096
+echo klt_expr_end
+echo klt_expr_begin s22_re_f096
+let s22_re_f096 = real(s_2_2)[96]
+print s22_re_f096
+echo klt_expr_end
+echo klt_expr_begin s22_im_f096
+let s22_im_f096 = imag(s_2_2)[96]
+print s22_im_f096
+echo klt_expr_end
+echo klt_expr_begin f139_hz
+let f139_hz = real(frequency[139])
+print f139_hz
+echo klt_expr_end
+echo klt_expr_begin mu_f139
+let mu_f139 = ((1 - mag(s_1_1)^2)/(mag(s_2_2 - conj(s_1_1)*(s_1_1*s_2_2 - s_1_2*s_2_1)) + mag(s_1_2*s_2_1)))[139]
+print mu_f139
+echo klt_expr_end
+echo klt_expr_begin k_f139
+let k_f139 = ((1 - mag(s_1_1)^2 - mag(s_2_2)^2 + mag((s_1_1*s_2_2 - s_1_2*s_2_1))^2)/(2*mag(s_1_2*s_2_1)))[139]
+print k_f139
+echo klt_expr_end
+echo klt_expr_begin s11_re_f139
+let s11_re_f139 = real(s_1_1)[139]
+print s11_re_f139
+echo klt_expr_end
+echo klt_expr_begin s11_im_f139
+let s11_im_f139 = imag(s_1_1)[139]
+print s11_im_f139
+echo klt_expr_end
+echo klt_expr_begin s21_re_f139
+let s21_re_f139 = real(s_2_1)[139]
+print s21_re_f139
+echo klt_expr_end
+echo klt_expr_begin s21_im_f139
+let s21_im_f139 = imag(s_2_1)[139]
+print s21_im_f139
+echo klt_expr_end
+echo klt_expr_begin s12_re_f139
+let s12_re_f139 = real(s_1_2)[139]
+print s12_re_f139
+echo klt_expr_end
+echo klt_expr_begin s12_im_f139
+let s12_im_f139 = imag(s_1_2)[139]
+print s12_im_f139
+echo klt_expr_end
+echo klt_expr_begin s22_re_f139
+let s22_re_f139 = real(s_2_2)[139]
+print s22_re_f139
+echo klt_expr_end
+echo klt_expr_begin s22_im_f139
+let s22_im_f139 = imag(s_2_2)[139]
+print s22_im_f139
+echo klt_expr_end
+quit
+.endc
+.end
