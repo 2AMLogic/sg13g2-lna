@@ -23,6 +23,11 @@
 #
 # Environment knobs (all optional):
 #   LNA_VARIANTS=a,b,c    subset of variants (default: all)
+#   LNA_ANALYSES=sp_stab  subset of analyses (comma list from op,sp_band,sp_stab,
+#                         noise; default: all four) run AND reduced; the record
+#                         names the subset and claims nothing about the analyses
+#                         not run (issue #679: the |Delta| trace run is
+#                         LNA_VARIANTS=matched LNA_ANALYSES=sp_stab)
 #   LNA_NF_NPTS=<n>       points of the 290 K NF sweep (odd, >= 11; default 11 =
 #                         the S-parameter grid); identical for every variant.
 #   LNA_TEMPS=125         temperature slice (comma list from -40,27,125; issue #258) so
@@ -43,6 +48,9 @@
 #   netlist-snapshots/<record-id>/   variant netlists + klt requests
 #   corners/<record-id>/             klt reports (+ per-corner decks/logs)
 #   records/<record-id>{.md,-summary.csv,-compare.csv}
+#   records/<record-id>-stability.csv  (with sp_stab) one row per cell x sweep
+#                                     point: |Delta|, and the complex
+#                                     S-parameters at the anchor points
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -76,8 +84,10 @@ python3 -I "${SCRIPT_DIR}/lna_variant_campaign.py" check-client \
   --runner run_lna_variant.sh -- "${KLT_VERSION}" || exit 3
 
 NF_NPTS="${LNA_NF_NPTS:-11}"
+ANALYSES="${LNA_ANALYSES:-}"
 GEN_ARGS=(--outdir "${SNAPSHOTS_OUT}" --nf-npts "${NF_NPTS}")
 [[ -n "${LNA_VARIANTS:-}" ]] && GEN_ARGS+=(--variants "${LNA_VARIANTS}")
+[[ -n "${ANALYSES}" ]] && { GEN_ARGS+=("--analyses=${ANALYSES}"); echo "run_lna_variant.sh: LNA_ANALYSES set (${ANALYSES}) -- analysis subset: the other analyses are not run"; }
 [[ -n "${LNA_VARIANT_SMOKE:-}" ]] && { GEN_ARGS+=(--smoke); echo "run_lna_variant.sh: LNA_VARIANT_SMOKE set -- single-cell smoke, NOT a PVT campaign"; }
 [[ -n "${LNA_TEMPS:-}" ]] && { GEN_ARGS+=("--temps=${LNA_TEMPS}"); echo "run_lna_variant.sh: LNA_TEMPS set (${LNA_TEMPS}) -- temperature slice, partial PVT grid, NOT a full corner-box campaign"; }
 python3 "${SCRIPT_DIR}/lna_variant_campaign.py" gen "${GEN_ARGS[@]}"
@@ -94,9 +104,13 @@ lna_run_requests "${BACKEND_OVERRIDE}" "${MAX_IN_FLIGHT}" "${CAPACITY_RETRIES}"
 SUMMARIZE_ARGS=(--corners-dir "${CORNERS_OUT}" --nf-npts "${NF_NPTS}"
   --summary-csv "${RECORDS_DIR}/${RECORD_ID}-summary.csv"
   --compare-csv "${RECORDS_DIR}/${RECORD_ID}-compare.csv"
+  --stability-csv "${RECORDS_DIR}/${RECORD_ID}-stability.csv"
   --headlines-md "${CORNERS_OUT}/headlines.md"
   --coverage-json "${CORNERS_OUT}/coverage.json")
 [[ -n "${LNA_VARIANTS:-}" ]] && SUMMARIZE_ARGS+=(--variants "${LNA_VARIANTS}")
+# The same ANALYSES value reaches gen and summarize, so the reducer demands
+# exactly the requests the generator wrote.
+[[ -n "${ANALYSES}" ]] && SUMMARIZE_ARGS+=("--analyses=${ANALYSES}")
 [[ -n "${LNA_VARIANT_SMOKE:-}" ]] && SUMMARIZE_ARGS+=(--grid smoke)
 [[ -n "${LNA_TEMPS:-}" ]] && SUMMARIZE_ARGS+=("--temps=${LNA_TEMPS}")
 # Reduction failure (incomplete/failed/duplicate/non-finite coverage) is NOT
@@ -114,20 +128,29 @@ JOBS="$(lna_job_bullets "${CORNERS_OUT}")"
   echo "# Record ${RECORD_ID}"
   echo
   echo "- **Experiment**: lna-characterization, inductor-loss variants (issue #56)."
-  echo "- **Claim**: what replacing the ideal \`Le\`/\`Lc\` of \`design/lna.sch\` with lossy"
+  # With LNA_ANALYSES the claim names the subset and disclaims the analyses
+  # not run; without it the text is the campaign's full four-analysis claim.
+  CLAIM_HEAD="what replacing the ideal \`Le\`/\`Lc\` of \`design/lna.sch\` with lossy"
+  CLAIM_TAIL="models does to gain, noise figure, S11, S22 and the mu stability margin"
+  CLAIM_VERSUS=", versus the ideal baseline run through the identical harness"
+  if [[ -n "${ANALYSES}" ]]; then
+    CLAIM_HEAD="what the issue #56 harness measures over the analyses \`${ANALYSES}\` (LNA_ANALYSES) on variant(s) \`${LNA_VARIANTS:-all}\`"
+    CLAIM_TAIL="through the same decks, ports and corner map as the full campaign"
+    CLAIM_VERSUS=" -- the analyses not named were not run, and this record carries no figure for them"
+  fi
+  echo "- **Claim**: ${CLAIM_HEAD}"
   if [[ -n "${LNA_VARIANT_SMOKE:-}" ]]; then
     SMOKE_SLICE_NOTE=""
     [[ -n "${LNA_TEMPS:-}" ]] && SMOKE_SLICE_NOTE="; the requested temperature slice ${LNA_TEMPS} was ignored"
-    echo "  models does to gain, noise figure, S11, S22 and the mu stability margin at the"
-    echo "  single nominal 27 C smoke cell (plumbing check, NOT a PVT campaign${SMOKE_SLICE_NOTE}),"
-    echo "  versus the ideal baseline run through the identical harness."
+    echo "  ${CLAIM_TAIL} at the"
+    echo "  single nominal 27 C smoke cell (plumbing check, NOT a PVT campaign${SMOKE_SLICE_NOTE})${CLAIM_VERSUS}."
   elif [[ -n "${LNA_TEMPS:-}" ]]; then
-    echo "  models does to gain, noise figure, S11, S22 and the mu stability margin at the"
+    echo "  ${CLAIM_TAIL} at the"
     echo "  TEMPERATURE SLICE ${LNA_TEMPS} of the 45 PVT cells (partial grid, NOT the full"
-    echo "  corner box), versus the ideal baseline run through the identical harness."
+    echo "  corner box)${CLAIM_VERSUS}."
   else
-    echo "  models does to gain, noise figure, S11, S22 and the mu stability margin at the"
-    echo "  45 PVT cells, versus the ideal baseline run through the identical harness."
+    echo "  ${CLAIM_TAIL} at the"
+    echo "  45 PVT cells${CLAIM_VERSUS}."
   fi
   echo "  Not a conformance claim against any \`spec/target-spec.md\` row."
   echo "- **DUT**: \`design/netlist/lna.spice\` sha256 \`${DESIGN_NETLIST_SHA}\`, inlined verbatim"
@@ -166,6 +189,10 @@ JOBS="$(lna_job_bullets "${CORNERS_OUT}")"
   echo "- **Links**: netlists+requests \`netlist-snapshots/${RECORD_ID}/\`; klt reports and"
   echo "  artifacts \`corners/${RECORD_ID}/\`; \`records/${RECORD_ID}-summary.csv\` (every"
   echo "  variant x cell x measurement); \`records/${RECORD_ID}-compare.csv\` (variant minus ideal)."
+  if [[ -s "${RECORDS_DIR}/${RECORD_ID}-stability.csv" ]]; then
+    echo "  \`records/${RECORD_ID}-stability.csv\` (one row per cell x broadband sweep point:"
+    echo "  |Delta| at every point, the complex S-parameters at the anchor points; issue #679)."
+  fi
   echo "- **Timestamp / author**: $(date -u +%Y-%m-%dT%H:%M:%SZ), Loom Builder (agent), issue #56."
 } > "${RECORDS_DIR}/${RECORD_ID}.md"
 

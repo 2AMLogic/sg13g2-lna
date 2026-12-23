@@ -322,6 +322,45 @@ elif sys.argv[1] in ("summarize", "summarize-iip3"):
         self.assertIn("- **Reduction**: FAILED (exit 2)", record)
         self.assertIn(headlines, record)
 
+    def test_variant_runner_hands_the_analysis_subset_to_both_subcommands(self):
+        # issue #679: LNA_ANALYSES reaches gen and summarize as one --analyses
+        # value (so the reducer demands exactly the requests gen wrote), the
+        # reducer is offered the per-point stability table, and the record's
+        # claim names the subset and disclaims the analyses not run.
+        env = {"LNA_ANALYSES": "sp_stab", "LNA_VARIANTS": "matched"}
+        root, result, _ = self.run_fixture("run_lna_variant.sh", "local",
+                                           {stem: (0, LOCAL) for stem in STEMS}, extra_env=env)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("run_lna_variant.sh: LNA_ANALYSES set (sp_stab) -- analysis subset: "
+                      "the other analyses are not run\n", result.stdout)
+        campaign = read_log(root, "campaign.jsonl")
+        self.assertEqual([argv[0] for argv in campaign], ["check-client", "gen", "summarize"])
+        for argv in campaign[1:]:
+            self.assertEqual(argv[argv.index("--variants") + 1], "matched")
+            self.assertEqual(argv[argv.index("--analyses=sp_stab")], "--analyses=sp_stab")
+        summ = campaign[2]
+        self.assertEqual(summ[summ.index("--stability-csv") + 1], str(root / "fixture-stability.csv"))
+        record = (root / "fixture.md").read_text()
+        self.assertIn("- **Claim**: what the issue #56 harness measures over the analyses `sp_stab` "
+                      "(LNA_ANALYSES) on variant(s) `matched`\n"
+                      "  through the same decks, ports and corner map as the full campaign at the\n"
+                      "  45 PVT cells -- the analyses not named were not run, and this record carries "
+                      "no figure for them.\n", record)
+        self.assertNotIn("versus the ideal baseline", record)
+        self.assertNotIn("-stability.csv", record)  # the stub wrote no table, so the link is absent
+
+    def test_variant_runner_default_claim_is_unchanged(self):
+        root, result, _ = self.run_fixture("run_lna_variant.sh", "local",
+                                           {stem: (0, LOCAL) for stem in STEMS})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        campaign = read_log(root, "campaign.jsonl")
+        for argv in campaign[1:]:
+            self.assertFalse([a for a in argv if a.startswith("--analyses")], argv)
+        self.assertIn("- **Claim**: what replacing the ideal `Le`/`Lc` of `design/lna.sch` with lossy\n"
+                      "  models does to gain, noise figure, S11, S22 and the mu stability margin at the\n"
+                      "  45 PVT cells, versus the ideal baseline run through the identical harness.\n",
+                      (root / "fixture.md").read_text())
+
     def assert_record(self, root, runner, result, failed):
         self.assertEqual(result.returncode, int(bool(failed)), result.stderr)
         self.assertTrue((root / "reduced").exists())

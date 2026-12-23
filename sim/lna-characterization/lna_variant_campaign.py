@@ -45,7 +45,8 @@ ngspice two-port NF, broadband sp stability, .noise NF at T0 = 290 K) become
 three requests per variant:
 
   sp_band   sp lin 11 2.4e9 2.4835e9 1      (S-params, ngspice sp NF/NFmin)
-  sp_stab   sp dec 40 1e7 3e10              (k / mu / |S11| / |S22| sweep)
+  sp_stab   sp dec 40 1e7 3e10              (k / mu / |Delta| / |S11| / |S22| sweep;
+                                             |Delta| at all 140 points, issue #679)
   noise     noise v(nfout) vin lin 11 2.4e9 2.4835e9  (NF at T0 = 290 K)
 
 The noise request samples the same 11 linear in-band points as sp_band by
@@ -124,6 +125,93 @@ def nf_grid_text(n: int = N_NF) -> str:
     return (f"noise lin {n} pts {F_LO / 1e9:g}..{F_HI / 1e9:g} GHz ({step:.4g} MHz spacing); "
             "sampled maximum, not a continuous-band bound -- a peak narrower than the spacing can be missed")
 
+
+# Broadband stability sweep (issue #679). ngspice's `dec N fstart fstop` grid
+# holds floor(N*log10(fstop/fstart)) + 1 points -- 140 for the campaign's
+# `sp dec 40 1e7 3e10`. The sp_stab request retains |Delta| at every one of
+# them, and the four complex S-parameters at the anchor points so a point of
+# that trace is independently reproducible from the report alone.
+N_STAB = int(N_STAB_DEC * math.log10(F_STAB_HI / F_STAB_LO)) + 1
+S_PARAM_TAGS = {"s_1_1": "s11", "s_2_1": "s21", "s_1_2": "s12", "s_2_2": "s22"}
+# The reported samples are printed at numdgt=8 (nine significant digits), so
+# a quantity re-derived from them agrees with ngspice's own to rounding.
+DELTA_EXTREMA_TOL = 1e-8
+DELTA_REPRO_TOL = 1e-7
+STAB_FREQ_REL_TOL = 1e-7
+
+
+def stab_freqs(n: int = N_STAB) -> list[float]:
+    """The analytic broadband grid: point i sits at F_STAB_LO*10^(i/N_STAB_DEC).
+
+    The sp_stab request also reports ngspice's own frequency at every anchor
+    point (`f<i>_hz`) and the reducer checks the two agree, so the trace's
+    index-to-frequency binding is verified rather than assumed."""
+    return [F_STAB_LO * 10.0 ** (i / N_STAB_DEC) for i in range(n)]
+
+
+def delta_sample_names(n: int = N_STAB) -> list[str]:
+    return [f"delta_mag_f{i:03d}" for i in range(n)]
+
+
+def stab_band_bracket() -> tuple[int, int]:
+    """The two sweep points either side of the ratified band [F_LO, F_HI]."""
+    return (math.floor(N_STAB_DEC * math.log10(F_LO / F_STAB_LO)),
+            math.ceil(N_STAB_DEC * math.log10(F_HI / F_STAB_LO)))
+
+
+def stab_anchor_points() -> tuple[int, ...]:
+    """Sweep points whose four complex S-parameters are retained beside
+    |Delta|: the sweep floor (where mu_min and max |S22| sit), the two points
+    bracketing the ratified band and the sweep ceiling."""
+    lo, hi = stab_band_bracket()
+    return tuple(dict.fromkeys((0, lo, hi, N_STAB - 1)))
+
+
+def stab_anchor_measurements(i: int) -> list[dict]:
+    m = [{"name": f"f{i:03d}_hz", "expr": f"real(frequency[{i}])", "unit": "Hz"},
+         {"name": f"mu_f{i:03d}", "expr": f"{MU}[{i}]"},
+         {"name": f"k_f{i:03d}", "expr": f"{K}[{i}]"}]
+    for s, tag in S_PARAM_TAGS.items():
+        m += [{"name": f"{tag}_re_f{i:03d}", "expr": f"real({s})[{i}]"},
+              {"name": f"{tag}_im_f{i:03d}", "expr": f"imag({s})[{i}]"}]
+    return m
+
+
+def delta_from_s(s11, s12, s21, s22):
+    """Delta = S11*S22 - S12*S21 from four complex S-parameters (complex in,
+    complex out); the reduction the Stability row's |Delta| is the magnitude of."""
+    return s11 * s22 - s12 * s21
+
+
+def mu_k_from_s(s11, s12, s21, s22) -> tuple[float, float]:
+    """(mu, k) from four complex S-parameters -- the campaign's MU and K
+    definitions, re-derived outside ngspice. k is inf where |S12*S21| = 0."""
+    d = delta_from_s(s11, s12, s21, s22)
+    p = abs(s12 * s21)
+    mu = (1 - abs(s11) ** 2) / (abs(s22 - d * s11.conjugate()) + p)
+    k = (1 - abs(s11) ** 2 - abs(s22) ** 2 + abs(d) ** 2) / (2 * p) if p else float("inf")
+    return mu, k
+
+
+def stab_anchor_s(values: dict, i: int) -> tuple:
+    """(s11, s12, s21, s22) as complex numbers from a cell's retained anchor
+    measurements at sweep point i."""
+    def c(tag):
+        return complex(values[f"{tag}_re_f{i:03d}"], values[f"{tag}_im_f{i:03d}"])
+    return c("s11"), c("s12"), c("s21"), c("s22")
+
+
+def delta_recomputed(values: dict, i: int) -> float:
+    """|Delta| at anchor point i from the four complex S-parameters the report
+    retains there -- independent of ngspice's own mag(Delta)[i]."""
+    return abs(delta_from_s(*stab_anchor_s(values, i)))
+
+
+def stab_grid_text() -> str:
+    return (f"sp dec {N_STAB_DEC} pts/decade 10 MHz-30 GHz ({N_STAB} points; point i at "
+            f"10 MHz*10^(i/{N_STAB_DEC})); |Delta| at every point, the four complex S-parameters at "
+            f"points {', '.join(str(i) for i in stab_anchor_points())}")
+
 # 5-turn device = the sibling extraction's p13 geometry (see sim/models/SOURCE.md
 # and the model header's "Extracted" line).
 LC_EM_INSTANCE = "inductor w=6.10u s=3.29u d=110.11u nr_r=5 mc_rsh=1.0 mc_rsub=1.0"
@@ -149,6 +237,8 @@ VARIANTS = {
     "lc_em_le_q10": ("Lc = EM 5-turn model AND Le Q=10", "em", 10),
 }
 ANALYSES = ["op", "sp_band", "sp_stab", "noise"]
+ANALYSES_ALL = list(ANALYSES)  # frozen registry; ANALYSES_REQUIRED is what summarize demands
+ANALYSES_REQUIRED = list(ANALYSES)
 
 # ---------------------------------------------------------------------------
 # Two-tone IIP3 (issue #337): the ratified tb_lna_iip3.spice.tmpl protocol,
@@ -438,7 +528,11 @@ K = f"((1 - mag(s_1_1)^2 - mag(s_2_2)^2 + mag({DLT})^2)/(2*mag(s_1_2*s_2_1)))"
 MID = (N_BAND - 1) // 2
 
 
-def measurements(analysis: str, nf_npts: int = N_NF):
+def measurements(analysis: str, nf_npts: int = N_NF, stab_trace: bool = True):
+    """The request's measurement list for one analysis. `stab_trace` adds the
+    sp_stab |Delta| trace (issue #679); a campaign whose committed control
+    reports predate it (sim/lna-core-envelope) passes False to keep the
+    11-measurement broadband list those reports were collected with."""
     if analysis == "op":
         return [{"name": n, "expr": e, "unit": u} for n, e, u in OP_MEASUREMENTS]
     m = []
@@ -475,6 +569,18 @@ def measurements(analysis: str, nf_npts: int = N_NF):
         add("n_s22_gt1", "mean(mag(s_2_2) gt 1.000001)*length(frequency)")
         add("s11_mag_gt1_n", "mean(mag(s_1_1) gt 1.000001)*length(frequency)")
         add("n_pts", "length(frequency)")
+        if stab_trace:
+            # issue #679: the Stability row's |Delta|, retained at every sampled
+            # frequency (same shape as the retained NF samples), its per-cell
+            # sweep extrema, and at the anchor points the four complex
+            # S-parameters with ngspice's own mu, k and frequency so the point
+            # can be re-derived from the report alone.
+            add("delta_mag_max", f"vecmax(mag({DLT}))")
+            add("delta_mag_min", f"vecmin(mag({DLT}))")
+            for i, name in enumerate(delta_sample_names()):
+                add(name, f"mag({DLT})[{i}]")
+            for i in stab_anchor_points():
+                m.extend(stab_anchor_measurements(i))
     elif analysis == "noise":
         nf = "10*log10(1 + (noise1.inoise_spectrum^2)/(4*1.380649e-23*290*50))"
         n = check_nf_npts(nf_npts)
@@ -905,6 +1011,56 @@ def collect_reports(cdir: Path, required_variants, grid: str, nf_npts: int = N_N
             return False
         return True
 
+    legacy_stab_names = [m["name"] for m in measurements("sp_stab", stab_trace=False)]
+    trace_names = {m["name"] for m in measurements("sp_stab")} - set(legacy_stab_names)
+
+    def legacy_stab_request(data):
+        # klt records the original request's measurement count in coverage
+        # and the declared names in the report-level measurement summaries.
+        # Never infer a historical request from missing per-cell samples.
+        coverage = data.get("coverage")
+        declared = data.get("measurements")
+        return (isinstance(coverage, dict)
+                and coverage.get("measurements_declared") == len(legacy_stab_names)
+                and isinstance(declared, list) and len(declared) == len(legacy_stab_names)
+                and all(isinstance(m, dict) and isinstance(m.get("name"), str) for m in declared)
+                and {m["name"] for m in declared} == set(legacy_stab_names))
+
+    def check_legacy_stab(key, values, emit_fn):
+        unexpected = sorted(trace_names.intersection(values))
+        if unexpected:
+            emit_fn("unexpected_stab_trace", cell=key, measurement=unexpected[0],
+                    detail="trace measurements contradict the eleven-measurement declaration")
+            return False
+        return True
+
+    def check_stab(key, values, emit_fn):
+        samples = [values[n] for n in delta_sample_names()]
+        for name, want in (("delta_mag_max", max(samples)), ("delta_mag_min", min(samples))):
+            if abs(values[name] - want) > DELTA_EXTREMA_TOL:
+                emit_fn("inconsistent_delta_extrema", cell=key, measurement=name,
+                        detail=f"reported {values[name]!r} != {name[-3:]} of the {N_STAB} "
+                               f"retained samples {want!r}")
+                return False
+        if values["n_pts"] != N_STAB:
+            emit_fn("stab_point_count_mismatch", cell=key, measurement="n_pts",
+                    detail=f"n_pts {values['n_pts']!r} != the {N_STAB}-point sweep the trace names")
+            return False
+        freqs = stab_freqs()
+        for i in stab_anchor_points():
+            f_rep, f_grid = values[f"f{i:03d}_hz"], freqs[i]
+            if abs(f_rep - f_grid) > STAB_FREQ_REL_TOL * f_grid:
+                emit_fn("stab_frequency_grid_mismatch", cell=key, measurement=f"f{i:03d}_hz",
+                        detail=f"reported {f_rep!r} Hz != grid point {i} at {f_grid!r} Hz")
+                return False
+            d_rep, d_re = values[f"delta_mag_f{i:03d}"], delta_recomputed(values, i)
+            if abs(d_rep - d_re) > DELTA_REPRO_TOL:
+                emit_fn("delta_not_reproducible", cell=key, measurement=f"delta_mag_f{i:03d}",
+                        detail=f"reported {d_rep!r} != |S11*S22 - S12*S21| {d_re!r} from the "
+                               "retained S-parameters")
+                return False
+        return True
+
     grid_keys = expected_grid(grid)
     cells = {}
     seen_reports = set()
@@ -917,6 +1073,8 @@ def collect_reports(cdir: Path, required_variants, grid: str, nf_npts: int = N_N
         if analysis is None or variant not in VARIANTS:
             issues.append(make_issue("unexpected_report", variant, analysis, detail=rep.name))
             continue
+        if analysis not in ANALYSES_REQUIRED:
+            continue
         seen_reports.add((variant, analysis))
         try:
             data = load_report(rep)
@@ -927,8 +1085,14 @@ def collect_reports(cdir: Path, required_variants, grid: str, nf_npts: int = N_N
             issues.append(make_issue("unreadable_report", variant, analysis, detail=f"{rep.name}: {e}"))
             continue
 
+        # Selected analyses alone enter the reduction. Preserve the existing
+        # pass-1 indexing of selected reports for non-required variants.
         names = ([m["name"] for m in measurements(analysis, nf_npts)]
                  if variant in required_variants else None)
+        check = {"noise": check_nf, "sp_stab": check_stab}.get(analysis)
+        if analysis == "sp_stab" and names is not None and legacy_stab_request(data):
+            names = legacy_stab_names
+            check = check_legacy_stab
         buf = pass2_issues.setdefault((variant, analysis), []) if names is not None else None
 
         def emit(kind, cell=None, measurement=None, detail=""):
@@ -936,15 +1100,13 @@ def collect_reports(cdir: Path, required_variants, grid: str, nf_npts: int = N_N
             target.append(make_issue(kind, variant, analysis, cell=cell,
                                      measurement=measurement, detail=detail))
 
-        cmap, valid = validate_report_cells(
-            corners, grid_keys, names, emit,
-            check_cell=check_nf if analysis == "noise" else None)
+        cmap, valid = validate_report_cells(corners, grid_keys, names, emit, check_cell=check)
         cells[(variant, analysis)] = cmap
         if names is not None:
             valid_counts[(variant, analysis)] = valid
     counts = {}
     for variant in required_variants:
-        for analysis in ANALYSES:
+        for analysis in ANALYSES_REQUIRED:
             if (variant, analysis) not in seen_reports:
                 issues.append(make_issue("missing_report", variant, analysis,
                                          detail=f"no {variant}_{analysis}.report.json (or unreadable)"))
@@ -1025,7 +1187,9 @@ def ideal_row_coverage(cells, counts, grid: str, nf_npts: int = N_NF, variant: s
             if worst is None or (v < worst[0] if how == "min" else v > worst[0]):
                 worst = (v, k)
         complete = c["valid"] == c["expected"] and worst is not None
-        if not complete:
+        if analysis not in ANALYSES_REQUIRED:
+            verdict = "NOT EVALUATED (analysis not requested)"
+        elif not complete:
             verdict = "NOT EVALUATED (coverage incomplete)"
         else:
             verdict = ("meets target at all sampled cells" if cmp_(worst[0])
@@ -1078,6 +1242,107 @@ def coverage_markdown(rows, grid, complete, issues, title="Ideal-baseline"):
     return out
 
 
+STABILITY_CSV_COLUMNS = (
+    "variant", "corner_label", "temp_c", "vdd_v", "point", "freq_hz", "freq_hz_reported", "delta_mag",
+    "s11_re", "s11_im", "s12_re", "s12_im", "s21_re", "s21_im", "s22_re", "s22_im",
+    "mu", "k", "delta_mag_recomputed", "mu_recomputed", "k_recomputed",
+)
+
+
+def stab_trace_cells(cells, grid_keys, variant: str):
+    """[(key, values)] of the variant's valid sp_stab cells that carry the
+    |Delta| trace, in canonical grid order (issue #679)."""
+    cmap = cells.get((variant, "sp_stab"), {})
+    return [(k, cmap[k]["values"]) for k in grid_keys
+            if k in cmap and cmap[k].get("valid") and delta_sample_names()[0] in cmap[k]["values"]]
+
+
+def stability_rows(cells, grid_keys, variants):
+    """One row per (variant, cell, sweep point): ngspice's |Delta| at every point
+    of the trace, and at the anchor points the four complex S-parameters with
+    ngspice's mu, k and frequency beside the same three quantities re-derived
+    from those S-parameters (blank at the other points). `freq_hz` is the
+    analytic grid point; `freq_hz_reported` is ngspice's own frequency where it
+    was retained."""
+    rows = []
+    freqs = stab_freqs()
+    anchors = set(stab_anchor_points())
+    for variant in variants:
+        for key, v in stab_trace_cells(cells, grid_keys, variant):
+            for i in range(N_STAB):
+                row = dict.fromkeys(STABILITY_CSV_COLUMNS, "")
+                row.update(variant=variant, corner_label=key[0], temp_c=int(key[1]),
+                           vdd_v=f"{key[2]:.2f}", point=i, freq_hz=f"{freqs[i]:.10g}",
+                           delta_mag=v[f"delta_mag_f{i:03d}"])
+                if i in anchors:
+                    s11, s12, s21, s22 = stab_anchor_s(v, i)
+                    mu_r, k_r = mu_k_from_s(s11, s12, s21, s22)
+                    row.update(freq_hz_reported=v[f"f{i:03d}_hz"],
+                               s11_re=s11.real, s11_im=s11.imag, s12_re=s12.real, s12_im=s12.imag,
+                               s21_re=s21.real, s21_im=s21.imag, s22_re=s22.real, s22_im=s22.imag,
+                               mu=v[f"mu_f{i:03d}"], k=v[f"k_f{i:03d}"],
+                               delta_mag_recomputed=delta_recomputed(v, i), mu_recomputed=mu_r, k_recomputed=k_r)
+                rows.append(row)
+    return rows
+
+
+def stab_trace_summary(cells, grid_keys, variant: str):
+    """The |Delta| evidence of one variant's trace, or None when no valid cell
+    carries it: the largest and smallest reported |Delta| over every (cell,
+    point) sample with where they sit, the span of the per-cell maximum and
+    where that maximum lies, how many samples are at or above 1, and the
+    worst anchor-point disagreement between ngspice's |Delta| and the value
+    re-derived from the retained S-parameters."""
+    trace = stab_trace_cells(cells, grid_keys, variant)
+    if not trace:
+        return None
+    names = delta_sample_names()
+    lo, hi, argmax_points = None, None, Counter()
+    n_ge1 = 0
+    for key, v in trace:
+        samples = [v[n] for n in names]
+        n_ge1 += sum(1 for x in samples if x >= 1.0)
+        i_max = max(range(N_STAB), key=lambda j: (samples[j], -j))
+        argmax_points[i_max] += 1
+        for j, x in enumerate(samples):
+            t = (x, key, j)
+            if lo is None or x < lo[0]:
+                lo = t
+            if hi is None or x > hi[0]:
+                hi = t
+    cell_max = [(v["delta_mag_max"], key) for key, v in trace]
+    err = max(abs(delta_recomputed(v, i) - v[f"delta_mag_f{i:03d}"])
+              for _, v in trace for i in stab_anchor_points())
+    return {
+        "variant": variant, "cells": len(trace), "points": N_STAB,
+        "samples": len(trace) * N_STAB, "n_ge1": n_ge1,
+        "min": lo, "max": hi,
+        "cell_max_min": min(cell_max, key=lambda t: t[0]),
+        "cell_max_max": max(cell_max, key=lambda t: t[0]),
+        "argmax_points": dict(sorted(argmax_points.items())),
+        "anchors": stab_anchor_points(), "anchor_max_err": err,
+    }
+
+
+def stab_headline_lines(s) -> list[str]:
+    def at(t):
+        return f"{t[0]:.9g} at point {t[2]} ({stab_freqs()[t[2]] / 1e9:.6g} GHz), {cell_text(t[1])}"
+    where = ", ".join(f"point {i} ({stab_freqs()[i] / 1e9:.6g} GHz) in {n} of {s['cells']} cells"
+                      for i, n in s["argmax_points"].items())
+    return [
+        f"- |Δ| = |S11·S22 − S12·S21| over the {s['points']}-point 10 MHz..30 GHz sweep: "
+        f"{s['cells']} cells x {s['points']} points = {s['samples']} samples, all finite; "
+        f"{s['n_ge1']} with |Δ| ≥ 1",
+        f"  - largest |Δ| {at(s['max'])}; smallest {at(s['min'])}",
+        f"  - per-cell maximum (`delta_mag_max`) spans {s['cell_max_min'][0]:.9g} "
+        f"({cell_text(s['cell_max_min'][1])}) to {s['cell_max_max'][0]:.9g} "
+        f"({cell_text(s['cell_max_max'][1])}); it sits at {where}",
+        f"  - |Δ| re-derived from the four complex S-parameters retained at points "
+        f"{', '.join(map(str, s['anchors']))}: max |re-derived − reported| {s['anchor_max_err']:.3g} "
+        f"over {s['cells'] * len(s['anchors'])} (cell, point) pairs (tolerance {DELTA_REPRO_TOL:g})",
+    ]
+
+
 def cmd_summarize(a):
     cdir = Path(a.corners_dir)
     grid = getattr(a, "grid", GRID_FULL)
@@ -1090,7 +1355,7 @@ def cmd_summarize(a):
         for rep in cdir.glob("*.report.json"):
             stem = rep.name[: -len(".report.json")]
             an = next((x for x in ANALYSES if stem.endswith("_" + x)), None)
-            if an and stem[: -len(an) - 1] in VARIANTS:
+            if an in ANALYSES_REQUIRED and stem[: -len(an) - 1] in VARIANTS:
                 names.add(stem[: -len(an) - 1])
         req = [v for v in VARIANTS if v in names or v == "ideal"]
     nf_npts = check_nf_npts(getattr(a, "nf_npts", N_NF))
@@ -1115,9 +1380,26 @@ def cmd_summarize(a):
                 f_w, _ = nf_worst_frequency(cell["values"], nf_npts)
                 rows[k]["nf290_f_at_worst_hz"] = f_w
                 rows[k]["nf290_n_samples"] = nf_npts
-    if not rows:
-        raise SystemExit("summarize: no reports found")
     variants = [v for v in VARIANTS if any(k[0] == v for k in rows)]
+
+    # |Delta| trace (issue #679): the per-point table of every valid sp_stab
+    # cell that carries it, and the per-variant evidence behind the headlines.
+    grid_keys = expected_grid(grid)
+    stab = {v: stab_trace_summary(cells, grid_keys, v) for v in variants}
+    stab_csv = getattr(a, "stability_csv", "")
+    if stab_csv:
+        srows = stability_rows(cells, grid_keys, [v for v in variants if stab[v]])
+        if srows:
+            with open(stab_csv, "w", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=list(STABILITY_CSV_COLUMNS))
+                w.writeheader()
+                w.writerows(srows)
+            print(f"summarize: wrote {stab_csv} ({len(srows)} cell x point rows)")
+        else:
+            Path(stab_csv).unlink(missing_ok=True)
+            print("summarize: no valid sp_stab cell carries the |Delta| trace; no stability CSV written",
+                  file=sys.stderr)
+
     allcols = []
     for r in rows.values():
         for k in r:
@@ -1134,7 +1416,7 @@ def cmd_summarize(a):
 
     def op_currents(variant):
         """Unique finite I_C1 readings from successful operating-point cells.
-        Attribution includes reports outside the requested coverage set."""
+        Attribution includes selected reports outside the requested variant coverage set."""
         return {key: cell["values"]["ic1"]
                 for key, cell in cells.get((variant, "op"), {}).items()
                 if cell["ok"][0] and not cell["duplicate"] and "ic1" not in cell["dup_meas"]
@@ -1199,8 +1481,8 @@ def cmd_summarize(a):
     lines = []
 
     def agg(variant, name):
-        vals = [(r[name], k) for k, r in rows.items() if k[0] == variant and r.get(name) is not None]
-        return vals
+        return [(r[name], k) for k, r in rows.items()
+                if k[0] == variant and is_finite_number(r.get(name))]
 
     def span(variant, name, nd=3):
         v = agg(variant, name)
@@ -1225,8 +1507,11 @@ def cmd_summarize(a):
         for name, label in [("s21_db_mid", "|S21| mid-band [dB]"), ("nf290_db_mid", "NF @290 K mid-band [dB]"),
                             ("nfmin_sp_db_mid", "NFmin (sp) mid-band [dB]"),
                             ("s11_db_mid", "|S11| mid-band [dB]"), ("s22_db_mid", "|S22| mid-band [dB]"),
-                            ("mu_min", "mu min 10 MHz..30 GHz"), ("s22_mag_max", "max |S22| 10 MHz..30 GHz")]:
+                            ("mu_min", "mu min 10 MHz..30 GHz"), ("k_min", "k min 10 MHz..30 GHz"),
+                            ("s11_mag_max", "max |S11| 10 MHz..30 GHz"), ("s22_mag_max", "max |S22| 10 MHz..30 GHz")]:
             lines.append(f"- {label}: {span(v, name, 4 if 'mu' in name or 'mag' in name else 3)}")
+        if stab[v]:
+            lines += stab_headline_lines(stab[v])
         nfw = [(r["nf290_db_worst"], r["nf290_f_at_worst_hz"], k) for k, r in rows.items()
                if k[0] == v and r.get("nf290_db_worst") is not None and "nf290_f_at_worst_hz" in r]
         if nfw:
@@ -1241,7 +1526,7 @@ def cmd_summarize(a):
             lines.append(f"- I_C1 [mA]: {span_scaled(v, 'ic1', 1e3, 4)}")
         if has_ic1 or agg(v, "ve1"):
             lines.append(f"- DC emitter lift v(e1) [mV]: {span_scaled(v, 've1', 1e3, 3)}")
-        if v != "ideal":
+        if v != "ideal" and "op" in ANALYSES_REQUIRED and len(ANALYSES_REQUIRED) > 1:
             pcts = [(p, k) for k, p in ic1_shift.items() if k[0] == v]
             n_grid = len(expected_grid(grid))
             if pcts:
@@ -1275,6 +1560,9 @@ def cmd_summarize(a):
     if not complete:
         banner = [f"**COVERAGE INCOMPLETE** -- {len(issues)} validation issue(s); "
                   "no complete-grid or pass claim may be drawn from this summary.", ""]
+    if ANALYSES_REQUIRED != ANALYSES_ALL:
+        banner += [f"Analyses restricted to {', '.join(f'`{x}`' for x in ANALYSES_REQUIRED)} "
+                   "(--analyses / LNA_ANALYSES). Only the selected analyses are included in this reduction.", ""]
     cov_rows = None
     mcov_rows = None
     if "ideal" in req:
@@ -1302,6 +1590,9 @@ def cmd_summarize(a):
                "requested_variants": req, "nf290_grid": nf_grid_text(nf_npts),
                "nf290_npts": nf_npts,
                "counts": {f"{v}/{an}": c for (v, an), c in sorted(counts.items())},
+               "required_analyses": list(ANALYSES_REQUIRED),
+               "stability_grid": stab_grid_text(),
+               "stability_delta_trace": {v: s for v, s in stab.items() if s},
                "ideal_rows": cov_rows, "matched_rows": mcov_rows, "disclosures": DISCLOSURES, "issues": issues}
         Path(cj).write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
         print(f"summarize: wrote {cj}")
@@ -1721,6 +2012,23 @@ def apply_temps(spec: str) -> None:
     TEMPS = [t for t in TEMPS_ALL if t in want]
 
 
+def apply_analyses(spec: str) -> None:
+    """Restrict summarize to a subset of analyses (issue #679): a run of just
+    `sp_stab` (gen --analyses sp_stab) must not be failed for the op, sp_band
+    and noise reports it never produced. Empty spec = all of ANALYSES.
+    Recognize report stems using the full registry but exclude unselected
+    analyses from validation and reduction."""
+    global ANALYSES_REQUIRED
+    if not spec:
+        ANALYSES_REQUIRED = list(ANALYSES_ALL)
+        return
+    want = [x for x in spec.split(",") if x]
+    bad = [x for x in want if x not in ANALYSES_ALL]
+    if bad or not want:
+        raise SystemExit(f"--analyses must be a comma list drawn from {ANALYSES_ALL} (got {spec!r})")
+    ANALYSES_REQUIRED = [x for x in ANALYSES_ALL if x in want]
+
+
 def collect_batch_set(runner, envelope, corners_out):
     """Collect one `klt sim --batch-set` run's member reports (issue #454).
 
@@ -1848,6 +2156,12 @@ def main():
                    help="NF grid the reports were generated with (must match gen)")
     s.add_argument("--variants", default="",
                    help="comma list of variants that must be complete (default: ideal + any present)")
+    s.add_argument("--analyses", default="",
+                   help=f"comma list from {ANALYSES_ALL}: analyses to validate and reduce "
+                        "(default: all four; issue #679). Other analyses are excluded")
+    s.add_argument("--stability-csv", default="",
+                   help="optional per-(cell, sweep point) |Delta| table of the sp_stab trace "
+                        "(issue #679), with the retained complex S-parameters at the anchor points")
     s.add_argument("--temps", default="", help=temps_help)
     s.set_defaults(fn=cmd_summarize)
     si = sub.add_parser("summarize-iip3")
@@ -1876,6 +2190,8 @@ def main():
     # collect-set reads no temperature slice; every temperature-aware
     # subcommand (gen, gen-iip3, summarize, summarize-iip3, describe-grid) carries --temps.
     apply_temps(getattr(a, "temps", ""))
+    # --analyses narrows what summarize demands (gen validates its own copy).
+    apply_analyses(getattr(a, "analyses", ""))
     sys.exit(a.fn(a) or 0)
 
 
