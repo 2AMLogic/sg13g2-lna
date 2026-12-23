@@ -1265,6 +1265,30 @@ class StabilityTrace(unittest.TestCase):
             self.assertNotIn("Bias attribution:", md)
             self.assertFalse((Path(d) / "stability.csv").exists())
 
+    def test_invalid_stability_headline_rewrites_complete_coverage(self):
+        for field in ("k_min", "s11_mag_max"):
+            with self.subTest(field=field), tempfile.TemporaryDirectory() as d:
+                write_reports(d, variants=("matched",))
+                args = dict(variants="matched", analyses="sp_stab", stability_csv=True)
+                rc, cov, _ = run_summ(d, **args)
+                self.assertEqual(rc, 0)
+                self.assertEqual(cov["coverage"], "complete")
+
+                report = Path(d) / "matched_sp_stab.report.json"
+                data = json.loads(report.read_text())
+                measurement = next(m for m in data["corners"][0]["measurements"] if m["name"] == field)
+                measurement["value"] = "N/A"
+                report.write_text(json.dumps(data))
+
+                rc, cov, _ = run_summ(d, **args)
+                self.assertEqual(rc, 2)
+                self.assertEqual(cov["coverage"], "incomplete")
+                self.assertEqual(cov["counts"]["matched/sp_stab"], {"valid": 44, "expected": 45})
+                self.assertEqual([(i["kind"], i["measurement"], i["cell"]) for i in cov["issues"]],
+                                 [("non_finite_value", field, "typ/-40C/1.62V")])
+                with open(Path(d) / "stability.csv", newline="") as f:
+                    self.assertEqual(sum(1 for _ in csv.DictReader(f)), 44 * V.N_STAB)
+
     def test_replay_with_no_valid_traces_retires_previous_csv(self):
         with tempfile.TemporaryDirectory() as d:
             write_reports(d, variants=("matched",))

@@ -1481,8 +1481,8 @@ def cmd_summarize(a):
     lines = []
 
     def agg(variant, name):
-        vals = [(r[name], k) for k, r in rows.items() if k[0] == variant and r.get(name) is not None]
-        return vals
+        return [(r[name], k) for k, r in rows.items()
+                if k[0] == variant and is_finite_number(r.get(name))]
 
     def span(variant, name, nd=3):
         v = agg(variant, name)

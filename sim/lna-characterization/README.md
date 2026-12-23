@@ -1326,9 +1326,9 @@ python3 -I sim/lna-characterization/lna_variant_campaign.py summarize \
 diff /tmp/check-stability.csv sim/lna-characterization/records/20261221-193859-cbf1fdf6-stability.csv
 ```
 
-**Standing of the result.** |Δ| < 1 at all 6 300 samples (largest
-0.998614357, at the 29.85 GHz sweep ceiling in every cell), with k > 1 and
-μ > 1 at every cell — the three stability views agree. This supplies the
+**Standing of the result.** |Δ| < 1 at all 6 300 samples. Each cell peaks at
+the 29.85 GHz sweep ceiling. The largest peak is 0.998614357 at bcs, 1.98 V,
+−40 °C. Both k and μ exceed 1 at every cell. This supplies the
 row's missing reported quantity; **it is not a verdict on the row**. The row's
 status is the operator's, and its stated caveat is unchanged: μ and max |S22|
 keep their sub-ppm margin at the 10 MHz floor, set by the Q ≈ 10 inductor-loss
