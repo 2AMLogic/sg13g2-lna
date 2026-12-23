@@ -449,8 +449,9 @@ The record is **evidence about probes, not a conformance claim**: no ratified
 row is changed, `design/` is unchanged, and what the numbers mean for the
 design is
 [DR-0005](../../spec/decision-records/0005-80-unit-emitter-array-not-adopted.md)'s
-subject, proposed for the operator. Evidence of this campaign goes in
-`records/<id>-*` here, never in `sim/lna-characterization/records/`.
+subject, accepted as written by the operator on 2026-12-22 (#678). Evidence of
+this campaign goes in `records/<id>-*` here, never in
+`sim/lna-characterization/records/`.
 
 | File | Role |
 |---|---|
@@ -538,7 +539,7 @@ ideal or bracketed passives with no layout, and nothing here is a claim
 against a RATIFIED row. The margins are distances to the row values, given so
 they can be read; what they mean for the design is
 [DR-0005](../../spec/decision-records/0005-80-unit-emitter-array-not-adopted.md)'s
-subject, proposed for the operator.
+subject, accepted as written by the operator on 2026-12-22 (#678).
 
 **Provenance.** 82 requests, client and runner `klt 0.10.0` (a pinned client;
 the host's development build fails the gate), ngspice-47 on the runner, PDK
@@ -550,6 +551,19 @@ The first pass could not launch the three `split__s_fixi_a80__dp3` requests
 keeps that attempt under `corners/<id>/superseded/`. The control replay holds
 under the ruled comparison (below): 83 values within 1e-6, 167 at stored
 precision, 17 in the op band (worst 3.734e-4), 3 unresolved, 0 drift.
+
+**The DUT path in the snapshot headers is wrong; the hash is right.** Every
+`.spice` header under `netlist-snapshots/20261210-061700-7ce43348/`, and under
+this campaign's `gate-*` and `control-*` snapshots from 2026-11-08 to
+2026-12-10, reads `DUT: design/netlist/lna.spice sha256 23f9445b…`. That hash
+is `sim/pre-match-dut/lna.pre27.spice`, the frozen pre-match core the generator
+reads and inlines. `design/netlist/lna.spice` has carried the #27 matching
+network since 2026-11-01 and hashes `151aec66…` at this record's commit. Check
+the hash against `sim/pre-match-dut/lna.pre27.spice`, or against
+`design_netlist_sha256` in the manifest. No number is affected. The snapshots
+are append-only and pinned by `netlist_sha256`, so they are not edited. The
+generator now prints the path of the file it hashes, so a deck regenerated
+today differs from its committed copy on that comment line, and in its sha256.
 
 **Against the RATIFIED row values** (NF < 1.5 dB at T0 = 290 K, P_dc < 10 mW,
 Gain (S21) > 15 dB). NF is `nf290_db_worst`, the 50 Ω-source NF at 290 K, the

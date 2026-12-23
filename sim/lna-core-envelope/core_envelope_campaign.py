@@ -82,7 +82,8 @@ LVC = importlib.util.module_from_spec(_spec)
 sys.path.insert(0, str(_LVC_PATH.parent))
 _spec.loader.exec_module(LVC)
 
-DESIGN_NETLIST = LVC.DESIGN_NETLIST
+DESIGN_NETLIST = LVC.DESIGN_NETLIST  # the frozen pre-match core, not the live design/ netlist
+DUT_LABEL = DESIGN_NETLIST.relative_to(LVC.REPO).as_posix()
 EM_MODEL = LVC.EM_MODEL
 LABELS = LVC.LABELS
 TEMPS, VDDS = LVC.TEMPS, LVC.VDDS
@@ -241,7 +242,7 @@ def netlist(case: dict, analysis: str, rel_model: str) -> str:
         f"* Sizing: {case['sizing']} -- {sz['desc']}\n"
         f"* Loss basis: {case['loss']} -- {ldesc}\n"
         f"* Divider: {div}\n"
-        f"* DUT: design/netlist/lna.spice sha256 {sha256_file(DESIGN_NETLIST)}, inlined verbatim\n"
+        f"* DUT: {DUT_LABEL} (frozen pre-match) sha256 {sha256_file(DESIGN_NETLIST)}, inlined verbatim\n"
         "*   except the edits marked 'VARIANT EDIT'. design/ is not modified.\n"
         "* Port convention: 50 Ohm at both ports; VDD per corner via klt sim `alter vdd`.\n"
         "* op: DC operating point only. sp_band/sp_stab: sp with portnum/z0 sources.\n"
