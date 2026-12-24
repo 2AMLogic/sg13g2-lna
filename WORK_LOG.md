@@ -9,6 +9,9 @@
 
 ### 2026-12-24
 
+- **PR #696**: layout: native PDK DRC evidence for #201 (violations, 94 findings)
+- **PR #695**: sim: one fleet gate cell and the client the #693 bracket gate needs
+- **Issue #201** (closed): Worker capability request: compatible standalone KLayout for native PDK evidence
 - **PR #692**: chore(loom): resync installed Loom to v0.20.176
 
 ### 2026-12-23
