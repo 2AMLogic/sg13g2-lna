@@ -98,10 +98,13 @@ The two work fronts are each waiting on something named under "Next",
   `match`: (1) the assembly's TopMetal2 inside the three inductor markers
   corrupts their extraction (#698, the layout fix, then the full evidence
   regeneration); (2) klt 0.9.2 reports the runset's one-sided top-level pins
-  as errors (fixed upstream in klayout-tools#5664; the pin has not moved);
-  (3) unmeasured until then: strict port mode against the `LA,vdd`/`LB,vss`
-  net names the inductor PyCell's texts produce. Done when the report reads
-  `match`, every supply is paired in `net_correspondence`, the report is
+  as errors (a warning on klt 0.10.10; the pin stays 0.9.2, #680);
+  (3) measured on a scratch reference: once the spirals pair, strict
+  port mode rejects three of the four block ports (`LA,vdd`, `LB,vss`,
+  `LB,rfin`: the `inductor2` PyCell's own texts), so `match` also needs the
+  runset's `ignore_top_ports_mismatch` switch or a layout that keeps those
+  texts off the port nets (the signoff owner's call). Done when the report
+  reads `match`, every supply is paired in `net_correspondence`, the report is
   cited for item 4 in `signoff/manifest.json` (whether a projection can back
   the row is the signoff owner's call), and the re-rendered
   `signoff/t1-report.json` reads item 4 `met`. Item 11 flips in that same
