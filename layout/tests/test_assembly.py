@@ -116,10 +116,54 @@ class AssemblyChannel(unittest.TestCase):
             self.assertLess(chain.index(ld), chain.index("TopMetal2"))
 
 
+class _Pya:
+    """The sliver of the pya API that Canvas.pcell touches (the tests run
+    without klayout)."""
+
+    class Layout:
+        def __init__(self):
+            self.dbu = 0.001
+            self.placed = []
+
+        def create_cell(self, name, lib=None, params=None):
+            self.placed.append(name)
+            return _Pya.Cell()
+
+        def layer(self, a, b):
+            return a * 1024 + b
+
+    class Cell:
+        def bbox(self):
+            return _Pya.Box()
+
+        def cell_index(self):
+            return 0
+
+        def shapes(self, layer):
+            return []
+
+        def insert(self, *args):
+            pass
+
+    class Box:
+        def empty(self):
+            return False
+
+    class Trans:
+        def __init__(self, *args):
+            pass
+
+    class CellInstArray:
+        def __init__(self, *args):
+            pass
+
+
 class PhysicalRealization(unittest.TestCase):
     """generate.check_physical_realization (issue #230): realization.json's
     physical_only ties and the cmim mim_top fields must say exactly what the
-    generator drew, or generate.py fails before the assembly."""
+    generator drew, or generate.py fails before the assembly. A tap PyCell is
+    recorded by the very call that draws it (Canvas.pcell) and cannot be
+    drawn without the net it ties and the body it ties to."""
 
     def setUp(self):
         self.rz = _rz()
@@ -131,6 +175,29 @@ class PhysicalRealization(unittest.TestCase):
 
     def test_committed_realization_matches_its_own_statement(self):
         generate.check_physical_realization(self.rz, list(reversed(self.taps)), self.caps)
+
+    def test_committed_ties_are_what_the_drawing_call_records(self):
+        for t in self.rz["physical_only"]["taps"]:
+            self.assertEqual(generate.tie_record(t["cell"], t["params"], t["tie"], t["body"]),
+                             {k: t[k] for k in ("cell", "params", "tie", "body")})
+
+    def test_canvas_records_a_tap_as_it_draws_it(self):
+        cv = generate.Canvas(_Pya, "top")
+        cv.pcell("ptap1", {"w": "80.950u", "l": "0.78u"}, 1.0, 2.0, tie="vss", body="sub")
+        cv.pcell("nmosHV", {"w": "10u", "l": "1u"}, 0.0, 0.0)
+        self.assertEqual(cv.taps, [{"cell": "ptap1", "params": {"w": "80.950u", "l": "0.78u"},
+                                    "tie": "vss", "body": "sub"}])
+        self.assertEqual(cv.ly.placed, ["top", "ptap1", "nmosHV"])
+
+    def test_an_unstated_tap_is_refused_before_it_is_drawn(self):
+        for cell in generate.TAP_CELLS:
+            for tie, body in ((None, None), ("vdd", None), (None, "nw")):
+                cv = generate.Canvas(_Pya, "top")
+                with self.assertRaises(SystemExit) as cm:
+                    cv.pcell(cell, {"w": "31.68u", "l": "0.78u"}, 0.0, 0.0, tie=tie, body=body)
+                self.assertIn("is a tap", str(cm.exception))
+                self.assertEqual(cv.ly.placed, ["top"])
+                self.assertEqual(cv.taps, [])
 
     def test_tap_width_disagreement_fails(self):
         self.taps[0]["params"]["w"] = "80.951u"

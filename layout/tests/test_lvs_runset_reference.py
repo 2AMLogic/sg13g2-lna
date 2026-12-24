@@ -179,6 +179,21 @@ class Rejections(Base):
         rz["physical_only"]["wells"]["Rp"] = ["XM2"]
         self.assertDies(rz, "bad well net")
 
+    def test_well_net_colliding_with_a_schematic_node(self):
+        rz = self.rz()
+        rz["physical_only"]["wells"]["d"] = rz["physical_only"]["wells"].pop("nw_a")
+        self.assertDies(rz, "bad well net")
+
+    def test_substrate_net_colliding_with_a_schematic_node(self):
+        rz = self.rz()
+        rz["physical_only"]["substrate_net"] = "vss"
+        self.assertDies(rz, "substrate_net must be a net name that is no schematic node")
+
+    def test_substrate_net_colliding_with_a_schematic_instance(self):
+        rz = self.rz()
+        rz["physical_only"]["substrate_net"] = "Rp"
+        self.assertDies(rz, "substrate_net must be a net name that is no schematic node")
+
     def test_tap_tying_the_wrong_body(self):
         rz = self.rz()
         rz["physical_only"]["taps"][0]["body"] = "nw_a"

@@ -99,6 +99,22 @@ def _snap(v: float) -> int:
     return int(round(v * 200.0)) * 5
 
 
+#: The PDK's well/substrate-tap PyCells: its LVS runset extracts these as
+#: devices, so every one drawn has to be stated in realization.json (issue #230).
+TAP_CELLS = ("ptap1", "ntap1")
+
+
+def tie_record(cell: str, params: dict, tie: str | None, body: str | None) -> dict | None:
+    """The ``physical_only.taps`` row of a tap PyCell, ``None`` for any other
+    cell. A tap must name the net it ties and the body it ties to, so the row
+    comes from the one call that draws it and the two cannot disagree."""
+    if cell not in TAP_CELLS:
+        return None
+    if not tie or not body:
+        raise SystemExit(f"generate: PCell {cell} is a tap; name the net it ties and the body it ties to")
+    return {"cell": cell, "params": {"w": params["w"], "l": params["l"]}, "tie": tie, "body": body}
+
+
 class Canvas:
     def __init__(self, pya, top: str):
         self.pya = pya
@@ -123,19 +139,15 @@ class Canvas:
     def label(self, ld, text, x, y) -> None:
         self.top.shapes(self.layer(ld)).insert(self.pya.Text(text, _snap(x), _snap(y)))
 
-    def tap(self, params: dict, tie: str, body: str) -> None:
-        """Record a well/substrate tie as drawn (issue #230). The PDK's LVS
-        runset extracts ties as devices; realization.json's physical_only
-        lists them and check_physical_realization fails on any disagreement."""
-        self.taps.append({"cell": "ptap1" if body == "sub" else "ntap1",
-                          "params": {"w": params["w"], "l": params["l"]}, "tie": tie, "body": body})
-
     def cap_top(self, inst: str, top_net: str) -> None:
         """Record which net a cmim's drawn top plate carries (issue #230)."""
         self.cap_tops[inst] = top_net
 
-    def pcell(self, name: str, params: dict, x: float, y: float, rot: int = 0):
-        """Place a SG13_dev PyCell; rot is a multiple of 90 degrees."""
+    def pcell(self, name: str, params: dict, x: float, y: float, rot: int = 0, tie: str | None = None, body: str | None = None):
+        """Place a SG13_dev PyCell; rot is a multiple of 90 degrees. A tap
+        cell needs ``tie`` and ``body`` and is recorded by this very call
+        (issue #230)."""
+        row = tie_record(name, params, tie, body)
         pya = self.pya
         cell = self.ly.create_cell(name, "SG13_dev", params)
         if cell is None:
@@ -144,6 +156,8 @@ class Canvas:
             raise SystemExit(f"generate: PCell {name} {params} produced no geometry")
         trans = pya.Trans(rot // 90, False, _snap(x), _snap(y))
         self.top.insert(pya.CellInstArray(cell.cell_index(), trans))
+        if row is not None:
+            self.taps.append(row)
         return cell
 
 
@@ -448,8 +462,7 @@ def draw_bias(cv: Canvas, rz: dict, cards: dict) -> tuple[dict, dict[str, float]
 
     def strap(x0: float, x1: float, yc: float) -> None:
         """ptap strip + Metal1 rail with a ``vss`` label and router pin."""
-        cv.tap({"w": f"{x1 - x0 - 2.0:.3f}u", "l": "0.78u"}, "vss", "sub")
-        cv.pcell("ptap1", {"w": f"{x1 - x0 - 2.0:.3f}u", "l": "0.78u"}, x0 + 1.0, yc - 0.39)
+        cv.pcell("ptap1", {"w": f"{x1 - x0 - 2.0:.3f}u", "l": "0.78u"}, x0 + 1.0, yc - 0.39, tie="vss", body="sub")
         cv.box(METAL1, x0, yc - 0.5, x1, yc + 0.5)
         cv.label(METAL1_TEXT, "vss", x1 - 0.5, yc)
         rt.pin("vss", x1 - 0.5, yc)  # east end: clear of the pin columns at the west end
@@ -463,8 +476,7 @@ def draw_bias(cv: Canvas, rz: dict, cards: dict) -> tuple[dict, dict[str, float]
         h = float(rz[inst]["params"]["w"].rstrip("u"))
         cv.box(METAL1, x + 0.07, YR + h, x + 0.23, YR + hmax + 1.0)  # source -> vdd rail
     xa, xb = X0, X0 + 6.0 * (len(pm) - 1) + 1.68
-    cv.tap({"w": f"{xb - xa:.2f}u", "l": "0.78u"}, "vdd", "nw_bias")
-    cv.pcell("ntap1", {"w": f"{xb - xa:.2f}u", "l": "0.78u"}, xa, YR + hmax + 2.0)
+    cv.pcell("ntap1", {"w": f"{xb - xa:.2f}u", "l": "0.78u"}, xa, YR + hmax + 2.0, tie="vdd", body="nw_bias")
     cv.box(NWELL, xa - 0.62, YR - 0.62, xb + 0.62, YR + hmax + 3.20)
     cv.box(METAL1, xa - 3.0, YR + hmax + 0.80, xb - 0.07, YR + hmax + 2.69)
     cv.label(METAL1_TEXT, "vdd", xa + 2.0, YR + hmax + 1.2)
@@ -781,8 +793,7 @@ def draw(pya, nx: int, realization: dict) -> Canvas:
 
     # ------------------------------------------------------------------ vss rail
     rail_x0, rail_x1 = -60.0, xr + 10.0
-    cv.tap({"w": f"{rail_x1 - rail_x0 - 2.0:.3f}u", "l": "0.78u"}, "vss", "sub")
-    cv.pcell("ptap1", {"w": f"{rail_x1 - rail_x0 - 2.0:.3f}u", "l": "0.78u"}, rail_x0 + 1.0, -8.39)
+    cv.pcell("ptap1", {"w": f"{rail_x1 - rail_x0 - 2.0:.3f}u", "l": "0.78u"}, rail_x0 + 1.0, -8.39, tie="vss", body="sub")
     cv.box(METAL1, rail_x0, -8.50, rail_x1, -7.50)
     cv.label(METAL1_TEXT, "vss", rail_x0 + 5.0, -8.0)
 
@@ -814,8 +825,7 @@ def draw(pya, nx: int, realization: dict) -> Canvas:
     cv.box(METAL2, gx - 0.15, my - 0.55, gx + 4.0, my - 0.23)
     cv.label(METAL2_TEXT, "gsvo", gx + 3.5, my - 0.39)
     # n-well tap above the sources, inside one NWell with the device.
-    cv.tap({"w": f"{act_w:.2f}u", "l": "0.78u"}, "vdd", "nw_mis")
-    cv.pcell("ntap1", {"w": f"{act_w:.2f}u", "l": "0.78u"}, mx, my + 18.0)
+    cv.pcell("ntap1", {"w": f"{act_w:.2f}u", "l": "0.78u"}, mx, my + 18.0, tie="vdd", body="nw_mis")
     cv.box(NWELL, mx - 0.62, my - 0.62, mx + act_w + 0.62, my + 19.20)
     cv.box(METAL1, mx + 0.07, my + 16.80, mx + act_w - 0.07, my + 18.69)  # vdd bus
     cv.label(METAL1_TEXT, "vdd", mx + 2.0, my + 17.2)
