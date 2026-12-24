@@ -863,19 +863,49 @@ could see:
    is `match` only with no error. **So under the pinned release a runset
    `match` is unreachable however the compare goes** — klayout-tools
    downgraded them to warnings after 0.9.2 (its `docs/cli/lvs.md`,
-   `pin.unmatched`, issue #5664), and the pin has not moved (#680). A
+   `pin.unmatched`, issue #5664; measured below), and the pin stays 0.9.2:
+    evaluated at 0.10.9 and retained for a different defect (#680,
+    `signoff/pin-evaluations/0.9.2-to-0.10.9.md`). A
    scratch check confirms the switch, not the wiring: `deck_vars
    {no_simplify: true, combine_devices: true}` leaves the layout with no
    pins and the same 7 net findings, and moves the 4 one-sided errors to
    the reference's ports. That check is classification, not evidence.
 
-**Not measured, because the compare never reached an all-paired state:**
-the runset runs in strict port mode (`compare && flag_missing_ports`), and
-the `inductor2` PyCell's own `LA`/`LB` texts name the port nets, so the
-layout's `vdd` and `vss` nets read `LA,vdd` and `LB,vss`. Whether strict
-port mode then rejects those against `VDD`/`VSS` (klt parses that refusal
-from klayout-tools #6903 on; 0.9.2 does not) is the next thing the layout
-fix will meet.
+**What meets the layout fix — measured as classification, not evidence**
+(2026-12-24, a `loom-worker` host, the committed GDS and the same runset
+bytes, klt 0.9.2 and 0.10.10 from PyPI each in a throwaway `uvx --isolated`
+environment; 0.10.10 is not the signoff pin, and none of this is a report).
+The runset's strict port mode (`compare && flag_missing_ports`) runs only
+once `compare` succeeds, so the strict-port question was asked of a scratch
+copy of the reference whose three inductor cards carry the geometry the
+runset extracts today — the state #698 is after, without drawing it:
+
+| reference | klt | `deck_vars` | `status` | errors |
+|---|---|---|---|---|
+| committed | 0.9.2 | `{}` | `mismatch` | 7 `net.unmatched`, 17 `pin.unmatched` |
+| committed | 0.10.10 | `{}` | `mismatch` | 7 `net.unmatched` (17 `pin.unmatched` as warnings) |
+| as extracted | 0.10.10 | `{}` | `mismatch` | 3 `port.name_mismatch` (17 as warnings) |
+| as extracted | 0.10.10 | `{ignore_top_ports_mismatch: true}` | `match` | 0 (17 as warnings) |
+| as extracted | 0.9.2 | `{}`, or with that switch | `mismatch` | 17 `pin.unmatched` |
+
+- **With the spirals extracting right, all 24 nets pair, supplies
+  included**: `net_correspondence` carries `LA|vdd`/`VDD`,
+  `LB|vss`/`VSS`, `LB|rfin`/`RFIN`, `rfout`/`RFOUT` and `$1`/`SUB`.
+- **The one-sided pins are a property of the pin**, as klt's
+  `docs/cli/lvs.md` records: 0.10.10 lists them as warnings where 0.9.2
+  scores them as errors whatever the runset is asked. The switch does not
+  touch the inductor finding: on the committed reference 0.10.10 reads 7
+  errors with or without it.
+- **Strict port mode then rejects three of the four block ports**, and
+  0.9.2 does not surface it: `LA,vdd` against `VDD`, `LB,vss` against
+  `VSS`, `LB,rfin` against `RFIN`. The `inductor2` PyCell labels its own
+  terminals `LA`/`LB` on `IND.text` (`inductors_code.py`), and the
+  top-level net name is the join; `rfout` touches no spiral and passes. So
+  after #698 a `match` still needs the runset's own
+  `ignore_top_ports_mismatch` switch — the one its regression runner
+  passes (`testing/run_regression.py`) — or a layout that keeps those
+  texts off the three port nets. Which of the two a block may use is the
+  signoff owner's call, not made here.
 
 **The reference is a projection, not the netlist as committed.**
 `design/netlist/lna.spice` cannot be the runset's reference under the
