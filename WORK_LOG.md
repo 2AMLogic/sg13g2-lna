@@ -7,6 +7,10 @@
 
 ## Entries
 
+### 2026-12-24
+
+- **PR #692**: chore(loom): resync installed Loom to v0.20.176
+
 ### 2026-12-23
 
 - **PR #687**: Bump Repo Skills 0.29.20 -> 0.29.29
@@ -461,9 +465,4 @@
 
 - **Issue #235** (closed): Bump klayout-tools pin 0.7.0 → 0.8.0
 - **PR #236**: chore: bump pinned klayout-tools to 0.8.0 and regenerate layout evidence
-
-### 2026-10-24
-
-- **Issue #222** (closed): Adopt the common artifact store for sim evidence (manifests in git, bytes via klt artifact)
-- **PR #223**: feat: manifest-forward artifact store writer and CI check for new sim evidence
 
