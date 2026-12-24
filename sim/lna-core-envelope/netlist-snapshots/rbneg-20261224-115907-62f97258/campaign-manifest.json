@@ -1,0 +1,311 @@
+{
+  "backend_field": null,
+  "design_netlist_sha256": "23f9445b01dbec997a2247e40deb6fcaf09b4c2a4a3301c0aae2d37ad27768d1",
+  "divider": {
+    "points": {
+      "d0": [
+        1000,
+        11000
+      ],
+      "dm1": [
+        1250,
+        10750
+      ],
+      "dm2": [
+        1500,
+        10500
+      ],
+      "dm3": [
+        1750,
+        10250
+      ],
+      "dp1": [
+        750,
+        11250
+      ],
+      "dp2": [
+        500,
+        11500
+      ],
+      "dp3": [
+        250,
+        11750
+      ]
+    },
+    "r2a_base_ohm": 1000,
+    "step_ohm": 250,
+    "sum_ohm": 12000
+  },
+  "em_model_sha256": "6f24f9857ab7810c91bda5f6307e78f1dfcbe2afd750bb023e28156ded06d6a0",
+  "generator_sha256": "1e6a0d4384579d87ec3600f5e98a3f7bfc00a822711ff62ac48de307e9f68a71",
+  "git_sha": "62f97258",
+  "grid": {
+    "labels": [
+      "typ",
+      "bcs",
+      "wcs",
+      "sf",
+      "fs"
+    ],
+    "n_cells": 45,
+    "temps_c": [
+      -40,
+      27,
+      125
+    ],
+    "vdds_v": [
+      1.62,
+      1.8,
+      1.98
+    ]
+  },
+  "hot_cells": [
+    [
+      "wcs",
+      125.0,
+      1.62
+    ],
+    [
+      "typ",
+      125.0,
+      1.8
+    ],
+    [
+      "bcs",
+      125.0,
+      1.98
+    ]
+  ],
+  "issue": 693,
+  "loss_cases": {
+    "ideal": {
+      "desc": "ideal Le and Lc (as committed)",
+      "lc": "ideal",
+      "le_q": null
+    },
+    "lc_em": {
+      "desc": "Lc = EM-extracted 5-turn model; Le ideal",
+      "lc": "em",
+      "le_q": null
+    },
+    "le_q10": {
+      "desc": "Le + series R, Q=10 at 2.44175 GHz (bracket); Lc ideal",
+      "lc": "ideal",
+      "le_q": 10
+    },
+    "le_q20": {
+      "desc": "Le + series R, Q=20 at 2.44175 GHz (bracket); Lc ideal",
+      "lc": "ideal",
+      "le_q": 20
+    },
+    "le_q5": {
+      "desc": "Le + series R, Q=5 at 2.44175 GHz (bracket); Lc ideal",
+      "lc": "ideal",
+      "le_q": 5
+    }
+  },
+  "min_klt_version": "0.7.0",
+  "note": "Generated requests only. Contains no measured result; a record of results exists only once reports are collected under corners/<record-id>/ and reduced.",
+  "pdk_pin": "v0.3.0",
+  "rb_bracket": {
+    "analyses": [
+      "op",
+      "sp_band",
+      "noise"
+    ],
+    "card": {
+      "rbi": "22*(4/Nx)**0.95*vbic_rbx",
+      "rbp": "5.5*(4/Nx)",
+      "rbx": "6.93*(4/Nx)**0.95*vbic_rbx",
+      "source": "sg13g2_hbt_mod.lib .subckt npn13G2 (IHP-Open-PDK v0.3.0)"
+    },
+    "hot_temp_c": 125,
+    "losses": [
+      "ideal",
+      "lc_em"
+    ],
+    "model": "npn13g2_nx_vbic",
+    "readback_measurements": [
+      "rbx_q1",
+      "rbi_q1",
+      "rbp_q1",
+      "rbx_q2",
+      "rbi_q2",
+      "rbp_q2",
+      "rbx_qb",
+      "rbi_qb",
+      "rbx_qa",
+      "rbi_qa",
+      "rbx_q3",
+      "rbi_q3",
+      "rbx_qc",
+      "rbi_qc"
+    ],
+    "readback_rel_tol": 1e-06,
+    "scaled_devices": [
+      "XQ1",
+      "XQ2"
+    ],
+    "scaled_parameters": [
+      "rbx",
+      "rbi"
+    ],
+    "sizings": [
+      "s_ctrl_a8",
+      "s_fixi_a80"
+    ],
+    "steps": {
+      "rb01": 0.01,
+      "rb05": 0.05,
+      "rb10": 0.1,
+      "rb100": 1.0,
+      "rb25": 0.25,
+      "rb50": 0.5
+    },
+    "steps_requested": [
+      "rb50"
+    ],
+    "vbic_rbx_by_section": {
+      "hbt_bcs": 0.88,
+      "hbt_typ": 1.0,
+      "hbt_wcs": 1.12
+    },
+    "wrapper": "npn13g2_rbmult"
+  },
+  "record_id": "rbneg-20261224-115907-62f97258",
+  "requests": [
+    {
+      "analysis": "op",
+      "case": "rbneg__s_fixi_a80__ideal__rb50__neg_misspell",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          27.0,
+          1.8
+        ]
+      ],
+      "expected_measurements": [
+        "ic1",
+        "ic2",
+        "ib1",
+        "ib2",
+        "vb2",
+        "vce1",
+        "vce2",
+        "vbe1",
+        "vbe2",
+        "vbc1",
+        "vbc2",
+        "idd",
+        "pdc",
+        "rbx_q1",
+        "rbi_q1",
+        "rbp_q1",
+        "rbx_q2",
+        "rbi_q2",
+        "rbp_q2",
+        "rbx_qb",
+        "rbi_qb",
+        "rbx_qa",
+        "rbi_qa",
+        "rbx_q3",
+        "rbi_q3",
+        "rbx_qc",
+        "rbi_qc"
+      ],
+      "kind": "rb-negative",
+      "loss": "ideal",
+      "negative": "neg_misspell",
+      "netlist": "rbneg__s_fixi_a80__ideal__rb50__neg_misspell__op.spice",
+      "netlist_sha256": "e414e5e01af9f68fe9fd8a7e5b94c5549028f26e42315eb3aecdb3ec4def2b63",
+      "probe_level": null,
+      "rb_label": "rb50",
+      "rb_scale": 0.5,
+      "request": "rbneg__s_fixi_a80__ideal__rb50__neg_misspell__op.request.json",
+      "request_sha256": "9c2910cd7d90df2c5f20fc6763514bc8b03845008319940588d7349b34ffaa3c",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rbneg__s_fixi_a80__ideal__rb50__neg_misspell__op"
+    },
+    {
+      "analysis": "op",
+      "case": "rbneg__s_fixi_a80__ideal__rb50__neg_leak",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          27.0,
+          1.8
+        ]
+      ],
+      "expected_measurements": [
+        "ic1",
+        "ic2",
+        "ib1",
+        "ib2",
+        "vb2",
+        "vce1",
+        "vce2",
+        "vbe1",
+        "vbe2",
+        "vbc1",
+        "vbc2",
+        "idd",
+        "pdc",
+        "rbx_q1",
+        "rbi_q1",
+        "rbp_q1",
+        "rbx_q2",
+        "rbi_q2",
+        "rbp_q2",
+        "rbx_qb",
+        "rbi_qb",
+        "rbx_qa",
+        "rbi_qa",
+        "rbx_q3",
+        "rbi_q3",
+        "rbx_qc",
+        "rbi_qc"
+      ],
+      "kind": "rb-negative",
+      "loss": "ideal",
+      "negative": "neg_leak",
+      "netlist": "rbneg__s_fixi_a80__ideal__rb50__neg_leak__op.spice",
+      "netlist_sha256": "81f4e709656bc2309f51331dfbacef3f4adb1faca1324e8885168463d18a475c",
+      "probe_level": null,
+      "rb_label": "rb50",
+      "rb_scale": 0.5,
+      "request": "rbneg__s_fixi_a80__ideal__rb50__neg_leak__op.request.json",
+      "request_sha256": "cbedf204a3dde4637f8f6219ab55aeedac9725597b119525728dc6f0c35aa2e2",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rbneg__s_fixi_a80__ideal__rb50__neg_leak__op"
+    }
+  ],
+  "schema": "core-envelope-campaign/1",
+  "set": "rb-negative",
+  "sizing": {
+    "s_ctrl_a8": {
+      "desc": "committed core (control): Nx=8, XMis w=512u, no edit",
+      "m": null,
+      "nx": null,
+      "xmis_w_um": null
+    },
+    "s_fixi_a80": {
+      "desc": "larger emitter array: RF cascode pair Nx=10 m=8, XMis w=51.2u",
+      "m": 8,
+      "nx": 10,
+      "xmis_w_um": "51.2"
+    }
+  },
+  "status": "request-set-not-run"
+}

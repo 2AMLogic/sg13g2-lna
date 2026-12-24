@@ -1,0 +1,37 @@
+{
+  "decks": {
+    "rbneg__s_fixi_a80__ideal__rb50__neg_leak__op": {
+      "cell_status": [
+        "pass"
+      ],
+      "engine": "47",
+      "negative": "neg_leak",
+      "problems": [
+        "typ/27C/1.80V rbx_qb: loaded 1.79359648 != card value 3.587193 (scale 0.5)",
+        "typ/27C/1.80V rbi_qb: loaded 5.69395708 != card value 11.387914 (scale 0.5)"
+      ],
+      "rb_scale": 0.5,
+      "rejected": true,
+      "synthetic_fixture": false
+    },
+    "rbneg__s_fixi_a80__ideal__rb50__neg_misspell__op": {
+      "cell_status": [
+        "pass"
+      ],
+      "engine": "47",
+      "negative": "neg_misspell",
+      "problems": [
+        "typ/27C/1.80V rbx_q1: loaded 2.90195201 != card value 1.450976 (scale 0.5)",
+        "typ/27C/1.80V rbi_q1: loaded 9.21254607 != card value 4.606273 (scale 0.5)",
+        "typ/27C/1.80V rbx_q2: loaded 2.90195201 != card value 1.450976 (scale 0.5)",
+        "typ/27C/1.80V rbi_q2: loaded 9.21254607 != card value 4.606273 (scale 0.5)"
+      ],
+      "rb_scale": 0.5,
+      "rejected": true,
+      "synthetic_fixture": false
+    }
+  },
+  "pass": true,
+  "record_id": "rbneg-20261224-115907-62f97258",
+  "schema": "rb-negative-control/1"
+}

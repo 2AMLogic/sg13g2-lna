@@ -59,6 +59,18 @@ nonetheless MEASURED (op analysis) and classified, never inferred from the ratio
 
 Idempotence / immutability: `gen` refuses to write into an existing record
 directory (evidence and its request set are append-only).
+
+Base-resistance bracket (issue #693), sets prefixed `rb-`:
+  rb-gate      3 requests at one nominal cell on the wrapped array at step 0.5:
+               op, sp_band, noise. Proves the bench wrapper and its readback
+               measurements on the actual client / runner / PDK; `verify-gate`
+               also checks the loaded rbx/rbi against the card.
+  rb-hot       72 requests: 2 sizings x 2 loss bases x 6 steps x 3 analyses, the
+               15 cells at 125 C each.
+  rb-cold      the other 30 cells, for the steps named with --rb-steps only.
+  rb-negative  2 single-cell decks with one deliberate fault each (a misspelled
+               scale; a scale applied outside the RF pair). `check-rb-negative`
+               exits 0 only when the loaded-value readback rejects both.
 """
 from __future__ import annotations
 
@@ -196,9 +208,115 @@ def divider_label(k: int) -> str:
     return "d0" if k == 0 else (f"dp{k}" if k > 0 else f"dm{-k}")
 
 
-def dut_text(sizing: str, loss: str, divider_k: int = 0) -> str:
+# --- base-resistance bracket (issue #693) --------------------------------------
+# A bench-only proxy for the lever DR-0005 names (a lower base resistance
+# through a better emitter layout): scale the npn13G2 card's base-resistance
+# parameters on the two RF devices only, and read how much hot-cell NF each
+# step buys. It is a bound on the lever, not evidence about any layout.
+#
+# Parameter names are read from the PINNED card (sg13g2_hbt_mod.lib,
+# IHP-Open-PDK v0.3.0, `.subckt npn13G2`): the card has no `rbm` (DR-0005's
+# spelling); its base-resistance lines are
+#   rbx = '6.93E+00*(4/Nx)**0.95*vbic_rbx'   (extrinsic)
+#   rbi = '2.20E+01*(4/Nx)**0.95*vbic_rbx'   (intrinsic)
+#   rbp = '5.5*(4/Nx)'                       (parasitic transistor; not corner-scaled)
+# `vbic_rbx` is a global .param each cornerHBT.lib section sets, so it reaches
+# every npn13G2, the bias-core HBTs included. The `.model` sits inside the PDK
+# subckt, so "RF devices only" is done with a bench wrapper subckt that
+# instantiates the PDK subckt UNEDITED inside a scope where `vbic_rbx` is
+# `rbmult * vbic_rbx_corner`; `vbic_rbx_corner` is bound on the X line, in the
+# DUT scope, to the corner section's global. The scale therefore multiplies the
+# corner value (never replaces it), and a wrapper at rbmult = 1 is the PDK
+# device. The PDK file is not edited. `m` is NOT propagated by ngspice through
+# a nested subckt, so the wrapper passes it explicitly (measured: without it
+# the array's I_C1 is 1/8 of the committed value).
+RB_WRAPPER_NAME = "npn13g2_rbmult"
+RB_MODEL_NAME = "npn13g2_nx_vbic"   # the card's `.model` inside `.subckt npn13G2`
+RB_WRAPPER = (
+    "* BENCH WRAPPER (issue #693, base-resistance bracket): the PDK npn13G2 subckt, unedited,\n"
+    "*   instantiated inside a scope where vbic_rbx = rbmult * vbic_rbx_corner. The card's own\n"
+    f"*   rbx and rbi expressions then scale by rbmult; nothing else in the card changes.\n"
+    f".subckt {RB_WRAPPER_NAME} c b e bn\n"
+    ".param Nx=1 m=1 rbmult=1 vbic_rbx_corner=1\n"
+    ".param vbic_rbx='rbmult*vbic_rbx_corner'\n"
+    "Xq c b e bn npn13G2 Nx=Nx m=m\n"
+    f".ends {RB_WRAPPER_NAME}\n"
+)
+# step label -> scale on rbx and rbi of XQ1/XQ2 (1.0 = the card as committed).
+RB_SCALE_STEPS = {"rb100": 1.0, "rb50": 0.5, "rb25": 0.25, "rb10": 0.1, "rb05": 0.05, "rb01": 0.01}
+RB_SIZINGS = ("s_ctrl_a8", "s_fixi_a80")
+RB_LOSSES = ("ideal", "lc_em")
+RB_ANALYSES = ["op", "sp_band", "noise"]
+# The card's base-resistance coefficients, with `vbic_rbx` of each cornerHBT.lib
+# section, give the loaded value the record must read back.
+RBX_COEF_OHM, RBI_COEF_OHM, RB_EXP, RBP_COEF_OHM = 6.93, 22.0, 0.95, 5.5
+VBIC_RBX_BY_SECTION = {"hbt_typ": 1.0, "hbt_bcs": 0.88, "hbt_wcs": 1.12}
+# RF pair (through the wrapper, scaled) and bias-core HBTs (direct PDK
+# instances, must stay unscaled at every step): name -> (DUT ref, Nx source).
+RB_SCALED_DEVICES = {"q1": ("XQ1", "rf"), "q2": ("XQ2", "rf")}
+RB_BIAS_DEVICES = {"qb": ("XQb", 8), "qa": ("XQa", 1), "q3": ("XQ3", 1), "qc": ("XQc", 1)}
+RB_INSTANCE_PATH = {"q1": "xa.xq1.xq", "q2": "xa.xq2.xq", "qb": "xa.xqb", "qa": "xa.xqa",
+                    "q3": "xa.xq3", "qc": "xa.xqc"}
+RB_READBACK = [  # name, expr, unit -- the LOADED model parameter, read in the op deck
+    (f"{p}_{d}", f"@{RB_INSTANCE_PATH[d]}:{RB_MODEL_NAME}[{p}]", "ohm")
+    for d in ("q1", "q2", "qb", "qa", "q3", "qc") for p in (("rbx", "rbi", "rbp") if d in RB_SCALED_DEVICES else ("rbx", "rbi"))
+]
+
+
+def rb_scale_text(scale: float) -> str:
+    return repr(float(scale))
+
+
+def rb_expected(nx: int, corner_label: str, scale: float) -> dict:
+    """Loaded rbx/rbi/rbp the pinned card gives at `Nx`, the corner section's
+    `vbic_rbx` and `scale` (1.0 for a device not instantiated through the wrapper)."""
+    f = (4.0 / nx) ** RB_EXP
+    s = VBIC_RBX_BY_SECTION[LVC.HBT[corner_label]] * scale
+    return {"rbx": RBX_COEF_OHM * f * s, "rbi": RBI_COEF_OHM * f * s, "rbp": RBP_COEF_OHM * (4.0 / nx)}
+
+
+def rb_expected_devices(sizing: str, corner_label: str, scale: float) -> dict:
+    """{readback measurement name: loaded value} for the RF pair (scaled) and the bias-core HBTs (unscaled)."""
+    nx = SIZING[sizing]["nx"] or 8
+    out = {}
+    for d in RB_SCALED_DEVICES:
+        out.update({f"{p}_{d}": v for p, v in rb_expected(nx, corner_label, scale).items()})
+    for d, (_, nx_bias) in RB_BIAS_DEVICES.items():
+        out.update({f"{p}_{d}": v for p, v in rb_expected(nx_bias, corner_label, 1.0).items() if p != "rbp"})
+    return out
+
+
+# A readback is the loaded model parameter printed at numdgt = 8 (9 significant
+# digits), so 1e-6 relative is a tight bound on print rounding alone.
+RB_READBACK_REL_TOL = 1e-6
+
+
+def rb_readback_problems(values: dict, sizing: str, corner_label: str, scale: float, cell: str) -> list:
+    """Loaded base-resistance parameters against the card's values. Empty = ok.
+    A scale that did not load (a misspelled parameter leaves the card's value
+    in place and ngspice only warns) and a scale that leaked into the bias core
+    are both reported here, so neither can pass as a zero-effect result."""
+    want = rb_expected_devices(sizing, corner_label, scale)
+    out = []
+    for name, w in want.items():
+        g = values.get(name)
+        if g is None or not LVC.is_finite_number(g):
+            out.append(f"{cell} {name}: no loaded value read back (expected {w:.8g})")
+        elif abs(g - w) > RB_READBACK_REL_TOL * abs(w):
+            out.append(f"{cell} {name}: loaded {g!r} != card value {w:.8g} (scale {rb_scale_text(scale)})")
+    return out
+
+
+def q_device_line(ref: str, sizing: str) -> str:
+    """The XQ1/XQ2 line of `sizing` before any base-resistance edit."""
+    old, s = Q_LINES[ref], SIZING[sizing]
+    return old if s["nx"] is None else f"{old.rsplit(' Nx=', 1)[0]} Nx={s['nx']} m={s['m']}"
+
+
+def dut_text(sizing: str, loss: str, divider_k: int = 0, rb_scale: float | None = None) -> str:
     """The committed subckt with exactly the named edits: loss (from the shared
-    #56 helper), sizing (XQ1, XQ2, XMis only) and divider (R2a, R2b only)."""
+    #56 helper), sizing (XQ1, XQ2, XMis only), divider (R2a, R2b only) and, when
+    `rb_scale` is given, the RF pair through the bench wrapper."""
     if sizing not in SIZING:
         raise SystemExit(f"unknown sizing variant {sizing!r}")
     if loss not in LOSS_CASES:
@@ -228,20 +346,39 @@ def dut_text(sizing: str, loss: str, divider_k: int = 0) -> str:
             body, R2B_LINE,
             f"* VARIANT EDIT (divider {divider_label(divider_k)}): was '{R2B_LINE}'\n"
             f"R2b vb2 vss {r2b} m=1")
+    if rb_scale is not None:
+        for ref in Q_LINES:
+            cur = q_device_line(ref, sizing)
+            body = _replace_line_once(
+                body, cur,
+                f"* VARIANT EDIT (rb bracket, issue #693; was '{Q_LINES[ref]}'): RF device through {RB_WRAPPER_NAME}\n"
+                f"{cur.rsplit(' npn13G2', 1)[0]} {RB_WRAPPER_NAME} "
+                f"{cur.rsplit(' npn13G2', 1)[1].strip()} rbmult=rb_scale vbic_rbx_corner=vbic_rbx")
     return body
+
+
+def rb_header(scale: float) -> str:
+    return (RB_WRAPPER
+            + f"* Base-resistance scale (issue #693): rb_scale = {rb_scale_text(scale)}\n"
+            f".param rb_scale={rb_scale_text(scale)}\n")
 
 
 def netlist(case: dict, analysis: str, rel_model: str) -> str:
     lc, le_q, ldesc = LOSS_CASES[case["loss"]]
     sz = SIZING[case["sizing"]]
+    rb = case.get("rb_scale")
     div = ("committed R2a/R2b = 1k/11k" if case["divider_k"] == 0 else
            "R2a/R2b = %d/%d Ohm (%s)" % (*divider_ohms(case["divider_k"]), divider_label(case["divider_k"])))
+    rb_note = ("" if rb is None else
+               f"* Base resistance (issue #693): XQ1/XQ2 rbx and rbi = {rb_scale_text(rb)} x the card value at this\n"
+               "*   corner (bench wrapper npn13g2_rbmult around the unedited PDK subckt); every other HBT unscaled.\n")
     head = (
         f"* sg13g2-lna core-envelope campaign bench (issue #58): case={case['id']} analysis={analysis}\n"
         "* Generated by sim/lna-core-envelope/core_envelope_campaign.py (gen) -- do not edit.\n"
         f"* Sizing: {case['sizing']} -- {sz['desc']}\n"
         f"* Loss basis: {case['loss']} -- {ldesc}\n"
         f"* Divider: {div}\n"
+        + rb_note +
         f"* DUT: {DUT_LABEL} (frozen pre-match) sha256 {sha256_file(DESIGN_NETLIST)}, inlined verbatim\n"
         "*   except the edits marked 'VARIANT EDIT'. design/ is not modified.\n"
         "* Port convention: 50 Ohm at both ports; VDD per corner via klt sim `alter vdd`.\n"
@@ -258,7 +395,13 @@ def netlist(case: dict, analysis: str, rel_model: str) -> str:
         parts.append(opt + "\n")
     if lc == "em":
         parts.append(f'.include "{rel_model}"\n')
-    parts.append(dut_text(case["sizing"], case["loss"], case["divider_k"]))
+    if rb is not None and case["kind"] == "rb-negative":
+        parts.append(rb_negative_text(case))
+    elif rb is not None:
+        parts.append(rb_header(rb))
+        parts.append(dut_text(case["sizing"], case["loss"], case["divider_k"], rb))
+    else:
+        parts.append(dut_text(case["sizing"], case["loss"], case["divider_k"]))
     parts.append("\nVdd vdd 0 dc 1.8\n")
     if analysis == "noise":
         parts.append("Vin vin 0 dc 0 ac 1\nRs vin nfin 50 noisy=0\nRL nfout 0 50 noisy=0\n"
@@ -285,17 +428,93 @@ def case_stem(case_id: str, analysis: str) -> str:
     return f"{case_id}__{analysis}"
 
 
-def make_case(kind, sizing, loss, divider_k=0, cells=None, analyses=None, solver=None, level=None):
+def make_case(kind, sizing, loss, divider_k=0, cells=None, analyses=None, solver=None, level=None,
+              rb_label=None):
     if kind == "grid":
         cid = f"grid__{sizing}__{loss}"
     elif kind == "split":
         cid = f"split__{sizing}__{divider_label(divider_k)}"
     elif kind == "probe":
         cid = f"probe__{sizing}__{loss}__{solver}_r{level}"
+    elif kind == "rb":
+        if rb_label not in RB_SCALE_STEPS:
+            raise SystemExit(f"unknown base-resistance step {rb_label!r}")
+        cid = f"rb__{sizing}__{loss}__{rb_label}"
     else:
         cid = f"gate__{sizing}__{loss}"
     return {"id": cid, "kind": kind, "sizing": sizing, "loss": loss, "divider_k": divider_k,
-            "cells": cells, "analyses": analyses, "solver": solver, "level": level}
+            "cells": cells, "analyses": analyses, "solver": solver, "level": level,
+            "rb_label": (rb_label if kind == "rb" else None),
+            "rb_scale": (RB_SCALE_STEPS[rb_label] if kind == "rb" else None)}
+
+
+def hot_grid_cells():
+    """Every grid cell at 125 C (5 labels x 3 supplies): the 15 hot cells of DR-0004."""
+    return [LVC.norm_key(lab, RED_HOT_TEMP_C, v) for lab in LABELS for v in VDDS]
+
+
+def cold_grid_cells():
+    """The other 30 grid cells (-40 C and 27 C)."""
+    return [LVC.norm_key(lab, t, v) for lab in LABELS for t in TEMPS if t != RED_HOT_TEMP_C for v in VDDS]
+
+
+# The hot-cell temperature of the #58 reducer (decision record 0004).
+RED_HOT_TEMP_C = 125
+
+
+def rb_hot_cases(steps=None, sizings=RB_SIZINGS, losses=RB_LOSSES):
+    return [make_case("rb", s, l, 0, hot_grid_cells(), RB_ANALYSES, rb_label=step)
+            for step in (steps or list(RB_SCALE_STEPS)) for l in losses for s in sizings]
+
+
+def rb_cold_cases(steps, sizings=RB_SIZINGS, losses=RB_LOSSES):
+    """The cold and nominal cells, for the steps named (those that pass at some hot cell)."""
+    if not steps:
+        raise SystemExit("the rb-cold set needs the steps that passed at some hot cell (--rb-steps)")
+    return [make_case("rb", s, l, 0, cold_grid_cells(), RB_ANALYSES, rb_label=step)
+            for step in steps for l in losses for s in sizings]
+
+
+def rb_gate_cases():
+    """One nominal cell per analysis on the wrapped array at a scaled step: proves the
+    wrapper and its readback measurements work on the client / runner / PDK."""
+    return [make_case("rb", "s_fixi_a80", "ideal", 0, [LVC.norm_key(*NOMINAL)], RB_ANALYSES, rb_label="rb50")]
+
+
+# Negative controls (issue #693): two decks that LOOK scaled and are not what they
+# claim. ngspice only warns on a misspelled model parameter and carries on, so
+# neither can be told from a zero-effect result by its exit status; the loaded
+# values read back from the simulator tell them apart.
+#   neg_misspell  the wrapper scales `vbic_rbm`, the name DR-0005 uses. The card
+#                 has no such parameter: XQ1/XQ2 keep the card's rbx/rbi.
+#   neg_leak      XQb of the bias core goes through the wrapper as well, so the
+#                 scale reaches a device outside the RF pair.
+RB_NEGATIVE_KINDS = ("neg_misspell", "neg_leak")
+
+
+def rb_negative_cases():
+    return [{"id": f"rbneg__s_fixi_a80__ideal__rb50__{k}", "kind": "rb-negative", "negative": k,
+             "sizing": "s_fixi_a80", "loss": "ideal", "divider_k": 0,
+             "cells": [LVC.norm_key(*NOMINAL)], "analyses": ["op"], "solver": None, "level": None,
+             "rb_label": "rb50", "rb_scale": RB_SCALE_STEPS["rb50"]}
+            for k in RB_NEGATIVE_KINDS]
+
+
+def rb_negative_text(case: dict) -> str:
+    """The scaled deck with exactly one deliberate fault, named in a comment."""
+    good = rb_header(case["rb_scale"]) + dut_text(case["sizing"], case["loss"], case["divider_k"], case["rb_scale"])
+    if case["negative"] == "neg_misspell":
+        return (good.replace(".param vbic_rbx='rbmult*vbic_rbx_corner'",
+                             ".param vbic_rbm='rbmult*vbic_rbx_corner'  * NEGATIVE CONTROL: misspelled")
+                    .replace(".subckt npn13g2_rbmult c b e bn",
+                             "* NEGATIVE CONTROL (issue #693): the wrapper scales vbic_rbm, a name the card\n"
+                             "*   does not have. Expected: XQ1/XQ2 keep the card's rbx/rbi and the readback rejects it.\n"
+                             ".subckt npn13g2_rbmult c b e bn", 1))
+    if case["negative"] == "neg_leak":
+        return good.replace("XQb nc_b nc_a nc_e vss npn13G2 Nx=8",
+                            "* NEGATIVE CONTROL (issue #693): the scale is applied outside the RF pair.\n"
+                            "XQb nc_b nc_a nc_e vss npn13g2_rbmult Nx=8 rbmult=rb_scale vbic_rbx_corner=vbic_rbx", 1)
+    raise SystemExit(f"unknown negative control {case['negative']!r}")
 
 
 def campaign_cases():
@@ -365,16 +584,26 @@ def control_tight_cases():
 
 
 SETS = {"gate": gate_cases, "control": control_cases, "campaign": campaign_cases,
-        "control-tight": control_tight_cases}
+        "control-tight": control_tight_cases,
+        "rb-gate": rb_gate_cases, "rb-hot": rb_hot_cases, "rb-cold": rb_cold_cases,
+        "rb-negative": rb_negative_cases}
+GATE_SETS = ("gate", "rb-gate")
+RB_SETS = ("rb-gate", "rb-hot", "rb-cold", "rb-negative")
 
 
 # =============================================================================
 # Requests
 # =============================================================================
 
-def measurements(analysis: str):
+def measurements(analysis: str, rb: bool = False):
     if analysis == "op":
-        return [{"name": n, "expr": e, "unit": u} for n, e, u in OP_MEASUREMENTS]
+        # Through the wrapper the PDK instance is one level deeper (xa.xq1.xq).
+        ops = ([{"name": n, "expr": e.replace(".xq1.qnpn13g2", ".xq1.xq.qnpn13g2").replace(
+            ".xq2.qnpn13g2", ".xq2.xq.qnpn13g2"), "unit": u} for n, e, u in OP_MEASUREMENTS]
+               if rb else [{"name": n, "expr": e, "unit": u} for n, e, u in OP_MEASUREMENTS])
+        if rb:
+            ops += [{"name": n, "expr": e, "unit": u} for n, e, u in RB_READBACK]
+        return ops
     # stab_trace=False: the committed control replay (control-20261207-070842)
     # was collected with the 11-measurement sp_stab list, before issue #679
     # retained |Delta| at every point; this campaign keeps that list.
@@ -384,12 +613,17 @@ def measurements(analysis: str):
     return m
 
 
-def measurement_names(analysis: str):
-    return [m["name"] for m in measurements(analysis)]
+def measurement_names(analysis: str, rb: bool = False):
+    return [m["name"] for m in measurements(analysis, rb=rb)]
 
 
 def request(case: dict, analysis: str, netlist_name: str, backend: str | None) -> dict:
-    return LVC.corner_request(netlist_name, LVC.analysis_card(analysis), measurements(analysis),
+    meas = measurements(analysis, rb=case.get("rb_scale") is not None)
+    if case.get("negative") == "neg_leak":
+        # XQb sits one level deeper in this deck, so its readback reads that instance.
+        meas = [dict(m, expr=m["expr"].replace("@xa.xqb:", "@xa.xqb.xq:")) if m["name"] in ("rbx_qb", "rbi_qb")
+                else m for m in meas]
+    return LVC.corner_request(netlist_name, LVC.analysis_card(analysis), meas,
                               cells=case["cells"], backend=backend)
 
 
@@ -414,16 +648,19 @@ def expand_request_cells(req: dict):
 # =============================================================================
 
 def generate(record_id: str, which: str, root: Path | None = None, backend: str | None = None,
-             git_sha: str = "unknown") -> Path:
+             git_sha: str = "unknown", rb_steps: list | None = None) -> Path:
     if not RECORD_ID_RE.match(record_id):
         raise SystemExit(f"invalid record id {record_id!r} (letters, digits, . _ - only)")
     if which not in SETS:
-        raise SystemExit("set must be 'gate', 'control', 'control-tight' or 'campaign'")
+        raise SystemExit("set must be 'gate', 'control', 'control-tight', 'campaign', "
+                         "'rb-gate', 'rb-hot', 'rb-cold' or 'rb-negative'")
+    if which != "rb-cold" and rb_steps:
+        raise SystemExit("--rb-steps applies to the rb-cold set only")
     root = Path(root) if root else HERE
     out = root / "netlist-snapshots" / record_id
     if out.exists():
         raise SystemExit(f"{out} already exists: request snapshots are append-only; mint a new record id")
-    cases = SETS[which]()
+    cases = (SETS[which](rb_steps) if which == "rb-cold" else SETS[which]())
     out.mkdir(parents=True)
     rel_model = os.path.relpath(EM_MODEL, out)
     reqs = []
@@ -440,10 +677,12 @@ def generate(record_id: str, which: str, root: Path | None = None, backend: str 
                 "loss": case["loss"], "divider_k": case["divider_k"],
                 "divider_ohm": list(divider_ohms(case["divider_k"])),
                 "solver": case["solver"], "probe_level": case["level"],
+                "rb_label": case["rb_label"], "rb_scale": case["rb_scale"],
+                "negative": case.get("negative"),
                 "analysis": an, "netlist": nl.name, "netlist_sha256": sha256_file(nl),
                 "request": rq_path.name, "request_sha256": sha256_file(rq_path),
                 "expected_cells": [list(c) for c in case["cells"]],
-                "expected_measurements": measurement_names(an),
+                "expected_measurements": measurement_names(an, rb=case["rb_scale"] is not None),
             })
     pdk = json.loads(PDK_JSON.read_text())
     manifest = {
@@ -451,7 +690,7 @@ def generate(record_id: str, which: str, root: Path | None = None, backend: str 
         "status": "request-set-not-run",
         "note": "Generated requests only. Contains no measured result; a record of results exists "
                 "only once reports are collected under corners/<record-id>/ and reduced.",
-        "issue": 58, "git_sha": git_sha,
+        "issue": 58 if which not in RB_SETS else 693, "git_sha": git_sha,
         "design_netlist_sha256": sha256_file(DESIGN_NETLIST),
         "em_model_sha256": sha256_file(EM_MODEL),
         "generator_sha256": sha256_file(Path(__file__)),
@@ -464,6 +703,22 @@ def generate(record_id: str, which: str, root: Path | None = None, backend: str 
         "loss_cases": {k: {"lc": v[0], "le_q": v[1], "desc": v[2]} for k, v in LOSS_CASES.items()},
         "divider": {"sum_ohm": R2_SUM_OHM, "r2a_base_ohm": R2A_BASE_OHM, "step_ohm": R2_STEP_OHM,
                     "points": {divider_label(k): list(divider_ohms(k)) for k in SPLIT_K}},
+        "rb_bracket": {
+            "steps": dict(RB_SCALE_STEPS),
+            "steps_requested": [s for s in RB_SCALE_STEPS if any(r["rb_label"] == s for r in reqs)],
+            "sizings": list(RB_SIZINGS), "losses": list(RB_LOSSES), "analyses": list(RB_ANALYSES),
+            "wrapper": RB_WRAPPER_NAME, "scaled_devices": ["XQ1", "XQ2"],
+            "scaled_parameters": ["rbx", "rbi"], "model": RB_MODEL_NAME,
+            "card": {"rbx": f"{RBX_COEF_OHM:g}*(4/Nx)**{RB_EXP:g}*vbic_rbx",
+                     "rbi": f"{RBI_COEF_OHM:g}*(4/Nx)**{RB_EXP:g}*vbic_rbx",
+                     "rbp": f"{RBP_COEF_OHM:g}*(4/Nx)",
+                     "source": "sg13g2_hbt_mod.lib .subckt npn13G2 (IHP-Open-PDK "
+                               + str(pdk.get("release_tag")) + ")"},
+            "vbic_rbx_by_section": dict(VBIC_RBX_BY_SECTION),
+            "readback_measurements": [n for n, _, _ in RB_READBACK],
+            "readback_rel_tol": RB_READBACK_REL_TOL,
+            "hot_temp_c": RED_HOT_TEMP_C,
+        },
         "requests": reqs,
     }
     (out / "campaign-manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
@@ -559,6 +814,38 @@ def validate_probe_report(path: str | Path, expected_cells, client_version: str 
     return cells, ""
 
 
+def check_rb_negative(snapshot_dir: Path, corners_dir: Path) -> dict:
+    """Do the negative-control decks get rejected by the loaded-value readback?
+    Each deck asks for scale 0.5 on XQ1/XQ2 and carries one deliberate fault; the
+    readback must report a mismatch for every deck. Reads whatever report is on
+    disk (a local single-cell run or a batch one) and judges the loaded values
+    only: `pass` is True only when every deck is rejected."""
+    m = load_manifest(snapshot_dir)
+    out = {"schema": "rb-negative-control/1", "record_id": m["record_id"], "pass": True, "decks": {}}
+    for r in m["requests"]:
+        if r.get("negative") is None:
+            continue
+        env = load_report_envelope(Path(corners_dir) / f"{r['stem']}.report.json")
+        entry = {"negative": r["negative"], "rb_scale": r["rb_scale"], "rejected": False, "problems": [],
+                 "cell_status": [], "engine": env["environment"].get("engine_version")}
+        corners = env["corners"] or []
+        for c in corners:
+            try:
+                key = LVC.norm_key(*LVC.corner_key(c))
+                entry["cell_status"].append(str(c.get("status")))
+                probs = rb_readback_problems(LVC.corner_values(c), r["sizing"], key[0], r["rb_scale"],
+                                             LVC.cell_text(key))
+            except Exception as e:  # noqa: BLE001
+                probs = [f"unreadable corner: {e}"]
+            entry["problems"] += probs
+        entry["rejected"] = (bool(corners) and all(LVC.cell_status_ok(c)[0] for c in corners)
+                             and bool(entry["problems"]))
+        entry["synthetic_fixture"] = env["synthetic"]
+        out["pass"] = out["pass"] and entry["rejected"]
+        out["decks"][r["stem"]] = entry
+    return out
+
+
 GATE_SCHEMA = "core-envelope-gate/2"
 
 
@@ -630,14 +917,18 @@ def load_report_envelope(path: str | Path, *, expected_netlist_sha256: str | Non
     return env
 
 
+def an_is_op(request_entry: dict) -> bool:
+    return request_entry["analysis"] == "op"
+
+
 def verify_gate(snapshot_dir: Path, corners_dir: Path, client_version: str) -> dict:
     """Judge the one-cell gate. Returns a verdict dict with `pass`, `problems` and
     `provenance` ('live' | 'synthetic' | 'mixed' | 'unknown'). A pass establishes
     plumbing only; only provenance 'live' may authorize a campaign."""
     m = load_manifest(snapshot_dir)
     problems, jobs, prov = [], {}, set()
-    if m["set"] != "gate":
-        problems.append(f"manifest set is {m['set']!r}, not 'gate'")
+    if m["set"] not in GATE_SETS:
+        problems.append(f"manifest set is {m['set']!r}, not one of {GATE_SETS}")
     for r in m["requests"]:
         env = load_report_envelope(Path(corners_dir) / f"{r['stem']}.report.json")
         if env["error"]:
@@ -675,6 +966,15 @@ def verify_gate(snapshot_dir: Path, corners_dir: Path, client_version: str) -> d
             problems.append(" ".join(parts))
 
         LVC.validate_report_cells(corners, want, r["expected_measurements"], emit)
+        if r.get("rb_scale") is not None and an_is_op(r):
+            for c in corners:
+                try:
+                    key = LVC.norm_key(*LVC.corner_key(c))
+                except (TypeError, ValueError):
+                    continue
+                for text in rb_readback_problems(LVC.corner_values(c), r["sizing"], key[0], r["rb_scale"],
+                                                 LVC.cell_text(key)):
+                    emit("rb_readback", cell=key, detail=text)
         jobs[r["stem"]] = env["job"]
         jobs[r["stem"]].update({k: v for k, v in remote.items() if "image" in k.lower()})
     provenance = (next(iter(prov)) if len(prov) == 1 else "mixed" if prov else "unknown")
@@ -734,10 +1034,13 @@ def main(argv=None):
     sub = p.add_subparsers(dest="cmd", required=True)
     g = sub.add_parser("gen", help="write the request set for one record id (offline)")
     g.add_argument("--record-id", required=True)
-    g.add_argument("--set", choices=["gate", "control", "control-tight", "campaign"], required=True)
+    g.add_argument("--set", choices=["gate", "control", "control-tight", "campaign",
+                                     "rb-gate", "rb-hot", "rb-cold", "rb-negative"], required=True)
     g.add_argument("--root", default="", help="parent of netlist-snapshots/ (default: this directory)")
     g.add_argument("--backend", default="", help="optional `backend` field to embed in each request")
     g.add_argument("--git-sha", default="unknown")
+    g.add_argument("--rb-steps", default="",
+                   help="rb-cold only: comma-separated step labels that passed at some hot cell")
     v = sub.add_parser("verify-snapshot", help="check an on-disk request set against its manifest")
     v.add_argument("--snapshot-dir", required=True)
     gv = sub.add_parser("verify-gate", help="judge the one-cell gate reports; write a verdict JSON")
@@ -756,9 +1059,16 @@ def main(argv=None):
     pc.add_argument("--exit-code", type=int, default=1, help="klt exit code (defaults to a failed submission)")
     cf = sub.add_parser("check-client", help="exit nonzero if `klt --version` text is below the floor")
     cf.add_argument("version_text")
+    neg = sub.add_parser("check-rb-negative",
+                         help="exit nonzero unless every negative-control deck is rejected by its readback")
+    neg.add_argument("--snapshot-dir", required=True)
+    neg.add_argument("--corners-dir", required=True)
+    neg.add_argument("--out", default="")
     a = p.parse_args(argv)
     if a.cmd == "gen":
-        out = generate(a.record_id, a.set, Path(a.root) if a.root else None, a.backend or None, a.git_sha)
+        steps = [s for s in a.rb_steps.split(",") if s] or None
+        out = generate(a.record_id, a.set, Path(a.root) if a.root else None, a.backend or None, a.git_sha,
+                       rb_steps=steps)
         n = len(load_manifest(out)["requests"])
         print(f"gen: wrote {n} request/netlist pairs and campaign-manifest.json in {out}")
         return 0
@@ -794,6 +1104,13 @@ def main(argv=None):
     if a.cmd == "check-client":
         check_client_floor(a.version_text)
         return 0
+    if a.cmd == "check-rb-negative":
+        v = check_rb_negative(Path(a.snapshot_dir), Path(a.corners_dir))
+        text = json.dumps(v, indent=2, sort_keys=True) + "\n"
+        if a.out:
+            Path(a.out).write_text(text)
+        print(text, end="")
+        return 0 if v["pass"] else 2
     verdict = verify_gate(Path(a.snapshot_dir), Path(a.corners_dir), a.client_version)
     Path(a.out).write_text(json.dumps(verdict, indent=2, sort_keys=True) + "\n")
     for x in verdict["problems"]:
