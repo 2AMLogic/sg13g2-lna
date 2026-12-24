@@ -106,6 +106,8 @@ class Canvas:
         self.ly.dbu = 0.001
         self.top = self.ly.create_cell(top)
         self._layers: dict[tuple[int, int], int] = {}
+        self.taps: list[dict] = []
+        self.cap_tops: dict[str, str] = {}
 
     def layer(self, ld: tuple[int, int]) -> int:
         if ld not in self._layers:
@@ -120,6 +122,17 @@ class Canvas:
 
     def label(self, ld, text, x, y) -> None:
         self.top.shapes(self.layer(ld)).insert(self.pya.Text(text, _snap(x), _snap(y)))
+
+    def tap(self, params: dict, tie: str, body: str) -> None:
+        """Record a well/substrate tie as drawn (issue #230). The PDK's LVS
+        runset extracts ties as devices; realization.json's physical_only
+        lists them and check_physical_realization fails on any disagreement."""
+        self.taps.append({"cell": "ptap1" if body == "sub" else "ntap1",
+                          "params": {"w": params["w"], "l": params["l"]}, "tie": tie, "body": body})
+
+    def cap_top(self, inst: str, top_net: str) -> None:
+        """Record which net a cmim's drawn top plate carries (issue #230)."""
+        self.cap_tops[inst] = top_net
 
     def pcell(self, name: str, params: dict, x: float, y: float, rot: int = 0):
         """Place a SG13_dev PyCell; rot is a multiple of 90 degrees."""
@@ -252,6 +265,7 @@ def draw_matching(cv: Canvas, rz: dict) -> dict:
         ("Cout", 480.0, "outn", "xout"),
     ):
         pins = cap_bank(cv, dict(rz[inst]["params"]), int(rz[inst]["count"]), x0, -14.0, top_net, bot_net)
+        cv.cap_top(inst, top_net)
         add(top_net, pins["top_strap"], "TopMetal1")
         # bottom plate: the west-stub Metal1 finger's assembly landing
         add(bot_net, pins["bot_assembly"], "Metal1")
@@ -261,6 +275,7 @@ def draw_matching(cv: Canvas, rz: dict) -> dict:
         ("Csout", 290.0, "xout", "rfout"),
     ):
         pins = small_cap(cv, dict(rz[inst]["params"]), x, -330.0, top_net, bot_net)
+        cv.cap_top(inst, top_net)
         add(top_net, pins["top"], "TopMetal1")
         # bottom: the Metal5 west strap, 1 um west of the pad's via column
         add(bot_net, (pins["bot"][0] - 1.0, pins["bot"][1]), "Metal5")
@@ -433,6 +448,7 @@ def draw_bias(cv: Canvas, rz: dict, cards: dict) -> tuple[dict, dict[str, float]
 
     def strap(x0: float, x1: float, yc: float) -> None:
         """ptap strip + Metal1 rail with a ``vss`` label and router pin."""
+        cv.tap({"w": f"{x1 - x0 - 2.0:.3f}u", "l": "0.78u"}, "vss", "sub")
         cv.pcell("ptap1", {"w": f"{x1 - x0 - 2.0:.3f}u", "l": "0.78u"}, x0 + 1.0, yc - 0.39)
         cv.box(METAL1, x0, yc - 0.5, x1, yc + 0.5)
         cv.label(METAL1_TEXT, "vss", x1 - 0.5, yc)
@@ -447,6 +463,7 @@ def draw_bias(cv: Canvas, rz: dict, cards: dict) -> tuple[dict, dict[str, float]
         h = float(rz[inst]["params"]["w"].rstrip("u"))
         cv.box(METAL1, x + 0.07, YR + h, x + 0.23, YR + hmax + 1.0)  # source -> vdd rail
     xa, xb = X0, X0 + 6.0 * (len(pm) - 1) + 1.68
+    cv.tap({"w": f"{xb - xa:.2f}u", "l": "0.78u"}, "vdd", "nw_bias")
     cv.pcell("ntap1", {"w": f"{xb - xa:.2f}u", "l": "0.78u"}, xa, YR + hmax + 2.0)
     cv.box(NWELL, xa - 0.62, YR - 0.62, xb + 0.62, YR + hmax + 3.20)
     cv.box(METAL1, xa - 3.0, YR + hmax + 0.80, xb - 0.07, YR + hmax + 2.69)
@@ -512,6 +529,7 @@ def draw_bias(cv: Canvas, rz: dict, cards: dict) -> tuple[dict, dict[str, float]
     for inst, x0 in (("Cbyp2", X0), ("Cvdd", X0 + 300.0)):
         top_net, bot_net = nodes(inst, 1, 3)
         pins = cap_bank(cv, dict(rz[inst]["params"]), int(rz[inst]["count"]), x0, -14.0, top_net, bot_net, wire=True)
+        cv.cap_top(inst, top_net)
         rt.pin(top_net, *pins["top"], metal2=True)
         rt.pin(bot_net, *pins["bot"], metal2=True)
         # assembly landings: on the cap bank's west-stub Metal1 finger, and
@@ -538,6 +556,30 @@ _STACK_CHAIN_LD = {
 #: 2x2-stack pad half-width on the widest level (TopMetal1/TopMetal2,
 #: +-1.93 um, measured from the drawn via_stack PCell) + guard margin.
 _LANDING_HALF = 2.5
+
+
+def check_physical_realization(realization: dict, taps: list[dict], cap_tops: dict[str, str]) -> None:
+    """Issue #230: realization.json's ``physical_only`` block and the cmim
+    ``mim_top`` fields restate, for the runset-dialect LVS reference, what
+    this script draws. Fail loudly if the drawing and the statement disagree,
+    so the reference can never describe a tie or a plate the GDS does not
+    carry. ``taps`` is in drawing order; the statement's order is the
+    reference's, so both are compared as sorted rows."""
+    po = realization.get("physical_only")
+    if not isinstance(po, dict) or not isinstance(po.get("taps"), list):
+        raise SystemExit("generate: realization.json has no physical_only.taps list")
+    drawn = sorted(json.dumps(t, sort_keys=True) for t in taps)
+    stated = sorted(json.dumps({k: t[k] for k in ("cell", "params", "tie", "body")}, sort_keys=True)
+                    for t in po["taps"])
+    if drawn != stated:
+        raise SystemExit(f"generate: physical_only.taps disagree with the ties drawn: "
+                         f"drawn {drawn} != stated {stated}")
+    for inst, spec in realization["in_scope"].items():
+        if spec.get("pcell") != "cmim":
+            continue
+        if cap_tops.get(inst) != spec.get("mim_top"):
+            raise SystemExit(f"generate: {inst}: top plate drawn on {cap_tops.get(inst)!r}, "
+                             f"realization.json mim_top says {spec.get('mim_top')!r}")
 
 
 def _netlist_ports(path: Path, text: str | None = None) -> list[str]:
@@ -739,6 +781,7 @@ def draw(pya, nx: int, realization: dict) -> Canvas:
 
     # ------------------------------------------------------------------ vss rail
     rail_x0, rail_x1 = -60.0, xr + 10.0
+    cv.tap({"w": f"{rail_x1 - rail_x0 - 2.0:.3f}u", "l": "0.78u"}, "vss", "sub")
     cv.pcell("ptap1", {"w": f"{rail_x1 - rail_x0 - 2.0:.3f}u", "l": "0.78u"}, rail_x0 + 1.0, -8.39)
     cv.box(METAL1, rail_x0, -8.50, rail_x1, -7.50)
     cv.label(METAL1_TEXT, "vss", rail_x0 + 5.0, -8.0)
@@ -771,6 +814,7 @@ def draw(pya, nx: int, realization: dict) -> Canvas:
     cv.box(METAL2, gx - 0.15, my - 0.55, gx + 4.0, my - 0.23)
     cv.label(METAL2_TEXT, "gsvo", gx + 3.5, my - 0.39)
     # n-well tap above the sources, inside one NWell with the device.
+    cv.tap({"w": f"{act_w:.2f}u", "l": "0.78u"}, "vdd", "nw_mis")
     cv.pcell("ntap1", {"w": f"{act_w:.2f}u", "l": "0.78u"}, mx, my + 18.0)
     cv.box(NWELL, mx - 0.62, my - 0.62, mx + act_w + 0.62, my + 19.20)
     cv.box(METAL1, mx + 0.07, my + 16.80, mx + act_w - 0.07, my + 18.69)  # vdd bus
@@ -809,6 +853,7 @@ def draw(pya, nx: int, realization: dict) -> Canvas:
     cv.box(TOPMETAL1, xc0 - strap / 2, centers[-ncol][1], xc0 + strap / 2, -4.0)
     via_stack(cv, xc0, -4.0, "TopMetal1", cols=2, rows=2, tcols=2, trows=2)
     cv.label(TOPMETAL1_TEXT, "bref", xc0, -20.0)
+    cv.cap_top("Cbref", "bref")
     # bref Metal1 from the via stack to Q3's riser (riser spans y>=-4.2).
     cv.box(METAL1, xc0 - 0.5, -4.20, -23.00, -3.80)
 
@@ -848,6 +893,7 @@ def draw(pya, nx: int, realization: dict) -> Canvas:
         raise SystemExit("generate: realization.json has no ports.list for the assembly")
     if list(rz_ports) != ports:
         raise SystemExit(f"generate: realization.json ports {rz_ports} != netlist .subckt ports {ports}")
+    check_physical_realization(realization, cv.taps, cv.cap_tops)
     draw_assembly(cv, terms, ports)
     return cv
 

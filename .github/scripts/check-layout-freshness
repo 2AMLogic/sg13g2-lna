@@ -158,7 +158,7 @@ if prov is not None and gds_sha is not None:
         fail(f"layout/{cell}/{cell}.provenance.json",
              f"gds_sha256 {want!r} != sha256 of committed GDS {gds_sha}")
 
-# 2. regenerate the LVS reference in a temp repo-shaped copy
+# 2. regenerate the LVS references in a temp repo-shaped copy
 def confined_path(directory, rel):
     if rel.is_absolute():
         raise ValueError(f"absolute path {str(rel)!r}; expected a relative path")
@@ -170,21 +170,42 @@ def confined_path(directory, rel):
 script_rel = Path("layout/lvs_reference.py")
 realization_rel = Path("layout") / cell / "realization.json"
 reference_rel = realization_rel.with_name(f"{cell}.lvs_reference.spice")
+# The runset-dialect reference (issue #230) is regenerated the same way when
+# the tree carries the runset LVS evidence (request, reference or report);
+# it also reads the provenance (the emitter count behind an "@nx" param)
+# and imports lvs_reference.py beside it.
+runset_script_rel = Path("layout/lvs_runset_reference.py")
+runset_reference_rel = realization_rel.with_name(f"{cell}.lvs_runset_reference.spice")
+runset_request_name = "lvs_runset_request.json"
+runset_report_name = "lvs_runset_report.json"
+RUNSET_FILES = (runset_request_name, runset_reference_rel.name, runset_report_name)
+runset_present = any((cd / n).exists() for n in RUNSET_FILES)
 rz = netlist = None
-try:
-    realization = confined_path(root, realization_rel)
-    rz = load_obj(realization)
-    if rz is not None:
-        net_rel = rz.get("netlist")
+
+
+def check_reference_regen(script, reference, sources_extra):
+    """Regenerate ``reference`` with ``script`` in a temp repo-shaped copy of
+    realization.json, the netlist it names and ``sources_extra``, and compare
+    byte for byte with the committed file."""
+    result = (None, None)
+    try:
+        realization = confined_path(root, realization_rel)
+        rz_ = load_obj(realization)
+        if rz_ is None:
+            return result
+        net_rel = rz_.get("netlist")
         if not isinstance(net_rel, str) or not net_rel:
             raise ValueError("missing netlist path for regeneration")
-        netlist = confined_path(root, Path(net_rel))
+        netlist_ = confined_path(root, Path(net_rel))
+        result = (rz_, netlist_)
         # The generator names its output from top_cell in the copied realization.
-        if rz.get("top_cell") != cell:
+        if rz_.get("top_cell") != cell:
             raise ValueError(f"top_cell must match the requested cell {cell!r}")
-        sources = {script_rel: confined_path(root, script_rel),
-                   realization_rel: realization, Path(net_rel): netlist}
-        committed = confined_path(root, reference_rel)
+        sources = {script: confined_path(root, script),
+                   realization_rel: realization, Path(net_rel): netlist_}
+        for extra in sources_extra:
+            sources[extra] = confined_path(root, extra)
+        committed = confined_path(root, reference)
         inputs = {*sources.values(), committed}
         missing = [str(p.relative_to(root)) for p in sorted(inputs) if not p.is_file()]
         if missing:
@@ -192,10 +213,10 @@ try:
         with tempfile.TemporaryDirectory() as tmp:
             t = Path(tmp).resolve()
             dests = {rel: confined_path(t, rel) for rel in sources}
-            out = confined_path(t, reference_rel)
+            out = confined_path(t, reference)
             targets = {*dests.values(), out}
             if targets & inputs or len(targets) != len(dests) + 1:
-                raise ValueError("regeneration destination overlaps an input or another destination")
+                raise ValueError("regeneration destination overlaps an input or another output")
             # The generator opens realization["netlist"] as spelled, so the
             # copy needs every directory that spelling traverses (e.g.
             # design/netlist/../lna.spice). The spelling may never climb above
@@ -211,15 +232,25 @@ try:
                 with dest.open("xb") as staged:
                     staged.write(raw_bytes(sources[rel]))
             r = subprocess.run(
-                [sys.executable, "-I", str(dests[script_rel]), str(out.parent)],
+                [sys.executable, "-I", str(dests[script]), str(out.parent)],
                 capture_output=True, text=True)
             if r.returncode != 0:
-                fail(reference_rel, "regeneration failed against current netlist: "
+                fail(reference, "regeneration failed against current netlist: "
                      + (r.stderr.strip() or r.stdout.strip()))
             elif out.read_bytes() != raw_bytes(committed):
-                fail(reference_rel, f"stale: differs from regeneration of {net_rel}")
-except (OSError, ValueError, RuntimeError) as e:
-    fail(realization_rel, f"cannot regenerate LVS reference: {e}")
+                fail(reference, f"stale: differs from regeneration of {net_rel}")
+    except (OSError, ValueError, RuntimeError) as e:
+        fail(realization_rel, f"cannot regenerate LVS reference: {e}")
+    return result
+
+
+_rz, _netlist = check_reference_regen(script_rel, reference_rel, ())
+if _rz is not None:
+    rz, netlist = _rz, _netlist
+if runset_present:
+    check_reference_regen(
+        runset_script_rel, runset_reference_rel,
+        (script_rel, realization_rel.with_name(f"{cell}.provenance.json")))
 
 # 3. report envelopes pinned to the committed GDS
 # (extraction / scoped LVS are pinned to the GDS only; they are not signoff
@@ -227,9 +258,12 @@ except (OSError, ValueError, RuntimeError) as e:
 reports = {}
 for name in ("drc_report.json", "lvs_full_report.json",
              "extract_report.json", "lvs_report.json",
-             "erc_report.json"):
+             "erc_report.json", runset_report_name):
     rel = f"layout/{cell}/{name}"
-    rep = load_obj(cd / name)
+    rep = load_obj(cd / name, missing_msg="missing") if name != runset_report_name \
+        else (load_obj(cd / name) if runset_present else None)
+    if name == runset_report_name and not runset_present:
+        continue
     reports[name] = rep
     if rep is None:
         continue
@@ -343,8 +377,18 @@ if side is not None:
             or not isinstance(reps, dict):
         fail(side_rel, "malformed (bad schema or reports)")
         reps = None
-    for rep_name, req_name in (("lvs_report.json", "lvs_request.json"),
-                               ("lvs_full_report.json", "lvs_full_request.json")):
+    # The runset pair (issue #230) is bound like the other two whenever the
+    # tree carries the runset evidence; a sidecar entry for it alone does not
+    # make the evidence present, but then the files it names are missing.
+    pairs = [("lvs_report.json", "lvs_request.json"),
+             ("lvs_full_report.json", "lvs_full_request.json")]
+    if runset_present or (isinstance(reps, dict) and runset_report_name in reps):
+        for n in RUNSET_FILES:
+            if not (cd / n).is_file():
+                fail(f"layout/{cell}/{n}", "missing: the runset LVS evidence is one-sided; "
+                     "rerun layout/run_lvs_runset.sh")
+        pairs.append((runset_report_name, runset_request_name))
+    for rep_name, req_name in pairs:
         if reps is None:
             break
         rel = f"{side_rel}[{rep_name}]"
@@ -382,6 +426,27 @@ if side is not None:
                 want = str(path)
             if e[key] != want:
                 fail(rel, f"{what} path {e[key]!r} != {want!r} named by {req_name}")
+        # Runset binding (issue #230): the PDK's own LVS runset is an input
+        # of a klayout-runset compare. The sidecar's digest, recorded from
+        # the file at run time, must be the digest the report itself carries
+        # under provenance.runset, and both must name the request's runset.
+        # The runset file is a host PDK install, so it is not re-hashed here.
+        deck = spec.get("deck_file") if isinstance(spec, dict) else None
+        if deck is not None or "deck_sha256" in e:
+            run_rep = reports.get(runset_report_name) or {}
+            prov_obj = run_rep.get("provenance") if isinstance(run_rep, dict) else None
+            runset = prov_obj.get("runset") if isinstance(prov_obj, dict) else None
+            if not isinstance(deck, str) or not isinstance(e.get("deck_file"), str) \
+                    or not isinstance(e.get("deck_sha256"), str) \
+                    or e["deck_file"] != deck:
+                fail(rel, "runset binding missing or malformed (deck_file / deck_sha256)")
+            elif run_rep.get("engine") != "klayout-runset" or not isinstance(runset, dict):
+                fail(runset_report_name, "is not a klayout-runset report with provenance.runset")
+            elif e["deck_sha256"] != str(runset.get("content_hash", "")).removeprefix("sha256:"):
+                fail(rel, f"runset digest {e['deck_sha256'][:12]} != the report's own "
+                     f"provenance.runset.content_hash {str(runset.get('content_hash'))[:19]}")
+            elif runset.get("deck_file") != deck:
+                fail(rel, f"runset path {runset.get('deck_file')!r} in the report != {deck!r} named by {req_name}")
         cmp(f"reference netlist {e['reference']}", e["reference_sha256"], ref_p)
         cmp(f"GDS {e['gds']}", e["gds_sha256"], gds_p)
 

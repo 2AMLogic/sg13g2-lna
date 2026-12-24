@@ -17,6 +17,7 @@ import contextlib
 import hashlib
 import io
 import json
+import shutil
 import sys
 import tempfile
 import unittest
@@ -164,6 +165,46 @@ class LvsIdentityTest(unittest.TestCase):
         self.assertEqual(e["gds"], "layout/cell/geom/odd_name.bin")
         self.assertEqual(e["request_sha256"], sha(noncanonical))
         self.assertNotEqual(e["request_sha256"], sha(canonical))
+
+    def test_runset_request_binds_the_runset_bytes(self):
+        # issue #230: a klayout-runset request names the PDK's own LVS runset
+        deck = self.root / "pdk" / "sg13g2.lvs"
+        deck.parent.mkdir()
+        deck.write_bytes(b"* runset\n")
+        (self.cd / "req_runset.json").write_bytes(json.dumps({
+            "engine": "klayout-runset",
+            "reference": {"netlist": "../../ref/golden.txt"},
+            "layout": {"file": "geom/odd_name.bin"},
+            "deck_file": str(deck),
+        }).encode())
+        rc, _, err = self.run_main(str(self.cd), "req_runset.json", "rep.json")
+        self.assertEqual((rc, err), (0, ""))
+        entry = self.sidecar()["reports"]["rep.json"]
+        self.assertEqual(entry["deck_file"], str(deck))
+        self.assertEqual(entry["deck_sha256"], sha(deck.read_bytes()))
+        # the deck path is echoed as the request spells it, relative included
+        shutil.copyfile(deck, self.cd / "deck.lvs")
+        req = json.loads((self.cd / "req_runset.json").read_text())
+        req["deck_file"] = "deck.lvs"
+        (self.cd / "req_runset.json").write_text(json.dumps(req))
+        self.run_main(str(self.cd), "req_runset.json", "rep.json")
+        entry = self.sidecar()["reports"]["rep.json"]
+        self.assertEqual(entry["deck_file"], "deck.lvs")
+        self.assertEqual(entry["deck_sha256"], sha(b"* runset\n"))
+
+    def test_runset_request_without_the_runset_file_fails(self):
+        (self.cd / "req_runset.json").write_text(json.dumps({
+            "reference": {"netlist": "../../ref/golden.txt"},
+            "layout": {"file": "geom/odd_name.bin"},
+            "deck_file": "nowhere/sg13g2.lvs",
+        }))
+        self.assertNotEqual(self.run_main(str(self.cd), "req_runset.json", "rep.json")[0], 0)
+        self.assertFalse((self.cd / lvs_identity.NAME).exists())
+
+    def test_curated_request_has_no_runset_fields(self):
+        self.run_main(str(self.cd), "req.json", "rep.json")
+        self.assertNotIn("deck_file", self.sidecar()["reports"]["rep.json"])
+        self.assertNotIn("deck_sha256", self.sidecar()["reports"]["rep.json"])
 
     def test_adding_report_keeps_other_entries(self):
         (self.cd / "rep2.json").write_bytes(b"second")
