@@ -1,0 +1,13 @@
+{
+  "schema": "klt.lvs.request/1",
+  "engine": "klayout-runset",
+  "layout": {
+    "file": "lna_core.gds",
+    "top": "lna_core"
+  },
+  "reference": {
+    "netlist": "lna_core.lvs_runset_reference.spice",
+    "top": "lna"
+  },
+  "deck_file": "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs"
+}

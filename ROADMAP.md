@@ -23,7 +23,7 @@ The tracker is [#4](https://github.com/2AMLogic/sg13g2-lna/issues/4).
 | 1 Design sources | met | `signoff/attest/item1.envelope.json` |
 | 2 Layout | met | `layout/lna_core/item2.envelope.json`; full block, all 38 netlist instances partitioned (#228) |
 | 3 DRC clean | met | `layout/lna_core/drc_report.json`, curated `klt` deck with its coverage disclosure (#229); the native PDK deck reports `violations` on the same GDS, 94 findings, all inside PDK PyCells or the block's MIM total (`layout/lna_core/native_drc_report.json`, #201) |
-| 4 LVS clean | unmet, check failed | `layout/lna_core/lvs_full_report.json` reads `mismatch`; #230 |
+| 4 LVS clean | unmet, check failed | `layout/lna_core/lvs_full_report.json` reads `mismatch`. The PDK-runset compare (#230) runs on the crew hosts and pairs all 38 devices, the six HBTs included, but reads `mismatch` on the three inductors' geometry and on one-sided pins the pinned klt 0.9.2 reports as errors; the layout half is #698 |
 | 5 Corner verification | unmet, check failed | four `klt sim` envelopes on the matched DUT (#231), graded at the 27 typ/bcs/wcs corners: power, gain, S11, S22 and stability (`mu`, `negres`) grade met, the `nf` row fails at all 27. The grade is narrower than the ratified rows: see "The machine grade" below |
 | 6 Monte Carlo | unmet, no evidence | no `klt yield` envelope; the committed DC mismatch campaign `20261105-080636-5383b49` is an ngspice summary on the pre-match DUT (`signoff/README.md`); no open issue |
 | 7 Post-layout | unmet, no evidence | needs a `klt pex` report on an LVS-matched layout; #232 |
@@ -73,14 +73,13 @@ closed by operator ruling as delivered by #89 and #90.
 
 ## Now
 
-No open issue is ready to draw today: all seven open issues carry
-`loom:blocked`. The two work fronts are each waiting on something named under
+The two work fronts are each waiting on something named under "Next",
 "Blocked and waiting" or "Open direction questions":
 
-1. **The LVS chain, items 4, 7 and 11: #201 -> #230 -> #232.** #230 and #201
-   are both `loom:important`. #201's evidence run is committed
-   (`violations`, 94 findings); #230 stays parked behind it until open
-   question 2 is settled.
+1. **The LVS chain, items 4, 7 and 11: #230 -> #698 -> #232.** #201's evidence
+   run is committed (`violations`, 94 findings) and its blockers are closed.
+   #230's route (the PDK runset through `klt lvs`) runs and is committed;
+   the layout fix it exposed is #698, and #232 waits on a `match`.
 2. **The NF row, items 5 and 8.** Waits on an issue for the next lever; none
    is filed. The ruling on decision record 0005 is recorded (#678,
    2026-12-22). NF is the only row failing the machine grade, not the only
@@ -89,11 +88,22 @@ No open issue is ready to draw today: all seven open issues carry
 
 ## Next
 
-- **Item 4, LVS `match` with `npn13G2` recognized (#230).** The expected route
-  is the PDK's own runset through `klt lvs`; `layout/README.md` records a lead
-  (`options.flatten_reference: true`). Done when the report reads `match`
-  against `design/netlist/lna.spice`, every supply is paired, the report is
-  cited for item 4 in `signoff/manifest.json`, and the re-rendered
+- **Item 4, LVS `match` with `npn13G2` recognized (#230).** The route is the
+  PDK's own runset through `klt lvs`, and it runs: `layout/run_lvs_runset.sh`
+  regenerates `layout/lna_core/lvs_runset_report.json`, which pairs all 38
+  extracted devices (HBTs and spirals included) against
+  `lna_core.lvs_runset_reference.spice`, a projection of `design/netlist/
+  lna.spice` in the runset's card dialect (the netlist as committed cannot be
+  that reference under klt 0.9.2, klayout-tools#11087). What still blocks
+  `match`: (1) the assembly's TopMetal2 inside the three inductor markers
+  corrupts their extraction (#698, the layout fix, then the full evidence
+  regeneration); (2) klt 0.9.2 reports the runset's one-sided top-level pins
+  as errors (fixed upstream in klayout-tools#5664; the pin has not moved);
+  (3) unmeasured until then: strict port mode against the `LA,vdd`/`LB,vss`
+  net names the inductor PyCell's texts produce. Done when the report reads
+  `match`, every supply is paired in `net_correspondence`, the report is
+  cited for item 4 in `signoff/manifest.json` (whether a projection can back
+  the row is the signoff owner's call), and the re-rendered
   `signoff/t1-report.json` reads item 4 `met`. Item 11 flips in that same
   render and not before it: `layout/run_flow.sh` only rewrites the LVS and
   ERC evidence, and the separate `klt signoff` render (`signoff/README.md`,
@@ -151,8 +161,9 @@ No open issue is ready to draw today: all seven open issues carry
   or the block's MIM total (`layout/README.md`, "Native DRC"). The run cites
   nothing: T1 item 3 still rests on the curated deck, and whether the native
   findings bear on that row is the signoff owner's call.
-- **#230** is blocked behind #201 and **#232** behind #230, as re-checked on
-  the issues (2026-12-03, 2026-12-11).
+- **#230**'s blockers (#201, #228) closed on 2026-12-24; its route is
+  committed and the layout fix it exposed is #698. **#232** stays behind
+  #230.
 - **#227** (live `klt artifact verify`) is ruled as well. The operator
   assigned the live check to the first real campaign on a broker-equipped
   fleet worker (rulings of 2026-10-24 and 2026-10-29), tracked by
@@ -180,10 +191,9 @@ No open issue is ready to draw today: all seven open issues carry
 1. Should the next NF lever be filed now, and in which order: the bench-only
    `rbm`/`rbi` bracket first, or straight to a drawn and extracted RF cascode
    pair?
-2. Does #230 (LVS through the PDK runset) need #201's completed native DRC
-   run, or only the standalone KLayout capability, now that the workers
-   report KLayout 0.30.12? #230's body names #201 as that capability and
-   records a block on it; its other dependency, #228, is closed.
+2. Settled 2026-12-24: #230 needed only the standalone KLayout capability,
+   and its runset compare ran on a crew host with #201's native DRC verdict
+   beside it, not as its input.
 3. For T1 item 6, which route does this block take: add statistical rows to
    the spec through a decision record and supply `klt yield` evidence on the
    matched DUT, or declare item 6 a gap? No open issue tracks either.

@@ -116,6 +116,63 @@ class AssemblyChannel(unittest.TestCase):
             self.assertLess(chain.index(ld), chain.index("TopMetal2"))
 
 
+class PhysicalRealization(unittest.TestCase):
+    """generate.check_physical_realization (issue #230): realization.json's
+    physical_only ties and the cmim mim_top fields must say exactly what the
+    generator drew, or generate.py fails before the assembly."""
+
+    def setUp(self):
+        self.rz = _rz()
+        self.taps = [
+            {"cell": t["cell"], "params": dict(t["params"]), "tie": t["tie"], "body": t["body"]}
+            for t in self.rz["physical_only"]["taps"]
+        ]
+        self.caps = {i: s["mim_top"] for i, s in self.rz["in_scope"].items() if s.get("pcell") == "cmim"}
+
+    def test_committed_realization_matches_its_own_statement(self):
+        generate.check_physical_realization(self.rz, list(reversed(self.taps)), self.caps)
+
+    def test_tap_width_disagreement_fails(self):
+        self.taps[0]["params"]["w"] = "80.951u"
+        with self.assertRaises(SystemExit) as cm:
+            generate.check_physical_realization(self.rz, self.taps, self.caps)
+        self.assertIn("physical_only.taps", str(cm.exception))
+
+    def test_missing_tap_fails(self):
+        with self.assertRaises(SystemExit):
+            generate.check_physical_realization(self.rz, self.taps[1:], self.caps)
+
+    def test_tap_on_the_wrong_rail_fails(self):
+        self.taps[0]["tie"] = "vdd"
+        with self.assertRaises(SystemExit):
+            generate.check_physical_realization(self.rz, self.taps, self.caps)
+
+    def test_mim_top_disagreement_fails(self):
+        self.caps["Cin"] = "xin"
+        with self.assertRaises(SystemExit) as cm:
+            generate.check_physical_realization(self.rz, self.taps, self.caps)
+        self.assertIn("Cin", str(cm.exception))
+
+    def test_cmim_without_mim_top_fails(self):
+        del self.caps["Cbref"]
+        with self.assertRaises(SystemExit):
+            generate.check_physical_realization(self.rz, self.taps, self.caps)
+
+    def test_missing_physical_only_block_fails(self):
+        del self.rz["physical_only"]
+        with self.assertRaises(SystemExit):
+            generate.check_physical_realization(self.rz, self.taps, self.caps)
+
+    def test_every_cmim_and_pmos_is_stated(self):
+        cmims = {i for i, s in self.rz["in_scope"].items() if s.get("pcell") == "cmim"}
+        self.assertEqual(set(self.caps), cmims)
+        pmos = {i for i, s in self.rz["in_scope"].items() if s.get("pcell") == "pmosHV"}
+        wells = {i for v in self.rz["physical_only"]["wells"].values() for i in v}
+        self.assertEqual(wells, pmos)
+        nmos = {i for i, s in self.rz["in_scope"].items() if s.get("pcell") == "nmosHV"}
+        self.assertTrue(nmos)  # bulks on the substrate net by rule, no well row
+
+
 class Item2Envelope(unittest.TestCase):
     """item2_envelope.py derives its pass from the committed bytes."""
 

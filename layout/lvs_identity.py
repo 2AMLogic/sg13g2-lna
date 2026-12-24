@@ -49,6 +49,20 @@ def main(argv):
         "gds_sha256": sha(gds),
         "report_sha256": sha(rep),
     }
+    # A klayout-runset request (issue #230) names the PDK's own LVS runset:
+    # bind its exact bytes too, as the request spells the path. The gate
+    # compares this against the report's own provenance.runset, so a later
+    # host without the PDK install can still check the binding.
+    if isinstance(spec.get("deck_file"), str):
+        deck = (req.parent / spec["deck_file"]).resolve()
+        try:
+            deck_sha = sha(deck)
+        except OSError as exc:
+            print(f"lvs_identity: cannot hash the runset {spec['deck_file']!r} "
+                  f"({exc}); nothing recorded", file=sys.stderr)
+            return 1
+        entry["deck_file"] = spec["deck_file"]
+        entry["deck_sha256"] = deck_sha
     side = cd / NAME
     doc = {"schema": SCHEMA, "reports": {}}
     if side.is_file():

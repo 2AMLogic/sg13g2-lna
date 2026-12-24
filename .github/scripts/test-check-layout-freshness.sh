@@ -783,5 +783,92 @@ else
   sed 's/^/    /' "$TMP/cur-predicates.proof" >&2
 fi
 
+# --- issue #230: the PDK-runset LVS evidence (request + reference + report,
+# bound by layout/lvs_identity.py). Built from the committed runset files over
+# a stand-in runset file inside the throwaway copy: the committed request
+# names the fleet's PDK install, which CI does not carry. Absent passes (no
+# runset evidence); one-sided, stale, mutated, or a sidecar runset digest
+# that disagrees with the report's own provenance.runset -> FAIL.
+_init_base_runset() {
+  local d="$TMP/_base_runset"
+  rm -rf "$d"
+  cp -a "$TMP/_base" "$d"
+  cp "$SRC/layout/lvs_runset_reference.py" "$d/layout/"
+  cp "$SRC/$C"/{lvs_runset_request.json,lvs_runset_report.json,lna_core.lvs_runset_reference.spice} "$d/$C/"
+  mkdir -p "$d/pdk"
+  printf '* stand-in for the PDK LVS runset\n' > "$d/pdk/sg13g2.lvs"
+  python3 -I - "$d/$C/lvs_runset_request.json" "$d/$C/lvs_runset_report.json" "$d/pdk/sg13g2.lvs" <<'PY'
+import hashlib, json, sys
+req_p, rep_p, deck = sys.argv[1:4]
+req = json.load(open(req_p))
+req["deck_file"] = deck
+open(req_p, "w").write(json.dumps(req, indent=2) + "\n")
+rep = json.load(open(rep_p))
+digest = "sha256:" + hashlib.sha256(open(deck, "rb").read()).hexdigest()
+rep["provenance"]["runset"]["content_hash"] = digest
+rep["provenance"]["runset"]["deck_file"] = deck
+rep["provenance"]["deck"]["content_hash"] = digest
+open(rep_p, "w").write(json.dumps(rep, indent=2) + "\n")
+PY
+  python3 -I "$d/layout/lvs_identity.py" "$d/$C" lvs_runset_request.json lvs_runset_report.json >/dev/null
+}
+_init_base_runset
+mkrs() { # mkrs <name>: consistent runset evidence on top of a fresh copy
+  rm -rf "${TMP:?}/$1"
+  cp -a "$TMP/_base_runset" "$TMP/$1"
+}
+rsmut() { # rsmut <case> <file> <python statement on d (the parsed document)>
+  python3 -I - "$TMP/$1/$C/$2" "$3" <<'PY'
+import json, sys
+p, stmt = sys.argv[1], sys.argv[2]
+d = json.load(open(p)); exec(stmt)
+json.dump(d, open(p, "w"), indent=2)
+PY
+}
+mk rs-absent; run rs-absent 0 "no runset LVS evidence in the tree passes"
+mkrs rs-ok; run rs-ok 0 "consistent runset LVS evidence"
+for f in lvs_runset_request.json lna_core.lvs_runset_reference.spice lvs_runset_report.json; do
+  mkrs "rs-no-${f%%.*}"; rm "$TMP/rs-no-${f%%.*}/$C/$f"
+  run "rs-no-${f%%.*}" 1 "runset evidence without $f"
+  named "rs-no-${f%%.*}" "$f.*missing"
+done
+mkrs rs-sideonly; for f in lvs_runset_request.json lna_core.lvs_runset_reference.spice lvs_runset_report.json; do rm "$TMP/rs-sideonly/$C/$f"; done
+run rs-sideonly 1 "runset sidecar entry without the runset files"
+named rs-sideonly "one-sided"
+mkrs rs-refstale; echo "* tampered" >> "$TMP/rs-refstale/$C/lna_core.lvs_runset_reference.spice"
+run rs-refstale 1 "stale runset reference"
+named rs-refstale "lna_core.lvs_runset_reference.spice.*stale"
+mkrs rs-rep; echo " " >> "$TMP/rs-rep/$C/lvs_runset_report.json"
+run rs-rep 1 "mutated runset report bytes"
+named rs-rep "lvs_runset_report.json\].*report lvs_runset_report.json"
+mkrs rs-req; echo " " >> "$TMP/rs-req/$C/lvs_runset_request.json"
+run rs-req 1 "mutated runset request bytes"
+named rs-req "lvs_runset_report.json\].*request lvs_runset_request.json"
+mkrs rs-noentry
+python3 -I - "$TMP/rs-noentry/$C/lvs_inputs.json" <<'PY'
+import json, sys
+p = sys.argv[1]; d = json.load(open(p)); del d["reports"]["lvs_runset_report.json"]
+json.dump(d, open(p, "w"), indent=2)
+PY
+run rs-noentry 1 "runset evidence without its sidecar entry"
+named rs-noentry "lvs_runset_report.json\].*missing or malformed entry"
+mkrs rs-deckhash; rsmut rs-deckhash lvs_inputs.json 'd["reports"]["lvs_runset_report.json"]["deck_sha256"] = "0" * 64'
+run rs-deckhash 1 "sidecar runset digest disagrees with the report"
+named rs-deckhash "runset digest"
+mkrs rs-deckpath; rsmut rs-deckpath lvs_inputs.json 'd["reports"]["lvs_runset_report.json"]["deck_file"] = "/elsewhere/sg13g2.lvs"'
+run rs-deckpath 1 "sidecar runset path disagrees with the request"
+named rs-deckpath "runset binding"
+mkrs rs-nodeck; rsmut rs-nodeck lvs_inputs.json 'd["reports"]["lvs_runset_report.json"].pop("deck_sha256")'
+run rs-nodeck 1 "runset sidecar entry without a runset digest"
+named rs-nodeck "runset binding missing"
+mkrs rs-rephash; rsmut rs-rephash lvs_runset_report.json 'd["provenance"]["runset"]["content_hash"] = "sha256:" + "1" * 64'
+python3 -I "$TMP/rs-rephash/layout/lvs_identity.py" "$TMP/rs-rephash/$C" lvs_runset_request.json lvs_runset_report.json >/dev/null
+run rs-rephash 1 "report's own runset digest re-recorded over a stand-in file"
+named rs-rephash "runset digest"
+mkrs rs-notrunset; rsmut rs-notrunset lvs_runset_report.json 'd["engine"] = "klayout"'
+python3 -I "$TMP/rs-notrunset/layout/lvs_identity.py" "$TMP/rs-notrunset/$C" lvs_runset_request.json lvs_runset_report.json >/dev/null
+run rs-notrunset 1 "a request naming a runset beside a curated-engine report"
+named rs-notrunset "not a klayout-runset report"
+
 echo "$pass passed, $fail failed"
 [ "$fail" -eq 0 ]
