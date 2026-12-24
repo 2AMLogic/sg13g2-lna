@@ -106,9 +106,12 @@ TAP_CELLS = ("ptap1", "ntap1")
 
 def tie_record(cell: str, params: dict, tie: str | None, body: str | None) -> dict | None:
     """The ``physical_only.taps`` row of a tap PyCell, ``None`` for any other
-    cell. A tap must name the net it ties and the body it ties to, so the row
-    comes from the one call that draws it and the two cannot disagree."""
+    cell. A tap must name the net it ties and the body it ties to, and only a
+    tap may: so the row comes from the one call that draws it, and a tie
+    stated on another cell is refused rather than swallowed."""
     if cell not in TAP_CELLS:
+        if tie is not None or body is not None:
+            raise SystemExit(f"generate: PCell {cell} is no tap; only a tap takes tie and body")
         return None
     if not tie or not body:
         raise SystemExit(f"generate: PCell {cell} is a tap; name the net it ties and the body it ties to")
@@ -903,8 +906,9 @@ def draw(pya, nx: int, realization: dict) -> Canvas:
         raise SystemExit("generate: realization.json has no ports.list for the assembly")
     if list(rz_ports) != ports:
         raise SystemExit(f"generate: realization.json ports {rz_ports} != netlist .subckt ports {ports}")
-    check_physical_realization(realization, cv.taps, cv.cap_tops)
     draw_assembly(cv, terms, ports)
+    # Last, so every tie and plate any drawing step records is compared, whatever the call order.
+    check_physical_realization(realization, cv.taps, cv.cap_tops)
     return cv
 
 

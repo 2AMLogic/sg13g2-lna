@@ -19,6 +19,7 @@ Covers the three things the assembly could get silently wrong:
 from __future__ import annotations
 
 import hashlib
+import inspect
 import io
 import json
 import shutil
@@ -161,9 +162,11 @@ class _Pya:
 class PhysicalRealization(unittest.TestCase):
     """generate.check_physical_realization (issue #230): realization.json's
     physical_only ties and the cmim mim_top fields must say exactly what the
-    generator drew, or generate.py fails before the assembly. A tap PyCell is
-    recorded by the very call that draws it (Canvas.pcell) and cannot be
-    drawn without the net it ties and the body it ties to."""
+    generator drew, or generate.py fails before the GDS is written -- the
+    comparison is the last step of draw(), after the assembly. A tap PyCell is
+    recorded by the very call that draws it (Canvas.pcell), cannot be drawn
+    without the net it ties and the body it ties to, and is the only cell
+    that takes them."""
 
     def setUp(self):
         self.rz = _rz()
@@ -198,6 +201,22 @@ class PhysicalRealization(unittest.TestCase):
                 self.assertIn("is a tap", str(cm.exception))
                 self.assertEqual(cv.ly.placed, ["top"])
                 self.assertEqual(cv.taps, [])
+
+    def test_a_tie_on_a_non_tap_cell_is_refused_before_it_is_drawn(self):
+        for tie, body in (("vdd", None), (None, "sub"), ("vss", "sub")):
+            cv = generate.Canvas(_Pya, "top")
+            with self.assertRaises(SystemExit) as cm:
+                cv.pcell("nmosHV", {"w": "10u", "l": "1u"}, 0.0, 0.0, tie=tie, body=body)
+            self.assertIn("is no tap", str(cm.exception))
+            self.assertEqual(cv.ly.placed, ["top"])
+            self.assertEqual(cv.taps, [])
+
+    def test_the_ties_are_compared_after_every_drawing_step(self):
+        # Whatever records a tie, the comparison must come after it: the call
+        # order inside draw() is what makes "every recorded tie was compared" true.
+        src = inspect.getsource(generate.draw)
+        self.assertLess(src.index("draw_assembly(cv, terms, ports)"), src.index("check_physical_realization("))
+        self.assertEqual(src.count("check_physical_realization("), 1)
 
     def test_tap_width_disagreement_fails(self):
         self.taps[0]["params"]["w"] = "80.951u"
