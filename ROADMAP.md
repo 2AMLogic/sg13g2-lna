@@ -23,7 +23,7 @@ The tracker is [#4](https://github.com/2AMLogic/sg13g2-lna/issues/4).
 | 1 Design sources | met | `signoff/attest/item1.envelope.json` |
 | 2 Layout | met | `layout/lna_core/item2.envelope.json`; full block, all 38 netlist instances partitioned (#228) |
 | 3 DRC clean | met | `layout/lna_core/drc_report.json`, curated `klt` deck with its coverage disclosure (#229); the native PDK deck reports `violations` on the same GDS, 94 findings, all inside PDK PyCells or the block's MIM total (`layout/lna_core/native_drc_report.json`, #201) |
-| 4 LVS clean | unmet, check failed | `layout/lna_core/lvs_full_report.json` reads `mismatch`. The PDK-runset compare (#230) runs on the crew hosts and pairs all 38 devices, the six HBTs included, but reads `mismatch` on the three inductors' geometry and on one-sided pins the pinned klt 0.9.2 reports as errors; the layout half is #698 |
+| 4 LVS clean | unmet, check failed | `layout/lna_core/lvs_full_report.json` reads `mismatch`. The PDK-runset compare (#230) runs on the crew hosts and pairs all 38 devices, the six HBTs included, and since #698 extracts the three spirals as drawn and pairs 21 of 24 nets, but reads `mismatch` on `Le`'s diameter (the PyCell draws its minimum, #703) and on one-sided pins the pinned klt 0.9.2 reports as errors |
 | 5 Corner verification | unmet, check failed | four `klt sim` envelopes on the matched DUT (#231), graded at the 27 typ/bcs/wcs corners: power, gain, S11, S22 and stability (`mu`, `negres`) grade met, the `nf` row fails at all 27. The grade is narrower than the ratified rows: see "The machine grade" below |
 | 6 Monte Carlo | unmet, no evidence | no `klt yield` envelope; the committed DC mismatch campaign `20261105-080636-5383b49` is an ngspice summary on the pre-match DUT (`signoff/README.md`); no open issue |
 | 7 Post-layout | unmet, no evidence | needs a `klt pex` report on an LVS-matched layout; #232 |
@@ -79,7 +79,9 @@ The two work fronts are each waiting on something named under "Next",
 1. **The LVS chain, items 4, 7 and 11: #230 -> #698 -> #232.** #201's evidence
    run is committed (`violations`, 94 findings) and its blockers are closed.
    #230's route (the PDK runset through `klt lvs`) runs and is committed;
-   the layout fix it exposed is #698, and #232 waits on a `match`.
+   the layout fix it exposed (#698) is made; what remains is `Le`'s drawn
+   diameter (#703) and the pin's grading of one-sided pins, and #232 waits on a
+   `match`.
 2. **The NF row, items 5 and 8.** Waits on an issue for the next lever; none
    is filed. The ruling on decision record 0005 is recorded (#678,
    2026-12-22). NF is the only row failing the machine grade, not the only
@@ -95,9 +97,10 @@ The two work fronts are each waiting on something named under "Next",
   `lna_core.lvs_runset_reference.spice`, a projection of `design/netlist/
   lna.spice` in the runset's card dialect (the netlist as committed cannot be
   that reference under klt 0.9.2, klayout-tools#11087). What still blocks
-  `match`: (1) the assembly's TopMetal2 inside the three inductor markers
-  corrupts their extraction (#698, the layout fix, then the full evidence
-  regeneration); (2) klt 0.9.2 reports the runset's one-sided top-level pins
+  `match`: (1) `Le`'s card says `d=30.13u` but the PyCell draws its minimum,
+  141.975 µm, so the spiral does not pair (#703; with the as-drawn diameters
+  all 24 nets pair — #698 took the assembly's landings out of the inductor
+  markers and regenerated the evidence); (2) klt 0.9.2 reports the runset's one-sided top-level pins
   as errors (a warning on klt 0.10.10; the pin stays 0.9.2, #680);
   (3) measured on a scratch reference: once the spirals pair, strict
   port mode rejects three of the four block ports (`LA,vdd`, `LB,vss`,
@@ -165,8 +168,8 @@ The two work fronts are each waiting on something named under "Next",
   nothing: T1 item 3 still rests on the curated deck, and whether the native
   findings bear on that row is the signoff owner's call.
 - **#230**'s blockers (#201, #228) closed on 2026-12-24; its route is
-  committed and the layout fix it exposed is #698. **#232** stays behind
-  #230.
+  committed and the layout fix it exposed (#698) is made; #703 carries what
+  it surfaced. **#232** stays behind #230.
 - **#227** (live `klt artifact verify`) is ruled as well. The operator
   assigned the live check to the first real campaign on a broker-equipped
   fleet worker (rulings of 2026-10-24 and 2026-10-29), tracked by

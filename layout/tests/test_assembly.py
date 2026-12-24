@@ -13,7 +13,10 @@ Covers the three things the assembly could get silently wrong:
   modeled_in_device / out_of_scope, and out_of_scope empty (full scope --
   the precondition for the item-2 citation);
 * the channel geometry: TopMetal2 spine spacing (2*stub_half + 2.0 um) and
-  the landing-guard window covering the measured via-stack pads.
+  the landing-guard window covering the measured via-stack pads;
+* the inductor terminals (issue #698): a landing on a TopMetal1 stub south
+  of the spiral's IND marker, and the guard that refuses top-level metal
+  inside a marker.
 """
 
 from __future__ import annotations
@@ -118,45 +121,131 @@ class AssemblyChannel(unittest.TestCase):
 
 
 class _Pya:
-    """The sliver of the pya API that Canvas.pcell touches (the tests run
-    without klayout)."""
+    """The sliver of the pya API that Canvas, ``inductor`` and the IND-marker
+    guard touch, as integer rectangles (the tests run without klayout): a
+    cell records the shapes inserted per layer, an instance is one level
+    deep, and a Region is a list of boxes."""
+
+    class Box(tuple):
+        def __new__(cls, l, b, r, t):
+            return tuple.__new__(cls, (l, b, r, t))
+
+        left = property(lambda s: s[0])
+        bottom = property(lambda s: s[1])
+        right = property(lambda s: s[2])
+        top = property(lambda s: s[3])
+
+        def empty(self):
+            return self[0] > self[2] or self[1] > self[3]
+
+        def width(self):
+            return self[2] - self[0]
+
+        def bbox(self):
+            return self
+
+        def center(self):
+            return _Pya.Point((self[0] + self[2]) // 2, (self[1] + self[3]) // 2)
+
+    class Point(tuple):
+        def __new__(cls, x, y):
+            return tuple.__new__(cls, (x, y))
+
+        x = property(lambda s: s[0])
+        y = property(lambda s: s[1])
+
+    class Text(tuple):
+        def __new__(cls, text, x, y):
+            return tuple.__new__(cls, (text, x, y))
+
+    class Shapes(list):
+        def insert(self, shape):
+            self.append(shape)
+
+        def each(self):
+            return iter(self)
+
+    class Region(list):
+        """Boxes (dbu); ``&`` keeps every positive-area box overlap."""
+
+        def __and__(self, other):
+            return _Pya.Region(
+                _Pya.Box(max(a.left, b.left), max(a.bottom, b.bottom), min(a.right, b.right), min(a.top, b.top))
+                for a in self for b in other
+                if min(a.right, b.right) > max(a.left, b.left) and min(a.top, b.top) > max(a.bottom, b.bottom)
+            )
+
+        def is_empty(self):
+            return not self
+
+        def area(self):
+            return sum(b.width() * (b.top - b.bottom) for b in self)
+
+        def bbox(self):
+            return _Pya.Box(min(b.left for b in self), min(b.bottom for b in self),
+                            max(b.right for b in self), max(b.top for b in self))
 
     class Layout:
         def __init__(self):
             self.dbu = 0.001
             self.placed = []
+            self.cells = []
 
         def create_cell(self, name, lib=None, params=None):
             self.placed.append(name)
-            return _Pya.Cell()
+            cell = _Pya.Cell(self, name)
+            self.cells.append(cell)
+            return cell
 
         def layer(self, a, b):
             return a * 1024 + b
 
     class Cell:
+        def __init__(self, ly, name):
+            self.ly, self.by_layer, self.insts = ly, {}, []
+
         def bbox(self):
-            return _Pya.Box()
+            return _Pya.Box(0, 0, 1000, 1000)
 
         def cell_index(self):
-            return 0
+            return self.ly.cells.index(self)
 
         def shapes(self, layer):
-            return []
+            return self.by_layer.setdefault(layer, _Pya.Shapes())
 
-        def insert(self, *args):
-            pass
+        def insert(self, inst):
+            self.insts.append(inst)
 
-    class Box:
-        def empty(self):
-            return False
+        def begin_shapes_rec(self, layer):
+            out = _Pya.Shapes(self.shapes(layer))
+            for inst in self.insts:
+                out += self.ly.cells[inst[0]].shapes(layer)
+            return out
 
-    class Trans:
-        def __init__(self, *args):
-            pass
+    class Trans(tuple):
+        def __new__(cls, *a):
+            return tuple.__new__(cls, a)
 
-    class CellInstArray:
-        def __init__(self, *args):
-            pass
+    class CellInstArray(tuple):
+        def __new__(cls, *a):
+            return tuple.__new__(cls, a)
+
+
+class _InductorPya(_Pya):
+    """An ``inductor2`` PyCell with two TopMetal1 pins of 8.22 um straddling
+    the bottom edge of its IND marker, and its own terminal metal inside it."""
+
+    PIN_HALF, PIN_Y = 4110, 1000
+
+    class Layout(_Pya.Layout):
+        def create_cell(self, name, lib=None, params=None):
+            cell = super().create_cell(name, lib, params)
+            if name == "inductor2":
+                for x in (-25315, 25315):
+                    cell.shapes(self.layer(126, 2)).insert(_Pya.Box(x - _InductorPya.PIN_HALF, -_InductorPya.PIN_Y, x + _InductorPya.PIN_HALF, _InductorPya.PIN_Y))
+                    cell.shapes(self.layer(126, 0)).insert(_Pya.Box(x - _InductorPya.PIN_HALF, -_InductorPya.PIN_Y, x + _InductorPya.PIN_HALF, 74000))
+                cell.shapes(self.layer(27, 0)).insert(_Pya.Box(-145000, 0, 145000, 290000))
+            return cell
 
 
 class PhysicalRealization(unittest.TestCase):
@@ -257,6 +346,73 @@ class PhysicalRealization(unittest.TestCase):
         self.assertEqual(wells, pmos)
         nmos = {i for i, s in self.rz["in_scope"].items() if s.get("pcell") == "nmosHV"}
         self.assertTrue(nmos)  # bulks on the substrate net by rule, no well row
+
+
+class InductorTerminals(unittest.TestCase):
+    """Issue #698: an inductor pin sits on the edge of the spiral's IND
+    marker, which IHP's LVS runset measures the spiral from, so the assembly
+    lands below the marker on a TopMetal1 stub off the pin."""
+
+    def test_terminal_is_a_landing_south_of_the_pin_on_a_topmetal1_stub(self):
+        y0, dy = 50.0, generate.IND_LANDING_DY
+        cv = generate.Canvas(_InductorPya, "top")
+        terms = generate.inductor(cv, {"params": {}}, -250.0, y0, "e1", "vss")
+        self.assertEqual(terms, {"e1": (-275.315, y0 - dy), "vss": (-224.685, y0 - dy)})
+        stubs = sorted((tuple(b) for b in cv.top.shapes(cv.layer(generate.TOPMETAL1))), key=lambda b: b[0])
+        top = generate._snap(y0 - generate.IND_STUB_SHORT_OF_PIN)
+        bottom = generate._snap(y0 - dy - generate.IND_STUB_BELOW)
+        self.assertEqual(stubs, [(-279425, bottom, -271205, top), (-228795, bottom, -220575, top)])
+        # as wide as the pin; joined to the pin's own TopMetal1, which ends
+        # 1 um below the marker; enclosing the 1x1 via pad (+-0.95 um)
+        self.assertEqual(stubs[0][2] - stubs[0][0], 2 * _InductorPya.PIN_HALF)
+        self.assertGreater(top, generate._snap(y0 - 1.0))
+        self.assertLessEqual(bottom, generate._snap(y0 - dy - 0.95))
+        self.assertGreaterEqual(top, generate._snap(y0 - dy + 0.95))
+
+    def test_nothing_the_assembly_puts_on_the_landing_reaches_the_marker(self):
+        dy = generate.IND_LANDING_DY
+        self.assertGreaterEqual(dy, generate.ASSEMBLY_HALF)  # the spine's / pad run's half-width
+        self.assertGreaterEqual(dy, generate._LANDING_HALF)  # the landing guard window
+
+
+class InductorMarkerGuard(unittest.TestCase):
+    """``generate.check_inductor_markers``: the GDS is refused when
+    top-level TopMetal1 / TopMetal2 has area inside an IND marker, and only
+    then -- the PCell's own metal and edge contact at the pin are fine."""
+
+    def _cv(self):
+        cv = generate.Canvas(_InductorPya, "top")
+        cv.pcell("inductor2", {"params": {}}, 0.0, 0.0)  # marker edge at y = 0
+        return cv
+
+    def test_the_pcell_s_own_metal_inside_its_marker_is_no_intrusion(self):
+        generate.check_inductor_markers(self._cv())
+
+    def test_a_top_level_landing_in_the_marker_is_refused(self):
+        cv = self._cv()
+        cv.box(generate.TOPMETAL2, -2.0, 0.0, 2.0, 2.0)  # the pre-#698 spine top
+        with self.assertRaises(SystemExit) as cm:
+            generate.check_inductor_markers(cv)
+        self.assertIn("TopMetal2", str(cm.exception))
+        self.assertIn("#698", str(cm.exception))
+
+    def test_topmetal1_in_the_marker_is_refused_too(self):
+        cv = self._cv()
+        cv.box(generate.TOPMETAL1, 30.0, 0.0, 32.0, 2.0)
+        with self.assertRaises(SystemExit) as cm:
+            generate.check_inductor_markers(cv)
+        self.assertIn("TopMetal1", str(cm.exception))
+
+    def test_edge_contact_at_the_marker_edge_is_allowed(self):
+        cv = self._cv()
+        cv.box(generate.TOPMETAL1, -29.425, -5.5, -21.205, 0.0)  # the stub, on the edge
+        cv.box(generate.TOPMETAL2, -2.0, -470.0, 2.0, 0.0)  # a spine ending on the edge
+        generate.check_inductor_markers(cv)
+
+    def test_the_guard_runs_after_the_assembly(self):
+        src = inspect.getsource(generate.draw)
+        self.assertLess(src.index("draw_assembly(cv, terms, ports)"), src.index("check_inductor_markers(cv)"))
+        self.assertEqual(src.count("check_inductor_markers(cv)"), 1)
 
 
 class Item2Envelope(unittest.TestCase):
