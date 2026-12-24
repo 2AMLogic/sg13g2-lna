@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "status": "error",
+  "request_count": 3,
+  "max_in_flight": 3,
+  "submitted": 3,
+  "refused": 2,
+  "refused_codes": [
+    "not_launched"
+  ],
+  "requests": [
+    {
+      "index": 0,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rbgate-20261224-140008-92ee0374/rb__s_fixi_a80__ideal__rb50__noise.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-d8c1d56e208b",
+      "job_ids": [
+        "klt-sim-d8c1d56e208b"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-d8c1d56e208b was accepted but did not launch within 600s (still pending) -- check it with klt sim --job-status klt-sim-d8c1d56e208b; cancel it with klt sim --cancel klt-sim-d8c1d56e208b, then submit the request again -- a set's --capacity-retries does this itself only when the fleet's provisioner supports queued-only withdrawal (cancel-queued, klayout-tools#10053)",
+        "code": "not_launched"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-d8c1d56e208b",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rbgate-20261224-140008-92ee0374/rb__s_fixi_a80__ideal__rb50__noise/report.json"
+    },
+    {
+      "index": 1,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rbgate-20261224-140008-92ee0374/rb__s_fixi_a80__ideal__rb50__op.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-b4b68dd3ac4b",
+      "job_ids": [
+        "klt-sim-b4b68dd3ac4b"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rbgate-20261224-140008-92ee0374/rb__s_fixi_a80__ideal__rb50__op/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-b4b68dd3ac4b",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rbgate-20261224-140008-92ee0374/rb__s_fixi_a80__ideal__rb50__sp_band.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-7ac49a95096f",
+      "job_ids": [
+        "klt-sim-7ac49a95096f"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-7ac49a95096f was accepted but did not launch within 600s (still pending) -- check it with klt sim --job-status klt-sim-7ac49a95096f; cancel it with klt sim --cancel klt-sim-7ac49a95096f, then submit the request again -- a set's --capacity-retries does this itself only when the fleet's provisioner supports queued-only withdrawal (cancel-queued, klayout-tools#10053)",
+        "code": "not_launched"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-7ac49a95096f",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rbgate-20261224-140008-92ee0374/rb__s_fixi_a80__ideal__rb50__sp_band/report.json"
+    }
+  ]
+}

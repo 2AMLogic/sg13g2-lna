@@ -1053,14 +1053,16 @@ verdict rule is stated in its module docstring and pinned by
 
 ## Base-resistance bracket (issue #693)
 
-**Status: tooling and a live negative control; the fleet record is not yet
-collected.** [#693](https://github.com/2AMLogic/sg13g2-lna/issues/693) asks for
+**Status: tooling, a live negative control and one gate cell on the fleet; the
+fleet record is not yet collected.** [#693](https://github.com/2AMLogic/sg13g2-lna/issues/693) asks for
 the bench-only proxy [DR-0005](../../spec/decision-records/0005-80-unit-emitter-array-not-adopted.md)
 names for its next lever: scale the `npn13G2` base-resistance parameters on
 the two RF devices and read how much hot-cell noise figure each step buys.
 Everything needed to collect and reduce that record is here and tested
-offline; the batch-fleet run that produces it is still to be made (see "Fleet
-run" below). Nothing in this section is a result about noise figure.
+offline. On the fleet only one `op` request of the three-request gate has
+run (see "Fleet run" below): it shows the wrapper and its readback working
+on the fleet runner, and nothing more. Nothing in this section is a result
+about noise figure.
 
 **What it is.** A bound on a lever. It is not evidence about any layout (no
 emitter layout is drawn, extracted or modelled), it applies to the pre-match
@@ -1184,8 +1186,9 @@ hold, and the runner then publishes nothing.
 
 `corners/rbneg-20261224-115907-62f97258/`: two decks that ask for scale 0.5 on
 `XQ1`/`XQ2` and each carry one deliberate fault, run on ONE cell
-(`typ`/27 °C/1.80 V) with `klt sim --backend local` on this host (client
-`klt 0.10.11.dev1111`, ngspice-47). `negative-verdict.json` is
+(`typ`/27 °C/1.80 V) with `klt sim --backend local` on the dispatch worker
+that built them (client `klt 0.10.11.dev1111`, ngspice-47).
+`negative-verdict.json` is
 `check-rb-negative`'s output; both decks are rejected by the loaded values:
 
 | deck | fault | what the simulator did | why it is rejected |
@@ -1210,7 +1213,7 @@ python3 -I -m unittest discover -s sim/lna-core-envelope/tests -p "test_rb_brack
 export PDK_ROOT=/path/to/pdk
 sim/lna-core-envelope/run_rb_bracket.sh negative
 
-# Fleet run: batch backend only, the client equal to the runner's klt.
+# Fleet run: batch backend only, with the fleet image's klt first on PATH (see "Fleet run" below).
 export KLT_SIM_BACKEND=batch PDK_ROOT=/path/to/pdk
 sim/lna-core-envelope/run_rb_bracket.sh gate                  # -> corners/<rbgate-id>/gate-verdict.json
 RB_GATE_VERDICT=sim/lna-core-envelope/corners/<rbgate-id>/gate-verdict.json \
@@ -1221,25 +1224,95 @@ sim/lna-core-envelope/run_rb_bracket.sh publish <id>          # copies to record
 
 `hot` submits the set as one `klt sim --batch-set` with at most
 `RB_MAX_IN_FLIGHT` requests in flight (default 4), each waiting up to
-`RB_CAPACITY_WAIT_S` for fleet capacity (default 600). A submit that still
-fails stops the run (exit 4) and nothing is published; there is no local
-fallback for the grid. The record is `<id>-cells.csv` (one row per case and
-cell, with the loaded values and the deltas against scale 1.0),
-`<id>-readback.csv`, `<id>-summary.json` and `<id>-summary.md`, whose
+`RB_CAPACITY_WAIT_S` for fleet capacity (default 600). With
+`RB_CAPACITY_RETRIES=<N>` a member the fleet still refuses is re-submitted up
+to N more times with doubling backoff (`--capacity-retries`; off by default).
+A submit that still fails stops the run (exit 4) and nothing is published;
+there is no local fallback for the grid. The record is `<id>-cells.csv` (one
+row per case and cell, with the loaded values and the deltas against scale
+1.0), `<id>-readback.csv`, `<id>-summary.json` and `<id>-summary.md`, whose
 ladders state the base-resistance reduction needed to pass all 15 hot cells
 per sizing and basis, or that no swept step passes.
 
-### Fleet run: not yet made
+**After a refused run, cancel what it left on the fleet.** A member that ends
+`not_launched` has a job the fleet still lists as `pending`, and nobody
+launches it: each id is in `corners/<id>/batch-set.stderr.log`, and
+`klt sim --cancel <job-id>` removes it. With `RB_CAPACITY_RETRIES` there is
+one such job per member **per pass**: the fleet's provisioner does not support
+cancel-queued (klayout-tools#10053), so the client cannot withdraw the
+earlier pass itself and only reports the last id.
 
-The first `gate` submission of 2026-12-24 (11:12 to 11:40 UTC; nine batch
-jobs, all cancelled by this step after the client was stopped; nothing came
-back, so no directory is kept under `corners/`) was refused throughout with
-`batch_no_capacity`:
-`N vCPU in flight (launches admitted but not yet in the inventory,
-2am#9936) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224`.
-`klt sim --list-jobs` showed 0 instances in use and 288 to 864 vCPU held by 9
-to 23 launch reservations, the oldest 29 hours old (read repeatedly between
-11:12 and 12:08 UTC), so nothing could launch.
-The aborted attempt is not kept under `corners/`; no report came back. Until
-the fleet has capacity there is no bracket record, and this directory makes
-no statement about how much noise figure base resistance costs.
+### Fleet run: one gate cell, no record
+
+Three `gate` submissions were made on 2026-12-24. All were refused for fleet
+capacity (`batch_no_capacity`: launch reservations held the shared vCPU
+budget, `BATCH_MAX_VCPU=224`, while no instance was running), and none
+produced a `gate-verdict.json`.
+
+| submission (UTC) | record id under `corners/` | launched | kept |
+|---|---|---|---|
+| 11:12 to 11:40 | none (nine jobs, all cancelled) | 0 | no: no report came back |
+| 14:00:08 | `rbgate-20261224-140008-92ee0374` | 1 of 3 | yes |
+| 14:21:10, `RB_CAPACITY_RETRIES=1` | none kept | 0 of 3 in two passes | no: no report came back |
+
+`klt sim --list-jobs`, read on the dispatch worker around the second and
+third submissions:
+
+| time (UTC) | vCPU in use | vCPU held by launch reservations | reservations | oldest |
+|---|---|---|---|---|
+| 13:58 | 0 | 256 | 8 | 31 h 38 min |
+| 14:11 | 0 | 256 | 8 | 31 h 51 min |
+| 14:45 | 0 | 416 | 13 | 32 h 25 min |
+| 14:47 | 0 | 512 | 16 | 32 h 27 min |
+
+**The one fleet cell** (`corners/rbgate-20261224-140008-92ee0374/`,
+`rb__s_fixi_a80__ideal__rb50__op`): the wrapped 80-unit array at step 0.5,
+ideal passives, `typ`/27 °C/1.80 V, job `klt-sim-b4b68dd3ac4b` on an
+`m6i.4xlarge` Spot instance, runner `klt 0.10.0` and ngspice-47 in the fleet
+image, PDK stamp `store:0.3.0`, 12 s, status `pass`, no ngspice warning. It
+is the gate's plumbing probe, submitted from a dispatch worker's client
+(`klt 0.10.11.dev1159+gdfacaa51dee3`), and the loaded values it read back are
+what the card gives at scale 0.5:
+
+| device | `Nx` | loaded `rbx` (Ω) | loaded `rbi` (Ω) | loaded `rbp` (Ω) | card at this step |
+|---|---|---|---|---|---|
+| `XQ1`, `XQ2` (RF pair, scaled) | 10 | 1.45097601 | 4.60627303 | 2.2 | 1.450976 / 4.606273 / 2.2 |
+| `XQb` (bias core) | 8 | 3.58719296 | 11.3879142 | not read | 3.587193 / 11.387914, unscaled |
+| `XQa`, `XQ3`, `XQc` (bias core) | 1 | 25.8636745 | 82.1069033 | not read | 25.8636745 / 82.1069033, unscaled |
+
+That is one cell of one request, not a corner, and it carries no noise
+figure. The two other members of that submission (`noise`, `sp_band`) were
+accepted but not launched within their 600 s wait; their never-launched jobs
+were cancelled, and the directory has no `gate-verdict.json`. It is kept
+because a report came back; `collection.log` in it says the same. The third
+submission returned nothing and is not kept.
+
+Until the fleet has capacity there is no bracket record, and this directory
+makes no statement about how much noise figure base resistance costs.
+
+**The submitting client has to be the fleet image's `klt`.** `verify-gate`
+accepts a gate only when each report's runner `klt` equals the client that
+submitted it. The fleet image of 2026-12-24 carries `klt 0.10.0`, and the one
+fleet cell above was read by `verify-gate` as
+`runner klt 0.10.0 != client klt klt 0.10.11.dev1159+gdfacaa51dee3`: a
+dispatch worker's host `klt` is a later development build, so a gate
+submitted with it cannot pass at any fleet capacity. The client is taken
+from `PATH`, so put a release 0.10.0 first, as a throwaway `uvx` wrapper (the
+way `.github/scripts/run-local-checks.sh` resolves a pinned release), and
+keep the worker's tool untouched:
+
+```bash
+mkdir -p /tmp/klt-0.10.0
+printf '#!/usr/bin/env bash\nexec uvx --from "klayout-tools==0.10.0" klt "$@"\n' > /tmp/klt-0.10.0/klt
+chmod +x /tmp/klt-0.10.0/klt
+export PATH=/tmp/klt-0.10.0:$PATH KLT_SIM_BACKEND=batch PDK_ROOT=/path/to/pdk
+klt --version                                                   # klt 0.10.0
+sim/lna-core-envelope/run_rb_bracket.sh gate                    # -> corners/<rbgate-id>/gate-verdict.json
+```
+
+Under that client the three gate requests of
+`rbgate-20261224-140008-92ee0374` pass `klt sim --backend batch --dry-run`
+(`status: valid`, one unit each; checked 2026-12-24, nothing submitted), and
+`check-client` accepts its version. Then `hot`, `cold <id> <steps>` for the
+steps that pass at some hot cell, and `publish <id>`, as in "Commands"
+above.

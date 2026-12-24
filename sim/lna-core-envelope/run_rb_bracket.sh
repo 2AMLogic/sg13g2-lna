@@ -18,8 +18,14 @@
 #     the actual client / runner / PDK).
 #   * one `klt sim --batch-set` submits a set: at most RB_MAX_IN_FLIGHT requests
 #     (default 4) run at once, each waiting up to RB_CAPACITY_WAIT_S (default
-#     600) for fleet capacity. A submit that still fails stops the run (exit 4)
-#     and nothing is published.
+#     600) for fleet capacity, and, when RB_CAPACITY_RETRIES=<N> is set, each is
+#     re-submitted up to N more times with doubling backoff when the fleet still
+#     refuses it (`--capacity-retries`; off by default). A submit that still
+#     fails stops the run (exit 4) and nothing is published. A member that
+#     ends `not_launched` leaves a pending job on the fleet per pass (the
+#     provisioner has no cancel-queued, klayout-tools#10053); every id is in
+#     <corners>/<id>/batch-set.stderr.log and `klt sim --cancel <job-id>`
+#     removes it.
 #   * `cold` runs the cold and nominal cells for the steps named, and only for
 #     those: the issue asks for them only where a step passes at some hot cell.
 #   * `publish` is the offline release: it reduces the collected reports again
@@ -42,8 +48,13 @@ RECORDS="${SCRIPT_DIR}/records"
 SUFFIXES=(cells.csv readback.csv summary.json summary.md)
 MAX_IN_FLIGHT="${RB_MAX_IN_FLIGHT:-4}"
 CAPACITY_WAIT="${RB_CAPACITY_WAIT_S:-600}"
+CAPACITY_RETRIES="${RB_CAPACITY_RETRIES:-}"
 
 command -v python3 >/dev/null 2>&1 || { echo "run_rb_bracket.sh: python3 not on PATH." >&2; exit 3; }
+if [[ -n "${CAPACITY_RETRIES}" && ! "${CAPACITY_RETRIES}" =~ ^[0-9]+$ ]]; then
+  echo "run_rb_bracket.sh: RB_CAPACITY_RETRIES='${CAPACITY_RETRIES}' is not a non-negative integer." >&2
+  exit 3
+fi
 
 collect_members() {
   # A batch-set member writes <corners>/<stem>/report.json; the reducer reads
@@ -63,7 +74,8 @@ submit_set() {
   mkdir -p "${corn}"
   # shellcheck disable=SC2086
   klt sim --batch-set "${snap}"/*.request.json --max-in-flight "${MAX_IN_FLIGHT}" \
-    --wait-for-capacity "${CAPACITY_WAIT}" -o "${corn}" --format json \
+    --wait-for-capacity "${CAPACITY_WAIT}" ${CAPACITY_RETRIES:+--capacity-retries "${CAPACITY_RETRIES}"} \
+    -o "${corn}" --format json \
     > "${corn}/batch-set-envelope.json" 2> "${corn}/batch-set.stderr.log" || rc=$?
   collect_members "${corn}"
   return "${rc}"
@@ -128,9 +140,11 @@ if [[ "${MODE}" == publish ]]; then
     mv "${PUB}" "$(mktemp -d "${CORN}/superseded/attempt-XXXXXXXX")/publication"
   fi
   RC=0
-  python3 -I "${RED}" --snapshot-dir "${SCRIPT_DIR}/netlist-snapshots/${RID}" --corners-dir "${CORN}" \
-    $( [[ -f "${SCRIPT_DIR}/netlist-snapshots/${RID}__cold/campaign-manifest.json" ]] && \
-       echo "--snapshot-dir ${SCRIPT_DIR}/netlist-snapshots/${RID}__cold --corners-dir ${SCRIPT_DIR}/corners/${RID}__cold" ) \
+  PUB_ARGS=(--snapshot-dir "${SCRIPT_DIR}/netlist-snapshots/${RID}" --corners-dir "${CORN}")
+  if [[ -f "${SCRIPT_DIR}/netlist-snapshots/${RID}__cold/campaign-manifest.json" ]]; then
+    PUB_ARGS+=(--snapshot-dir "${SCRIPT_DIR}/netlist-snapshots/${RID}__cold" --corners-dir "${SCRIPT_DIR}/corners/${RID}__cold")
+  fi
+  python3 -I "${RED}" "${PUB_ARGS[@]}" \
     --out-dir "${PUB}" --client-version "$(cat "${CORN}/client-version")" || RC=$?
   if (( RC != 0 )); then
     echo "run_rb_bracket.sh: publish: re-reduction exited ${RC}; NOT published (see ${PUB})." >&2

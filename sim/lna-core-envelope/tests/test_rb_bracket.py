@@ -436,6 +436,9 @@ class Runner(unittest.TestCase):
             self.assertEqual((r.returncode, "must be 'batch'" in r.stderr), (3, True), r.stderr)
             r = subprocess.run(["bash", str(sh)], env={"PATH": "/usr/bin:/bin"}, capture_output=True, text=True)
             self.assertEqual(r.returncode, 2)
+            r = subprocess.run(["bash", str(sh), "hot"], env={"PATH": "/usr/bin:/bin", "RB_CAPACITY_RETRIES": "x"},
+                               capture_output=True, text=True)
+            self.assertEqual((r.returncode, "RB_CAPACITY_RETRIES" in r.stderr), (3, True), r.stderr)
 
 
 if __name__ == "__main__":
