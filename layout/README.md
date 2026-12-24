@@ -52,10 +52,10 @@ layout/
                                 erc_status clean, both supplies one island
     erc_control.json            the two negative controls beside the clean run (#35),
                                 written by erc_control.py; rejected: true
-    native_drc_report.json      native-deck verdict from run_native_drc.py —
-                                NOT present in this tree (#201)
+    native_drc_report.json      native-deck verdict from run_native_drc.py
+                                (#201): status "violations", 94 findings
     native_drc_inputs.json      binding of the native report to the GDS, deck,
-                                standalone executable and klt — NOT present yet
+                                standalone executable and klt (#201)
 ```
 
 ## Scope
@@ -457,22 +457,22 @@ ran; and `coverage.unmodeled_rules` lists the latch-up (`LU.a`, `LU.c`,
 does not model at all — relevant to the four bondpads, which no `Pad.*`
 rule therefore checks.
 
-**The PDK's native DRC deck was not run.** `klt drc --engine klayout --pdk
-ihp-sg13g2` failed on this host. The deck aborts in
-`rule_decks/feol/5_8_gatpoly.drc` (`undefined local variable or method
-'absolute'`) because the standalone `klayout` on the worker is 0.28.16,
-and the deck needs a newer DRC DSL. That is a host-tooling fact, and fixing
-it is a worker-spec change. It is not a klt gap, since `--min-klayout-version`
-exists for this case. There is no native-deck verdict in this tree.
+**The curated report above is not the PDK's own deck.** `klt drc --engine
+klayout --pdk ihp-sg13g2` failed on the worker that produced it: the deck
+aborted in `rule_decks/feol/5_8_gatpoly.drc` (`undefined local variable or
+method 'absolute'`) because the standalone `klayout` there was 0.28.16, and
+the deck needs a newer DRC DSL. That was a host-tooling fact and a
+worker-spec change, not a klt gap, since `--min-klayout-version` exists for
+this case. The workers now carry 0.30.12, and the native deck has run
+(#201): `violations`, 94 findings. The next section records that run.
 
-### Native DRC runner (`run_native_drc.py`, #185 — evidence via #201)
+### Native DRC (`native_drc_report.json`, #201): `status: "violations"`, 94
 
-IHP's own deck is the ground truth the curated report above cannot replace,
-and this tree has no verdict from it. `layout/run_native_drc.py` is the
-reproducible entry point that produces one, kept separate from
-`run_flow.sh` because its prerequisites differ. It consumes the committed
-`lna_core.gds` — it never regenerates or edits geometry — and publishes a
-pair beside the curated evidence:
+IHP's own deck is the ground truth the curated report above cannot replace.
+`layout/run_native_drc.py` (#185) is the reproducible entry point that runs
+it, kept separate from `run_flow.sh` because its prerequisites differ. It
+consumes the committed `lna_core.gds` — it never regenerates or edits
+geometry — and publishes a pair beside the curated evidence:
 
 - `lna_core/native_drc_report.json` — the `klt drc --engine klayout --pdk
   ihp-sg13g2` envelope, verbatim (`clean`, `clean_partial`, `violations`,
@@ -485,12 +485,66 @@ pair beside the curated evidence:
   itself records (copied verbatim from its provenance), and to the
   standalone executable version, the klt identity and the exact argv.
 
-**Neither file exists in this tree.** The historical attempt failed because
-the worker's standalone `klayout` was 0.28.16; producing the real verdict
-needs an evidence host with a compatible executable, tracked as issue #201
-along with the exact compatible version and the actual findings. The runner,
-its preflight and its failure paths are the repository-side half (#185):
-reviewed and PDK-free-tested now, so #201 is a run, not new tooling.
+The runner, its preflight and its failure paths are the repository-side
+half (#185); the committed pair is the evidence run, #201, recorded here.
+
+**The evidence run** (2026-12-24, from a checkout of `6a91dd1f`). The
+operator's ruling of that day admits any fleet crew host that passes the
+live checks, and the run landed on `loom-crew-4`:
+
+| Check | Result |
+|---|---|
+| `hostname` | `loom-crew-4` |
+| `klayout -v` | `KLayout 0.30.12` — `/usr/bin/klayout`, apt package `klayout 0.30.12-1`, where the Ubuntu archive offers `0.28.16-0ubuntu0.24.04.1` |
+| PDK kit | `~/share/pdk/ihp-sg13g2/.fetched-version` = `0.3.0`; klt resolves the deck there with `$PDK_ROOT` unset |
+| Deck, as the report records it | `ihp-sg13g2.drc`, `sha256:0620b737…b693`, tree `sha256:3715ff58…fc41` (39 files), `released: false` |
+| klt | 0.9.2, release, commit `046ba74652fc`, `klayout_version` = expected = 0.30.12: the build `klt_version.json` records |
+| python3 | 3.12.3 |
+
+```bash
+python3 -I layout/run_native_drc.py --min-klayout-version 0.30.3
+python3 -I -m unittest discover -s layout/tests -p 'test_native_drc.py'
+```
+
+Neither `--klayout-exe` nor `--pdk-root` was needed. The preflight read
+`KLayout 0.30.12` >= `0.30.3`; klt exited 3 (`violations`, about 12 s wall
+clock); the runner published the pair and exited 0 through its own
+self-check. The 61 PDK-free tests were OK before and after, and
+`.github/scripts/check-layout-freshness` passes on the committed pair.
+
+**The version floor.** `0.30.3` is the deck's documented minimum, not a
+bisected one: the pinned kit's `libs.tech/klayout/tech/drc/README.md` lists
+"KLayout 0.30.3+" under Prerequisites and says it was tested with 0.30.3.
+Compatibility is demonstrated by the completed run at 0.30.12, the only way
+that counts; 0.28.16 is the recorded failure, and nothing between the two
+was tried, 0.30.3 included. The runner has no default on purpose, so every
+rerun states the floor it vouched for and the binding records it.
+
+**The 94 findings, by rule.** Every one sits in a PDK PyCell; none is on
+interconnect `generate.py` draws.
+
+| Rule | Count | Cell(s) | What the deck flagged |
+|---|---|---|---|
+| `MIM.gR` (6.11, recommended) | 4 | `cmim`, `cmim$1`, `cmim$2`, `cmim$3` | `mim_drw.area` over the whole layout, 333798.67 µm², above the 174800 µm² recommended per chip. The rule outputs every MIM polygon once per cell definition: the 4 markers stand for 83 placed shapes |
+| `<layer>_nofill_Offgrid` ×9 and `pwell_block_Offgrid` (3.1) | 4 each, 40 in all | `inductor2` | Four vertices of the PCell's octagonal no-fill keep-out marker, off the 5 nm grid: (±145.128, 85.018) and (±145.128, 205.238) µm. The same marker is drawn on the `nofill` layers of Activ, GatPoly, Metal1–Metal5, TopMetal1 and TopMetal2 (GDS datatype 23) and on `pwell_block` (46/21), hence one finding set per layer |
+| `topmetal2_drw_Offgrid` (3.1) | 32 | `inductor2` | 32 vertices of the spiral's TopMetal2, 16 per side, off the 5 nm grid (x = ±70.988 … ±115.117 µm) |
+| `topmetal2_drw_Angle45` (3.2) | 18 | `inductor2` | 18 TopMetal2 edges outside 0/45/90°: the 45° runs come out at ±44.999° to ±135.001° because their end points are those off-grid vertices |
+
+`inductor2` is the Le spiral of the matching row (#347: `width=8.2
+space=3.7 diameter=30.13 turns=4`, placed at x = −250 µm). The other two
+spirals drawn from the same PCell, `inductor2$1` (Lc) and `inductor2$2`
+(Lb), raise none of these findings, so the geometry is the PCell's own at
+Le's parameter set. Checked alone — that cell lifted out of the committed
+GDS into a stream of its own with the pip `klayout` module (it has no child
+instances), none of the block's geometry around it, then the same
+`klt drc --engine klayout` command — `inductor2` reproduces the same 90
+findings: same rules, same counts, same markers. `MIM.gR` behaves the other
+way: a lone `cmim` raises nothing, because the rule sums the layout. It
+holds on the block because the layout carries 80 `cmim` units of
+4160.25 µm² each — the five 16-unit banks `Cbref`, `Cin`, `Cout`, `Cbyp2`
+and `Cvdd` — plus the three single caps `Cpin`, `Cpout` and `Csout`
+(415.14, 334.16 and 229.37 µm²). Those two scratch checks classify the
+findings; they are not committed evidence, and no citation rests on them.
 
 ```bash
 python3 -I layout/run_native_drc.py --min-klayout-version <x.y.z> \
@@ -504,9 +558,9 @@ Prerequisites, all explicit:
   module neither provides nor updates it. Resolved from `--klayout-exe`,
   `$KLAYOUT_EXE`, then PATH.
 - **A caller-supplied `--min-klayout-version`, with no default on
-  purpose.** The deck's true minimum is only establishable on an evidence
-  host, and inventing a number would let a wrong binary fail mid-deck (or
-  worse, pass silently). The runner probes `-v` first and refuses with
+  purpose.** #201 supplies `0.30.3`, the deck's documented floor (above);
+  inventing a number would let a wrong binary fail mid-deck (or worse, pass
+  silently). The runner probes `-v` first and refuses with
   detected-vs-required; the same value is then passed to klt, whose own
   probe re-checks the binary it finds — the runner prepends the
   preflighted executable's directory to PATH so both probes hit the same
@@ -545,15 +599,48 @@ committed GDS hash; each failure class has its own exit code (2 usage,
 freshness gate (item 6 below) fails a one-sided pair — an interrupted
 publication cannot pass silently.
 
-**Scope.** Since #228 the cell covers all 38 netlist instances (35 drawn +
-3 `modeled_in_device`), so a native verdict on it is a block-level result —
-but there is still no verdict in this tree: #201 (a compatible standalone
-KLayout on the evidence workers) is open and blocked, so #229 re-cited DRC
-on the curated deck alone, with the native-deck absence disclosed here and
-in the PR. `native_drc_report.json`
-stays uncited in `signoff/manifest.json` until #201 supplies the run. Real
-native findings are accepted
-only through #201's evidence run.
+**What the report does and does not attest.**
+
+- `coverage.known` is `false`, with `coverage.unknown` =
+  `engine_execution:["klayout"]` (`unmeasured_rule_execution`): the klayout
+  engine cannot enumerate which deck rules executed. The report attests
+  these 94 findings from 13 rules. It does not attest that each of the other
+  categories the deck declares (591 under `coverage.rule_categories`) ran
+  and passed — no finding on a rule, the `Pad.*` and latch-up rules the
+  curated deck does not model among them, is not a pass for it.
+- No `--expect-rule-categories` was supplied, so no rule-category count is
+  vouched for. `violations` is a full-scope token in the runner's rollup,
+  but that speaks to the exit mapping, not to the unmeasured execution
+  above.
+- klt's one warning, `deck_globals_not_supplied`, lists the `-rd` globals
+  the deck reads. The runner passes none, so the deck's own defaults ran,
+  and read from the pinned deck source those defaults turn every rule group
+  on: FEOL, BEOL, OFFGRID, ANGLE, PIN, FORBIDDEN and RECOMMENDED are each
+  `!bool_check?($no_…)`, `tables` is `main`, `run_mode` is `deep` and
+  `precheck_drc` is off. No group was silently skipped, and the RECOMMENDED
+  group demonstrably ran (`MIM.gR`).
+- The deck ran without a `topcell` global, as the runner always runs it.
+  The stream has one top cell, and a scratch rerun with
+  `--deck-var topcell=lna_core` returned the same 94 findings under the
+  same deck hash, differing only in `provenance.deck.options`: the
+  committed run is the top-cell run.
+- Markers are attributed once per cell definition, not per instance: 4
+  `MIM.gR` markers for 83 MIM shapes, 90 inductor markers for one placed
+  spiral.
+
+**Scope.** Since #228 the GDS is the full block (all 38 netlist instances:
+35 drawn + 3 `modeled_in_device`), and the pair pins the same hash,
+`c7f98160…7615`, as the curated reports, so this is a block-level run. It
+promotes nothing. `native_drc_report.json` is not cited in
+`signoff/manifest.json`; T1 item 3 still rests on the curated
+`drc_report.json` (#229), and whether the native findings bear on that row
+is the signoff owner's call. Item 3's own text carries a disclosed-exception
+route for violations inside unmodified foundry cells
+(`foundry_cell_exceptions`), with conditions a claimant has to meet and
+pin; none is claimed here. Neither finding is resolved by this evidence:
+the Le geometry is the PDK PCell's, and the MIM total follows from the
+block's capacitor banks. Both are recorded for the design and signoff
+owners to take up.
 
 
 ### Extraction (`extract_report.json`)
@@ -788,10 +875,14 @@ is the committed spec's.
   n-well banks) holds a tap that reaches its rail — proven rejectable by
   the two negative controls.
 - **It does not support:**
-  - DRC clean by the PDK's own ground-truth deck. The curated status is
-    `clean` for the full assembled cell and is cited for T1 item 3 (#229)
-    with the coverage disclosure above, but the native deck did not run
-    (#201), and the curated verdict is not a native-deck pass.
+  - DRC clean by the PDK's own ground-truth deck: that deck ran (#201) and
+    reports `violations`, 94 findings — 90 inside the PDK's `inductor2`
+    PyCell (Le) for off-grid and off-45° geometry, 4 for the block's MIM
+    area over a recommended per-chip maximum. The curated status is `clean`
+    for the full assembled cell and is cited for T1 item 3 (#229) with the
+    coverage disclosure above; the curated verdict is not a native-deck
+    pass, and the native report's own coverage is unmeasured
+    (`coverage.known: false`).
   - LVS match. Both compares are `mismatch` — so item 11's LVS half (the
     supplies *participating in a passing compare*) is unavailable, and the
     row renders `lvs_did_not_pass` rather than `met` until #230 closes.
@@ -803,8 +894,8 @@ is the committed spec's.
     the spirals are undeclared there — but that is a modelling choice, not
     a physical claim.)
 
-  The ground-truth DRC for this PDK is IHP's own deck, and that run is
-  still missing.
+  The ground-truth DRC for this PDK is IHP's own deck; its run is recorded
+  under "Native DRC" (#201) and is not clean.
 
 ## Signoff citations
 
@@ -814,9 +905,10 @@ that the evidence exists and fails. It is not a claim. **Item 3 is cited
 since #229** (first withdrawn at klt 0.8.0, issue #235, while the cell was
 partial; re-cited on #228's full-block GDS): `drc_report.json` is `clean`,
 pinned to the same GDS hash and the deck content hash, and the row renders
-`met` with the coverage disclosure in "Evidence, as recorded" above — the
-native-deck absence (#201) travels with this citation as disclosed
-limitation, not as a blocker. **Item 2 is
+`met` with the coverage disclosure in "Evidence, as recorded" above. The
+native deck now has a verdict of its own (#201, `violations`), recorded
+under "Native DRC": it is not cited here, and whether it bears on this row
+is left to the signoff owner. **Item 2 is
 cited since #228** on the artifact-anchored generic envelope
 `lna_core/item2.envelope.json` (written by `layout/item2_envelope.py` from
 the flow's own regeneration): it pins the GDS by path and sha256, carries a
@@ -882,7 +974,7 @@ evidence (the partial-scope guard above still applies);
 6. the native DRC pair `native_drc_report.json` + `native_drc_inputs.json`
    (written by `layout/run_native_drc.py` through
    `layout/native_drc_identity.py`, issue #185). Entirely absent is allowed —
-   no native verdict exists in this tree until issue #201 supplies one — but
+   the gate never requires the pair; before #201 the tree had none — but
    a one-sided pair fails, and a present pair must: bind the report's exact
    bytes (`report_sha256`) and the committed GDS (`gds`/`gds_sha256`); agree
    with the report's own `status` (one of clean / clean_partial /

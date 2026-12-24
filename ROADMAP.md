@@ -22,7 +22,7 @@ The tracker is [#4](https://github.com/2AMLogic/sg13g2-lna/issues/4).
 |---|---|---|
 | 1 Design sources | met | `signoff/attest/item1.envelope.json` |
 | 2 Layout | met | `layout/lna_core/item2.envelope.json`; full block, all 38 netlist instances partitioned (#228) |
-| 3 DRC clean | met | `layout/lna_core/drc_report.json`, curated `klt` deck with its coverage disclosure (#229); the native PDK deck has not run (#201) |
+| 3 DRC clean | met | `layout/lna_core/drc_report.json`, curated `klt` deck with its coverage disclosure (#229); the native PDK deck reports `violations` on the same GDS, 94 findings, all inside PDK PyCells or the block's MIM total (`layout/lna_core/native_drc_report.json`, #201) |
 | 4 LVS clean | unmet, check failed | `layout/lna_core/lvs_full_report.json` reads `mismatch`; #230 |
 | 5 Corner verification | unmet, check failed | four `klt sim` envelopes on the matched DUT (#231), graded at the 27 typ/bcs/wcs corners: power, gain, S11, S22 and stability (`mu`, `negres`) grade met, the `nf` row fails at all 27. The grade is narrower than the ratified rows: see "The machine grade" below |
 | 6 Monte Carlo | unmet, no evidence | no `klt yield` envelope; the committed DC mismatch campaign `20261105-080636-5383b49` is an ngspice summary on the pre-match DUT (`signoff/README.md`); no open issue |
@@ -78,8 +78,9 @@ No open issue is ready to draw today: all seven open issues carry
 "Blocked and waiting" or "Open direction questions":
 
 1. **The LVS chain, items 4, 7 and 11: #201 -> #230 -> #232.** #230 and #201
-   are both `loom:important`. The head of the chain waits on an evidence run,
-   not on a ruling.
+   are both `loom:important`. #201's evidence run is committed
+   (`violations`, 94 findings); #230 stays parked behind it until open
+   question 2 is settled.
 2. **The NF row, items 5 and 8.** Waits on an issue for the next lever; none
    is filed. The ruling on decision record 0005 is recorded (#678,
    2026-12-22). NF is the only row failing the machine grade, not the only
@@ -144,14 +145,12 @@ No open issue is ready to draw today: all seven open issues carry
 
 ## Blocked and waiting
 
-- **#201** (native PDK DRC) is ruled, not waiting on a decision. The
-  operator's 2026-10-15 triage keeps it blocked until a permitted worker with
-  a compatible standalone KLayout produces the native DRC report and its
-  input binding with the committed runner (`layout/run_native_drc.py`). The
-  KLayout version that first blocked the run is addressed: the issue records
-  that the workers now report 0.30.12 (update of 2026-11-20). What remains is
-  the run itself: `layout/lna_core/` has neither `native_drc_report.json` nor
-  `native_drc_inputs.json`.
+- **#201** (native PDK DRC) has its evidence run (2026-12-24): the native
+  report and its input binding are committed under `layout/lna_core/`, and
+  the verdict is `violations` with 94 findings, every one inside a PDK PyCell
+  or the block's MIM total (`layout/README.md`, "Native DRC"). The run cites
+  nothing: T1 item 3 still rests on the curated deck, and whether the native
+  findings bear on that row is the signoff owner's call.
 - **#230** is blocked behind #201 and **#232** behind #230, as re-checked on
   the issues (2026-12-03, 2026-12-11).
 - **#227** (live `klt artifact verify`) is ruled as well. The operator

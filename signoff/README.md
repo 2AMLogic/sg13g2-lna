@@ -94,7 +94,8 @@ down as follows:
   and the deck content hash, and the row renders `met` with the
   claimant-enforced coverage disclosure quoted verbatim in
   `layout/README.md` → "Evidence, as recorded" — the native PDK deck has
-  still not run (#201), which the disclosure states. Item 4
+  since run (#201: `violations`, 94 findings, recorded under "Native DRC"
+  there) and is not what this citation rests on. Item 4
   cites `layout/lna_core/lvs_full_report.json` (`status: "mismatch"`
   against `design/netlist/lna.spice`). It pins the GDS hash and
   renders `unmet`/`check_failed`. That is a statement that the evidence
