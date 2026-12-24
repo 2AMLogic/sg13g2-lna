@@ -653,6 +653,94 @@
       }
     },
     {
+      "bench_generators": [
+        "sim/lna-core-envelope/core_envelope_campaign.py"
+      ],
+      "classification": "variant-exploration",
+      "cold_start": [
+        {
+          "command": "sim/lna-core-envelope/run_rb_bracket.sh negative",
+          "doc": "sim/lna-core-envelope/README.md",
+          "kind": "run",
+          "needs": [
+            "klt sim with the local backend (two single-cell decks; the one sanctioned local run)",
+            "PDK_ROOT/PDK",
+            "OSDI models (sim/tools/build-osdi.sh)",
+            "ngspice"
+          ]
+        },
+        {
+          "command": "sim/lna-core-envelope/run_rb_bracket.sh gate",
+          "doc": "sim/lna-core-envelope/README.md",
+          "kind": "run",
+          "needs": [
+            "KLT_SIM_BACKEND=batch (the runner refuses any other backend for the grid and never falls back to local)",
+            "a klt client equal to the fleet runner image's klt (0.10.0 on the fleet image of 2026-12-24; verify-gate refuses a worker's later development build)",
+            "fleet capacity: the three gate submissions of 2026-12-24 were refused with batch_no_capacity (launch reservations held the shared vCPU budget); one gate cell launched",
+            "PDK_ROOT/PDK",
+            "OSDI models"
+          ]
+        }
+      ],
+      "docs": [
+        "sim/lna-core-envelope/README.md"
+      ],
+      "dut": "present",
+      "family": "lna-core-envelope",
+      "id": "core-envelope-rb-bracket-unrun",
+      "limitations": "History and tooling: the request generator, reducer and runner of the issue-693 base-resistance bracket, the live negative control that shows a misspelled scale, or a scale applied outside the RF pair, is rejected by the loaded-value readback, and one gate cell that ran on the batch fleet (op, scale 0.5, typ/27 C) and read back the loaded values there. The bracket itself has not run: the batch fleet had no capacity on 2026-12-24 (stale launch reservations held the shared vCPU budget), so there is no record of how much hot-cell noise figure base resistance costs. A bound on a lever only: no layout is drawn, extracted or modelled, it applies to the pre-match core, and it adopts nothing. Attests that the bench ships and that its negative control is live, not that it has produced a result.",
+      "records": [
+        {
+          "corners": {
+            "files": 14,
+            "git_blob_digest": "sha256:61af5974ded9d70ffb97b049612ad9f07fe7ef76cadafb655fdd2b0e489f23ae"
+          },
+          "id": "rbneg-20261224-115907-62f97258",
+          "netlist_snapshots": {
+            "files": 5,
+            "git_blob_digest": "sha256:472f4e37850286101c83861db5c7f7132fcb7e3edca739fbf0b668fcc3423c89"
+          },
+          "published_files": []
+        },
+        {
+          "corners": {
+            "files": 11,
+            "git_blob_digest": "sha256:70d7aa8be4d68cc73d40406ae5cb053257decbd9501e3f6d60320b3faae8d02a"
+          },
+          "id": "rbgate-20261224-140008-92ee0374",
+          "netlist_snapshots": {
+            "files": 7,
+            "git_blob_digest": "sha256:85318e45d490b752bfdb6556afa51542f91c65691f1c51eacc9915873c118afb"
+          },
+          "published_files": []
+        }
+      ],
+      "reducers": [
+        "sim/lna-core-envelope/reduce_rb_bracket.py"
+      ],
+      "replay_checks": [
+        "sim/lna-core-envelope/tests/test_rb_bracket.py"
+      ],
+      "result_status": "none-blocked",
+      "runners": [
+        "sim/lna-core-envelope/run_rb_bracket.sh"
+      ],
+      "shared": [
+        "runner-common",
+        "pdk-pin",
+        "osdi-build",
+        "dut-netlist",
+        "em-model"
+      ],
+      "summary": "Base-resistance bracket (issue #693): the npn13G2 card's rbx and rbi scaled on the two RF devices of the pre-match core through a bench wrapper around the unedited PDK subckt, with the loaded values read back per cell. Ships the generator, reducer and fleet runner, their offline tests, the two single-cell negative-control decks run locally (both rejected by the readback), and the one gate cell that ran on the fleet (the wrapper's readback on the fleet runner). The 15-hot-cell sweep over six steps is prepared but not run: batch_no_capacity.",
+      "tool_pins": {
+        "ngspice": "ngspice via klt sim (local, single cell, for the negative control; batch fleet for the grid)",
+        "osdi_models": true,
+        "other": "klt (batch backend only for the grid)",
+        "pdk": "sim/pdk.json (IHP-Open-PDK v0.3.0, variant ihp-sg13g2)"
+      }
+    },
+    {
       "bench_templates": [
         "sim/hbt-characterization/testbench/tb_hbt_sweep.spice.tmpl"
       ],
@@ -2894,9 +2982,9 @@
     "sim/lna-characterization/tests/test_parse_lna_sweep.py": "sha256:026104408ab50ec98e85156da5833bdd61140c716daef4fbccd924ca30627377",
     "sim/lna-characterization/tests/test_render_results.py": "sha256:f338c815416b0d61517c715e5e47f54a69cb7cd72d3847fc88be11b0ef798f41",
     "sim/lna-characterization/views/20260926-122301-088c734-nfmin290.csv": "sha256:f419185943f2d86a25f14b93954d2daca8d3c6358227ad6b14b814d3497eaaf7",
-    "sim/lna-core-envelope/README.md": "sha256:dbc7e67a4c1a1f908dfc3b21a052291266209b850ec2df81d217a4e7e83da764",
+    "sim/lna-core-envelope/README.md": "sha256:de551cd5c7c273f151929f1ef6e6d5e5bc827f7862effc029661ebb084a44790",
     "sim/lna-core-envelope/attribute_control_drift.py": "sha256:5b157fc7a874a5b34d7c4907c8221dad7fec612c65049686530944d55a3f9aeb",
-    "sim/lna-core-envelope/core_envelope_campaign.py": "sha256:2e23300a95441692f5b5c3b9712b44ee86d94ddd709c8b91c5a1f43f47b73ad6",
+    "sim/lna-core-envelope/core_envelope_campaign.py": "sha256:0b6bd281ab46194392b5debe2c5aa9f8493f81c5e3d87189467641c010fd3f95",
     "sim/lna-core-envelope/core_envelope_lifecycle.py": "sha256:32840dd2684900205ab2c40191de8c7ae229386c1437262e2cb80f9ca62a9bd8",
     "sim/lna-core-envelope/derive_committed_record_envelope.py": "sha256:ee7873a6416d9c2c6b49664745c44fdb2213a2a43e40d1c01e4007fa223ed36f",
     "sim/lna-core-envelope/dut/lna_2stage.spice.tmpl": "sha256:8e7f6abe62cb725bf2308461a5481e75e7e6c53c4892aff068d0f4c61696f59e",
@@ -2911,9 +2999,11 @@
     "sim/lna-core-envelope/records/20261210-061700-7ce43348-summary.json": "sha256:8dfaeeba953595611c0fcec218615add7c7938c1b8814602552a57ed824404dc",
     "sim/lna-core-envelope/records/20261210-061700-7ce43348-summary.md": "sha256:aa80b4f8bcf70d21c8349b770f9b0ce3fee2913492b575ce0a5e022a1ae9ffac",
     "sim/lna-core-envelope/reduce_core_envelope_campaign.py": "sha256:79af1bf8086f5af63de4175518fa36a126a04afcea470b3846e42b92892d91f0",
+    "sim/lna-core-envelope/reduce_rb_bracket.py": "sha256:8119514fbb6e3f51111838dd1a6c52bf048d1636d67dff898498043e13c92506",
     "sim/lna-core-envelope/rf_followup.py": "sha256:bc3c222d3f8f05e501172ff8c1e6d1f88293d0f85b5808adff754373d6f6e8c3",
     "sim/lna-core-envelope/run_core_envelope.sh": "sha256:cdc26a71fd5055c34848354f019092003c3308ae1db6ae6fe678eb91f38e4668",
     "sim/lna-core-envelope/run_core_envelope_campaign.sh": "sha256:061a8ddf52090651eabb3f44a25f25c01b89b9b5858c53f3835dee217d25aef0",
+    "sim/lna-core-envelope/run_rb_bracket.sh": "sha256:ceecd723c0a171f7124e95c3943c857f9565dd702ba7cb1979471f9265f22480",
     "sim/lna-core-envelope/testbench/tb_core_envelope.spice.tmpl": "sha256:f789ab2988ff9c305a9a2d7e4d1aefd2c28061ad13e3b821b720b65f007579f7",
     "sim/lna-core-envelope/tests/check_envelope_replay.py": "sha256:c1511a93cf25998a9328b2e1cd8938e8d35b81e21a8c89098b19eaf08dff4d4c",
     "sim/lna-core-envelope/tests/synthetic_reports.py": "sha256:bacaea0db1a8fe0f8399ea7154083311facc044a339813f7fa10e35ef3d8bf26",
@@ -2923,6 +3013,7 @@
     "sim/lna-core-envelope/tests/test_derive_append_only.py": "sha256:99f76a679add5991327c707fa60f01570e15a5a8defa8156d4b56580986049a1",
     "sim/lna-core-envelope/tests/test_envelope_rf.py": "sha256:803c84153a1d1f6ff6cfd4f14692a966ee20b8d43304bb347df0e2a2d7b56fcf",
     "sim/lna-core-envelope/tests/test_parse_core_envelope.py": "sha256:8f47a4fd5f95c415ffa9793d24257a42186986ff052df1c49a51e880861b8e29",
+    "sim/lna-core-envelope/tests/test_rb_bracket.py": "sha256:6bdb9b46db0a873ff4d1d316bcb8591a86de0d678121cc756b2d59d579645073",
     "sim/lna-core-envelope/tests/test_reduce_core_envelope_campaign.py": "sha256:4a52b0e5048afb2d870a911b8608ba73b993d2bf27ab440e489470dbb765d658",
     "sim/lna-core-envelope/tests/test_run_core_envelope_campaign.py": "sha256:9f60148ec48f400a8762630f50d354db5309c740368749374628142e47787816",
     "sim/lna-core-envelope/tests/test_run_core_envelope_campaign_publish.py": "sha256:aa614c1cb8479ab6c5c8c662bbcd45435ae672ada4f542473e50584ae7ecc395",

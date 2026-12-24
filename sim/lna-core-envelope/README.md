@@ -20,6 +20,7 @@
   - [Result: record `20261210-061700-7ce43348`](#result-record-20261210-061700-7ce43348)
   - [Paired single-cell re-solves: the three unresolved values](#paired-single-cell-re-solves-the-three-unresolved-values)
   - [Publication hold, resume and `publish` (#58)](#publication-hold-resume-and-publish-58)
+- [Base-resistance bracket (issue #693)](#base-resistance-bracket-issue-693)
 
 ## What question this answers, and why it needed its own bench
 
@@ -1049,3 +1050,269 @@ Nothing is relaxed by this. The three values stay UNRESOLVED in the record
 under the ruled comparison, no RF tolerance was changed, and the tool's
 verdict rule is stated in its module docstring and pinned by
 `tests/test_rf_followup.py`.
+
+## Base-resistance bracket (issue #693)
+
+**Status: tooling, a live negative control and one gate cell on the fleet; the
+fleet record is not yet collected.** [#693](https://github.com/2AMLogic/sg13g2-lna/issues/693) asks for
+the bench-only proxy [DR-0005](../../spec/decision-records/0005-80-unit-emitter-array-not-adopted.md)
+names for its next lever: scale the `npn13G2` base-resistance parameters on
+the two RF devices and read how much hot-cell noise figure each step buys.
+Everything needed to collect and reduce that record is here and tested
+offline. On the fleet only one `op` request of the three-request gate has
+run (see "Fleet run" below): it shows the wrapper and its readback working
+on the fleet runner, and nothing more. Nothing in this section is a result
+about noise figure.
+
+**What it is.** A bound on a lever. It is not evidence about any layout (no
+emitter layout is drawn, extracted or modelled), it applies to the pre-match
+core (`sim/pre-match-dut/lna.pre27.spice`), not to the matched DUT, and it
+adopts nothing: `design/`, every RATIFIED row and every earlier record are
+unchanged. `records/` gains a record only when the reducer exits 0.
+
+| File | Role |
+|---|---|
+| `core_envelope_campaign.py` | Sets `rb-gate`, `rb-hot`, `rb-cold`, `rb-negative`; `verify-gate` checks the readback; `check-rb-negative` judges the negative-control decks. Offline. |
+| `reduce_rb_bracket.py` | Reducer: the #58 reader's report validation plus the loaded-value readback, the ladders, the two scale-1.0 controls. Offline. |
+| `run_rb_bracket.sh` | Fleet runner: `gate`, `hot`, `cold`, `reduce`, `publish`, and `negative` (two single-cell decks on the local backend). Batch only otherwise; stop on error; append-only. Not run by CI. |
+| `tests/test_rb_bracket.py` | Offline tests on invented, synthetic-labelled reports. |
+
+### The mechanism
+
+**The scaled parameters are named from the pinned card**, not from DR-0005.
+`sg13g2_hbt_mod.lib` (IHP-Open-PDK v0.3.0), `.subckt npn13G2`, carries
+
+```
+rbx = '6.93E+00*(4/Nx)**0.95*vbic_rbx'    extrinsic base resistance
+rbi = '2.20E+01*(4/Nx)**0.95*vbic_rbx'    intrinsic base resistance
+rbp = '5.5*(4/Nx)'                        parasitic transistor; not corner-scaled
+```
+
+There is no `rbm` on that card (the name appears on the `pnpMPA` card), so
+DR-0005's "`rbm`/`rbi`" is corrected here to `rbx`/`rbi`. DR-0005 is
+append-only and is not edited. The manifest of every `rb-*` set records the
+card lines, the coefficients and each corner section's `vbic_rbx` (`hbt_typ`
+1.0, `hbt_bcs` 0.88, `hbt_wcs` 1.12).
+
+**"RF devices only" needs a per-device mechanism.** `vbic_rbx` is a global
+`.param` set by each `cornerHBT.lib` section, so it reaches every `npn13G2`,
+the bias core's `XQb`, `XQa`, `XQ3`, `XQc` included, and the `.model` sits
+inside the PDK subckt. The bench therefore wraps the RF pair:
+
+```
+.subckt npn13g2_rbmult c b e bn
+.param Nx=1 m=1 rbmult=1 vbic_rbx_corner=1
+.param vbic_rbx='rbmult*vbic_rbx_corner'
+Xq c b e bn npn13G2 Nx=Nx m=m
+.ends npn13g2_rbmult
+.param rb_scale=<step>
+...
+XQ1 casc b1 e1 vss npn13g2_rbmult Nx=8 m=1 rbmult=rb_scale vbic_rbx_corner=vbic_rbx
+```
+
+The wrapper instantiates the PDK subckt **unedited** (no PDK file is touched
+and no card line is copied) inside a scope where `vbic_rbx` is
+`rbmult * vbic_rbx_corner`. `vbic_rbx_corner` is bound on the device line, in
+the DUT scope, to the corner section's global, so the scale **multiplies the
+corner value and never replaces it**: at `hbt_wcs` the loaded `rbx` of `XQ1`
+is 4.01766 Ω at step 1.0 and 2.00883 Ω at 0.5. A wrapper at `rbmult = 1` is
+the PDK device, which is what the two scale-1.0 controls check. Two things
+were measured while building it (ngspice-47, single-cell local probes):
+
+- an instance-line parameter the subckt does not declare (`Nx=8
+  vbic_rbx=0.5` on `npn13G2`) does **not** shadow the card's global: the
+  loaded `rbx` stays 4.01766 Ω;
+- ngspice does **not** propagate `m` through a nested subckt: the wrapper
+  passes it explicitly (`m=m`), and without that the array's `I_C1` is one
+  eighth of the committed value.
+
+### Steps, cells and bases
+
+- **Steps**: `rbx` and `rbi` of `XQ1`/`XQ2` at `rb100` = 1.0, `rb50` = 0.5,
+  `rb25` = 0.25, `rb10` = 0.1, `rb05` = 0.05, `rb01` = 0.01 of the card
+  value. 1.0 is the card as committed; `rb01` is the near-zero limit.
+- **Sizings**: `s_ctrl_a8` (the committed core) and `s_fixi_a80` (the 80-unit
+  array of #58), each with the RF pair through the wrapper.
+- **Bases**: `ideal`, and `lc_em` (the EM-extracted 5-turn `Lc`, ideal `Le`).
+- **Cells**: `rb-hot` is the 15 cells at 125 °C (5 labels × 3 supplies). The
+  other 30 (`rb-cold`, −40 °C and 27 °C) are generated only for the steps
+  that pass at some hot cell (`cold <record-id> <steps>`).
+- **Analyses**: `op` (operating point and the readback), `sp_band` (NFmin,
+  S-parameters), `noise` (NF at T0 = 290 K). Broadband stability is not
+  swept: the bracket asks about NF only, and says so.
+
+### The readback is the guard
+
+ngspice only warns on a model or `.param` name it does not know and carries
+on, so neither the exit status nor a plausible NF can tell a scale that did
+not load from one that bought nothing. Every `op` request therefore reads the
+**loaded** model parameters back as measurements, `@<instance
+path>:npn13g2_nx_vbic[<param>]`:
+
+- `rbx`, `rbi`, `rbp` of `XQ1` and `XQ2` (`xa.xq1.xq`, `xa.xq2.xq`);
+- `rbx`, `rbi` of `XQb`, `XQa`, `XQ3`, `XQc` (direct PDK instances).
+
+The reducer and `verify-gate` compare each with the card's value at that
+`Nx`, corner section and step (`rb_expected_devices`), to 1e-6 relative. A
+mismatch, or a missing readback, is an issue: the case is INCOMPLETE and no
+pass claim is printed for it. `rbp` is read to show it is untouched. The
+operating point (`ic1`, `ic2`, `ib1`, `ib2`, `vce1`, `vce2`, `vbe1`, `vbe2`,
+`vb2`, `idd`, `pdc_mw`) is reported at every step with its change against
+scale 1.0, so an NF change that comes from a bias shift is visible beside the
+NF change itself.
+
+### Controls and the comparison rules
+
+- **`s_ctrl_a8` at scale 1.0** against
+  `sim/lna-characterization/records/20260926-122301-088c734-summary.csv`,
+  judged by the #58 reducer's `control_replay_ruled`, unchanged: stored
+  precision plus the 5e-4 DC op band that the operator ratified on 2026-12-10
+  for that replay.
+- **`s_fixi_a80` at scale 1.0** against the hot cells of record
+  `20261210-061700-7ce43348-cells.csv` (`grid__s_fixi_a80__ideal`) on
+  `s21_db_min`, `s11_db_worst`, `nf290_db_worst`, `nfmin290_db_worst`,
+  `pdc_mw` and `ic1`. That band was **not** ratified for this case and is not
+  applied to it: a value is `within_tolerance` (1e-6 relative),
+  `agrees_at_stored_precision` (it equals the record's stored text at the
+  record's own 8 significant digits) or a `difference`, every difference is
+  reported by name (an op difference is marked with whether it would fall
+  inside the magnitude of the band, as information only), and the comparison
+  holds only when there is no difference.
+
+No tolerance is widened. The reducer exits 3 when either control does not
+hold, and the runner then publishes nothing.
+
+### Negative control (live, 2026-12-24)
+
+`corners/rbneg-20261224-115907-62f97258/`: two decks that ask for scale 0.5 on
+`XQ1`/`XQ2` and each carry one deliberate fault, run on ONE cell
+(`typ`/27 °C/1.80 V) with `klt sim --backend local` on the dispatch worker
+that built them (client `klt 0.10.11.dev1111`, ngspice-47).
+`negative-verdict.json` is
+`check-rb-negative`'s output; both decks are rejected by the loaded values:
+
+| deck | fault | what the simulator did | why it is rejected |
+|---|---|---|---|
+| `neg_misspell` | the wrapper scales `vbic_rbm`, the name DR-0005 uses | ran to a **passing** corner; `rbx_q1`/`rbx_q2` loaded 2.90195201 Ω, `rbi` 9.21254607 Ω: the card's unscaled values at `Nx=10` | expected 1.450976 Ω / 4.606273 Ω at scale 0.5 |
+| `neg_leak` | `XQb` of the bias core also goes through the wrapper | ran to a passing corner; `XQ1`/`XQ2` loaded correctly | `rbx_qb` loaded 1.79359648 Ω, `rbi_qb` 5.69395708 Ω: the card's 3.587193 Ω / 11.387914 Ω halved |
+
+The first row is the failure the issue names: a misspelled parameter leaves
+the run green and the NF unchanged, and only the loaded values show it. A
+deck whose loaded values are all correct is not accepted as a negative
+control (`check-rb-negative` exits 2), so the check cannot pass vacuously.
+These are local single-cell probes of the mechanism, labelled as such in the
+report (`environment.remote` absent); they are not corner evidence and the
+record reducer would refuse them.
+
+### Commands
+
+```bash
+python3 -I -m unittest discover -s sim/lna-core-envelope/tests -p "test_rb_bracket.py" -v
+
+# Negative control: two single-cell decks, local backend (the one sanctioned local run).
+export PDK_ROOT=/path/to/pdk
+sim/lna-core-envelope/run_rb_bracket.sh negative
+
+# Fleet run: batch backend only, with the fleet image's klt first on PATH (see "Fleet run" below).
+export KLT_SIM_BACKEND=batch PDK_ROOT=/path/to/pdk
+sim/lna-core-envelope/run_rb_bracket.sh gate                  # -> corners/<rbgate-id>/gate-verdict.json
+RB_GATE_VERDICT=sim/lna-core-envelope/corners/<rbgate-id>/gate-verdict.json \
+    sim/lna-core-envelope/run_rb_bracket.sh hot               # 72 requests of 15 cells; reduces under corners/<id>/reduction
+RB_GATE_VERDICT=... sim/lna-core-envelope/run_rb_bracket.sh cold <id> rb100   # only the steps that pass at some hot cell
+sim/lna-core-envelope/run_rb_bracket.sh publish <id>          # copies to records/ when complete and both controls hold
+```
+
+`hot` submits the set as one `klt sim --batch-set` with at most
+`RB_MAX_IN_FLIGHT` requests in flight (default 4), each waiting up to
+`RB_CAPACITY_WAIT_S` for fleet capacity (default 600). With
+`RB_CAPACITY_RETRIES=<N>` a member the fleet still refuses is re-submitted up
+to N more times with doubling backoff (`--capacity-retries`; off by default).
+A submit that still fails stops the run (exit 4) and nothing is published;
+there is no local fallback for the grid. The record is `<id>-cells.csv` (one
+row per case and cell, with the loaded values and the deltas against scale
+1.0), `<id>-readback.csv`, `<id>-summary.json` and `<id>-summary.md`, whose
+ladders state the base-resistance reduction needed to pass all 15 hot cells
+per sizing and basis, or that no swept step passes.
+
+**After a refused run, cancel what it left on the fleet.** A member that ends
+`not_launched` has a job the fleet still lists as `pending`, and nobody
+launches it: each id is in `corners/<id>/batch-set.stderr.log`, and
+`klt sim --cancel <job-id>` removes it. With `RB_CAPACITY_RETRIES` there is
+one such job per member **per pass**: the fleet's provisioner does not support
+cancel-queued (klayout-tools#10053), so the client cannot withdraw the
+earlier pass itself and only reports the last id.
+
+### Fleet run: one gate cell, no record
+
+Three `gate` submissions were made on 2026-12-24. All were refused for fleet
+capacity (`batch_no_capacity`: launch reservations held the shared vCPU
+budget, `BATCH_MAX_VCPU=224`, while no instance was running), and none
+produced a `gate-verdict.json`.
+
+| submission (UTC) | record id under `corners/` | launched | kept |
+|---|---|---|---|
+| 11:12 to 11:40 | none (nine jobs, all cancelled) | 0 | no: no report came back |
+| 14:00:08 | `rbgate-20261224-140008-92ee0374` | 1 of 3 | yes |
+| 14:21:10, `RB_CAPACITY_RETRIES=1` | none kept | 0 of 3 in two passes | no: no report came back |
+
+`klt sim --list-jobs`, read on the dispatch worker around the second and
+third submissions:
+
+| time (UTC) | vCPU in use | vCPU held by launch reservations | reservations | oldest |
+|---|---|---|---|---|
+| 13:58 | 0 | 256 | 8 | 31 h 38 min |
+| 14:11 | 0 | 256 | 8 | 31 h 51 min |
+| 14:45 | 0 | 416 | 13 | 32 h 25 min |
+| 14:47 | 0 | 512 | 16 | 32 h 27 min |
+
+**The one fleet cell** (`corners/rbgate-20261224-140008-92ee0374/`,
+`rb__s_fixi_a80__ideal__rb50__op`): the wrapped 80-unit array at step 0.5,
+ideal passives, `typ`/27 °C/1.80 V, job `klt-sim-b4b68dd3ac4b` on an
+`m6i.4xlarge` Spot instance, runner `klt 0.10.0` and ngspice-47 in the fleet
+image, PDK stamp `store:0.3.0`, 12 s, status `pass`, no ngspice warning. It
+is the gate's plumbing probe, submitted from a dispatch worker's client
+(`klt 0.10.11.dev1159+gdfacaa51dee3`), and the loaded values it read back are
+what the card gives at scale 0.5:
+
+| device | `Nx` | loaded `rbx` (Ω) | loaded `rbi` (Ω) | loaded `rbp` (Ω) | card at this step |
+|---|---|---|---|---|---|
+| `XQ1`, `XQ2` (RF pair, scaled) | 10 | 1.45097601 | 4.60627303 | 2.2 | 1.450976 / 4.606273 / 2.2 |
+| `XQb` (bias core) | 8 | 3.58719296 | 11.3879142 | not read | 3.587193 / 11.387914, unscaled |
+| `XQa`, `XQ3`, `XQc` (bias core) | 1 | 25.8636745 | 82.1069033 | not read | 25.8636745 / 82.1069033, unscaled |
+
+That is one cell of one request, not a corner, and it carries no noise
+figure. The two other members of that submission (`noise`, `sp_band`) were
+accepted but not launched within their 600 s wait; their never-launched jobs
+were cancelled, and the directory has no `gate-verdict.json`. It is kept
+because a report came back; `collection.log` in it says the same. The third
+submission returned nothing and is not kept.
+
+Until the fleet has capacity there is no bracket record, and this directory
+makes no statement about how much noise figure base resistance costs.
+
+**The submitting client has to be the fleet image's `klt`.** `verify-gate`
+accepts a gate only when each report's runner `klt` equals the client that
+submitted it. The fleet image of 2026-12-24 carries `klt 0.10.0`, and the one
+fleet cell above was read by `verify-gate` as
+`runner klt 0.10.0 != client klt klt 0.10.11.dev1159+gdfacaa51dee3`: a
+dispatch worker's host `klt` is a later development build, so a gate
+submitted with it cannot pass at any fleet capacity. The client is taken
+from `PATH`, so put a release 0.10.0 first, as a throwaway `uvx` wrapper (the
+way `.github/scripts/run-local-checks.sh` resolves a pinned release), and
+keep the worker's tool untouched:
+
+```bash
+mkdir -p /tmp/klt-0.10.0
+printf '#!/usr/bin/env bash\nexec uvx --from "klayout-tools==0.10.0" klt "$@"\n' > /tmp/klt-0.10.0/klt
+chmod +x /tmp/klt-0.10.0/klt
+export PATH=/tmp/klt-0.10.0:$PATH KLT_SIM_BACKEND=batch PDK_ROOT=/path/to/pdk
+klt --version                                                   # klt 0.10.0
+sim/lna-core-envelope/run_rb_bracket.sh gate                    # -> corners/<rbgate-id>/gate-verdict.json
+```
+
+Under that client the three gate requests of
+`rbgate-20261224-140008-92ee0374` pass `klt sim --backend batch --dry-run`
+(`status: valid`, one unit each; checked 2026-12-24, nothing submitted), and
+`check-client` accepts its version. Then `hot`, `cold <id> <steps>` for the
+steps that pass at some hot cell, and `publish <id>`, as in "Commands"
+above.
