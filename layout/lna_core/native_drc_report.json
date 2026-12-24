@@ -2272,7 +2272,7 @@
       }
     },
     "input": {
-      "content_hash": "sha256:c7f9816071268bf1cffc042dfd8a6542f0bacb11facac2f6620c5ad7b4247615",
+      "content_hash": "sha256:c3138ae217edf6c2d45bff38bb8be79860cb0f9fbbdd538ccc2f1dd6116b643c",
       "role": "layout"
     },
     "klayout_version_mismatch": false

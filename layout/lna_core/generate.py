@@ -21,7 +21,10 @@ Cbref bank, net labels on the ``<metal>.text`` layers klt's sg13g2
 extraction deck reads for net names, and (issue #228) the top-level
 assembly: one TopMetal2 spine per terminal down to one TopMetal1 trunk per
 net in the empty channel south of the blocks, and one PDK bondpad PyCell
-per realization.json port.
+per realization.json port. An inductor terminal reaches its spine over a
+TopMetal1 stub south of the spiral's IND marker (issue #698): IHP's LVS
+runset measures a spiral from the TopMetal1 / TopMetal2 inside that marker,
+so no top-level metal may enter one, and the script refuses such a GDS.
 
 Floorplan (um, global coordinates; XR = 1.85*(nx-1), the HBT stripe span):
 
@@ -45,7 +48,9 @@ Floorplan (um, global coordinates; XR = 1.85*(nx-1), the HBT stripe span):
 * Matching network (#347, ``draw_matching``): Le / Lc / Lb inductor row at
   y=50 (x=-250 / 100 / 470), Cin / Cout cmim banks at x=160 / 480, Cpin /
   Cpout / Csout at y=-330. Terminals carry net labels; the wiring between
-  them is the assembly's.
+  them is the assembly's. An inductor pin sits on the edge of its IND
+  marker, so its terminal is the south end of a TopMetal1 stub off the pin
+  (issue #698), never the pin itself.
 * Bias island (#346, ``draw_bias``): one device row west of the core
   (x in [-1010, -470], baseline y=100) over a Metal2/Metal3 Router channel,
   with Cbyp2 / Cvdd banks below.
@@ -54,7 +59,9 @@ Floorplan (um, global coordinates; XR = 1.85*(nx-1), the HBT stripe span):
   PDK bondpad octagons on TopMetal2, labelled on 134/25); every other
   inter-block net reaches a TopMetal1 trunk (y in [-504, -440], one per
   net) by a TopMetal2 spine at unique x; each terminal lands a guard-checked
-  via_stack from its own metal up to TopMetal2.
+  via_stack from its own metal up to TopMetal2. ``check_inductor_markers``
+  then refuses the GDS if any top-level TopMetal1 / TopMetal2 has area
+  inside an IND marker (issue #698).
 
 Ports: the netlist's .subckt ports vdd, vss, rfin, rfout (realization.json
 ``ports.list``), each a labelled bondpad.
@@ -90,6 +97,10 @@ TOPMETAL1 = (126, 0)
 TOPMETAL1_TEXT = (126, 25)
 TOPMETAL2 = (134, 0)
 TOPMETAL2_TEXT = (134, 25)
+#: IND, the PDK inductors' marker. IHP's LVS runset derives a spiral from the
+#: TopMetal1 / TopMetal2 inside it (``ind_derivations.lvs``), so a top-level
+#: landing there changes what it extracts (issue #698).
+IND = (27, 0)
 
 HBT_STEP_X = 1.85  # npn13G2 emitter pitch (npn13G2_code.py stepX)
 
@@ -240,7 +251,15 @@ def inductor(cv: Canvas, spec: dict, cx: float, y0: float, la: str, lb: str) -> 
     """PDK inductor2 PyCell, origin at the bottom-centre of its pin edge.
     Its TopMetal1 pins LA (west) / LB (east) are labelled with the schematic
     nets on TopMetal1.text (positions read from the drawn cell's pin shapes).
-    Returns the two pin centres in world coordinates for the assembly."""
+
+    Each pin sits on the edge of the cell's IND marker, which IHP's LVS
+    runset measures the spiral from, so the assembly must not land on it
+    (issue #698): a TopMetal1 stub as wide as the pin continues it south of
+    the marker -- ``IND_STUB_BELOW`` past the landing, ``IND_STUB_SHORT_OF_PIN``
+    short of the pin centre, so that it overlaps the pin's own metal, which
+    ends 1 um below the edge, and encloses the landing's 1x1 via pad
+    (+-0.95 um) -- and the returned terminal is the stub's landing,
+    ``IND_LANDING_DY`` below the pin."""
     cell = cv.pcell("inductor2", dict(spec["params"]), cx, y0)
     pin = cv.ly.layer(126, 2)
     boxes = sorted((s.bbox() for s in cell.shapes(pin).each()), key=lambda b: b.center().x)
@@ -250,7 +269,10 @@ def inductor(cv: Canvas, spec: dict, cx: float, y0: float, la: str, lb: str) -> 
     for b, net in zip(boxes, (la, lb)):
         px, py = cx + b.center().x * cv.ly.dbu, y0 + b.center().y * cv.ly.dbu
         cv.label(TOPMETAL1_TEXT, net, px, y0 + 3.0)
-        out[net] = (px, py)
+        hw = b.width() * cv.ly.dbu / 2
+        land = py - IND_LANDING_DY
+        cv.box(TOPMETAL1, px - hw, land - IND_STUB_BELOW, px + hw, py - IND_STUB_SHORT_OF_PIN)
+        out[net] = (px, land)
     return out
 
 
@@ -571,6 +593,40 @@ _STACK_CHAIN_LD = {
 #: 2x2-stack pad half-width on the widest level (TopMetal1/TopMetal2,
 #: +-1.93 um, measured from the drawn via_stack PCell) + guard margin.
 _LANDING_HALF = 2.5
+#: Half-width of the assembly's TopMetal2 spines, trunks and pad runs (um).
+ASSEMBLY_HALF = 2.0
+#: An inductor terminal's landing, um south of its pin (issue #698): beyond
+#: the spine's half-width and the landing guard window, so neither reaches
+#: the IND marker edge the pin sits on.
+IND_LANDING_DY = ASSEMBLY_HALF + _LANDING_HALF
+#: Its TopMetal1 stub reaches this far below the landing and stops this far
+#: short of the pin centre.
+IND_STUB_BELOW = 1.0
+IND_STUB_SHORT_OF_PIN = 0.5
+
+
+def check_inductor_markers(cv: Canvas) -> None:
+    """Issue #698: refuse the GDS if any top-level (this script's own)
+    TopMetal1 or TopMetal2 has area inside an IND marker. IHP's LVS runset
+    measures a spiral from the TopMetal1 / TopMetal2 inside its marker --
+    the turn count is the number of merged TopMetal2 pieces, the width the
+    narrowest -- so an assembly landing on a pin turns into a spurious turn
+    and a spurious width. Edge contact is fine: a zero-area intersection is
+    not an intrusion. The PCell's own metal is not top-level and is not
+    looked at."""
+    pya = cv.pya
+    markers = pya.Region(cv.top.begin_shapes_rec(cv.layer(IND)))
+    for name, ld in (("TopMetal1", TOPMETAL1), ("TopMetal2", TOPMETAL2)):
+        inside = pya.Region(cv.top.shapes(cv.layer(ld))) & markers
+        if inside.is_empty():
+            continue
+        b = inside.bbox()
+        raise SystemExit(
+            f"generate: top-level {name} lies inside an inductor's IND marker "
+            f"({inside.area() * cv.ly.dbu ** 2:g} um^2 within x {b.left * cv.ly.dbu:g}..{b.right * cv.ly.dbu:g}, "
+            f"y {b.bottom * cv.ly.dbu:g}..{b.top * cv.ly.dbu:g}); the PDK LVS runset would measure the "
+            "spiral from it (#698). Land below the marker edge, on a TopMetal1 stub."
+        )
 
 
 def check_physical_realization(realization: dict, taps: list[dict], cap_tops: dict[str, str]) -> None:
@@ -638,7 +694,9 @@ def draw_assembly(cv: Canvas, terms: dict, ports: list[str]) -> None:
       TopMetal2 must be empty in the landing window, so a stack can never
       punch through another net's metal.
     * rfin/rfout are two-terminal nets (device + pad): they take a direct
-      TM2 run to their pads and no trunk.
+      TM2 run to their pads and no trunk. rfin runs east from its landing on
+      the landing's y (below Lb's IND marker, issue #698) and rfout south on
+      its landing's x; each ends inside its pad's octagon.
     """
     pya = cv.pya
     # ---------------------------------------------------------------- pads
@@ -685,12 +743,13 @@ def draw_assembly(cv: Canvas, terms: dict, ports: list[str]) -> None:
                 )
 
     # ---------------------------------------------- rfin / rfout direct runs
-    for net, (px, py), (tx, ty, via) in (
-        ("rfin", pads["rfin"], rfin_pin),
-        ("rfout", pads["rfout"], rfout_pin),
-    ):
+    for net, (tx, ty, via), along in (("rfin", rfin_pin, "x"), ("rfout", rfout_pin, "y")):
+        px, py = pads[net]
         via_stack(cv, tx, ty, "TopMetal2", b=via)
-        cv.box(TOPMETAL2, min(tx, px) - 2.0, min(ty, py) - 2.0, max(tx, px) + 2.0, max(ty, py) + 2.0)
+        if along == "x":
+            cv.box(TOPMETAL2, min(tx, px) - ASSEMBLY_HALF, ty - ASSEMBLY_HALF, max(tx, px) + ASSEMBLY_HALF, ty + ASSEMBLY_HALF)
+        else:
+            cv.box(TOPMETAL2, tx - ASSEMBLY_HALF, min(ty, py) - ASSEMBLY_HALF, tx + ASSEMBLY_HALF, max(ty, py) + ASSEMBLY_HALF)
 
     # ------------------------------------------------------------- channel
     rt = Router(
@@ -699,8 +758,8 @@ def draw_assembly(cv: Canvas, terms: dict, ports: list[str]) -> None:
         pitch=8.0,
         stub_ld=TOPMETAL2,
         trunk_ld=TOPMETAL1,
-        stub_half=2.0,
-        trunk_half=2.0,
+        stub_half=ASSEMBLY_HALF,
+        trunk_half=ASSEMBLY_HALF,
         min_space=TOPMETAL2_MIN_SPACE,
         stub_via_top="TopMetal2",
         stub_via_bottom="Metal1",
@@ -907,6 +966,7 @@ def draw(pya, nx: int, realization: dict) -> Canvas:
     if list(rz_ports) != ports:
         raise SystemExit(f"generate: realization.json ports {rz_ports} != netlist .subckt ports {ports}")
     draw_assembly(cv, terms, ports)
+    check_inductor_markers(cv)
     # Last, so every tie and plate any drawing step records is compared, whatever the call order.
     check_physical_realization(realization, cv.taps, cv.cap_tops)
     return cv

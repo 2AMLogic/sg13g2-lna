@@ -3561,7 +3561,7 @@
       "released": true
     },
     "input": {
-      "content_hash": "sha256:c7f9816071268bf1cffc042dfd8a6542f0bacb11facac2f6620c5ad7b4247615",
+      "content_hash": "sha256:c3138ae217edf6c2d45bff38bb8be79860cb0f9fbbdd538ccc2f1dd6116b643c",
       "role": "layout"
     }
   },
@@ -3575,14 +3575,14 @@
   },
   "timing": {
     "stages": {
-      "read_layout": 0.003,
-      "device_extraction": 0.761,
+      "read_layout": 0.002,
+      "device_extraction": 1.108,
       "diagnostics": 0.0,
-      "netlist_write": 0.003,
+      "netlist_write": 0.002,
       "netlist_hash": 0.0,
       "netlist_normalized_hash": 0.001
     },
-    "total_seconds": 0.785,
-    "unattributed_seconds": 0.017
+    "total_seconds": 1.136,
+    "unattributed_seconds": 0.023
   }
 }

@@ -330,21 +330,21 @@
       "sg13_hv_nmos": 2
     }
   },
-  "mismatch_count": 24,
-  "error_count": 24,
+  "mismatch_count": 20,
+  "error_count": 20,
   "category_counts": {
-    "net.unmatched": 7,
+    "net.unmatched": 3,
     "pin.unmatched": 17
   },
   "category_error_counts": {
-    "net.unmatched": 7,
+    "net.unmatched": 3,
     "pin.unmatched": 17
   },
   "counts": {
     "nets": {
       "layout": 24,
       "reference": 24,
-      "matched": 17
+      "matched": 21
     },
     "devices": {
       "layout": 38,
@@ -407,7 +407,7 @@
     "engine_version": "0.30.12",
     "klayout_binary": "/usr/bin/klayout",
     "netgen_binary": null,
-    "layout_sha256": "c7f9816071268bf1cffc042dfd8a6542f0bacb11facac2f6620c5ad7b4247615",
+    "layout_sha256": "c3138ae217edf6c2d45bff38bb8be79860cb0f9fbbdd538ccc2f1dd6116b643c",
     "reference_sha256": "ce9d11b305200044a9655cbeb1a2fb317af13bb406936fe67d7c10755b34cf2b",
     "extracted_netlist": null
   },
@@ -423,7 +423,7 @@
       "released": null
     },
     "input": {
-      "content_hash": "sha256:c7f9816071268bf1cffc042dfd8a6542f0bacb11facac2f6620c5ad7b4247615",
+      "content_hash": "sha256:c3138ae217edf6c2d45bff38bb8be79860cb0f9fbbdd538ccc2f1dd6116b643c",
       "role": "layout"
     },
     "runset": {
@@ -463,82 +463,6 @@
       "net": {
         "layout": "LA,e1",
         "reference": "E1"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "nets 'LA,vdd' / 'VDD' were paired but their connectivity differs",
-      "side": "both",
-      "net": {
-        "layout": "LA,vdd",
-        "reference": "VDD"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "nets 'LA,xin' / 'XIN' were paired but their connectivity differs",
-      "side": "both",
-      "net": {
-        "layout": "LA,xin",
-        "reference": "XIN"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "nets 'LB,outn' / 'OUTN' were paired but their connectivity differs",
-      "side": "both",
-      "net": {
-        "layout": "LB,outn",
-        "reference": "OUTN"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "nets 'LB,rfin' / 'RFIN' were paired but their connectivity differs",
-      "side": "both",
-      "net": {
-        "layout": "LB,rfin",
-        "reference": "RFIN"
       },
       "device": null,
       "property": null,
@@ -955,6 +879,16 @@
       "pin": false
     },
     {
+      "layout": "LB|outn",
+      "reference": "OUTN",
+      "pin": true
+    },
+    {
+      "layout": "LB|rfin",
+      "reference": "RFIN",
+      "pin": true
+    },
+    {
       "layout": "rfout",
       "reference": "RFOUT",
       "pin": true
@@ -970,8 +904,18 @@
       "pin": true
     },
     {
+      "layout": "LA|vdd",
+      "reference": "VDD",
+      "pin": true
+    },
+    {
       "layout": "vl",
       "reference": "VL",
+      "pin": true
+    },
+    {
+      "layout": "LA|xin",
+      "reference": "XIN",
       "pin": true
     },
     {

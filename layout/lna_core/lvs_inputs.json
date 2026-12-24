@@ -2,19 +2,19 @@
   "reports": {
     "lvs_full_report.json": {
       "gds": "layout/lna_core/lna_core.gds",
-      "gds_sha256": "c7f9816071268bf1cffc042dfd8a6542f0bacb11facac2f6620c5ad7b4247615",
+      "gds_sha256": "c3138ae217edf6c2d45bff38bb8be79860cb0f9fbbdd538ccc2f1dd6116b643c",
       "reference": "design/netlist/lna.spice",
       "reference_sha256": "151aec66ade8f05257795721527b580014edda14793bdafb2a0816d1a212ec64",
-      "report_sha256": "9022f2b43f4ba2dd503378de93d52868369cca5db62a05f3196c491a5828f032",
+      "report_sha256": "fc85c249375c89e1abd27740b6f73c42195bdefbfcb9b75cf3b9bb68bd0e77d7",
       "request": "lvs_full_request.json",
       "request_sha256": "c747cdeff0a6fcf26c7203674e55d5b80057799631616dd0ede4b136f6e9bb42"
     },
     "lvs_report.json": {
       "gds": "layout/lna_core/lna_core.gds",
-      "gds_sha256": "c7f9816071268bf1cffc042dfd8a6542f0bacb11facac2f6620c5ad7b4247615",
+      "gds_sha256": "c3138ae217edf6c2d45bff38bb8be79860cb0f9fbbdd538ccc2f1dd6116b643c",
       "reference": "layout/lna_core/lna_core.lvs_reference.spice",
       "reference_sha256": "1a73b18709f50845c165f79fde5932f4a01b4c7a407bf7b6b23c755a52a7bcd8",
-      "report_sha256": "b5ba28f4a172164a5c91e6d7320b59a4d2078f746f0fa4a8c7710347e8563f4d",
+      "report_sha256": "7eb02427031c03871cf680de22ff7f492d9c193b131847464026fa30c27ac36a",
       "request": "lvs_request.json",
       "request_sha256": "d14b2a9f6cd3a73f7fbc9dc86552904a11ba34e9d79168ecbd0ef634ea2be76f"
     },
@@ -22,10 +22,10 @@
       "deck_file": "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs",
       "deck_sha256": "e01bcb1ec5858e8069bade8f7fd7ec28c1026fc2fd0590e8f611d3398a5bbbd7",
       "gds": "layout/lna_core/lna_core.gds",
-      "gds_sha256": "c7f9816071268bf1cffc042dfd8a6542f0bacb11facac2f6620c5ad7b4247615",
+      "gds_sha256": "c3138ae217edf6c2d45bff38bb8be79860cb0f9fbbdd538ccc2f1dd6116b643c",
       "reference": "layout/lna_core/lna_core.lvs_runset_reference.spice",
       "reference_sha256": "ce9d11b305200044a9655cbeb1a2fb317af13bb406936fe67d7c10755b34cf2b",
-      "report_sha256": "fc511f42d635e7b7d20e1d564cb06628172af08091214d91e2c6765db7c8dfb8",
+      "report_sha256": "731fbdfeb3faf78244846cbed303a15bf5cb279e22b6cf6d42f0f20cdb154d8d",
       "request": "lvs_runset_request.json",
       "request_sha256": "ddc76f9b68426b9be21ba96117f1ef82e60c3b79707c47ba69eb8c344a08efcc"
     }
