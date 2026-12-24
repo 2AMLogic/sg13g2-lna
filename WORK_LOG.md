@@ -9,6 +9,12 @@
 
 ### 2026-12-24
 
+- **PR #704**: layout: land the inductors below their IND markers, so the PDK runset extracts the spirals as drawn (#698)
+- **PR #702**: layout: compare the ties after the assembly, and refuse a tie on a non-tap cell (#230)
+- **PR #701**: layout: a tap is recorded by the call that draws it; body nets may not be schematic nodes (#230)
+- **PR #700**: docs: measure what meets the #698 layout fix on the runset LVS route (#230)
+- **PR #699**: layout: LVS via the PDK's own runset -- every device recognised, mismatch on the inductor landings (#230)
+- **Issue #698** (closed): Layout: keep the assembly's TopMetal2 out of the inductor2 IND markers so the runset LVS can extract the spirals
 - **PR #696**: layout: native PDK DRC evidence for #201 (violations, 94 findings)
 - **PR #695**: sim: one fleet gate cell and the client the #693 bracket gate needs
 - **Issue #201** (closed): Worker capability request: compatible standalone KLayout for native PDK evidence
