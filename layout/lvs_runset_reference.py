@@ -131,12 +131,13 @@ def _physical(rz: dict, cards: dict[str, list[str]]) -> tuple[str, dict[str, lis
     if not isinstance(po, dict):
         _die("realization.json has no physical_only block (substrate net, wells, ties)")
     sub, wells, taps = po.get("substrate_net"), po.get("wells"), po.get("taps")
-    if not isinstance(sub, str) or not sub or sub in cards:
-        _die("physical_only.substrate_net must be a net name that is no instance")
+    nodes = {t for c in cards.values() for t in c[1:] if "=" not in t}
+    if not isinstance(sub, str) or not sub or sub in cards or sub in nodes:
+        _die("physical_only.substrate_net must be a net name that is no schematic node and no instance")
     if not isinstance(wells, dict) or not wells or not all(isinstance(v, list) for v in wells.values()):
         _die("physical_only.wells must map well net -> [pmosHV instances]")
     for well, members in wells.items():
-        if not isinstance(well, str) or not well or well in (sub, *cards):
+        if not isinstance(well, str) or not well or well in (sub, *cards) or well in nodes:
             _die(f"physical_only.wells: bad well net {well!r}")
         for inst in members:
             spec = rz["in_scope"].get(inst)
@@ -147,7 +148,6 @@ def _physical(rz: dict, cards: dict[str, list[str]]) -> tuple[str, dict[str, lis
         _die("physical_only.wells must place every pmosHV instance in exactly one well")
     if not isinstance(taps, list) or not taps:
         _die("physical_only.taps must list the drawn ties")
-    nodes = {t for c in cards.values() for t in c[1:] if "=" not in t}
     rows = []
     for k, tap in enumerate(taps):
         cell, tie, body, params = tap.get("cell"), tap.get("tie"), tap.get("body"), tap.get("params")
