@@ -1,0 +1,33 @@
+{
+  "client_klt_version": "klt 0.10.0",
+  "gate_record_id": "rbgate-20261225-060314-574b12a2",
+  "jobs": {
+    "rb__s_fixi_a80__ideal__rb50__noise": {
+      "image_profile": "sim",
+      "instance_type": "m6i.4xlarge",
+      "job_id": "klt-sim-199debe06af4",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "rb__s_fixi_a80__ideal__rb50__op": {
+      "image_profile": "sim",
+      "instance_type": "m6i.4xlarge",
+      "job_id": "klt-sim-55c65cf1cc3e",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    },
+    "rb__s_fixi_a80__ideal__rb50__sp_band": {
+      "image_profile": "sim",
+      "instance_type": "m6i.4xlarge",
+      "job_id": "klt-sim-3d671761442d",
+      "runner_klt_version": "0.10.0",
+      "state": "done"
+    }
+  },
+  "pass": true,
+  "pdk_pin": "v0.3.0",
+  "problems": [],
+  "provenance": "live",
+  "schema": "core-envelope-gate/2",
+  "scope": "plumbing only: one nominal cell per analysis; says nothing about the 45-cell specification or NF performance"
+}

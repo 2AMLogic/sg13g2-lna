@@ -474,8 +474,20 @@
           "kind": "run",
           "needs": [
             "KLT_SIM_BACKEND=batch (the runner refuses any other backend for the grid and never falls back to local)",
-            "a klt client equal to the fleet runner image's klt (0.10.0 on the fleet image of 2026-12-24; verify-gate refuses a worker's later development build)",
-            "fleet capacity: the three gate submissions of 2026-12-24 were refused with batch_no_capacity (launch reservations held the shared vCPU budget); one gate cell launched",
+            "a klt client equal to the fleet runner image's klt (0.10.0 on the fleet images of 2026-12-24 and 2026-12-25; verify-gate refuses a worker's later development build)",
+            "fleet capacity: the three gate submissions of 2026-12-24 were refused with batch_no_capacity (launch reservations held the shared vCPU budget); the gate of 2026-12-25 launched and passed",
+            "PDK_ROOT/PDK",
+            "OSDI models"
+          ]
+        },
+        {
+          "command": "RB_GATE_VERDICT=sim/lna-core-envelope/corners/<rbgate-id>/gate-verdict.json sim/lna-core-envelope/run_rb_bracket.sh hot",
+          "doc": "sim/lna-core-envelope/README.md",
+          "kind": "run",
+          "needs": [
+            "KLT_SIM_BACKEND=batch (the runner refuses any other backend for the grid and never falls back to local)",
+            "the same klt client as the passing rb gate",
+            "fleet capacity for 72 requests of 15 cells: 22 returned on 2026-12-25 before the collection was interrupted, and launches were refused again from about 08:01 UTC (2AMLogic/2am#10289)",
             "PDK_ROOT/PDK",
             "OSDI models"
           ]
@@ -487,10 +499,12 @@
       "dut": "present",
       "family": "lna-core-envelope",
       "id": "core-envelope-rb-bracket-unrun",
-      "limitations": "History and tooling: the request generator, reducer and runner of the issue-693 base-resistance bracket, the live negative control that shows a misspelled scale, or a scale applied outside the RF pair, is rejected by the loaded-value readback, and one gate cell that ran on the batch fleet (op, scale 0.5, typ/27 C) and read back the loaded values there. The bracket itself has not run: the batch fleet had no capacity on 2026-12-24 (stale launch reservations held the shared vCPU budget), so there is no record of how much hot-cell noise figure base resistance costs. A bound on a lever only: no layout is drawn, extracted or modelled, it applies to the pre-match core, and it adopts nothing. Attests that the bench ships and that its negative control is live, not that it has produced a result.",
+      "limitations": "History and tooling: the request generator, reducer and runner of the issue-693 base-resistance bracket, the live negative control that shows a misspelled scale, or a scale applied outside the RF pair, is rejected by the loaded-value readback, the three-cell gate that passed on the batch fleet on 2026-12-25, and 22 of the 72 hot requests of a collection that was interrupted: the readback holds on the fleet runner across whole steps and the s_ctrl_a8 scale-1.0 control holds under the ratified rule. No record: the array s_fixi_a80, most of the lc_em basis and the cold cells are unrun, and the interrupted collection's reduction is incomplete (50 missing reports), so the bracket does not yet state how much hot-cell noise figure base resistance costs for the case it was filed for. A bound on a lever only: no layout is drawn, extracted or modelled, it applies to the pre-match core, and it adopts nothing. Attests that the bench ships, that its negative control is live and that the committed core replays on the fleet, not that the bracket has produced its record.",
       "record_ids": [
         "rbneg-20261224-115907-62f97258",
-        "rbgate-20261224-140008-92ee0374"
+        "rbgate-20261224-140008-92ee0374",
+        "rbgate-20261225-060314-574b12a2",
+        "rb-20261225-061113-574b12a2"
       ],
       "reducers": [
         "sim/lna-core-envelope/reduce_rb_bracket.py"
@@ -509,7 +523,7 @@
         "dut-netlist",
         "em-model"
       ],
-      "summary": "Base-resistance bracket (issue #693): the npn13G2 card's rbx and rbi scaled on the two RF devices of the pre-match core through a bench wrapper around the unedited PDK subckt, with the loaded values read back per cell. Ships the generator, reducer and fleet runner, their offline tests, the two single-cell negative-control decks run locally (both rejected by the readback), and the one gate cell that ran on the fleet (the wrapper's readback on the fleet runner). The 15-hot-cell sweep over six steps is prepared but not run: batch_no_capacity.",
+      "summary": "Base-resistance bracket (issue #693): the npn13G2 card's rbx and rbi scaled on the two RF devices of the pre-match core through a bench wrapper around the unedited PDK subckt, with the loaded values read back per cell. Ships the generator, reducer and fleet runner, their offline tests, the two single-cell negative-control decks run locally (both rejected by the readback), the three-cell gate that passed on the fleet on 2026-12-25, and the 22 hot requests of the interrupted collection rb-20261225-061113-574b12a2 (the committed core s_ctrl_a8: its ideal-basis ladder over six steps, the lc_em basis in part; no complete campaign claim). The array and the cold cells are not run and no record is published: the fleet stopped admitting launches (2AMLogic/2am#10289).",
       "tool_pins": {
         "ngspice": "ngspice via klt sim (local, single cell, for the negative control; batch fleet for the grid)",
         "osdi_models": true,
