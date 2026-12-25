@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "status": "pass",
+  "request_count": 3,
+  "max_in_flight": 3,
+  "submitted": 3,
+  "refused": 0,
+  "refused_codes": [],
+  "requests": [
+    {
+      "index": 0,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rbgate-20261225-060314-574b12a2/rb__s_fixi_a80__ideal__rb50__noise.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-199debe06af4",
+      "job_ids": [
+        "klt-sim-199debe06af4"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rbgate-20261225-060314-574b12a2/rb__s_fixi_a80__ideal__rb50__noise/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-199debe06af4",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rbgate-20261225-060314-574b12a2/rb__s_fixi_a80__ideal__rb50__op.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-55c65cf1cc3e",
+      "job_ids": [
+        "klt-sim-55c65cf1cc3e"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rbgate-20261225-060314-574b12a2/rb__s_fixi_a80__ideal__rb50__op/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-55c65cf1cc3e",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rbgate-20261225-060314-574b12a2/rb__s_fixi_a80__ideal__rb50__sp_band.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-3d671761442d",
+      "job_ids": [
+        "klt-sim-3d671761442d"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rbgate-20261225-060314-574b12a2/rb__s_fixi_a80__ideal__rb50__sp_band/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-3d671761442d",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    }
+  ]
+}

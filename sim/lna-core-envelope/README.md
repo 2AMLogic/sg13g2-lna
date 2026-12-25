@@ -1053,16 +1053,20 @@ verdict rule is stated in its module docstring and pinned by
 
 ## Base-resistance bracket (issue #693)
 
-**Status: tooling, a live negative control and one gate cell on the fleet; the
-fleet record is not yet collected.** [#693](https://github.com/2AMLogic/sg13g2-lna/issues/693) asks for
+**Status: tooling, a live negative control, a passing live gate and an
+interrupted hot collection; the fleet record is not yet collected.**
+[#693](https://github.com/2AMLogic/sg13g2-lna/issues/693) asks for
 the bench-only proxy [DR-0005](../../spec/decision-records/0005-80-unit-emitter-array-not-adopted.md)
 names for its next lever: scale the `npn13G2` base-resistance parameters on
 the two RF devices and read how much hot-cell noise figure each step buys.
 Everything needed to collect and reduce that record is here and tested
-offline. On the fleet only one `op` request of the three-request gate has
-run (see "Fleet run" below): it shows the wrapper and its readback working
-on the fleet runner, and nothing more. Nothing in this section is a result
-about noise figure.
+offline. On the fleet the three-request gate passed on 2026-12-25 and 22 of
+the 72 hot requests are in hand, all of the committed core `s_ctrl_a8`
+(see "Fleet run" below): they show the wrapper and its readback working on
+the fleet runner across whole steps, and the `s_ctrl_a8` scale-1.0 control
+holding. The array `s_fixi_a80` has no data, so the bracket's question is
+not answered, `records/` holds no rb record, and no complete-campaign
+claim may be drawn from the interrupted collection's reduction.
 
 **What it is.** A bound on a lever. It is not evidence about any layout (no
 emitter layout is drawn, extracted or modelled), it applies to the pre-match
@@ -1316,3 +1320,101 @@ Under that client the three gate requests of
 `check-client` accepts its version. Then `hot`, `cold <id> <steps>` for the
 steps that pass at some hot cell, and `publish <id>`, as in "Commands"
 above.
+
+### Fleet run, 2026-12-25: the gate passed; the hot collection stopped at 22 of 72
+
+Both ran from a dispatch worker with the release client above (`klt
+0.10.0`), `main` at `574b12a2`, installed PDK `.fetched-version` 0.3.0.
+Nothing was run locally.
+
+**The gate passed** (`corners/rbgate-20261225-060314-574b12a2/`, 06:03 UTC):
+all three requests launched and returned `done` on `m6i.4xlarge` Spot
+instances, runner `klt 0.10.0` (`op` `klt-sim-55c65cf1cc3e`, `noise`
+`klt-sim-199debe06af4`, `sp_band` `klt-sim-3d671761442d`), and `verify-gate`
+wrote `pass: true`, `provenance: live`, no problem, for client `klt 0.10.0`.
+It judges plumbing and the readback on one nominal cell (`rbx`/`rbi` of
+`XQ1`/`XQ2` 1.45097601 Ω / 4.60627303 Ω, `XQb` 3.58719296 Ω /
+11.3879142 Ω), as the 2026-12-24 cell did. `authorizes_campaign` accepts
+this verdict for a `klt 0.10.0` client.
+
+**The hot collection was interrupted**
+(`corners/rb-20261225-061113-574b12a2/`, 06:11 to 06:35 UTC: one
+`klt sim --batch-set` of the 72 requests, `RB_MAX_IN_FLIGHT=8`,
+`RB_CAPACITY_RETRIES=2`). Per the set's `batch-set-envelope.json`,
+`batch-set.stderr.log` and `collection.log`:
+
+| members | count | what happened |
+|---|---:|---|
+| report in hand | 22 | 18 collected by the batch-set before 06:35 UTC; 4 more ran to `done` on the fleet after the client stopped and were collected at 18:55 UTC with `--attach` (nothing relaunched). All on the fleet runner: 12 `c7i.4xlarge`, 10 `m6i.4xlarge`, `klt 0.10.0` |
+| accepted, never launched | 3 | still missing: `s_ctrl_a8__lc_em` `rb01__sp_band`, `rb05__noise`, `rb100__noise` |
+| not carried through | 47 | the client's temporary directory, the Builder step's per-session `/tmp/loom-nt/<id>`, no longer existed while the batch-set was still running (`mktemp` and `FileNotFoundError` under that path); the step's lease record says it ended rate-limited. 46 failed in the client before any submission; `s_ctrl_a8__lc_em__rb100__op` got a job record and no launch attempt |
+
+The batch-set exited 4 and the runner stopped there. No record was reduced
+or published, and the directory is kept because reports came back. Its 12
+never-launched jobs (one or two per `not_launched` member across the
+capacity-retry passes, plus the one job record above) were cancelled at
+18:39 to 19:02 UTC.
+`reduction/` is `run_rb_bracket.sh reduce` on the 22 reports: 50
+`missing_report` issues, `complete: false`, so **no complete-campaign claim
+may be drawn from it**. The reduction of the first 18 is under
+`superseded/`. What the 22 reports do establish:
+
+- **The readback holds on the fleet across whole steps.** All 15 hot cells
+  of each of the six `s_ctrl_a8__ideal` steps and of `s_ctrl_a8__lc_em` at
+  `rb01` and `rb05` read back the card's `rbx`/`rbi` at that `Nx`, corner
+  section and step to 1e-6 (`-readback.csv`, `readback_ok` on every row).
+  At `hbt_wcs` the RF pair loads 4.0176561 Ω / 12.754464 Ω at `rb100` and
+  0.040176561 Ω / 0.12754464 Ω at `rb01`; `rbp` stays 2.75 Ω; `XQb` keeps
+  4.0176561 Ω / 12.754464 Ω and `XQa`, `XQ3`, `XQc` keep 28.967316 Ω /
+  91.959732 Ω at every step.
+- **The `s_ctrl_a8` scale-1.0 control holds** under the #58 ruled rule,
+  unchanged: 15 cells, within_tolerance 22, agrees_at_stored_precision 59,
+  op_convergence_band 9, unresolved 0, drift 0, worst op-band difference
+  3.734e-04. A wrapper at `rbmult = 1` is the committed core on the fleet.
+- **One complete ladder, out of four.** `s_ctrl_a8`, ideal basis, every
+  step on all 15 hot cells (`rb-hot`: 125 °C, 5 labels x 3 supplies; NF at
+  T0 = 290 K; pre-match core; worst value over the band and the cells):
+
+| step | `rbx`, `rbi` scale | NF290 hot range (dB) | NF290 vs `rb100` (dB) | `I_C1` vs `rb100` | hot cells under 1.5 dB |
+|---|---|---|---|---|---:|
+| `rb100` | 1.0 | 3.0432848 to 3.7758627 | 0 | 0 | 0 of 15 |
+| `rb50` | 0.5 | 2.5677339 to 3.2469714 | -0.53007546 to -0.47479337 | +0.058 % to +0.197 % | 0 of 15 |
+| `rb25` | 0.25 | 2.3090938 to 2.9570195 | -0.8207143 to -0.73299296 | +0.087 % to +0.295 % | 0 of 15 |
+| `rb10` | 0.1 | 2.1462374 to 2.7735382 | -1.0046335 to -0.89555643 | +0.104 % to +0.354 % | 0 of 15 |
+| `rb05` | 0.05 | 2.0905891 to 2.7106583 | -1.0676726 to -0.95111439 | +0.110 % to +0.372 % | 0 of 15 |
+| `rb01` | 0.01 | 2.0455397 to 2.6597067 | -1.11875 to -0.9960743 | +0.115 % to +0.389 % | 0 of 15 |
+
+  On the committed core with ideal passives, the base resistance of the RF
+  pair costs 1.0 to 1.1 dB of NF at 290 K at the hot cells, `I_C1` moves by
+  under 0.4 %, and no swept step brings any hot cell under 1.5 dB: the
+  worst one (`wcs`/125 °C/1.62 V) goes from 3.7758627 dB to 2.6597067 dB,
+  a gap of 1.1597067 dB at the near-zero limit. That is one sizing on one
+  basis. `s_ctrl_a8` on `lc_em` has `op` at `rb01` and `rb05`, `noise` at
+  `rb01` and `sp_band` at `rb05`, so no complete step; `s_fixi_a80` has
+  nothing, on either basis; its control and the cold cells are unrun. The
+  bracket was filed for the array (record `20261210-061700-7ce43348` misses
+  by 0.133 to 0.412 dB), and this does not answer it.
+
+**The fleet then stopped admitting launches.** A single-unit probe of the
+gate's `op` request at 18:43 UTC (`--wait-for-capacity 300`, client `klt
+0.10.0`) was refused `batch_no_capacity` after one launch attempt: `0 vCPU
+already running + 768 vCPU in flight (launches admitted but not yet in the
+inventory, 2am#9936) + 32 vCPU of it under 1 durable request(s) of
+finished job(s) ... + 1152 vCPU held by 36 other waiting launch(es), not
+counted here (2am#10172) + 1 instance(s) of up to 32 vCPU exceeds
+BATCH_MAX_VCPU=224`. `klt sim --list-jobs` read 0 instances with 2272,
+1216 and 1632 vCPU held by 71, 38 and 51 launch reservations at 18:33,
+18:38 and 18:46 UTC, the oldest 16 h 40 min old. The probe's job was
+cancelled. This is [2AMLogic/2am#10289](https://github.com/2AMLogic/2am/issues/10289)
+(open): no launch has been admitted reliably since about 08:01 UTC, and
+the 72-request hot set was not submitted into it, because every waiting
+launch is a hold the next one counts.
+
+**To finish**, once launches are admitted again: read the runner's `klt`
+from a gate or a probe first, and rerun the gate if it has moved from
+0.10.0 (the verdict above authorizes `hot` for a `klt 0.10.0` client only;
+the reducer reads runner against client). Then `hot`, `cold <id> <steps>`
+for the steps that pass at some hot cell, and `publish <id>`, as in
+"Commands" above. `hot` refuses an existing record id and the runner has no
+resume, so the hot set is submitted whole under a new record id; this
+directory is evidence, not a record.
