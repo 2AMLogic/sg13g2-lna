@@ -15,7 +15,9 @@ partitions all 38 instances of the
 three modeled within devices, none out of scope. On the full-block GDS the
 `klt` SG13G2 rule deck reports zero DRC violations
 ([`layout/lna_core/drc_report.json`](layout/lna_core/drc_report.json)); the
-native PDK deck has no recorded verdict for that GDS (issue #201).
+native PDK deck reports 4 violations on it
+([`layout/lna_core/native_drc_report.json`](layout/lna_core/native_drc_report.json),
+issue #201).
 Full-netlist LVS still reports a mismatch
 ([`layout/lna_core/lvs_full_report.json`](layout/lna_core/lvs_full_report.json),
 issue #230). The committed [`T1 report`](signoff/t1-report.json) records the
