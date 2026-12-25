@@ -1376,10 +1376,12 @@ before any design decision on replacing the ideal passives.
   wiring parasitics are absent (extraction, #232). Device mismatch, IIP3 and
   inductor geometry are not measured.
 
-**The first campaign is incomplete.** The Spot batch fleet launched 5 of
-the nine requests of `20261225-192446-5e07824a` on 2026-12-25; `corners/20261225-192446-5e07824a/set.stderr.log`
-and `resume.stderr.log` hold every refusal of the rest (`batch_no_capacity`:
-launches admitted but never launched). The reducer writes no record for an
+**The first campaign is incomplete.** On 2026-12-25 the Spot batch fleet
+launched 5 of the nine requests of `20261225-192446-5e07824a` in three
+submissions and refused the other four each time (`batch_no_capacity`: launches
+admitted but never launched; `set.stderr.log`, `resume.stderr.log` and
+`resume2.stderr.log` under `corners/20261225-192446-5e07824a/` hold every
+refusal). The reducer writes no record for an
 incomplete campaign, so there is none, and no figure below is a result. What the
 `drawn_op`, `drawn_sp_band` and `drawn_noise` reports hold, at the 222 cells all
 three solved, is stated only to plan the next campaign by:

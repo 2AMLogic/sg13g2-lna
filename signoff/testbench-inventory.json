@@ -2817,8 +2817,8 @@
       "records": [
         {
           "corners": {
-            "files": 2371,
-            "git_blob_digest": "sha256:0879d8166bda35f4bc4ed16da13e4519b2ab1df21330c7c53164f08b4f5c6c21"
+            "files": 2372,
+            "git_blob_digest": "sha256:45359fce5d7553c18d7c830dbe87d0e887401ba3e4d9d34d7954bc6d41bfa385"
           },
           "id": "20261225-192446-5e07824a",
           "netlist_snapshots": {
@@ -3013,7 +3013,7 @@
     "sim/lna-bias-pvt/tests/test_mc_campaign.py": "sha256:fe240c0effbb97e4b9a8ee4c4fd601c5d2c58e58ee2a917a32f1492ccb47fee7",
     "sim/lna-bias-pvt/tests/test_reduce_biasop.py": "sha256:83118b28df19600737795c8619f30c9b9df5d5a44d018ebc693008c40bcedb39",
     "sim/lna-bias-pvt/tests/test_startup_waveform_audit.py": "sha256:931e4fbe0ee1a7c1dbd442617c8dba77a87a8f141f3433d332355383db792380",
-    "sim/lna-characterization/README.md": "sha256:7b0ab97265db079b02123fab9ae19ceb2adab0d1d4268e92285503637598d1ad",
+    "sim/lna-characterization/README.md": "sha256:d7243602cfe079518bfe12ac67da80f2062a63a333bdae21dac15c72ba20da2b",
     "sim/lna-characterization/campaign_requests.sh": "sha256:52bdebd2126bf67b730b995947f58b917dbcc3849fd1dab721e18282e1551af6",
     "sim/lna-characterization/drawn_passives.py": "sha256:84efb96fc8fe82de6ad74d4ad9048c70917a795b792fb75152cff837f74ba4db",
     "sim/lna-characterization/gen_spec_envelopes.py": "sha256:38d72939b4a36dd27375eb920dace8e7e006d2a8aac5af12b9f2809d5f794b72",
