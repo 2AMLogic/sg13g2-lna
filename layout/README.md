@@ -26,7 +26,8 @@ layout/
                                 design netlist in the card forms IHP's own LVS runset reads
   run_lvs_runset.sh             regenerates the PDK-runset LVS evidence (#230): reference,
                                 klt lvs report, lvs_inputs.json binding (standalone klayout)
-  inductance_report.py          drawn vs netlist inductance per inductor (issue #347)
+  inductance_report.py          drawn vs netlist inductance per inductor (issue #347),
+                                the spiral measured from the GDS metal (issue #703)
   item2_envelope.py             writes lna_core/item2.envelope.json, the T1 item-2 generic
                                 envelope pinning the GDS by hash (issue #228; called by
                                 run_flow.sh, derives its pass, never hand-set)
@@ -61,7 +62,7 @@ layout/
     erc_control.json            the two negative controls beside the clean run (#35),
                                 written by erc_control.py; rejected: true
     native_drc_report.json      native-deck verdict from run_native_drc.py
-                                (#201): status "violations", 94 findings
+                                (#201): status "violations", 4 findings
     native_drc_inputs.json      binding of the native report to the GDS, deck,
                                 standalone executable and klt (#201)
 ```
@@ -125,8 +126,8 @@ own PyCells, nothing hand-drawn at device level):
 | `Cpin` | `cmim` 20.375 um, top `xin`, bottom `vss` | 0.625995 pF | 0.62597 pF |
 | `Cpout` | `cmim` 18.28 um, top `xout`, bottom `vss` | 0.504268 pF | 0.50416 pF |
 | `Csout` | `cmim` 15.145 um, top `xout`, bottom `rfout` | 0.346489 pF | 0.34648 pF |
-| `Le` | `inductor2` 4 turns w=8.22 s=3.74 d=30.13 um | 1 nH | 0.9999 nH |
-| `Lc` | `inductor2` 5 turns w=6.1 s=3.29 d=109.15 um | 5 nH | 5.0001 nH |
+| `Le` | `inductor2` 2 turns w=8.22 s=3.74 d=123.12 um | 1 nH | 0.99999 nH |
+| `Lc` | `inductor2` 5 turns w=6.1 s=3.29 d=110.11 um | 5 nH | 5.0474 nH (+0.95 %) |
 | `Lb` | `inductor2` 4 turns w=8.22 s=3.74 d=151.95 um | 4.56374 nH | 4.5637 nH |
 
 Capacitors use the same coefficients as `Cbref` (1.5 fF/um^2 area plus
@@ -138,30 +139,52 @@ model that parasitic, and no number here accounts for it.
 **Inductor geometry and its evidence level.** `sim/models/SOURCE.md`: the
 vendored model's EM correction is fitted at three extracted geometries only
 (1, 4, 5 turns). `inductance_report.json` evaluates the model's
-low-frequency series L (`em_ltot`) at each *drawn* geometry (read back from
-the PyCell label in the GDS). A 1-turn cell tops out at 0.37 nH at the largest
-extracted d, so `Le` (1 nH) and `Lb` (4.56 nH) are drawn with the 4-turn
-extracted cell's w/s and a **solved d**: both are **not EM-verified**
-(`em_verified: false`; `Lb` is 10 um beyond the extracted d, `Le` 112 um
-below it). `Lc` uses the 5-turn extracted w/s at d 1 um from the extracted
-point. The figure is a model evaluation, a low-frequency bound that says the
-drawing matches the model's geometry, not a field solve of the GDS: klt
-`mom` is a capacitance solve and cannot give inductance. Cross-check: the
-unmodified `sg13g2_inductor_em.spice` run once in ngspice at 20 MHz for `Lc`'s
-geometry gave 4.995 nH against the formula's 5.000 nH (0.1 %, the shunt
-capacitance). Inductors are 250-410 um on a side; wiring from them to the core
-and its parasitic R/L are not in the netlist numbers above.
+low-frequency series L (`em_ltot`) at each *drawn* geometry, which it
+measures from the GDS metal (next paragraph). A 1-turn cell tops out at
+0.37 nH at the largest extracted d, so `Le` (1 nH) and `Lb` (4.56 nH) are
+drawn at the 4-turn extracted cell's w/s (8.22/3.74 um, EM point p11) with
+a **solved d**: `Le` with 2 turns at d=123.12 um (since #703) and `Lb` with
+4 turns at d=151.95 um, 10 um beyond the extracted d. Both are **not
+EM-verified** (`em_verified: false`): no extracted geometry has 2 turns,
+and `Lb`'s d is an extrapolation. `Lc` is the 5-turn extracted point p13
+itself (6.1/3.29 um, d=110.11 um): `em_verified: true`, and 0.95 % above
+the netlist's 5 nH, within the 1 % the realization accepts. The figure is
+a model evaluation, a low-frequency bound that says the drawing matches
+the model's geometry, not a field solve of the GDS: klt `mom` is a
+capacitance solve and cannot give inductance. Cross-check of the formula
+at the 5-turn point (at the pre-#703 d=109.15 um, 5.000 nH by the
+formula): the unmodified `sg13g2_inductor_em.spice` run once in ngspice at
+20 MHz gave 4.995 nH (0.1 %, the shunt capacitance). The IND markers are
+220-300 um on a side; wiring from them to the core and its parasitic R/L
+are not in the netlist numbers above.
 
-**The `d` column is what was asked of the PyCell, not always what it
-drew.** `inductor2` clamps `d` to `inductor_minD(w, s, nr_r)` — 141.975 µm
-for 4 turns of 8.22/3.74, 110.11 µm for 5 turns of 6.1/3.29 — and then
-writes the *requested* `d` into the label the read-back above trusts. So
-`Le` is drawn at 141.975 µm (4.23 nH by the same model, not 1.00 nH) and
-`Lc` at 110.11 µm (5.047 nH, not 5.000 nH); `Lb` is above its minimum and
-as asked. IHP's LVS runset measures the spirals from the GDS, which is
-where this shows: "LVS via the PDK's own runset" below. The realization
-gap is #703; this page's `d` and "Drawn" values are unchanged until it is
-settled.
+**The `d` column is what the PyCell draws (issue #703).** `inductor2`
+clamps `d` to `inductor_minD(w, s, nr_r)` — 141.975 um for 4 turns of
+8.22/3.74, 110.11 um for 5 turns of 6.1/3.29 — and then writes the
+*requested* `d` into its parameter label. Until #703 `Le` asked for 4 turns
+at d=30.13 um: the PyCell drew its minimum, 141.975 um (4.23 nH by the
+model, not 1.00 nH), while labelling the spiral 30.13, and the label-based
+report passed; IHP's LVS runset, which measures the spirals from the GDS,
+was where it showed (`Lc` asked 109.15 um and was drawn at 110.11 um). Since
+#703 three things hold it in place:
+
+- `generate.py` refuses a `d` below the minimum before anything is drawn
+  (`check_inductor_diameter`, a transcription of the PDK's `inductor_minD`
+  checked equal to the installed PDK's own function bit for bit on 2005
+  w/s/turn sets, and refusing exactly what the PyCell clamps on 2100
+  requests); `layout/tests/test_assembly.py` shows it refusing the
+  pre-#703 `Le` values.
+- `realization.json` carries what is drawn: `Le` is 2 turns at d=123.12 um
+  (above the 2-turn minimum, 84.335 um; 1.000 nH), `Lc` is recorded at the
+  minimum the PyCell draws, 110.11 um, which is the extracted point, and
+  `Lb` was never clamped.
+- `inductance_report.json` measures turns, width and diameter from the
+  metal — the merged TopMetal2 count inside the IND marker, the pin width,
+  the metal's outer span — and fails when a realization inductor has no
+  such spiral in the GDS; on the pre-#703 GDS it refuses `Le` (asked
+  30.13, drawn 141.974 um). The space is not measured: it enters the
+  diameter through the realization, so a spiral drawn with another space
+  fails the match rather than reporting that space.
 
 **Connectivity was by label, not by routing, until #228 assembled the
 blocks.** Each terminal carries a net-name label on
@@ -287,7 +310,7 @@ top-level TopMetal1 or TopMetal2 has area inside an `IND` marker (edge
 contact is allowed); on the #228 GDS it fires with the 119.72 µm² above, and
 `layout/tests/test_assembly.py` shows it firing.
 
-**Evidence (regenerated by `run_flow.sh`; GDS sha256 `c3138ae2...`,
+**Evidence (regenerated by `run_flow.sh`; GDS sha256 `79c449ee...`,
 identical across two regenerations).**
 
 - DRC (`drc_report.json`): `clean`, 0 violations — pads, TM2 spines, TM1
@@ -371,9 +394,10 @@ it crashes with an uncaught traceback instead
 
 **Reproducibility.** `generate.py` writes GDS with no timestamps and no
 PCell context. Two runs give byte-identical output. The committed
-`lna_core.gds` has sha256 `c3138ae2…b643c` (since #698 moved the inductor
-landings off the IND markers; #228's assembly hashed `c7f98160…7615`, and
-earlier commits `e2d75415…a14f` and then `4e1ef0ae…d833`), at nx=8, written with pip
+`lna_core.gds` has sha256 `79c449ee…d6b9` (since #703 drew `Le` with 2 turns
+and recorded `Lc` at its drawn diameter; #698's inductor landings hashed
+`c3138ae2…b643c`, #228's assembly `c7f98160…7615`, and earlier commits
+`e2d75415…a14f` and then `4e1ef0ae…d833`), at nx=8, written with pip
 `klayout` 0.30.12 (the version klt 0.9.2 runs, so one `klayout` serves both
 legs). The GDS is byte-identical under 0.30.10 and 0.30.12 — both were run at
 the 0.9.2 bump (#272) and agree — so `provenance.json`'s `klayout_python`
@@ -414,7 +438,7 @@ released klt pin has no supported way to reach a reproducible engine) is
 ## Evidence, as recorded
 
 All four reports pin the same layout: `provenance.input.content_hash =
-sha256:c3138ae217edf6c2d45bff38bb8be79860cb0f9fbbdd538ccc2f1dd6116b643c`.
+sha256:79c449ee4817774270fb67c3d91f8ea11f174e87ce5c90596521de90475dd6b9`.
 All four name the same deck: `sg13g2`,
 `sha256:cf6dfeadf75bd95bf89beb0a64e06ed43b65f6ff782df10ae200ea200a73d8e9`,
 `released: true`. `klt env-provenance lint-envelope` finds no absolute host
@@ -508,9 +532,10 @@ method 'absolute'`) because the standalone `klayout` there was 0.28.16, and
 the deck needs a newer DRC DSL. That was a host-tooling fact and a
 worker-spec change, not a klt gap, since `--min-klayout-version` exists for
 this case. The workers now carry 0.30.12, and the native deck has run
-(#201): `violations`, 94 findings. The next section records that run.
+(#201): `violations`, 94 findings on the pre-#703 GDS, 4 since #703 drew
+`Le` on-grid. The next section records those runs.
 
-### Native DRC (`native_drc_report.json`, #201): `status: "violations"`, 94
+### Native DRC (`native_drc_report.json`, #201): `status: "violations"`, 4 findings (94 before #703)
 
 IHP's own deck is the ground truth the curated report above cannot replace.
 `layout/run_native_drc.py` (#185) is the reproducible entry point that runs
@@ -532,13 +557,15 @@ geometry — and publishes a pair beside the curated evidence:
 The runner, its preflight and its failure paths are the repository-side
 half (#185); the committed pair is the evidence run, #201, recorded here.
 
-**The evidence run** (2026-12-24, from a checkout of `6a91dd1f`). The
-operator's ruling of that day admits any fleet crew host that passes the
-live checks, and the run landed on `loom-crew-4`:
+**The evidence run** (2026-12-25, from a checkout of `d33cb39f` with #703's
+generator and realization; the 2026-12-24 #201 and #698 runs, from
+`6a91dd1f` and on `loom-crew-4`, are kept below as history). The
+operator's ruling of 2026-12-24 admits any fleet crew host that passes the
+live checks, and the run landed on `loom-crew-8`:
 
 | Check | Result |
 |---|---|
-| `hostname` | `loom-crew-4` |
+| `hostname` | `loom-crew-8` |
 | `klayout -v` | `KLayout 0.30.12` — `/usr/bin/klayout`, apt package `klayout 0.30.12-1`, where the Ubuntu archive offers `0.28.16-0ubuntu0.24.04.1` |
 | PDK kit | `~/share/pdk/ihp-sg13g2/.fetched-version` = `0.3.0`; klt resolves the deck there with `$PDK_ROOT` unset |
 | Deck, as the report records it | `ihp-sg13g2.drc`, `sha256:0620b737…b693`, tree `sha256:3715ff58…fc41` (39 files), `released: false` |
@@ -551,10 +578,11 @@ python3 -I -m unittest discover -s layout/tests -p 'test_native_drc.py'
 ```
 
 Neither `--klayout-exe` nor `--pdk-root` was needed. The preflight read
-`KLayout 0.30.12` >= `0.30.3`; klt exited 3 (`violations`, about 12 s wall
+`KLayout 0.30.12` >= `0.30.3`; klt exited 3 (`violations`, about 5 s wall
 clock); the runner published the pair and exited 0 through its own
-self-check. The 61 PDK-free tests were OK before and after, and
-`.github/scripts/check-layout-freshness` passes on the committed pair.
+self-check. The 236 PDK-free tests of `layout/tests` were OK before and
+after, and `.github/scripts/check-layout-freshness` passes on the
+committed pair.
 
 **The version floor.** `0.30.3` is the deck's documented minimum, not a
 bisected one: the pinned kit's `libs.tech/klayout/tech/drc/README.md` lists
@@ -564,31 +592,38 @@ that counts; 0.28.16 is the recorded failure, and nothing between the two
 was tried, 0.30.3 included. The runner has no default on purpose, so every
 rerun states the floor it vouched for and the binding records it.
 
-**The 94 findings, by rule.** Every one sits in a PDK PyCell; none is on
+**The 4 findings, by rule.** Every one sits in a PDK PyCell; none is on
 interconnect `generate.py` draws.
 
 | Rule | Count | Cell(s) | What the deck flagged |
 |---|---|---|---|
-| `MIM.gR` (6.11, recommended) | 4 | `cmim`, `cmim$1`, `cmim$2`, `cmim$3` | `mim_drw.area` over the whole layout, 333798.67 µm², above the 174800 µm² recommended per chip. The rule outputs every MIM polygon once per cell definition: the 4 markers stand for 83 placed shapes |
-| `<layer>_nofill_Offgrid` ×9 and `pwell_block_Offgrid` (3.1) | 4 each, 40 in all | `inductor2` | Four vertices of the PCell's octagonal no-fill keep-out marker, off the 5 nm grid: (±145.128, 85.018) and (±145.128, 205.238) µm. The same marker is drawn on the `nofill` layers of Activ, GatPoly, Metal1–Metal5, TopMetal1 and TopMetal2 (GDS datatype 23) and on `pwell_block` (46/21), hence one finding set per layer |
-| `topmetal2_drw_Offgrid` (3.1) | 32 | `inductor2` | 32 vertices of the spiral's TopMetal2, 16 per side, off the 5 nm grid (x = ±70.988 … ±115.117 µm) |
-| `topmetal2_drw_Angle45` (3.2) | 18 | `inductor2` | 18 TopMetal2 edges outside 0/45/90°: the 45° runs come out at ±44.999° to ±135.001° because their end points are those off-grid vertices |
+| `MIM.gR` (6.11, recommended) | 4 | `cmim`, `cmim$1`, `cmim$2`, `cmim$3` | `mim_drw.area` over the whole layout, 333798.67 µm², above the 174800 µm² recommended per chip. The rule outputs every MIM polygon once per cell definition: the 4 markers stand for 83 placed shapes. It holds on the block because the layout carries 80 `cmim` units of 4160.25 µm² each — the five 16-unit banks `Cbref`, `Cin`, `Cout`, `Cbyp2` and `Cvdd` — plus the three single caps `Cpin`, `Cpout` and `Csout` (415.14, 334.16 and 229.37 µm²); a lone `cmim` raises nothing, because the rule sums the layout |
 
-`inductor2` is the Le spiral of the matching row (#347: `width=8.2
-space=3.7 diameter=30.13 turns=4`, placed at x = −250 µm). The other two
-spirals drawn from the same PCell, `inductor2$1` (Lc) and `inductor2$2`
-(Lb), raise none of these findings, so the geometry is the PCell's own at
-Le's parameter set. Checked alone — that cell lifted out of the committed
-GDS into a stream of its own with the pip `klayout` module (it has no child
-instances), none of the block's geometry around it, then the same
-`klt drc --engine klayout` command — `inductor2` reproduces the same 90
-findings: same rules, same counts, same markers. `MIM.gR` behaves the other
-way: a lone `cmim` raises nothing, because the rule sums the layout. It
-holds on the block because the layout carries 80 `cmim` units of
-4160.25 µm² each — the five 16-unit banks `Cbref`, `Cin`, `Cout`, `Cbyp2`
-and `Cvdd` — plus the three single caps `Cpin`, `Cpout` and `Csout`
-(415.14, 334.16 and 229.37 µm²). Those two scratch checks classify the
-findings; they are not committed evidence, and no citation rests on them.
+**The other 90 findings left with #703.** On every GDS before it the deck
+reported 94: the 4 `MIM.gR` above plus 90 inside the `inductor2` PyCell,
+all on `Le` at the parameter set the PyCell clamped (4 turns of 8.22/3.74
+asked at d=30.13 µm, drawn at the minimum 141.975 µm; "Matching network"):
+
+| Rule | Count | What the deck flagged |
+|---|---|---|
+| `<layer>_nofill_Offgrid` ×9 and `pwell_block_Offgrid` (3.1) | 4 each, 40 in all | Four vertices of the PCell's octagonal no-fill keep-out marker, off the 5 nm grid: (±145.128, 85.018) and (±145.128, 205.238) µm. The same marker is drawn on the `nofill` layers of Activ, GatPoly, Metal1–Metal5, TopMetal1 and TopMetal2 (GDS datatype 23) and on `pwell_block` (46/21), hence one finding set per layer |
+| `topmetal2_drw_Offgrid` (3.1) | 32 | 32 vertices of the spiral's TopMetal2, 16 per side, off the 5 nm grid (x = ±70.988 … ±115.117 µm) |
+| `topmetal2_drw_Angle45` (3.2) | 18 | 18 TopMetal2 edges outside 0/45/90°: the 45° runs come out at ±44.999° to ±135.001° because their end points are those off-grid vertices |
+
+The cause was the drawn diameter, not the PCell: the outer turn's extreme
+vertex sits at (141.975 + 3 × 23.94 + 16.44) / 2 = 115.1175 µm, half a
+nanometre off the 5 nm grid, and every 45° edge that ends on such a vertex
+follows. `Lc` and `Lb`, drawn from the same PCell at on-grid d, raised
+none, and `Le` at #703's 2-turn d=123.12 µm raises none: every vertex of
+that cell is on the 5 nm grid (0 off-grid vertices on any layer, against
+32 on TopMetal2 and 4 per marker layer before). Checked alone — that cell
+lifted out of the committed GDS into a stream of its own with the pip
+`klayout` module (it has no child instances), none of the block's geometry
+around it, then the same `klt drc --engine klayout` command — `inductor2`
+now returns `coverage_unknown` with 0 violations, where the same scratch
+check had reproduced the 90 findings: same rules, same counts, same
+markers, on the pre-#703 GDS. Those scratch checks classify the findings;
+they are not committed evidence, and no citation rests on them.
 
 ```bash
 python3 -I layout/run_native_drc.py --min-klayout-version <x.y.z> \
@@ -648,7 +683,8 @@ publication cannot pass silently.
 - `coverage.known` is `false`, with `coverage.unknown` =
   `engine_execution:["klayout"]` (`unmeasured_rule_execution`): the klayout
   engine cannot enumerate which deck rules executed. The report attests
-  these 94 findings from 13 rules. It does not attest that each of the other
+  these 4 findings from 1 rule (the pre-#703 report, 94 from 13). It does
+  not attest that each of the other
   categories the deck declares (591 under `coverage.rule_categories`) ran
   and passed — no finding on a rule, the `Pad.*` and latch-up rules the
   curated deck does not model among them, is not a pass for it.
@@ -665,30 +701,36 @@ publication cannot pass silently.
   group demonstrably ran (`MIM.gR`).
 - The deck ran without a `topcell` global, as the runner always runs it.
   The stream has one top cell, and a scratch rerun with
-  `--deck-var topcell=lna_core` returned the same 94 findings under the
+  `--deck-var topcell=lna_core` returned the same 4 findings under the
   same deck hash, differing only in `provenance.deck.options`: the
   committed run is the top-cell run.
 - Markers are attributed once per cell definition, not per instance: 4
-  `MIM.gR` markers for 83 MIM shapes, 90 inductor markers for one placed
-  spiral.
+  `MIM.gR` markers for 83 MIM shapes (before #703, 90 inductor markers for
+  one placed spiral).
 
 **Scope.** Since #228 the GDS is the full block (all 38 netlist instances:
 35 drawn + 3 `modeled_in_device`), and the pair pins the same hash,
-`c3138ae2…b643c`, as the curated reports, so this is a block-level run. It
-was regenerated for #698 on `loom-crew-4` (2026-12-24, the same binary, deck
-hash and argv as the evidence run): `violations`, the same 94 findings, rule
-for rule, cell for cell and marker box for marker box, so the six new
-inductor stubs and their moved landings added none. It
+`79c449ee…d6b9`, as the curated reports, so this is a block-level run. It
+was regenerated for #698 on `loom-crew-4` (2026-12-24, the same binary,
+deck hash and argv as the evidence run): `violations`, the same 94
+findings, rule for rule, cell for cell and marker box for marker box, so
+the six new inductor stubs and their moved landings added none. It was
+regenerated again for #703 on `loom-crew-8` (2026-12-25, the same binary,
+deck hash and argv): `violations`, 4 findings — the 4 `MIM.gR` markers
+alone, so drawing `Le` at an on-grid diameter removed the 90 inductor
+findings and added none. It
 promotes nothing. `native_drc_report.json` is not cited in
 `signoff/manifest.json`; T1 item 3 still rests on the curated
-`drc_report.json` (#229), and whether the native findings bear on that row
+`drc_report.json` (#229), and whether the native finding bears on that row
 is the signoff owner's call. Item 3's own text carries a disclosed-exception
 route for violations inside unmodified foundry cells
 (`foundry_cell_exceptions`), with conditions a claimant has to meet and
-pin; none is claimed here. Neither finding is resolved by this evidence:
-the Le geometry is the PDK PCell's, and the MIM total follows from the
-block's capacitor banks. Both are recorded for the design and signoff
-owners to take up.
+pin; none is claimed here. The remaining finding is not resolved by this
+evidence: the MIM total follows from the block's capacitor banks. It is
+recorded for the design and signoff owners to take up. The inductor
+findings are gone because the drawn `Le` geometry is on-grid, not because
+the PCell was edited: at a diameter whose vertices fall off the grid the
+PCell raises them again.
 
 
 ### Extraction (`extract_report.json`)
@@ -825,8 +867,9 @@ route is IHP's own KLayout LVS runset through `klt lvs`, engine
 `klayout-runset` — the PDK-runset path the tiers doc accepts under its pin
 and re-hash conditions. The path **runs on the fleet crew hosts** and
 recognises every drawn device, HBTs included. Since #698 it extracts the
-three spirals at their drawn geometry and pairs every net but `Le`'s own;
-it does not reach `match` under the pinned klt, for reasons recorded below.
+three spirals at their drawn geometry, and since #703 — the reference
+carries what is drawn — it pairs all 24 nets. It still does not reach
+`match` under the pinned klt, for one reason recorded below.
 `layout/run_lvs_runset.sh` regenerates the three files from one command:
 
 ```bash
@@ -835,18 +878,18 @@ cd layout/lna_core && uvx --isolated --from klayout-tools==0.9.2 --with klayout=
   klt lvs --check lvs_runset_report.json  # exit 0: layout, reference and runset re-hash
 ```
 
-**The run** (2026-12-24, `loom-crew-4`, the #698 regeneration of the
-committed GDS; the first run, `loom-crew-6` from `e2f592fd` on #228's GDS,
-is kept as history below).
+**The run** (2026-12-25, `loom-crew-8`, the #703 regeneration of the
+committed GDS; the #698 run on `loom-crew-4` and the first run,
+`loom-crew-6` from `e2f592fd` on #228's GDS, are kept as history below).
 
 | Input | Identity |
 |---|---|
 | klt | 0.9.2, release, commit `046ba74652fc`: the build `klt_version.json` records |
 | KLayout application | 0.30.12, `/usr/bin/klayout` — the standalone binary the runset runs in, not the pip module |
 | runset | `~/share/pdk/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs` (IHP-Open-PDK 0.3.0), `sha256:e01bcb1e…bbd7` — the digest `klt signoff --describe-grader` lists under `pinned_runsets` as `ihp-sg13g2 @ 5cccb161` |
-| layout | `lna_core.gds`, `sha256:c3138ae2…b643c` (the committed GDS) |
-| reference | `lna_core.lvs_runset_reference.spice`, `sha256:ce9d11b3…cf2b` |
-| report | `lvs_runset_report.json`, `sha256:731fbdfe…4d8d`, exit 3 (`mismatch` is a recorded verdict) |
+| layout | `lna_core.gds`, `sha256:79c449ee…d6b9` (the committed GDS) |
+| reference | `lna_core.lvs_runset_reference.spice`, `sha256:fa0d152e…90d1` |
+| report | `lvs_runset_report.json`, `sha256:23b135d3…dffb`, exit 3 (`mismatch` is a recorded verdict) |
 
 The request (`lvs_runset_request.json`) names the engine, the GDS and top,
 the reference and its top (`lna`, which klt renames to the layout's
@@ -862,11 +905,12 @@ against the report's own `provenance.runset` without needing the PDK.
 `sg13_hv_pmos` 7, `npn13G2` 6, `rppd` 8, `rhigh` 1, `cap_cmim` 8,
 `inductor` 3, `ntap1` 2, `ptap1` 1 — 38 devices, **38 paired**, the six
 HBTs among them (`Q$41 casc b1 LA|e1 $1 npn13G2 we=70n le=900n Nx=8 m=1`
-against the reference's `QQ1 casc b1 e1 sub … nx=8`). Nets: **21 of 24
-paired**, `net_correspondence` carrying `b1 bref casc cb3 dn es gsvo nca ncb
-nce rfout vb2 vbg vl xout`, the two wells and four inductor-terminal nets
-(`LA|vdd`, `LA|xin`, `LB|outn`, `LB|rfin`). `category_counts` is
-`{"net.unmatched": 3, "pin.unmatched": 17}`.
+against the reference's `QQ1 casc b1 e1 sub … nx=8`). Nets: **24 of 24
+paired** — `net_correspondence` carries `b1 bref casc cb3 dn es gsvo nca
+ncb nce rfout vb2 vbg vl xout`, the six spiral-terminal nets (`LA|e1`,
+`LA|vdd`, `LA|xin`, `LB|outn`, `LB|rfin`, `LB|vss`), the substrate (`$1` /
+`SUB`) and the two wells. `category_counts` is `{"pin.unmatched": 17}`:
+no `net.unmatched`. Before #703 three nets did not pair, all `Le`'s own.
 `power_connectivity.status` is `unchecked` (a flat extraction: the question
 is asked of subcircuit instances, and there are none — "does not apply",
 not "verified").
@@ -885,38 +929,37 @@ run on the committed GDS; the extractor is faithful on the PDK's own
 `ind_devices/inductor` testcase, `w=8.219u s=3.737u d=142.031u nr_r=4` for
 CDL `8.22u/3.74u/141.975u/4`):
 
-| spiral | extracted | `realization.json` asks | the PyCell draws | reference card |
+| spiral | extracted | `realization.json` | reference card | within |
 |---|---|---|---|---|
-| `Le` | `w=8.219u s=3.734u d=142.078u nr_r=4` | `8.22/3.74/30.13/4` | **`d=141.975` — its minimum** | `d=30.13u` |
-| `Lc` | `w=6.1u s=3.285u d=110.23u nr_r=5` | `6.1/3.29/109.15/5` | **`d=110.11` — its minimum** | `d=109.15u` |
-| `Lb` | `w=8.22u s=3.734u d=152.046u nr_r=4` | `8.22/3.74/151.95/4` | `d=151.95` | `d=151.95u` |
+| `Le` | `w=8.22u s=3.737u d=123.146u nr_r=2` | `8.22/3.74/123.12/2` | `d=123.12u nr_r=2` | 0.026 µm |
+| `Lc` | `w=6.1u s=3.285u d=110.23u nr_r=5` | `6.1/3.29/110.11/5` | `d=110.11u` | 0.12 µm |
+| `Lb` | `w=8.22u s=3.734u d=152.046u nr_r=4` | `8.22/3.74/151.95/4` | `d=151.95u` | 0.096 µm |
 
 Turn count, width and space are the drawn ones for all three, and each
-diameter is within 0.12 µm of what the PCell drew (the testcase's offset is
-0.056 µm). Two diameters are **not** what `realization.json` asks for, and
-that is the PCell's doing, not the extractor's: `inductor2` clamps `d` to
-`inductor_minD(w, s, nr_r)` (`inductors_code.py`, `genLayout`), which is
-141.975 µm for 4 turns of 8.22/3.74 and 110.11 µm for 5 turns of 6.1/3.29.
-`Le` is therefore drawn at 141.975 µm, not the 30.13 µm its card and
-`inductance_report.json` record — 4.23 nH by the repo's own `l_lowfreq`
-model, not 1.00 nH. #698's criterion asks for about 0.1 µm from drawn; the
-measured values are reported here in its stead, and the realization gap is
-a design question that the layout fix does not answer: #703.
+extracted diameter is within 0.12 µm of the realization's `d` (the
+extractor's own offset is 0.056 µm on the testcase; the runset pairs a
+spiral whose w, s and d are each within 5 % of the card's). Before #703
+two of the three were not what `realization.json` asked for, and that was
+the PCell's doing, not the extractor's: `inductor2` clamps `d` to
+`inductor_minD(w, s, nr_r)` (`inductors_code.py`, `genLayout`), so `Le`,
+asked at 30.13 µm, was drawn at 141.975 µm (extracted 142.078 µm — 4.23 nH
+by the repo's own `l_lowfreq` model, not the 1.00 nH its card recorded)
+and `Lc`, asked at 109.15 µm, at 110.11 µm. Since #703 the realization
+carries what is drawn — `Le` re-drawn with 2 turns at 123.12 µm, `Lc`
+recorded at its minimum — and `generate.py` refuses a `d` the PyCell would
+clamp ("Matching network").
 
-**The 20 findings, then, have two causes**, neither a wiring defect the
-compare can see:
+**The 17 findings have one cause**, and it is not a wiring defect the
+compare can see. (`Le`'s diameter was the other cause before #703 — 3
+`net.unmatched`: `$1`/`SUB`, `LA,e1`/`E1` and `LB,vss`/`VSS` — and is gone
+with the reference card meeting the drawn spiral. That the diameter alone
+had been the cause was measured as classification before the fix,
+2026-12-24, `loom-crew-4`, klt 0.9.2, scratch copies of the reference with
+`ignore_top_ports_mismatch: true`: with `Le`'s card at 141.975 µm and
+`Lc`'s at 110.11 µm all 24 nets paired and only the 17 pin findings
+remained; with the committed cards, 21.)
 
-1. **`Le`'s diameter** (3 nets). Its layout card does not meet the
-   reference's `d=30.13u`, so the spiral does not pair and its three nets
-   read "paired but their connectivity differs": `$1`/`SUB`, `LA,e1`/`E1`
-   and `LB,vss`/`VSS`. That the diameter alone is the cause is measured as
-   classification, not evidence (2026-12-24, `loom-crew-4`, klt 0.9.2, the
-   committed GDS and runset, scratch copies of the reference, each with
-   `ignore_top_ports_mismatch: true`): with `Le`'s card at 141.975 µm and
-   `Lc`'s at 110.11 µm — what the PyCell draws — **all 24 nets pair** and
-   only the 17 pin findings remain; with `Le` at the extracted 142.078 µm
-   likewise; with the committed cards, 21.
-2. **One-sided top-level pins** (17). The runset's default `simplify`
+1. **One-sided top-level pins** (17). The runset's default `simplify`
    makes every labelled layout net a pin of the top circuit (21 here; the
    PDK's own extracted netlists look the same) while the reference declares
    its 4 ports. KLayout grades those one-sided pairs `Match`; klt 0.9.2
@@ -939,7 +982,8 @@ PyPI in a throwaway `uvx --isolated` environment; 0.10.10 is not the
 signoff pin, and none of this is a report). The runset's strict port mode
 (`compare && flag_missing_ports`) runs only once `compare` succeeds. Before
 #698 was drawn, the question was asked of a scratch copy of the reference
-whose three inductor cards carried the geometry the runset extracts today:
+whose three inductor cards carried the geometry the runset extracted on
+#228's GDS (the pre-#703 spirals):
 
 | reference | klt | `deck_vars` | `status` | errors |
 |---|---|---|---|---|
@@ -1126,9 +1170,9 @@ is the committed spec's.
   the two negative controls.
 - **It does not support:**
   - DRC clean by the PDK's own ground-truth deck: that deck ran (#201) and
-    reports `violations`, 94 findings — 90 inside the PDK's `inductor2`
-    PyCell (Le) for off-grid and off-45° geometry, 4 for the block's MIM
-    area over a recommended per-chip maximum. The curated status is `clean`
+    reports `violations`, 4 findings, all for the block's MIM area over a
+    recommended per-chip maximum (94 before #703, 90 of them inside the
+    PDK's `inductor2` PyCell at `Le`'s clamped geometry). The curated status is `clean`
     for the full assembled cell and is cited for T1 item 3 (#229) with the
     coverage disclosure above; the curated verdict is not a native-deck
     pass, and the native report's own coverage is unmeasured
@@ -1140,10 +1184,10 @@ is the committed spec's.
     deck, which cannot see those devices. The PDK's own runset does
     (#230, "LVS via the PDK's own runset"): its compare pairs all 38
     extracted devices, the six HBTs included, on the right nets, and —
-    since #698 took the assembly's landings out of the IND markers —
-    extracts the three spirals at their drawn geometry and pairs 21 of 24
-    nets. It reads `mismatch` on `Le`'s diameter (the PyCell's minimum,
-    #703) and on one-sided pins the pinned klt 0.9.2 reports as errors.
+    since #698 took the assembly's landings out of the IND markers and
+    #703 made the reference carry what is drawn — extracts the three
+    spirals at their drawn geometry and pairs all 24 nets. It reads
+    `mismatch` on one-sided pins the pinned klt 0.9.2 reports as errors.
     That report is evidence, not a citation.
   - The inductors' terminals staying distinct in extraction: the deck has
     no inductor class, so each spiral joins its two terminal nets
@@ -1160,10 +1204,9 @@ is the committed spec's.
 to the GDS hash above. It renders `unmet` / `check_failed`, which records
 that the evidence exists and fails. It is not a claim. The PDK-runset
 compare (#230, `lvs_runset_report.json`) is committed beside it and cited
-nowhere: it is the closer of the two — every device recognised, the spirals
-at their drawn geometry since #698 — but it is `mismatch` (`Le`'s diameter,
-#703, and the one-sided pins) and its reference is a projection, so it is
-evidence, not a signoff row. **Item 3 is cited
+nowhere: it is the closer of the two — every device recognised, every net
+paired since #703 — but it is `mismatch` (the one-sided pins) and its
+reference is a projection, so it is evidence, not a signoff row. **Item 3 is cited
 since #229** (first withdrawn at klt 0.8.0, issue #235, while the cell was
 partial; re-cited on #228's full-block GDS): `drc_report.json` is `clean`,
 pinned to the same GDS hash and the deck content hash, and the row renders

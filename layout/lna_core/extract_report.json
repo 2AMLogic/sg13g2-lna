@@ -9,7 +9,7 @@
   "dbu_um": 0.001,
   "netlist_path": "lna_core.extracted.spice",
   "netlist_sha256": "d4fc450e4187326d2d2c37e3b64c608242023bea0862bd77ce4fe925cadf431f",
-  "netlist_normalized_sha256": "a6a2b775b3522224acf2442e1623f49d82aa50163e240d24dea327d9099f0814",
+  "netlist_normalized_sha256": "f258338da2630e3b51ad9324b490307557a53816df9a6a6fc3a6422cbaedb99b",
   "status": "extracted",
   "device_count": 132,
   "net_count": 18,
@@ -3064,7 +3064,7 @@
       "label_positions_um": [
         {
           "text": "e1",
-          "x_um": -275.315,
+          "x_um": -255.98,
           "y_um": 53.0
         },
         {
@@ -3124,7 +3124,7 @@
         },
         {
           "text": "vss",
-          "x_um": -224.685,
+          "x_um": -244.02,
           "y_um": 53.0
         },
         {
@@ -3561,7 +3561,7 @@
       "released": true
     },
     "input": {
-      "content_hash": "sha256:c3138ae217edf6c2d45bff38bb8be79860cb0f9fbbdd538ccc2f1dd6116b643c",
+      "content_hash": "sha256:79c449ee4817774270fb67c3d91f8ea11f174e87ce5c90596521de90475dd6b9",
       "role": "layout"
     }
   },
@@ -3575,14 +3575,14 @@
   },
   "timing": {
     "stages": {
-      "read_layout": 0.002,
-      "device_extraction": 1.108,
+      "read_layout": 0.001,
+      "device_extraction": 0.652,
       "diagnostics": 0.0,
-      "netlist_write": 0.002,
+      "netlist_write": 0.001,
       "netlist_hash": 0.0,
       "netlist_normalized_hash": 0.001
     },
-    "total_seconds": 1.136,
-    "unattributed_seconds": 0.023
+    "total_seconds": 0.664,
+    "unattributed_seconds": 0.009
   }
 }

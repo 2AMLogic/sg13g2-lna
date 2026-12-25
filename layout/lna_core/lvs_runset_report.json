@@ -330,21 +330,19 @@
       "sg13_hv_nmos": 2
     }
   },
-  "mismatch_count": 20,
-  "error_count": 20,
+  "mismatch_count": 17,
+  "error_count": 17,
   "category_counts": {
-    "net.unmatched": 3,
     "pin.unmatched": 17
   },
   "category_error_counts": {
-    "net.unmatched": 3,
     "pin.unmatched": 17
   },
   "counts": {
     "nets": {
       "layout": 24,
       "reference": 24,
-      "matched": 21
+      "matched": 24
     },
     "devices": {
       "layout": 38,
@@ -407,8 +405,8 @@
     "engine_version": "0.30.12",
     "klayout_binary": "/usr/bin/klayout",
     "netgen_binary": null,
-    "layout_sha256": "c3138ae217edf6c2d45bff38bb8be79860cb0f9fbbdd538ccc2f1dd6116b643c",
-    "reference_sha256": "ce9d11b305200044a9655cbeb1a2fb317af13bb406936fe67d7c10755b34cf2b",
+    "layout_sha256": "79c449ee4817774270fb67c3d91f8ea11f174e87ce5c90596521de90475dd6b9",
+    "reference_sha256": "fa0d152e83b928eaa83610309fa0e0288f13293f6dc5a4df912b065fb92590d1",
     "extracted_netlist": null
   },
   "provenance": {
@@ -423,7 +421,7 @@
       "released": null
     },
     "input": {
-      "content_hash": "sha256:c3138ae217edf6c2d45bff38bb8be79860cb0f9fbbdd538ccc2f1dd6116b643c",
+      "content_hash": "sha256:79c449ee4817774270fb67c3d91f8ea11f174e87ce5c90596521de90475dd6b9",
       "role": "layout"
     },
     "runset": {
@@ -436,63 +434,6 @@
     }
   },
   "mismatches": [
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "nets '$1' / 'SUB' were paired but their connectivity differs",
-      "side": "both",
-      "net": {
-        "layout": "$1",
-        "reference": "SUB"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "nets 'LA,e1' / 'E1' were paired but their connectivity differs",
-      "side": "both",
-      "net": {
-        "layout": "LA,e1",
-        "reference": "E1"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "nets 'LB,vss' / 'VSS' were paired but their connectivity differs",
-      "side": "both",
-      "net": {
-        "layout": "LB,vss",
-        "reference": "VSS"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
     {
       "category": "pin.unmatched",
       "severity": "error",
@@ -844,6 +785,11 @@
       "pin": true
     },
     {
+      "layout": "LA|e1",
+      "reference": "E1",
+      "pin": true
+    },
+    {
       "layout": "es",
       "reference": "ES",
       "pin": true
@@ -869,7 +815,7 @@
       "pin": true
     },
     {
-      "layout": "\\$89",
+      "layout": "\\$97",
       "reference": "NW_BIAS",
       "pin": false
     },
@@ -894,6 +840,11 @@
       "pin": true
     },
     {
+      "layout": "\\$1",
+      "reference": "SUB",
+      "pin": false
+    },
+    {
       "layout": "vb2",
       "reference": "VB2",
       "pin": true
@@ -911,6 +862,11 @@
     {
       "layout": "vl",
       "reference": "VL",
+      "pin": true
+    },
+    {
+      "layout": "LB|vss",
+      "reference": "VSS",
       "pin": true
     },
     {

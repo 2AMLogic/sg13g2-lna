@@ -15,8 +15,8 @@ RNTAP3 vdd nw_mis ntap1 w=44.46u l=0.78u
 RNTAP4 vdd nw_bias ntap1 w=31.68u l=0.78u
 QQ2 outn vb2 casc sub npn13G2 le=900n we=70n m=1 nx=8
 QQ1 casc b1 e1 sub npn13G2 le=900n we=70n m=1 nx=8
-LLe e1 vss sub inductor w=8.22u s=3.74u d=30.13u nr_r=4
-LLc vdd outn sub inductor w=6.1u s=3.29u d=109.15u nr_r=5
+LLe e1 vss sub inductor w=8.22u s=3.74u d=123.12u nr_r=2
+LLc vdd outn sub inductor w=6.1u s=3.29u d=110.11u nr_r=5
 CCin b1 xin cap_cmim w=64.5u l=64.5u m=16
 CCout outn xout cap_cmim w=64.5u l=64.5u m=16
 LLb xin rfin sub inductor w=8.22u s=3.74u d=151.95u nr_r=4
