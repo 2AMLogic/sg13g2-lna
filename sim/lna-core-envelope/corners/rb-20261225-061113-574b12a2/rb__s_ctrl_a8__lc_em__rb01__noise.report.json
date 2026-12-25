@@ -1,0 +1,3937 @@
+{
+  "schema_version": 3,
+  "netlist": {
+    "path": "sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb01__noise.spice",
+    "scope": "repo"
+  },
+  "status": "pass",
+  "corner_count": 15,
+  "passed": 15,
+  "failed": 0,
+  "errored": 0,
+  "inconclusive": 0,
+  "diagnostic_counts": {
+    "by_code": {
+      "dc_homotopy_recovery": 15
+    },
+    "by_severity": {
+      "info": 15
+    },
+    "corners_with_diagnostics": 15
+  },
+  "metrics": {
+    "sim__corner__count": 15,
+    "sim__corner__passed_count": 15,
+    "sim__corner__failed_count": 0,
+    "sim__corner__errored_count": 0,
+    "sim__corner__inconclusive_count": 0
+  },
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": "47",
+    "ngspice_binary": "/usr/local/bin/ngspice",
+    "engine_build": {
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******",
+      "binary_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e",
+      "probe": "ok",
+      "reason": null
+    },
+    "ngspice_init": {
+      "source": "runner",
+      "lines": null,
+      "sha256": null
+    },
+    "models_lib": {
+      "path": null,
+      "scope": "absent"
+    },
+    "models_lib_sha256": null,
+    "models_lib_sha256_scope": "client",
+    "netlist_sha256": "09542a7a386376d9a7652a49a81f0260f59e280983435be1aced595cb35a9ea1",
+    "netlist_sha256_scope": "client-at-collection",
+    "netlist_closure": [
+      {
+        "path": "sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb01__noise.spice",
+        "scope": "repo",
+        "sha256": "09542a7a386376d9a7652a49a81f0260f59e280983435be1aced595cb35a9ea1"
+      },
+      {
+        "path": "sim/models/sg13g2_inductor_em.spice",
+        "scope": "repo",
+        "sha256": "6f24f9857ab7810c91bda5f6307e78f1dfcbe2afd750bb023e28156ded06d6a0"
+      }
+    ],
+    "netlist_closure_scope": "staged",
+    "netlist_identity": "sha256:ac6866d482ee8209a124099cb0b25b0ad0f2b34326321ed2951b02a2b885dded",
+    "corner_section_libs": [
+      {
+        "name": "cornerHBT.lib",
+        "path": null,
+        "scope": "external",
+        "sha256": "bae3d705445de8d6b8de4aa798a0e3e5e7cab617d6495d9c56473bc5377de462"
+      },
+      {
+        "name": "cornerMOShv.lib",
+        "path": null,
+        "scope": "external",
+        "sha256": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a"
+      }
+    ],
+    "osdi_preload_runner_resolved": [
+      {
+        "entry": "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+        "index": 0,
+        "reason": "env_var",
+        "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+      },
+      {
+        "entry": "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+        "index": 1,
+        "reason": "env_var",
+        "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+      },
+      {
+        "entry": "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi",
+        "index": 2,
+        "reason": "env_var",
+        "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+      }
+    ],
+    "staged_model_inputs": [
+      {
+        "name": "cornerHBT.lib",
+        "field": "corners.process[0].sections[0].lib",
+        "kind": "library",
+        "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278",
+        "rewritten": true,
+        "source_sha256": "bae3d705445de8d6b8de4aa798a0e3e5e7cab617d6495d9c56473bc5377de462",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "name": "cornerMOShv.lib",
+        "field": "corners.process[0].sections[1].lib",
+        "kind": "library",
+        "sha256": "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62",
+        "rewritten": true,
+        "source_sha256": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "name": "sg13g2_hbt_mod.lib",
+        "field": "corners.process[0].sections[0].lib",
+        "kind": "dependency",
+        "sha256": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79",
+        "rewritten": false,
+        "source_sha256": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79"
+      },
+      {
+        "name": "sg13g2_hbt_mod_mismatch.lib",
+        "field": "corners.process[0].sections[0].lib",
+        "kind": "dependency",
+        "sha256": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2",
+        "rewritten": false,
+        "source_sha256": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2"
+      },
+      {
+        "name": "sg13g2_hbt_stat.lib",
+        "field": "corners.process[0].sections[0].lib",
+        "kind": "dependency",
+        "sha256": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db",
+        "rewritten": false,
+        "source_sha256": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db"
+      },
+      {
+        "name": "sg13g2_moshv_mod.lib",
+        "field": "corners.process[0].sections[1].lib",
+        "kind": "dependency",
+        "sha256": "a2800206343e9adfb4758e9cca40d50dae05fb42a33da3cde4fca8e0780e1bf9",
+        "rewritten": true,
+        "source_sha256": "d4b348b494998d7057bdde6fb111c60153d8b86175fafcfc6de461737e7a644b",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "name": "sg13g2_svaricaphv_mod.lib",
+        "field": "corners.process[0].sections[1].lib",
+        "kind": "dependency",
+        "sha256": "1462f67e80da7f5fa6f6b51efb0eb0e4dc7ef2da28d8bfde95a19ce2a780580a",
+        "rewritten": false,
+        "source_sha256": "1462f67e80da7f5fa6f6b51efb0eb0e4dc7ef2da28d8bfde95a19ce2a780580a"
+      },
+      {
+        "name": "sg13g2_moshv_mismatch.lib",
+        "field": "corners.process[0].sections[1].lib",
+        "kind": "dependency",
+        "sha256": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09",
+        "rewritten": false,
+        "source_sha256": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09"
+      },
+      {
+        "name": "sg13g2_moshv_mod_mismatch.lib",
+        "field": "corners.process[0].sections[1].lib",
+        "kind": "dependency",
+        "sha256": "52d45aec4c933d78bf9309a8d6ab53d16fd3ef97251a9a293f2c9764e586e54e",
+        "rewritten": true,
+        "source_sha256": "be170c9619bed19215f7f7b55141e0869344874e3fcf7f30b2d2aa37659b1a0e",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "name": "sg13g2_svaricaphv_mod_mismatch.lib",
+        "field": "corners.process[0].sections[1].lib",
+        "kind": "dependency",
+        "sha256": "16da7669ee7e963645a604f64770d2f8d871fa8483c34e3dddaa9fcf01c51f50",
+        "rewritten": false,
+        "source_sha256": "16da7669ee7e963645a604f64770d2f8d871fa8483c34e3dddaa9fcf01c51f50"
+      },
+      {
+        "name": "sg13g2_moshv_stat.lib",
+        "field": "corners.process[0].sections[1].lib",
+        "kind": "dependency",
+        "sha256": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903",
+        "rewritten": false,
+        "source_sha256": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903"
+      },
+      {
+        "name": "sg13g2_moshv_parm.lib",
+        "field": "corners.process[0].sections[1].lib",
+        "kind": "dependency",
+        "sha256": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35",
+        "rewritten": false,
+        "source_sha256": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35"
+      }
+    ],
+    "remote": {
+      "provider": "aws-batch-fleet",
+      "job_id": "klt-sim-ea68ec17b784",
+      "image_profile": "sim",
+      "region": "us-east-1",
+      "instance_id": "i-0371263a659561aab",
+      "instance_type": "m6i.4xlarge",
+      "availability_zone": "us-east-1f",
+      "ami_id": "ami-001472b34c8e75632",
+      "lifecycle": "spot",
+      "spot": true,
+      "state": "done",
+      "exit_code": "0",
+      "concurrency": "1",
+      "physical_cores": "8",
+      "elapsed_seconds": 9,
+      "client_submitted_at": null,
+      "client_launched_at": null,
+      "client_status_terminal_at": "2026-12-25T18:55:46.909206Z",
+      "client_collected_at": "2026-12-25T18:55:48.097735Z",
+      "runner_netlist_closure": [
+        {
+          "sha256": "355ac6c354b855ced8efe835030e2ece53da1c682e26adcbad2e1b4703e7ebf4"
+        },
+        {
+          "sha256": "6f24f9857ab7810c91bda5f6307e78f1dfcbe2afd750bb023e28156ded06d6a0"
+        }
+      ],
+      "netlist_closure_verified_by": "worker",
+      "runner_klt_version": "0.10.0",
+      "client_klt_version": "0.10.0",
+      "runner_compatibility": "match",
+      "runner_request_features": {
+        "required": [
+          "measurements[].expr",
+          "corners.process[].sections[]",
+          "options.ngspice_init",
+          "options.osdi_preload",
+          "options.stage_model_inputs"
+        ],
+        "missing": [],
+        "status": "supported"
+      },
+      "worker_environment": {
+        "capture": "ok",
+        "simulator": {
+          "requested_binary": "ngspice",
+          "binary_source": "PATH",
+          "selected_path": "/usr/local/bin/ngspice",
+          "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******\n",
+          "version_probe": "ok",
+          "binary_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e"
+        },
+        "pdk": {
+          "variant": "ihp-sg13g2",
+          "root": "/opt/pdk",
+          "stamp_scheme": null,
+          "stamp_sha256": null,
+          "stamp_text": null,
+          "models_staged": true,
+          "stamp_scope": "image",
+          "install": {
+            "sha256": "8427eaebcedbd3eddcd085dd07494bc86557e73e7e3efb8aac12d1ae02e34708",
+            "version": "0.3.0",
+            "via": null,
+            "synced": null
+          },
+          "store_layout": "flat"
+        },
+        "cpu_model": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+        "omp_num_threads": null,
+        "image_manifest": null,
+        "model_inputs": [
+          {
+            "name": "cornerHBT.lib",
+            "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+          },
+          {
+            "name": "cornerMOShv.lib",
+            "sha256": "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62"
+          },
+          {
+            "name": "sg13g2_hbt_mod.lib",
+            "sha256": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79"
+          },
+          {
+            "name": "sg13g2_hbt_mod_mismatch.lib",
+            "sha256": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2"
+          },
+          {
+            "name": "sg13g2_hbt_stat.lib",
+            "sha256": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db"
+          },
+          {
+            "name": "sg13g2_moshv_mod.lib",
+            "sha256": "a2800206343e9adfb4758e9cca40d50dae05fb42a33da3cde4fca8e0780e1bf9"
+          },
+          {
+            "name": "sg13g2_svaricaphv_mod.lib",
+            "sha256": "1462f67e80da7f5fa6f6b51efb0eb0e4dc7ef2da28d8bfde95a19ce2a780580a"
+          },
+          {
+            "name": "sg13g2_moshv_mismatch.lib",
+            "sha256": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09"
+          },
+          {
+            "name": "sg13g2_moshv_mod_mismatch.lib",
+            "sha256": "52d45aec4c933d78bf9309a8d6ab53d16fd3ef97251a9a293f2c9764e586e54e"
+          },
+          {
+            "name": "sg13g2_svaricaphv_mod_mismatch.lib",
+            "sha256": "16da7669ee7e963645a604f64770d2f8d871fa8483c34e3dddaa9fcf01c51f50"
+          },
+          {
+            "name": "sg13g2_moshv_stat.lib",
+            "sha256": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903"
+          },
+          {
+            "name": "sg13g2_moshv_parm.lib",
+            "sha256": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35"
+          }
+        ],
+        "diagnostics": [
+          "pdk stamp unreadable: FileNotFoundError"
+        ],
+        "pdk_stamp_comparison": {
+          "basis": "staged_model_inputs",
+          "client_stamp": {
+            "variant": "ihp-sg13g2",
+            "stamp_scheme": "store-version-sha256",
+            "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49"
+          },
+          "status": "match"
+        },
+        "ngspice_init": {
+          "source": "request",
+          "lines": [
+            "set num_threads=1",
+            "set numdgt=8"
+          ],
+          "sha256": "sha256:b288ad19099f8366fa75508b4758b74be7647c23cf5b195c2d99ce3a6c7be877"
+        },
+        "threads_per_worker": 1,
+        "engine_build_comparison": {
+          "status": "mismatch",
+          "warning": "the worker's ngspice --version banner differs from the local binary's; build options (e.g. FFT linkage) may differ, so results derived from them can differ from a local run",
+          "digest": "mismatch"
+        }
+      },
+      "runner_model_inputs": [
+        {
+          "name": "cornerHBT.lib",
+          "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+        },
+        {
+          "name": "cornerMOShv.lib",
+          "sha256": "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62"
+        },
+        {
+          "name": "sg13g2_hbt_mod.lib",
+          "sha256": "ae9288f885dd30fab24b07ed1e7e02e69eac9154022a0a6da576985183b0bd79"
+        },
+        {
+          "name": "sg13g2_hbt_mod_mismatch.lib",
+          "sha256": "1e493f25150b25b64985acd3f1e7ed2eb2e6ca4b712adf45b2de2ce2ba1a0eb2"
+        },
+        {
+          "name": "sg13g2_hbt_stat.lib",
+          "sha256": "80d1893eb06a3417d05400335d8e58c8309b9c80061ca96ceff8f8fd68c9a7db"
+        },
+        {
+          "name": "sg13g2_moshv_mod.lib",
+          "sha256": "a2800206343e9adfb4758e9cca40d50dae05fb42a33da3cde4fca8e0780e1bf9"
+        },
+        {
+          "name": "sg13g2_svaricaphv_mod.lib",
+          "sha256": "1462f67e80da7f5fa6f6b51efb0eb0e4dc7ef2da28d8bfde95a19ce2a780580a"
+        },
+        {
+          "name": "sg13g2_moshv_mismatch.lib",
+          "sha256": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09"
+        },
+        {
+          "name": "sg13g2_moshv_mod_mismatch.lib",
+          "sha256": "52d45aec4c933d78bf9309a8d6ab53d16fd3ef97251a9a293f2c9764e586e54e"
+        },
+        {
+          "name": "sg13g2_svaricaphv_mod_mismatch.lib",
+          "sha256": "16da7669ee7e963645a604f64770d2f8d871fa8483c34e3dddaa9fcf01c51f50"
+        },
+        {
+          "name": "sg13g2_moshv_stat.lib",
+          "sha256": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903"
+        },
+        {
+          "name": "sg13g2_moshv_parm.lib",
+          "sha256": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35"
+        }
+      ],
+      "runner_models_lib_sha256": null,
+      "runner_corner_section_libs": [
+        {
+          "name": "cornerHBT.lib",
+          "sha256": "347635434f475a17ec4fe1d9cf904b4d4a98d4a35bb8b4a0cbd8cdfd1b4e5278"
+        },
+        {
+          "name": "cornerMOShv.lib",
+          "sha256": "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62"
+        }
+      ],
+      "runner_osdi_preload": [
+        {
+          "name": "psp103.osdi",
+          "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+        },
+        {
+          "name": "psp103_nqs.osdi",
+          "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+        },
+        {
+          "name": "mosvar.osdi",
+          "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+        }
+      ],
+      "models_lib_comparison": {
+        "status": "not_comparable",
+        "reason": "no_models_lib"
+      },
+      "corner_section_libs_comparison": {
+        "status": "not_comparable",
+        "reason": "models_staged"
+      }
+    },
+    "engine_host": "worker",
+    "client_ngspice_binary": "/home/ubuntu/.local/bin/ngspice",
+    "client_engine_build": {
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******",
+      "binary_sha256": "39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2",
+      "probe": "ok",
+      "reason": null
+    },
+    "backend": {
+      "resolved": "batch",
+      "source": "flag",
+      "requested": "batch"
+    }
+  },
+  "coverage": {
+    "corners_simulated": 15,
+    "measurements_declared": 15,
+    "measurements_with_limits": 0,
+    "unrecognized_limit_keys": [],
+    "schema_version": 1,
+    "known": true,
+    "checked": [
+      "measurement:[0,\"typ/1.620V/125C\",\"nf290_db_f00\"]/observation",
+      "measurement:[0,\"typ/1.620V/125C\",\"nf290_db_f01\"]/observation",
+      "measurement:[0,\"typ/1.620V/125C\",\"nf290_db_f02\"]/observation",
+      "measurement:[0,\"typ/1.620V/125C\",\"nf290_db_f03\"]/observation",
+      "measurement:[0,\"typ/1.620V/125C\",\"nf290_db_f04\"]/observation",
+      "measurement:[0,\"typ/1.620V/125C\",\"nf290_db_f05\"]/observation",
+      "measurement:[0,\"typ/1.620V/125C\",\"nf290_db_f06\"]/observation",
+      "measurement:[0,\"typ/1.620V/125C\",\"nf290_db_f07\"]/observation",
+      "measurement:[0,\"typ/1.620V/125C\",\"nf290_db_f08\"]/observation",
+      "measurement:[0,\"typ/1.620V/125C\",\"nf290_db_f09\"]/observation",
+      "measurement:[0,\"typ/1.620V/125C\",\"nf290_db_f10\"]/observation",
+      "measurement:[0,\"typ/1.620V/125C\",\"nf290_db_hi\"]/observation",
+      "measurement:[0,\"typ/1.620V/125C\",\"nf290_db_lo\"]/observation",
+      "measurement:[0,\"typ/1.620V/125C\",\"nf290_db_mid\"]/observation",
+      "measurement:[0,\"typ/1.620V/125C\",\"nf290_db_worst\"]/observation",
+      "measurement:[1,\"typ/1.800V/125C\",\"nf290_db_f00\"]/observation",
+      "measurement:[1,\"typ/1.800V/125C\",\"nf290_db_f01\"]/observation",
+      "measurement:[1,\"typ/1.800V/125C\",\"nf290_db_f02\"]/observation",
+      "measurement:[1,\"typ/1.800V/125C\",\"nf290_db_f03\"]/observation",
+      "measurement:[1,\"typ/1.800V/125C\",\"nf290_db_f04\"]/observation",
+      "measurement:[1,\"typ/1.800V/125C\",\"nf290_db_f05\"]/observation",
+      "measurement:[1,\"typ/1.800V/125C\",\"nf290_db_f06\"]/observation",
+      "measurement:[1,\"typ/1.800V/125C\",\"nf290_db_f07\"]/observation",
+      "measurement:[1,\"typ/1.800V/125C\",\"nf290_db_f08\"]/observation",
+      "measurement:[1,\"typ/1.800V/125C\",\"nf290_db_f09\"]/observation",
+      "measurement:[1,\"typ/1.800V/125C\",\"nf290_db_f10\"]/observation",
+      "measurement:[1,\"typ/1.800V/125C\",\"nf290_db_hi\"]/observation",
+      "measurement:[1,\"typ/1.800V/125C\",\"nf290_db_lo\"]/observation",
+      "measurement:[1,\"typ/1.800V/125C\",\"nf290_db_mid\"]/observation",
+      "measurement:[1,\"typ/1.800V/125C\",\"nf290_db_worst\"]/observation",
+      "measurement:[10,\"sf/1.800V/125C\",\"nf290_db_f00\"]/observation",
+      "measurement:[10,\"sf/1.800V/125C\",\"nf290_db_f01\"]/observation",
+      "measurement:[10,\"sf/1.800V/125C\",\"nf290_db_f02\"]/observation",
+      "measurement:[10,\"sf/1.800V/125C\",\"nf290_db_f03\"]/observation",
+      "measurement:[10,\"sf/1.800V/125C\",\"nf290_db_f04\"]/observation",
+      "measurement:[10,\"sf/1.800V/125C\",\"nf290_db_f05\"]/observation",
+      "measurement:[10,\"sf/1.800V/125C\",\"nf290_db_f06\"]/observation",
+      "measurement:[10,\"sf/1.800V/125C\",\"nf290_db_f07\"]/observation",
+      "measurement:[10,\"sf/1.800V/125C\",\"nf290_db_f08\"]/observation",
+      "measurement:[10,\"sf/1.800V/125C\",\"nf290_db_f09\"]/observation",
+      "measurement:[10,\"sf/1.800V/125C\",\"nf290_db_f10\"]/observation",
+      "measurement:[10,\"sf/1.800V/125C\",\"nf290_db_hi\"]/observation",
+      "measurement:[10,\"sf/1.800V/125C\",\"nf290_db_lo\"]/observation",
+      "measurement:[10,\"sf/1.800V/125C\",\"nf290_db_mid\"]/observation",
+      "measurement:[10,\"sf/1.800V/125C\",\"nf290_db_worst\"]/observation",
+      "measurement:[11,\"sf/1.980V/125C\",\"nf290_db_f00\"]/observation",
+      "measurement:[11,\"sf/1.980V/125C\",\"nf290_db_f01\"]/observation",
+      "measurement:[11,\"sf/1.980V/125C\",\"nf290_db_f02\"]/observation",
+      "measurement:[11,\"sf/1.980V/125C\",\"nf290_db_f03\"]/observation",
+      "measurement:[11,\"sf/1.980V/125C\",\"nf290_db_f04\"]/observation",
+      "measurement:[11,\"sf/1.980V/125C\",\"nf290_db_f05\"]/observation",
+      "measurement:[11,\"sf/1.980V/125C\",\"nf290_db_f06\"]/observation",
+      "measurement:[11,\"sf/1.980V/125C\",\"nf290_db_f07\"]/observation",
+      "measurement:[11,\"sf/1.980V/125C\",\"nf290_db_f08\"]/observation",
+      "measurement:[11,\"sf/1.980V/125C\",\"nf290_db_f09\"]/observation",
+      "measurement:[11,\"sf/1.980V/125C\",\"nf290_db_f10\"]/observation",
+      "measurement:[11,\"sf/1.980V/125C\",\"nf290_db_hi\"]/observation",
+      "measurement:[11,\"sf/1.980V/125C\",\"nf290_db_lo\"]/observation",
+      "measurement:[11,\"sf/1.980V/125C\",\"nf290_db_mid\"]/observation",
+      "measurement:[11,\"sf/1.980V/125C\",\"nf290_db_worst\"]/observation",
+      "measurement:[12,\"fs/1.620V/125C\",\"nf290_db_f00\"]/observation",
+      "measurement:[12,\"fs/1.620V/125C\",\"nf290_db_f01\"]/observation",
+      "measurement:[12,\"fs/1.620V/125C\",\"nf290_db_f02\"]/observation",
+      "measurement:[12,\"fs/1.620V/125C\",\"nf290_db_f03\"]/observation",
+      "measurement:[12,\"fs/1.620V/125C\",\"nf290_db_f04\"]/observation",
+      "measurement:[12,\"fs/1.620V/125C\",\"nf290_db_f05\"]/observation",
+      "measurement:[12,\"fs/1.620V/125C\",\"nf290_db_f06\"]/observation",
+      "measurement:[12,\"fs/1.620V/125C\",\"nf290_db_f07\"]/observation",
+      "measurement:[12,\"fs/1.620V/125C\",\"nf290_db_f08\"]/observation",
+      "measurement:[12,\"fs/1.620V/125C\",\"nf290_db_f09\"]/observation",
+      "measurement:[12,\"fs/1.620V/125C\",\"nf290_db_f10\"]/observation",
+      "measurement:[12,\"fs/1.620V/125C\",\"nf290_db_hi\"]/observation",
+      "measurement:[12,\"fs/1.620V/125C\",\"nf290_db_lo\"]/observation",
+      "measurement:[12,\"fs/1.620V/125C\",\"nf290_db_mid\"]/observation",
+      "measurement:[12,\"fs/1.620V/125C\",\"nf290_db_worst\"]/observation",
+      "measurement:[13,\"fs/1.800V/125C\",\"nf290_db_f00\"]/observation",
+      "measurement:[13,\"fs/1.800V/125C\",\"nf290_db_f01\"]/observation",
+      "measurement:[13,\"fs/1.800V/125C\",\"nf290_db_f02\"]/observation",
+      "measurement:[13,\"fs/1.800V/125C\",\"nf290_db_f03\"]/observation",
+      "measurement:[13,\"fs/1.800V/125C\",\"nf290_db_f04\"]/observation",
+      "measurement:[13,\"fs/1.800V/125C\",\"nf290_db_f05\"]/observation",
+      "measurement:[13,\"fs/1.800V/125C\",\"nf290_db_f06\"]/observation",
+      "measurement:[13,\"fs/1.800V/125C\",\"nf290_db_f07\"]/observation",
+      "measurement:[13,\"fs/1.800V/125C\",\"nf290_db_f08\"]/observation",
+      "measurement:[13,\"fs/1.800V/125C\",\"nf290_db_f09\"]/observation",
+      "measurement:[13,\"fs/1.800V/125C\",\"nf290_db_f10\"]/observation",
+      "measurement:[13,\"fs/1.800V/125C\",\"nf290_db_hi\"]/observation",
+      "measurement:[13,\"fs/1.800V/125C\",\"nf290_db_lo\"]/observation",
+      "measurement:[13,\"fs/1.800V/125C\",\"nf290_db_mid\"]/observation",
+      "measurement:[13,\"fs/1.800V/125C\",\"nf290_db_worst\"]/observation",
+      "measurement:[14,\"fs/1.980V/125C\",\"nf290_db_f00\"]/observation",
+      "measurement:[14,\"fs/1.980V/125C\",\"nf290_db_f01\"]/observation",
+      "measurement:[14,\"fs/1.980V/125C\",\"nf290_db_f02\"]/observation",
+      "measurement:[14,\"fs/1.980V/125C\",\"nf290_db_f03\"]/observation",
+      "measurement:[14,\"fs/1.980V/125C\",\"nf290_db_f04\"]/observation",
+      "measurement:[14,\"fs/1.980V/125C\",\"nf290_db_f05\"]/observation",
+      "measurement:[14,\"fs/1.980V/125C\",\"nf290_db_f06\"]/observation",
+      "measurement:[14,\"fs/1.980V/125C\",\"nf290_db_f07\"]/observation",
+      "measurement:[14,\"fs/1.980V/125C\",\"nf290_db_f08\"]/observation",
+      "measurement:[14,\"fs/1.980V/125C\",\"nf290_db_f09\"]/observation",
+      "measurement:[14,\"fs/1.980V/125C\",\"nf290_db_f10\"]/observation",
+      "measurement:[14,\"fs/1.980V/125C\",\"nf290_db_hi\"]/observation",
+      "measurement:[14,\"fs/1.980V/125C\",\"nf290_db_lo\"]/observation",
+      "measurement:[14,\"fs/1.980V/125C\",\"nf290_db_mid\"]/observation",
+      "measurement:[14,\"fs/1.980V/125C\",\"nf290_db_worst\"]/observation",
+      "measurement:[2,\"typ/1.980V/125C\",\"nf290_db_f00\"]/observation",
+      "measurement:[2,\"typ/1.980V/125C\",\"nf290_db_f01\"]/observation",
+      "measurement:[2,\"typ/1.980V/125C\",\"nf290_db_f02\"]/observation",
+      "measurement:[2,\"typ/1.980V/125C\",\"nf290_db_f03\"]/observation",
+      "measurement:[2,\"typ/1.980V/125C\",\"nf290_db_f04\"]/observation",
+      "measurement:[2,\"typ/1.980V/125C\",\"nf290_db_f05\"]/observation",
+      "measurement:[2,\"typ/1.980V/125C\",\"nf290_db_f06\"]/observation",
+      "measurement:[2,\"typ/1.980V/125C\",\"nf290_db_f07\"]/observation",
+      "measurement:[2,\"typ/1.980V/125C\",\"nf290_db_f08\"]/observation",
+      "measurement:[2,\"typ/1.980V/125C\",\"nf290_db_f09\"]/observation",
+      "measurement:[2,\"typ/1.980V/125C\",\"nf290_db_f10\"]/observation",
+      "measurement:[2,\"typ/1.980V/125C\",\"nf290_db_hi\"]/observation",
+      "measurement:[2,\"typ/1.980V/125C\",\"nf290_db_lo\"]/observation",
+      "measurement:[2,\"typ/1.980V/125C\",\"nf290_db_mid\"]/observation",
+      "measurement:[2,\"typ/1.980V/125C\",\"nf290_db_worst\"]/observation",
+      "measurement:[3,\"bcs/1.620V/125C\",\"nf290_db_f00\"]/observation",
+      "measurement:[3,\"bcs/1.620V/125C\",\"nf290_db_f01\"]/observation",
+      "measurement:[3,\"bcs/1.620V/125C\",\"nf290_db_f02\"]/observation",
+      "measurement:[3,\"bcs/1.620V/125C\",\"nf290_db_f03\"]/observation",
+      "measurement:[3,\"bcs/1.620V/125C\",\"nf290_db_f04\"]/observation",
+      "measurement:[3,\"bcs/1.620V/125C\",\"nf290_db_f05\"]/observation",
+      "measurement:[3,\"bcs/1.620V/125C\",\"nf290_db_f06\"]/observation",
+      "measurement:[3,\"bcs/1.620V/125C\",\"nf290_db_f07\"]/observation",
+      "measurement:[3,\"bcs/1.620V/125C\",\"nf290_db_f08\"]/observation",
+      "measurement:[3,\"bcs/1.620V/125C\",\"nf290_db_f09\"]/observation",
+      "measurement:[3,\"bcs/1.620V/125C\",\"nf290_db_f10\"]/observation",
+      "measurement:[3,\"bcs/1.620V/125C\",\"nf290_db_hi\"]/observation",
+      "measurement:[3,\"bcs/1.620V/125C\",\"nf290_db_lo\"]/observation",
+      "measurement:[3,\"bcs/1.620V/125C\",\"nf290_db_mid\"]/observation",
+      "measurement:[3,\"bcs/1.620V/125C\",\"nf290_db_worst\"]/observation",
+      "measurement:[4,\"bcs/1.800V/125C\",\"nf290_db_f00\"]/observation",
+      "measurement:[4,\"bcs/1.800V/125C\",\"nf290_db_f01\"]/observation",
+      "measurement:[4,\"bcs/1.800V/125C\",\"nf290_db_f02\"]/observation",
+      "measurement:[4,\"bcs/1.800V/125C\",\"nf290_db_f03\"]/observation",
+      "measurement:[4,\"bcs/1.800V/125C\",\"nf290_db_f04\"]/observation",
+      "measurement:[4,\"bcs/1.800V/125C\",\"nf290_db_f05\"]/observation",
+      "measurement:[4,\"bcs/1.800V/125C\",\"nf290_db_f06\"]/observation",
+      "measurement:[4,\"bcs/1.800V/125C\",\"nf290_db_f07\"]/observation",
+      "measurement:[4,\"bcs/1.800V/125C\",\"nf290_db_f08\"]/observation",
+      "measurement:[4,\"bcs/1.800V/125C\",\"nf290_db_f09\"]/observation",
+      "measurement:[4,\"bcs/1.800V/125C\",\"nf290_db_f10\"]/observation",
+      "measurement:[4,\"bcs/1.800V/125C\",\"nf290_db_hi\"]/observation",
+      "measurement:[4,\"bcs/1.800V/125C\",\"nf290_db_lo\"]/observation",
+      "measurement:[4,\"bcs/1.800V/125C\",\"nf290_db_mid\"]/observation",
+      "measurement:[4,\"bcs/1.800V/125C\",\"nf290_db_worst\"]/observation",
+      "measurement:[5,\"bcs/1.980V/125C\",\"nf290_db_f00\"]/observation",
+      "measurement:[5,\"bcs/1.980V/125C\",\"nf290_db_f01\"]/observation",
+      "measurement:[5,\"bcs/1.980V/125C\",\"nf290_db_f02\"]/observation",
+      "measurement:[5,\"bcs/1.980V/125C\",\"nf290_db_f03\"]/observation",
+      "measurement:[5,\"bcs/1.980V/125C\",\"nf290_db_f04\"]/observation",
+      "measurement:[5,\"bcs/1.980V/125C\",\"nf290_db_f05\"]/observation",
+      "measurement:[5,\"bcs/1.980V/125C\",\"nf290_db_f06\"]/observation",
+      "measurement:[5,\"bcs/1.980V/125C\",\"nf290_db_f07\"]/observation",
+      "measurement:[5,\"bcs/1.980V/125C\",\"nf290_db_f08\"]/observation",
+      "measurement:[5,\"bcs/1.980V/125C\",\"nf290_db_f09\"]/observation",
+      "measurement:[5,\"bcs/1.980V/125C\",\"nf290_db_f10\"]/observation",
+      "measurement:[5,\"bcs/1.980V/125C\",\"nf290_db_hi\"]/observation",
+      "measurement:[5,\"bcs/1.980V/125C\",\"nf290_db_lo\"]/observation",
+      "measurement:[5,\"bcs/1.980V/125C\",\"nf290_db_mid\"]/observation",
+      "measurement:[5,\"bcs/1.980V/125C\",\"nf290_db_worst\"]/observation",
+      "measurement:[6,\"wcs/1.620V/125C\",\"nf290_db_f00\"]/observation",
+      "measurement:[6,\"wcs/1.620V/125C\",\"nf290_db_f01\"]/observation",
+      "measurement:[6,\"wcs/1.620V/125C\",\"nf290_db_f02\"]/observation",
+      "measurement:[6,\"wcs/1.620V/125C\",\"nf290_db_f03\"]/observation",
+      "measurement:[6,\"wcs/1.620V/125C\",\"nf290_db_f04\"]/observation",
+      "measurement:[6,\"wcs/1.620V/125C\",\"nf290_db_f05\"]/observation",
+      "measurement:[6,\"wcs/1.620V/125C\",\"nf290_db_f06\"]/observation",
+      "measurement:[6,\"wcs/1.620V/125C\",\"nf290_db_f07\"]/observation",
+      "measurement:[6,\"wcs/1.620V/125C\",\"nf290_db_f08\"]/observation",
+      "measurement:[6,\"wcs/1.620V/125C\",\"nf290_db_f09\"]/observation",
+      "measurement:[6,\"wcs/1.620V/125C\",\"nf290_db_f10\"]/observation",
+      "measurement:[6,\"wcs/1.620V/125C\",\"nf290_db_hi\"]/observation",
+      "measurement:[6,\"wcs/1.620V/125C\",\"nf290_db_lo\"]/observation",
+      "measurement:[6,\"wcs/1.620V/125C\",\"nf290_db_mid\"]/observation",
+      "measurement:[6,\"wcs/1.620V/125C\",\"nf290_db_worst\"]/observation",
+      "measurement:[7,\"wcs/1.800V/125C\",\"nf290_db_f00\"]/observation",
+      "measurement:[7,\"wcs/1.800V/125C\",\"nf290_db_f01\"]/observation",
+      "measurement:[7,\"wcs/1.800V/125C\",\"nf290_db_f02\"]/observation",
+      "measurement:[7,\"wcs/1.800V/125C\",\"nf290_db_f03\"]/observation",
+      "measurement:[7,\"wcs/1.800V/125C\",\"nf290_db_f04\"]/observation",
+      "measurement:[7,\"wcs/1.800V/125C\",\"nf290_db_f05\"]/observation",
+      "measurement:[7,\"wcs/1.800V/125C\",\"nf290_db_f06\"]/observation",
+      "measurement:[7,\"wcs/1.800V/125C\",\"nf290_db_f07\"]/observation",
+      "measurement:[7,\"wcs/1.800V/125C\",\"nf290_db_f08\"]/observation",
+      "measurement:[7,\"wcs/1.800V/125C\",\"nf290_db_f09\"]/observation",
+      "measurement:[7,\"wcs/1.800V/125C\",\"nf290_db_f10\"]/observation",
+      "measurement:[7,\"wcs/1.800V/125C\",\"nf290_db_hi\"]/observation",
+      "measurement:[7,\"wcs/1.800V/125C\",\"nf290_db_lo\"]/observation",
+      "measurement:[7,\"wcs/1.800V/125C\",\"nf290_db_mid\"]/observation",
+      "measurement:[7,\"wcs/1.800V/125C\",\"nf290_db_worst\"]/observation",
+      "measurement:[8,\"wcs/1.980V/125C\",\"nf290_db_f00\"]/observation",
+      "measurement:[8,\"wcs/1.980V/125C\",\"nf290_db_f01\"]/observation",
+      "measurement:[8,\"wcs/1.980V/125C\",\"nf290_db_f02\"]/observation",
+      "measurement:[8,\"wcs/1.980V/125C\",\"nf290_db_f03\"]/observation",
+      "measurement:[8,\"wcs/1.980V/125C\",\"nf290_db_f04\"]/observation",
+      "measurement:[8,\"wcs/1.980V/125C\",\"nf290_db_f05\"]/observation",
+      "measurement:[8,\"wcs/1.980V/125C\",\"nf290_db_f06\"]/observation",
+      "measurement:[8,\"wcs/1.980V/125C\",\"nf290_db_f07\"]/observation",
+      "measurement:[8,\"wcs/1.980V/125C\",\"nf290_db_f08\"]/observation",
+      "measurement:[8,\"wcs/1.980V/125C\",\"nf290_db_f09\"]/observation",
+      "measurement:[8,\"wcs/1.980V/125C\",\"nf290_db_f10\"]/observation",
+      "measurement:[8,\"wcs/1.980V/125C\",\"nf290_db_hi\"]/observation",
+      "measurement:[8,\"wcs/1.980V/125C\",\"nf290_db_lo\"]/observation",
+      "measurement:[8,\"wcs/1.980V/125C\",\"nf290_db_mid\"]/observation",
+      "measurement:[8,\"wcs/1.980V/125C\",\"nf290_db_worst\"]/observation",
+      "measurement:[9,\"sf/1.620V/125C\",\"nf290_db_f00\"]/observation",
+      "measurement:[9,\"sf/1.620V/125C\",\"nf290_db_f01\"]/observation",
+      "measurement:[9,\"sf/1.620V/125C\",\"nf290_db_f02\"]/observation",
+      "measurement:[9,\"sf/1.620V/125C\",\"nf290_db_f03\"]/observation",
+      "measurement:[9,\"sf/1.620V/125C\",\"nf290_db_f04\"]/observation",
+      "measurement:[9,\"sf/1.620V/125C\",\"nf290_db_f05\"]/observation",
+      "measurement:[9,\"sf/1.620V/125C\",\"nf290_db_f06\"]/observation",
+      "measurement:[9,\"sf/1.620V/125C\",\"nf290_db_f07\"]/observation",
+      "measurement:[9,\"sf/1.620V/125C\",\"nf290_db_f08\"]/observation",
+      "measurement:[9,\"sf/1.620V/125C\",\"nf290_db_f09\"]/observation",
+      "measurement:[9,\"sf/1.620V/125C\",\"nf290_db_f10\"]/observation",
+      "measurement:[9,\"sf/1.620V/125C\",\"nf290_db_hi\"]/observation",
+      "measurement:[9,\"sf/1.620V/125C\",\"nf290_db_lo\"]/observation",
+      "measurement:[9,\"sf/1.620V/125C\",\"nf290_db_mid\"]/observation",
+      "measurement:[9,\"sf/1.620V/125C\",\"nf290_db_worst\"]/observation"
+    ],
+    "skipped": [],
+    "inapplicable": [
+      {
+        "id": "measurement:[0,\"typ/1.620V/125C\",\"nf290_db_f00\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"typ/1.620V/125C\",\"nf290_db_f01\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"typ/1.620V/125C\",\"nf290_db_f02\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"typ/1.620V/125C\",\"nf290_db_f03\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"typ/1.620V/125C\",\"nf290_db_f04\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"typ/1.620V/125C\",\"nf290_db_f05\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"typ/1.620V/125C\",\"nf290_db_f06\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"typ/1.620V/125C\",\"nf290_db_f07\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"typ/1.620V/125C\",\"nf290_db_f08\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"typ/1.620V/125C\",\"nf290_db_f09\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"typ/1.620V/125C\",\"nf290_db_f10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"typ/1.620V/125C\",\"nf290_db_hi\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"typ/1.620V/125C\",\"nf290_db_lo\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"typ/1.620V/125C\",\"nf290_db_mid\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"typ/1.620V/125C\",\"nf290_db_worst\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"typ/1.800V/125C\",\"nf290_db_f00\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"typ/1.800V/125C\",\"nf290_db_f01\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"typ/1.800V/125C\",\"nf290_db_f02\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"typ/1.800V/125C\",\"nf290_db_f03\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"typ/1.800V/125C\",\"nf290_db_f04\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"typ/1.800V/125C\",\"nf290_db_f05\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"typ/1.800V/125C\",\"nf290_db_f06\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"typ/1.800V/125C\",\"nf290_db_f07\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"typ/1.800V/125C\",\"nf290_db_f08\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"typ/1.800V/125C\",\"nf290_db_f09\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"typ/1.800V/125C\",\"nf290_db_f10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"typ/1.800V/125C\",\"nf290_db_hi\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"typ/1.800V/125C\",\"nf290_db_lo\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"typ/1.800V/125C\",\"nf290_db_mid\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"typ/1.800V/125C\",\"nf290_db_worst\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"sf/1.800V/125C\",\"nf290_db_f00\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"sf/1.800V/125C\",\"nf290_db_f01\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"sf/1.800V/125C\",\"nf290_db_f02\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"sf/1.800V/125C\",\"nf290_db_f03\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"sf/1.800V/125C\",\"nf290_db_f04\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"sf/1.800V/125C\",\"nf290_db_f05\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"sf/1.800V/125C\",\"nf290_db_f06\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"sf/1.800V/125C\",\"nf290_db_f07\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"sf/1.800V/125C\",\"nf290_db_f08\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"sf/1.800V/125C\",\"nf290_db_f09\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"sf/1.800V/125C\",\"nf290_db_f10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"sf/1.800V/125C\",\"nf290_db_hi\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"sf/1.800V/125C\",\"nf290_db_lo\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"sf/1.800V/125C\",\"nf290_db_mid\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"sf/1.800V/125C\",\"nf290_db_worst\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"sf/1.980V/125C\",\"nf290_db_f00\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"sf/1.980V/125C\",\"nf290_db_f01\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"sf/1.980V/125C\",\"nf290_db_f02\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"sf/1.980V/125C\",\"nf290_db_f03\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"sf/1.980V/125C\",\"nf290_db_f04\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"sf/1.980V/125C\",\"nf290_db_f05\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"sf/1.980V/125C\",\"nf290_db_f06\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"sf/1.980V/125C\",\"nf290_db_f07\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"sf/1.980V/125C\",\"nf290_db_f08\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"sf/1.980V/125C\",\"nf290_db_f09\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"sf/1.980V/125C\",\"nf290_db_f10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"sf/1.980V/125C\",\"nf290_db_hi\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"sf/1.980V/125C\",\"nf290_db_lo\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"sf/1.980V/125C\",\"nf290_db_mid\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"sf/1.980V/125C\",\"nf290_db_worst\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"fs/1.620V/125C\",\"nf290_db_f00\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"fs/1.620V/125C\",\"nf290_db_f01\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"fs/1.620V/125C\",\"nf290_db_f02\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"fs/1.620V/125C\",\"nf290_db_f03\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"fs/1.620V/125C\",\"nf290_db_f04\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"fs/1.620V/125C\",\"nf290_db_f05\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"fs/1.620V/125C\",\"nf290_db_f06\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"fs/1.620V/125C\",\"nf290_db_f07\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"fs/1.620V/125C\",\"nf290_db_f08\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"fs/1.620V/125C\",\"nf290_db_f09\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"fs/1.620V/125C\",\"nf290_db_f10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"fs/1.620V/125C\",\"nf290_db_hi\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"fs/1.620V/125C\",\"nf290_db_lo\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"fs/1.620V/125C\",\"nf290_db_mid\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"fs/1.620V/125C\",\"nf290_db_worst\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"fs/1.800V/125C\",\"nf290_db_f00\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"fs/1.800V/125C\",\"nf290_db_f01\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"fs/1.800V/125C\",\"nf290_db_f02\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"fs/1.800V/125C\",\"nf290_db_f03\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"fs/1.800V/125C\",\"nf290_db_f04\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"fs/1.800V/125C\",\"nf290_db_f05\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"fs/1.800V/125C\",\"nf290_db_f06\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"fs/1.800V/125C\",\"nf290_db_f07\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"fs/1.800V/125C\",\"nf290_db_f08\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"fs/1.800V/125C\",\"nf290_db_f09\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"fs/1.800V/125C\",\"nf290_db_f10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"fs/1.800V/125C\",\"nf290_db_hi\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"fs/1.800V/125C\",\"nf290_db_lo\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"fs/1.800V/125C\",\"nf290_db_mid\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"fs/1.800V/125C\",\"nf290_db_worst\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"fs/1.980V/125C\",\"nf290_db_f00\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"fs/1.980V/125C\",\"nf290_db_f01\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"fs/1.980V/125C\",\"nf290_db_f02\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"fs/1.980V/125C\",\"nf290_db_f03\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"fs/1.980V/125C\",\"nf290_db_f04\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"fs/1.980V/125C\",\"nf290_db_f05\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"fs/1.980V/125C\",\"nf290_db_f06\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"fs/1.980V/125C\",\"nf290_db_f07\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"fs/1.980V/125C\",\"nf290_db_f08\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"fs/1.980V/125C\",\"nf290_db_f09\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"fs/1.980V/125C\",\"nf290_db_f10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"fs/1.980V/125C\",\"nf290_db_hi\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"fs/1.980V/125C\",\"nf290_db_lo\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"fs/1.980V/125C\",\"nf290_db_mid\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"fs/1.980V/125C\",\"nf290_db_worst\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"typ/1.980V/125C\",\"nf290_db_f00\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"typ/1.980V/125C\",\"nf290_db_f01\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"typ/1.980V/125C\",\"nf290_db_f02\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"typ/1.980V/125C\",\"nf290_db_f03\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"typ/1.980V/125C\",\"nf290_db_f04\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"typ/1.980V/125C\",\"nf290_db_f05\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"typ/1.980V/125C\",\"nf290_db_f06\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"typ/1.980V/125C\",\"nf290_db_f07\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"typ/1.980V/125C\",\"nf290_db_f08\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"typ/1.980V/125C\",\"nf290_db_f09\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"typ/1.980V/125C\",\"nf290_db_f10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"typ/1.980V/125C\",\"nf290_db_hi\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"typ/1.980V/125C\",\"nf290_db_lo\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"typ/1.980V/125C\",\"nf290_db_mid\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"typ/1.980V/125C\",\"nf290_db_worst\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"bcs/1.620V/125C\",\"nf290_db_f00\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"bcs/1.620V/125C\",\"nf290_db_f01\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"bcs/1.620V/125C\",\"nf290_db_f02\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"bcs/1.620V/125C\",\"nf290_db_f03\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"bcs/1.620V/125C\",\"nf290_db_f04\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"bcs/1.620V/125C\",\"nf290_db_f05\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"bcs/1.620V/125C\",\"nf290_db_f06\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"bcs/1.620V/125C\",\"nf290_db_f07\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"bcs/1.620V/125C\",\"nf290_db_f08\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"bcs/1.620V/125C\",\"nf290_db_f09\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"bcs/1.620V/125C\",\"nf290_db_f10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"bcs/1.620V/125C\",\"nf290_db_hi\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"bcs/1.620V/125C\",\"nf290_db_lo\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"bcs/1.620V/125C\",\"nf290_db_mid\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"bcs/1.620V/125C\",\"nf290_db_worst\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"bcs/1.800V/125C\",\"nf290_db_f00\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"bcs/1.800V/125C\",\"nf290_db_f01\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"bcs/1.800V/125C\",\"nf290_db_f02\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"bcs/1.800V/125C\",\"nf290_db_f03\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"bcs/1.800V/125C\",\"nf290_db_f04\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"bcs/1.800V/125C\",\"nf290_db_f05\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"bcs/1.800V/125C\",\"nf290_db_f06\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"bcs/1.800V/125C\",\"nf290_db_f07\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"bcs/1.800V/125C\",\"nf290_db_f08\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"bcs/1.800V/125C\",\"nf290_db_f09\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"bcs/1.800V/125C\",\"nf290_db_f10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"bcs/1.800V/125C\",\"nf290_db_hi\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"bcs/1.800V/125C\",\"nf290_db_lo\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"bcs/1.800V/125C\",\"nf290_db_mid\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"bcs/1.800V/125C\",\"nf290_db_worst\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"bcs/1.980V/125C\",\"nf290_db_f00\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"bcs/1.980V/125C\",\"nf290_db_f01\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"bcs/1.980V/125C\",\"nf290_db_f02\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"bcs/1.980V/125C\",\"nf290_db_f03\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"bcs/1.980V/125C\",\"nf290_db_f04\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"bcs/1.980V/125C\",\"nf290_db_f05\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"bcs/1.980V/125C\",\"nf290_db_f06\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"bcs/1.980V/125C\",\"nf290_db_f07\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"bcs/1.980V/125C\",\"nf290_db_f08\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"bcs/1.980V/125C\",\"nf290_db_f09\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"bcs/1.980V/125C\",\"nf290_db_f10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"bcs/1.980V/125C\",\"nf290_db_hi\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"bcs/1.980V/125C\",\"nf290_db_lo\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"bcs/1.980V/125C\",\"nf290_db_mid\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"bcs/1.980V/125C\",\"nf290_db_worst\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"wcs/1.620V/125C\",\"nf290_db_f00\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"wcs/1.620V/125C\",\"nf290_db_f01\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"wcs/1.620V/125C\",\"nf290_db_f02\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"wcs/1.620V/125C\",\"nf290_db_f03\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"wcs/1.620V/125C\",\"nf290_db_f04\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"wcs/1.620V/125C\",\"nf290_db_f05\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"wcs/1.620V/125C\",\"nf290_db_f06\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"wcs/1.620V/125C\",\"nf290_db_f07\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"wcs/1.620V/125C\",\"nf290_db_f08\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"wcs/1.620V/125C\",\"nf290_db_f09\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"wcs/1.620V/125C\",\"nf290_db_f10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"wcs/1.620V/125C\",\"nf290_db_hi\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"wcs/1.620V/125C\",\"nf290_db_lo\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"wcs/1.620V/125C\",\"nf290_db_mid\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"wcs/1.620V/125C\",\"nf290_db_worst\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"wcs/1.800V/125C\",\"nf290_db_f00\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"wcs/1.800V/125C\",\"nf290_db_f01\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"wcs/1.800V/125C\",\"nf290_db_f02\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"wcs/1.800V/125C\",\"nf290_db_f03\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"wcs/1.800V/125C\",\"nf290_db_f04\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"wcs/1.800V/125C\",\"nf290_db_f05\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"wcs/1.800V/125C\",\"nf290_db_f06\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"wcs/1.800V/125C\",\"nf290_db_f07\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"wcs/1.800V/125C\",\"nf290_db_f08\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"wcs/1.800V/125C\",\"nf290_db_f09\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"wcs/1.800V/125C\",\"nf290_db_f10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"wcs/1.800V/125C\",\"nf290_db_hi\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"wcs/1.800V/125C\",\"nf290_db_lo\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"wcs/1.800V/125C\",\"nf290_db_mid\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"wcs/1.800V/125C\",\"nf290_db_worst\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"wcs/1.980V/125C\",\"nf290_db_f00\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"wcs/1.980V/125C\",\"nf290_db_f01\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"wcs/1.980V/125C\",\"nf290_db_f02\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"wcs/1.980V/125C\",\"nf290_db_f03\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"wcs/1.980V/125C\",\"nf290_db_f04\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"wcs/1.980V/125C\",\"nf290_db_f05\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"wcs/1.980V/125C\",\"nf290_db_f06\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"wcs/1.980V/125C\",\"nf290_db_f07\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"wcs/1.980V/125C\",\"nf290_db_f08\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"wcs/1.980V/125C\",\"nf290_db_f09\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"wcs/1.980V/125C\",\"nf290_db_f10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"wcs/1.980V/125C\",\"nf290_db_hi\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"wcs/1.980V/125C\",\"nf290_db_lo\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"wcs/1.980V/125C\",\"nf290_db_mid\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"wcs/1.980V/125C\",\"nf290_db_worst\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"sf/1.620V/125C\",\"nf290_db_f00\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"sf/1.620V/125C\",\"nf290_db_f01\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"sf/1.620V/125C\",\"nf290_db_f02\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"sf/1.620V/125C\",\"nf290_db_f03\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"sf/1.620V/125C\",\"nf290_db_f04\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"sf/1.620V/125C\",\"nf290_db_f05\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"sf/1.620V/125C\",\"nf290_db_f06\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"sf/1.620V/125C\",\"nf290_db_f07\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"sf/1.620V/125C\",\"nf290_db_f08\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"sf/1.620V/125C\",\"nf290_db_f09\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"sf/1.620V/125C\",\"nf290_db_f10\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"sf/1.620V/125C\",\"nf290_db_hi\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"sf/1.620V/125C\",\"nf290_db_lo\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"sf/1.620V/125C\",\"nf290_db_mid\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"sf/1.620V/125C\",\"nf290_db_worst\"]/limits",
+        "reason": "characterization_without_limits"
+      }
+    ],
+    "unknown": [],
+    "nothing_checked": false,
+    "nothing_checked_reasons": []
+  },
+  "provenance": {
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klayout_version": "0.30.14",
+    "pdk": {
+      "name": "ihp-sg13g2",
+      "source": "PDK_ROOT environment variable",
+      "version": "fetched:0.3.0",
+      "install": {
+        "sha256": "b3943b5757f106b62bf54d3477f76e4ea6deed9ff3e9772dab598e03b9f4b863",
+        "version": "0.3.0",
+        "via": "artifact-broker",
+        "synced": "2026-11-23T06:49:45Z"
+      },
+      "store_layout": "flat"
+    },
+    "deck": null,
+    "input": {
+      "content_hash": "sha256:09542a7a386376d9a7652a49a81f0260f59e280983435be1aced595cb35a9ea1",
+      "role": "netlist"
+    }
+  },
+  "measurements": [
+    {
+      "name": "nf290_db_lo",
+      "unit": "dB",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "typ/1.620V/125C",
+        "value": 2.40769519,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "bcs/1.980V/125C",
+        "value": 2.11539633
+      },
+      "max": {
+        "corner_id": "wcs/1.620V/125C",
+        "value": 2.73426257
+      }
+    },
+    {
+      "name": "nf290_db_mid",
+      "unit": "dB",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "typ/1.620V/125C",
+        "value": 2.40645706,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "bcs/1.980V/125C",
+        "value": 2.11434386
+      },
+      "max": {
+        "corner_id": "wcs/1.620V/125C",
+        "value": 2.73291458
+      }
+    },
+    {
+      "name": "nf290_db_hi",
+      "unit": "dB",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "typ/1.620V/125C",
+        "value": 2.40526079,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "bcs/1.980V/125C",
+        "value": 2.11332646
+      },
+      "max": {
+        "corner_id": "wcs/1.620V/125C",
+        "value": 2.73161438
+      }
+    },
+    {
+      "name": "nf290_db_worst",
+      "unit": "dB",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "typ/1.620V/125C",
+        "value": 2.40769519,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "bcs/1.980V/125C",
+        "value": 2.11539633
+      },
+      "max": {
+        "corner_id": "wcs/1.620V/125C",
+        "value": 2.73426257
+      }
+    },
+    {
+      "name": "nf290_db_f00",
+      "unit": "dB",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "typ/1.620V/125C",
+        "value": 2.40769519,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "bcs/1.980V/125C",
+        "value": 2.11539633
+      },
+      "max": {
+        "corner_id": "wcs/1.620V/125C",
+        "value": 2.73426257
+      }
+    },
+    {
+      "name": "nf290_db_f01",
+      "unit": "dB",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "typ/1.620V/125C",
+        "value": 2.40744406,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "bcs/1.980V/125C",
+        "value": 2.11518291
+      },
+      "max": {
+        "corner_id": "wcs/1.620V/125C",
+        "value": 2.73398898
+      }
+    },
+    {
+      "name": "nf290_db_f02",
+      "unit": "dB",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "typ/1.620V/125C",
+        "value": 2.40719472,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "bcs/1.980V/125C",
+        "value": 2.11497097
+      },
+      "max": {
+        "corner_id": "wcs/1.620V/125C",
+        "value": 2.73371742
+      }
+    },
+    {
+      "name": "nf290_db_f03",
+      "unit": "dB",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "typ/1.620V/125C",
+        "value": 2.40694712,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "bcs/1.980V/125C",
+        "value": 2.1147605
+      },
+      "max": {
+        "corner_id": "wcs/1.620V/125C",
+        "value": 2.73344785
+      }
+    },
+    {
+      "name": "nf290_db_f04",
+      "unit": "dB",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "typ/1.620V/125C",
+        "value": 2.40670124,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "bcs/1.980V/125C",
+        "value": 2.11455147
+      },
+      "max": {
+        "corner_id": "wcs/1.620V/125C",
+        "value": 2.73318025
+      }
+    },
+    {
+      "name": "nf290_db_f05",
+      "unit": "dB",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "typ/1.620V/125C",
+        "value": 2.40645706,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "bcs/1.980V/125C",
+        "value": 2.11434386
+      },
+      "max": {
+        "corner_id": "wcs/1.620V/125C",
+        "value": 2.73291458
+      }
+    },
+    {
+      "name": "nf290_db_f06",
+      "unit": "dB",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "typ/1.620V/125C",
+        "value": 2.40621455,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "bcs/1.980V/125C",
+        "value": 2.11413766
+      },
+      "max": {
+        "corner_id": "wcs/1.620V/125C",
+        "value": 2.73265082
+      }
+    },
+    {
+      "name": "nf290_db_f07",
+      "unit": "dB",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "typ/1.620V/125C",
+        "value": 2.40597369,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "bcs/1.980V/125C",
+        "value": 2.11393283
+      },
+      "max": {
+        "corner_id": "wcs/1.620V/125C",
+        "value": 2.73238895
+      }
+    },
+    {
+      "name": "nf290_db_f08",
+      "unit": "dB",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "typ/1.620V/125C",
+        "value": 2.40573446,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "bcs/1.980V/125C",
+        "value": 2.11372937
+      },
+      "max": {
+        "corner_id": "wcs/1.620V/125C",
+        "value": 2.73212894
+      }
+    },
+    {
+      "name": "nf290_db_f09",
+      "unit": "dB",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "typ/1.620V/125C",
+        "value": 2.40549683,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "bcs/1.980V/125C",
+        "value": 2.11352726
+      },
+      "max": {
+        "corner_id": "wcs/1.620V/125C",
+        "value": 2.73187075
+      }
+    },
+    {
+      "name": "nf290_db_f10",
+      "unit": "dB",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "typ/1.620V/125C",
+        "value": 2.40526079,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "bcs/1.980V/125C",
+        "value": 2.11332646
+      },
+      "max": {
+        "corner_id": "wcs/1.620V/125C",
+        "value": 2.73161438
+      }
+    }
+  ],
+  "corners": [
+    {
+      "corner_id": "typ/1.620V/125C",
+      "process": "typ",
+      "supply_v": {
+        "vdd": 1.62
+      },
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.168,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "nf290_db_lo",
+          "value": 2.40769519,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_mid",
+          "value": 2.40645706,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_hi",
+          "value": 2.40526079,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_worst",
+          "value": 2.40769519,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f00",
+          "value": 2.40769519,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f01",
+          "value": 2.40744406,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f02",
+          "value": 2.40719472,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f03",
+          "value": 2.40694712,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f04",
+          "value": 2.40670124,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f05",
+          "value": 2.40645706,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f06",
+          "value": 2.40621455,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f07",
+          "value": 2.40597369,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f08",
+          "value": 2.40573446,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f09",
+          "value": 2.40549683,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f10",
+          "value": 2.40526079,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb01__noise/typ_1p620V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb01__noise/typ_1p620V_125C/corner.cir"
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "typ/1.800V/125C",
+      "process": "typ",
+      "supply_v": {
+        "vdd": 1.8
+      },
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.118,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "nf290_db_lo",
+          "value": 2.40191183,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_mid",
+          "value": 2.40070721,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_hi",
+          "value": 2.39954366,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_worst",
+          "value": 2.40191183,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f00",
+          "value": 2.40191183,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f01",
+          "value": 2.40166747,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f02",
+          "value": 2.40142486,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f03",
+          "value": 2.40118396,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f04",
+          "value": 2.40094475,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f05",
+          "value": 2.40070721,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f06",
+          "value": 2.40047131,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f07",
+          "value": 2.40023702,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f08",
+          "value": 2.40000434,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f09",
+          "value": 2.39977322,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f10",
+          "value": 2.39954366,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb01__noise/typ_1p800V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb01__noise/typ_1p800V_125C/corner.cir"
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "typ/1.980V/125C",
+      "process": "typ",
+      "supply_v": {
+        "vdd": 1.98
+      },
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.169,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "nf290_db_lo",
+          "value": 2.39617466,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_mid",
+          "value": 2.39500027,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_hi",
+          "value": 2.39386614,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_worst",
+          "value": 2.39617466,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f00",
+          "value": 2.39617466,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f01",
+          "value": 2.39593642,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f02",
+          "value": 2.39569988,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f03",
+          "value": 2.39546503,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f04",
+          "value": 2.39523183,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f05",
+          "value": 2.39500027,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f06",
+          "value": 2.39477031,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f07",
+          "value": 2.39454194,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f08",
+          "value": 2.39431514,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f09",
+          "value": 2.39408988,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f10",
+          "value": 2.39386614,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb01__noise/typ_1p980V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb01__noise/typ_1p980V_125C/corner.cir"
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "bcs/1.620V/125C",
+      "process": "bcs",
+      "supply_v": {
+        "vdd": 1.62
+      },
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.168,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "nf290_db_lo",
+          "value": 2.13015488,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_mid",
+          "value": 2.12904097,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_hi",
+          "value": 2.12796406,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_worst",
+          "value": 2.13015488,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f00",
+          "value": 2.13015488,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f01",
+          "value": 2.12992901,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f02",
+          "value": 2.1297047,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f03",
+          "value": 2.12948194,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f04",
+          "value": 2.12926071,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f05",
+          "value": 2.12904097,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f06",
+          "value": 2.12882271,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f07",
+          "value": 2.12860591,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f08",
+          "value": 2.12839055,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f09",
+          "value": 2.12817661,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f10",
+          "value": 2.12796406,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb01__noise/bcs_1p620V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb01__noise/bcs_1p620V_125C/corner.cir"
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "bcs/1.800V/125C",
+      "process": "bcs",
+      "supply_v": {
+        "vdd": 1.8
+      },
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.167,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "nf290_db_lo",
+          "value": 2.1227793,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_mid",
+          "value": 2.12169712,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_hi",
+          "value": 2.12065097,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_worst",
+          "value": 2.1227793,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f00",
+          "value": 2.1227793,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f01",
+          "value": 2.12255986,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f02",
+          "value": 2.12234194,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f03",
+          "value": 2.12212552,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f04",
+          "value": 2.12191059,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f05",
+          "value": 2.12169712,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f06",
+          "value": 2.12148509,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f07",
+          "value": 2.12127448,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f08",
+          "value": 2.12106527,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f09",
+          "value": 2.12085744,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f10",
+          "value": 2.12065097,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb01__noise/bcs_1p800V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb01__noise/bcs_1p800V_125C/corner.cir"
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "bcs/1.980V/125C",
+      "process": "bcs",
+      "supply_v": {
+        "vdd": 1.98
+      },
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.167,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "nf290_db_lo",
+          "value": 2.11539633,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_mid",
+          "value": 2.11434386,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_hi",
+          "value": 2.11332646,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_worst",
+          "value": 2.11539633,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f00",
+          "value": 2.11539633,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f01",
+          "value": 2.11518291,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f02",
+          "value": 2.11497097,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f03",
+          "value": 2.1147605,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f04",
+          "value": 2.11455147,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f05",
+          "value": 2.11434386,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f06",
+          "value": 2.11413766,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f07",
+          "value": 2.11393283,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f08",
+          "value": 2.11372937,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f09",
+          "value": 2.11352726,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f10",
+          "value": 2.11332646,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb01__noise/bcs_1p980V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb01__noise/bcs_1p980V_125C/corner.cir"
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "wcs/1.620V/125C",
+      "process": "wcs",
+      "supply_v": {
+        "vdd": 1.62
+      },
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.117,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "nf290_db_lo",
+          "value": 2.73426257,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_mid",
+          "value": 2.73291458,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_hi",
+          "value": 2.73161438,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_worst",
+          "value": 2.73426257,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f00",
+          "value": 2.73426257,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f01",
+          "value": 2.73398898,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f02",
+          "value": 2.73371742,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f03",
+          "value": 2.73344785,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f04",
+          "value": 2.73318025,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f05",
+          "value": 2.73291458,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f06",
+          "value": 2.73265082,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f07",
+          "value": 2.73238895,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f08",
+          "value": 2.73212894,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f09",
+          "value": 2.73187075,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f10",
+          "value": 2.73161438,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb01__noise/wcs_1p620V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb01__noise/wcs_1p620V_125C/corner.cir"
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "wcs/1.800V/125C",
+      "process": "wcs",
+      "supply_v": {
+        "vdd": 1.8
+      },
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.169,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "nf290_db_lo",
+          "value": 2.73005333,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_mid",
+          "value": 2.72874191,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_hi",
+          "value": 2.72747769,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_worst",
+          "value": 2.73005333,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f00",
+          "value": 2.73005333,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f01",
+          "value": 2.72978711,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f02",
+          "value": 2.72952288,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f03",
+          "value": 2.72926063,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f04",
+          "value": 2.72900031,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f05",
+          "value": 2.72874191,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f06",
+          "value": 2.7284854,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f07",
+          "value": 2.72823074,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f08",
+          "value": 2.72797792,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f09",
+          "value": 2.72772692,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f10",
+          "value": 2.72747769,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb01__noise/wcs_1p800V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb01__noise/wcs_1p800V_125C/corner.cir"
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "wcs/1.980V/125C",
+      "process": "wcs",
+      "supply_v": {
+        "vdd": 1.98
+      },
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.065,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "nf290_db_lo",
+          "value": 2.72590731,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_mid",
+          "value": 2.72462709,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_hi",
+          "value": 2.72339344,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_worst",
+          "value": 2.72590731,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f00",
+          "value": 2.72590731,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f01",
+          "value": 2.72564738,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f02",
+          "value": 2.72538942,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f03",
+          "value": 2.72513341,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f04",
+          "value": 2.7248793,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f05",
+          "value": 2.72462709,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f06",
+          "value": 2.72437674,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f07",
+          "value": 2.72412822,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f08",
+          "value": 2.72388151,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f09",
+          "value": 2.72363659,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f10",
+          "value": 2.72339344,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb01__noise/wcs_1p980V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb01__noise/wcs_1p980V_125C/corner.cir"
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "sf/1.620V/125C",
+      "process": "sf",
+      "supply_v": {
+        "vdd": 1.62
+      },
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.065,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "nf290_db_lo",
+          "value": 2.4077467,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_mid",
+          "value": 2.40650839,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_hi",
+          "value": 2.40531195,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_worst",
+          "value": 2.4077467,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f00",
+          "value": 2.4077467,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f01",
+          "value": 2.40749554,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f02",
+          "value": 2.40724616,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f03",
+          "value": 2.40699852,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f04",
+          "value": 2.40675261,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f05",
+          "value": 2.40650839,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f06",
+          "value": 2.40626585,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f07",
+          "value": 2.40602496,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f08",
+          "value": 2.4057857,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f09",
+          "value": 2.40554803,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f10",
+          "value": 2.40531195,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb01__noise/sf_1p620V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb01__noise/sf_1p620V_125C/corner.cir"
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "sf/1.800V/125C",
+      "process": "sf",
+      "supply_v": {
+        "vdd": 1.8
+      },
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.066,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "nf290_db_lo",
+          "value": 2.40194462,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_mid",
+          "value": 2.40073989,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_hi",
+          "value": 2.39957623,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_worst",
+          "value": 2.40194462,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f00",
+          "value": 2.40194462,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f01",
+          "value": 2.40170025,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f02",
+          "value": 2.40145761,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f03",
+          "value": 2.40121669,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f04",
+          "value": 2.40097745,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f05",
+          "value": 2.40073989,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f06",
+          "value": 2.40050396,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f07",
+          "value": 2.40026966,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f08",
+          "value": 2.40003695,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f09",
+          "value": 2.39980581,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f10",
+          "value": 2.39957623,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb01__noise/sf_1p800V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb01__noise/sf_1p800V_125C/corner.cir"
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "sf/1.980V/125C",
+      "process": "sf",
+      "supply_v": {
+        "vdd": 1.98
+      },
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.067,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "nf290_db_lo",
+          "value": 2.39620292,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_mid",
+          "value": 2.39502843,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_hi",
+          "value": 2.39389421,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_worst",
+          "value": 2.39620292,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f00",
+          "value": 2.39620292,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f01",
+          "value": 2.39596466,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f02",
+          "value": 2.39572811,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f03",
+          "value": 2.39549323,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f04",
+          "value": 2.39526002,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f05",
+          "value": 2.39502843,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f06",
+          "value": 2.39479846,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f07",
+          "value": 2.39457007,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f08",
+          "value": 2.39434325,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f09",
+          "value": 2.39411797,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f10",
+          "value": 2.39389421,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb01__noise/sf_1p980V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb01__noise/sf_1p980V_125C/corner.cir"
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "fs/1.620V/125C",
+      "process": "fs",
+      "supply_v": {
+        "vdd": 1.62
+      },
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.117,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "nf290_db_lo",
+          "value": 2.40761165,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_mid",
+          "value": 2.40637381,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_hi",
+          "value": 2.40517782,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_worst",
+          "value": 2.40761165,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f00",
+          "value": 2.40761165,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f01",
+          "value": 2.40736059,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f02",
+          "value": 2.4071113,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f03",
+          "value": 2.40686375,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f04",
+          "value": 2.40661793,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f05",
+          "value": 2.40637381,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f06",
+          "value": 2.40613136,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f07",
+          "value": 2.40589056,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f08",
+          "value": 2.40565138,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f09",
+          "value": 2.40541381,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f10",
+          "value": 2.40517782,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb01__noise/fs_1p620V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb01__noise/fs_1p620V_125C/corner.cir"
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "fs/1.800V/125C",
+      "process": "fs",
+      "supply_v": {
+        "vdd": 1.8
+      },
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.067,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "nf290_db_lo",
+          "value": 2.4018634,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_mid",
+          "value": 2.40065895,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_hi",
+          "value": 2.39949556,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_worst",
+          "value": 2.4018634,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f00",
+          "value": 2.4018634,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f01",
+          "value": 2.40161908,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f02",
+          "value": 2.4013765,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f03",
+          "value": 2.40113564,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f04",
+          "value": 2.40089646,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f05",
+          "value": 2.40065895,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f06",
+          "value": 2.40042308,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f07",
+          "value": 2.40018883,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f08",
+          "value": 2.39995617,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f09",
+          "value": 2.39972509,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f10",
+          "value": 2.39949556,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb01__noise/fs_1p800V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb01__noise/fs_1p800V_125C/corner.cir"
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "fs/1.980V/125C",
+      "process": "fs",
+      "supply_v": {
+        "vdd": 1.98
+      },
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 0.065,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "nf290_db_lo",
+          "value": 2.39614142,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_mid",
+          "value": 2.39496714,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_hi",
+          "value": 2.39383313,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_worst",
+          "value": 2.39614142,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f00",
+          "value": 2.39614142,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f01",
+          "value": 2.3959032,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f02",
+          "value": 2.39566669,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f03",
+          "value": 2.39543186,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f04",
+          "value": 2.39519868,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f05",
+          "value": 2.39496714,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f06",
+          "value": 2.39473721,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f07",
+          "value": 2.39450886,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f08",
+          "value": 2.39428208,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f09",
+          "value": 2.39405685,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "nf290_db_f10",
+          "value": 2.39383313,
+          "unit": "dB",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb01__noise/fs_1p980V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb01__noise/fs_1p980V_125C/corner.cir"
+      },
+      "monte_carlo": null
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "batch_ngspice_init_unverified",
+      "severity": "warning",
+      "feature": "options.ngspice_init",
+      "simulator_application": "unverified",
+      "jobs": [
+        {
+          "job_id": "klt-sim-ea68ec17b784",
+          "fleet_index": null,
+          "request_identity": "digest_reported"
+        }
+      ],
+      "message": "Worker reports do not confirm that ngspice applied options.ngspice_init. Jobs marked digest_reported reported the requested init contents. For jobs marked unverified, the request identity is also unknown."
+    },
+    {
+      "severity": "warning",
+      "code": "model_bin_range_preflight",
+      "message": "preflight: instance 'XMis' (sg13_hv_pmos) has w=512u, at/above the ~100 um per-instance width bin range some PDKs enforce (keyed on w as written; nf= does not widen it); ngspice may abort with \"could not find a valid modelname\". Use m= to parallel smaller-width instances (see issue #4976)",
+      "instance": "XMis",
+      "model": "sg13_hv_pmos",
+      "w_um": 512.0,
+      "nf": 1.0
+    }
+  ]
+}

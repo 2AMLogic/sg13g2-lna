@@ -1,0 +1,1180 @@
+{
+  "schema_version": 1,
+  "status": "error",
+  "request_count": 72,
+  "max_in_flight": 8,
+  "submitted": 25,
+  "refused": 54,
+  "refused_codes": [
+    "not_launched"
+  ],
+  "requests": [
+    {
+      "index": 0,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__ideal__rb01__noise.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-52323b3daf31",
+      "job_ids": [
+        "klt-sim-52323b3daf31"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__ideal__rb01__noise/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-52323b3daf31",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__ideal__rb01__op.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-4c5b45408d83",
+      "job_ids": [
+        "klt-sim-4c5b45408d83"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__ideal__rb01__op/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-4c5b45408d83",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__ideal__rb01__sp_band.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-45c8e939dca0",
+      "job_ids": [
+        "klt-sim-45c8e939dca0"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__ideal__rb01__sp_band/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-45c8e939dca0",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__ideal__rb05__noise.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-7de8486010c5",
+      "job_ids": [
+        "klt-sim-7de8486010c5"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-7de8486010c5 was accepted but did not launch within 600s (still pending) -- check it with klt sim --job-status klt-sim-7de8486010c5; re-attach it with --attach klt-sim-7de8486010c5, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-7de8486010c5",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__ideal__rb05__noise/report.json"
+    },
+    {
+      "index": 4,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__ideal__rb05__op.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-e2cdfbdfd1a5",
+      "job_ids": [
+        "klt-sim-e2cdfbdfd1a5"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__ideal__rb05__op/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-e2cdfbdfd1a5",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__ideal__rb05__sp_band.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-ea942f312de8",
+      "job_ids": [
+        "klt-sim-ea942f312de8"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__ideal__rb05__sp_band/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-ea942f312de8",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__ideal__rb100__noise.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-4c5fc8bfa457",
+      "job_ids": [
+        "klt-sim-4c5fc8bfa457"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__ideal__rb100__noise/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-4c5fc8bfa457",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__ideal__rb100__op.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-5b316ae1ada0",
+      "job_ids": [
+        "klt-sim-5b316ae1ada0"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__ideal__rb100__op/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-5b316ae1ada0",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__ideal__rb100__sp_band.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-c43c566c611d",
+      "job_ids": [
+        "klt-sim-c43c566c611d"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__ideal__rb100__sp_band/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-c43c566c611d",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__ideal__rb10__noise.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-03ef59354134",
+      "job_ids": [
+        "klt-sim-03ef59354134"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__ideal__rb10__noise/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-03ef59354134",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__ideal__rb10__op.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-38496c581354",
+      "job_ids": [
+        "klt-sim-38496c581354"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__ideal__rb10__op/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-38496c581354",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__ideal__rb10__sp_band.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-9f3995d1c8bf",
+      "job_ids": [
+        "klt-sim-9f3995d1c8bf"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__ideal__rb10__sp_band/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-9f3995d1c8bf",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 12,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__ideal__rb25__noise.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-73fd8e587e1c",
+      "job_ids": [
+        "klt-sim-73fd8e587e1c"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__ideal__rb25__noise/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-73fd8e587e1c",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 13,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__ideal__rb25__op.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-d72961fddecc",
+      "job_ids": [
+        "klt-sim-d72961fddecc"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__ideal__rb25__op/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-d72961fddecc",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 14,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__ideal__rb25__sp_band.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-303a8227aaff",
+      "job_ids": [
+        "klt-sim-303a8227aaff"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__ideal__rb25__sp_band/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-303a8227aaff",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 15,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__ideal__rb50__noise.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-8181521cbce7",
+      "job_ids": [
+        "klt-sim-8181521cbce7"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__ideal__rb50__noise/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-8181521cbce7",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 16,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__ideal__rb50__op.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-1af63127fc06",
+      "job_ids": [
+        "klt-sim-1af63127fc06"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__ideal__rb50__op/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-1af63127fc06",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 17,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__ideal__rb50__sp_band.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-aeddc61f640e",
+      "job_ids": [
+        "klt-sim-aeddc61f640e"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__ideal__rb50__sp_band/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-aeddc61f640e",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 18,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb01__noise.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-45758dc23c3d",
+      "job_ids": [
+        "klt-sim-45758dc23c3d"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-45758dc23c3d was accepted but did not launch within 600s (still pending) -- check it with klt sim --job-status klt-sim-45758dc23c3d; re-attach it with --attach klt-sim-45758dc23c3d, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-45758dc23c3d",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb01__noise/report.json"
+    },
+    {
+      "index": 19,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb01__op.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-ec61ae827c61",
+      "job_ids": [
+        "klt-sim-ec61ae827c61"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb01__op/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-ec61ae827c61",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 20,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb01__sp_band.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-b7e76c639fd5",
+      "job_ids": [
+        "klt-sim-b7e76c639fd5"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-b7e76c639fd5 was accepted but did not launch within 600s (still pending) -- check it with klt sim --job-status klt-sim-b7e76c639fd5; re-attach it with --attach klt-sim-b7e76c639fd5, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-b7e76c639fd5",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb01__sp_band/report.json"
+    },
+    {
+      "index": 21,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb05__noise.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-a4f2b908e45b",
+      "job_ids": [
+        "klt-sim-a4f2b908e45b"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-a4f2b908e45b was accepted but did not launch within 600s (still pending) -- check it with klt sim --job-status klt-sim-a4f2b908e45b; re-attach it with --attach klt-sim-a4f2b908e45b, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-a4f2b908e45b",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb05__noise/report.json"
+    },
+    {
+      "index": 22,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb05__op.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-d60b0235d85f",
+      "job_ids": [
+        "klt-sim-d60b0235d85f"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-d60b0235d85f was accepted but did not launch within 600s (still pending) -- check it with klt sim --job-status klt-sim-d60b0235d85f; re-attach it with --attach klt-sim-d60b0235d85f, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-d60b0235d85f",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb05__op/report.json"
+    },
+    {
+      "index": 23,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb05__sp_band.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-4d9d51003f4d",
+      "job_ids": [
+        "klt-sim-4d9d51003f4d"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-4d9d51003f4d was accepted but did not launch within 600s (still pending) -- check it with klt sim --job-status klt-sim-4d9d51003f4d; re-attach it with --attach klt-sim-4d9d51003f4d, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-4d9d51003f4d",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb05__sp_band/report.json"
+    },
+    {
+      "index": 24,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb100__noise.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-5491a6055baf",
+      "job_ids": [
+        "klt-sim-5491a6055baf"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-5491a6055baf was accepted but did not launch within 600s (still pending) -- check it with klt sim --job-status klt-sim-5491a6055baf; re-attach it with --attach klt-sim-5491a6055baf, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-5491a6055baf",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb100__noise/report.json"
+    },
+    {
+      "index": 25,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb100__op.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch backend failed: batch-fleet-provision.sh launch failed (exit 1): mktemp: failed to create file via template \u2018/tmp/loom-nt/80098c3f4c0b4c9e/tmp.XXXXXXXXXX\u2019: No such file or directory\n/home/ubuntu/GitHub/2am/infra/aws/batch-fleet-provision.sh: line 1205: : No such file or directory\nerror: cannot read a launch ceiling from s3://<bucket>/jobs/klt-sim-23fde34e8588/job.json (missing, unreadable, or max_launch_attempts is not a whole number >= 1) \u2014 s3 cp jobs/klt-sim-23fde34e8588/job.json failed (exit 1): no output on stderr \u2014 refusing the launch and leaving status.json untouched; a later attempt asks again (2am#8533)\nmktemp: failed to create file via template \u2018/tmp/loom-nt/80098c3f4c0b4c9e/tmp.XXXXXXXXXX\u2019: No such file or directory",
+        "code": null
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-23fde34e8588",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 26,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb100__sp_band.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-b9be75tr'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 27,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb10__noise.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-on74xpbm'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 28,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb10__op.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-58ui8w48'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 29,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb10__sp_band.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-ms3rpaya'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 30,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb25__noise.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-h2d0pfur'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 31,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb25__op.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-9b8_ygbj'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 32,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb25__sp_band.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-puia7y_j'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 33,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb50__noise.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-s7i0hel8'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 34,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb50__op.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-f7zh5ih7'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 35,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_ctrl_a8__lc_em__rb50__sp_band.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-wjn7gh_m'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 36,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_fixi_a80__ideal__rb01__noise.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-1ke1hrw6'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 37,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_fixi_a80__ideal__rb01__op.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-1q60n8iw'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 38,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_fixi_a80__ideal__rb01__sp_band.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-ocfxregh'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 39,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_fixi_a80__ideal__rb05__noise.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-fc4369ca'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 40,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_fixi_a80__ideal__rb05__op.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-_975fz1y'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 41,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_fixi_a80__ideal__rb05__sp_band.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-00qc8fp2'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 42,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_fixi_a80__ideal__rb100__noise.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-h5f7wawy'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 43,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_fixi_a80__ideal__rb100__op.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-iwx2nqaw'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 44,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_fixi_a80__ideal__rb100__sp_band.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-j2wvx6es'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 45,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_fixi_a80__ideal__rb10__noise.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-jtxwp515'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 46,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_fixi_a80__ideal__rb10__op.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-sj78zovh'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 47,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_fixi_a80__ideal__rb10__sp_band.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-z6v2f85u'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 48,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_fixi_a80__ideal__rb25__noise.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-jo9lc4um'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 49,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_fixi_a80__ideal__rb25__op.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-kmwlzpx3'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 50,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_fixi_a80__ideal__rb25__sp_band.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-z1_sy64s'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 51,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_fixi_a80__ideal__rb50__noise.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-v98dzo2s'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 52,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_fixi_a80__ideal__rb50__op.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-a99ps7f3'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 53,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_fixi_a80__ideal__rb50__sp_band.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-rco7r9av'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 54,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_fixi_a80__lc_em__rb01__noise.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-9o3xthx8'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 55,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_fixi_a80__lc_em__rb01__op.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-mv_riyax'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 56,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_fixi_a80__lc_em__rb01__sp_band.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-z94fnhhr'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 57,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_fixi_a80__lc_em__rb05__noise.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-hgqdq_u8'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 58,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_fixi_a80__lc_em__rb05__op.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-8n54ag7k'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 59,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_fixi_a80__lc_em__rb05__sp_band.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-nj1siqxb'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 60,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_fixi_a80__lc_em__rb100__noise.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-wimo3m8o'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 61,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_fixi_a80__lc_em__rb100__op.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-wygfa3xo'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 62,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_fixi_a80__lc_em__rb100__sp_band.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-n5l3l00p'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 63,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_fixi_a80__lc_em__rb10__noise.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-5ktvowul'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 64,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_fixi_a80__lc_em__rb10__op.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-74z48xph'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 65,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_fixi_a80__lc_em__rb10__sp_band.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-7bmwu3e_'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 66,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_fixi_a80__lc_em__rb25__noise.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-an3me5ud'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 67,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_fixi_a80__lc_em__rb25__op.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-6f3c_6q1'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 68,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_fixi_a80__lc_em__rb25__sp_band.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-311xmwha'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 69,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_fixi_a80__lc_em__rb50__noise.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-_7jxf_pg'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 70,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_fixi_a80__lc_em__rb50__op.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-u2t5ykzw'",
+        "code": null
+      },
+      "shards": []
+    },
+    {
+      "index": 71,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261225-061113-574b12a2/rb__s_fixi_a80__lc_em__rb50__sp_band.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/loom-nt/80098c3f4c0b4c9e/klt-batch-fvlp5uoz'",
+        "code": null
+      },
+      "shards": []
+    }
+  ]
+}
