@@ -8,6 +8,7 @@
 # Requests go to the Spot batch fleet when KLT_SIM_BACKEND=batch; a failed
 # submit is reported, never replaced by a local grid.
 #   LNA_DRAWN_SMOKE=1   nominal cell, typ/typ only (plumbing check, no record)
+#   LNA_DRAWN_CAPACITY_WAIT_S=<s>  batch capacity wait (default 600)
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -36,7 +37,7 @@ GEN_ARGS=(--outdir "${SNAPSHOTS_OUT}")
 python3 -I "${SCRIPT_DIR}/drawn_passives.py" gen "${GEN_ARGS[@]}"
 
 EFFECTIVE_BACKEND="${KLT_SIM_BACKEND:-local}"
-CAPACITY_WAIT=600
+CAPACITY_WAIT="${LNA_DRAWN_CAPACITY_WAIT_S:-600}"
 echo "run_lna_drawn_passives.sh: record ${RECORD_ID}; klt ${KLT_VERSION}; backend ${EFFECTIVE_BACKEND}"
 lna_run_requests "" 7 3
 if [[ ${#FAILED[@]} -gt 0 ]]; then
