@@ -6,9 +6,13 @@
 Writes ``<cell-dir>/inductance_report.json`` (issue #347). For each
 ``inductor2`` instance in ``realization.json`` it
 
-* reads the drawn GDS back and checks the PyCell's own parameter label
-  (``width= space= diameter= turns=``, written by the inductor2 PyCell for
-  LVS extraction) against the realization's geometry;
+* reads the drawn GDS back and **measures the spiral from its metal**:
+  the turn count is the number of merged TopMetal2 pieces inside the IND
+  marker, the width the pin width, and the diameter follows from the
+  metal's outer span (issue #703). The PyCell's parameter label
+  (``width= space= diameter= turns=``) is not read: it carries the
+  *requested* diameter even when the PyCell clamps ``d`` to its minimum,
+  so it cannot say what was drawn;
 * evaluates the inductance of that geometry with ``l_lowfreq``, loaded by
   path from ``.github/scripts/inductance_lowfreq.py`` (issue #647): a
   transcription of ``em_ltot`` (``kem_l * ind_lmw``) in
@@ -25,13 +29,19 @@ them is an unvalidated interpolation and is flagged ``em_verified: false``.
 klt ``mom`` is not used: it is a static capacitance solve for the MOM/MIM
 stack, not an inductance extractor, and the klt sg13g2 extraction deck has no
 inductor device class (layout/README.md).
+
+**What the measurement can and cannot see.** Turns, width and diameter are
+the metal's own. The space is not measured: it enters through the
+realization, and a spiral drawn with a different space has a different
+outer span, so it fails the diameter match below. The match is per spiral
+geometry, not per placement: an instance counts as drawn when a spiral with
+its turns, width and diameter is in the GDS, wherever it sits.
 """
 
 from __future__ import annotations
 
 import importlib.util
 import json
-import re
 import sys
 from pathlib import Path
 
@@ -66,6 +76,26 @@ EM_POINTS = {
     "p13": (5, 6.1, 3.29, 110.11),
 }
 
+#: GDS layers of the inductor2 PyCell (inductors_code.py): its IND marker,
+#: the spiral metal, and its pins (TopMetal1 for two or more turns,
+#: TopMetal2 for one).
+IND = (27, 0)
+TOPMETAL2 = (134, 0)
+INDUCTOR_PINS = ((126, 2), (134, 2))
+#: The PyCell's name for the two-terminal spiral; other inductors are not
+#: this report's.
+INDUCTOR_CELL = "inductor2"
+#: The inductor2 PyCell floors w and d to 0.01 um (genLayout), and the GDS
+#: quantizes its vertices to 1 nm: a measured width or diameter this close
+#: to the realization's is that spiral. A clamp moves d by far more.
+PCELL_GRID_UM = 0.01
+#: Slack for the float arithmetic around that grid comparison (1 pm).
+_PCELL_GRID_EPS = 1e-9
+
+
+def _same(a: float, b: float) -> bool:
+    return abs(a - b) <= PCELL_GRID_UM + _PCELL_GRID_EPS
+
 
 def _um(v: str) -> float:
     v = v.strip().lower()
@@ -83,21 +113,72 @@ def _nearest_em_point(nr_r: int, w: float, s: float, d: float) -> dict:
     }
 
 
-def _drawn_labels(gds: Path) -> list[dict]:
+def spiral_diameter(dout_um: float, nr_r: int, w: float, s: float) -> float:
+    """The inner diameter of a spiral whose metal spans ``dout_um`` in x.
+    The PyCell stacks ``nr_r`` turns of width ``w`` at the pitch ``s + w +
+    0.01`` (its turn grid, the model's own ``GRID``) around the inner
+    diameter, so the span is ``d + 2 (nr_r - 1) (s + w + 0.01) + 2 w`` --
+    the ``dout`` of ``l_lowfreq`` -- and this inverts it."""
+    pitch = s + w + inductance_lowfreq.GRID * 1e6
+    return dout_um - 2 * (nr_r - 1) * pitch - 2 * w
+
+
+def _drawn_inductors(gds: Path) -> list[dict]:
+    """Every inductor2 PyCell in the GDS, measured from its metal: the
+    number of merged TopMetal2 pieces inside the IND marker (the turn count
+    IHP's LVS runset reads), the pin width, and the x-extent of that metal.
+    Nothing comes from the PyCell's parameter label (#703)."""
     import klayout.db as pya
 
     ly = pya.Layout()
     ly.read(str(gds))
     top = ly.top_cell()
+    ind, tm2 = ly.layer(*IND), ly.layer(*TOPMETAL2)
+    pins = [ly.layer(*ld) for ld in INDUCTOR_PINS]
     out = []
     for ci in [*top.called_cells(), top.cell_index()]:
         cell = ly.cell(ci)
-        for li in ly.layer_indexes():
-            for sh in cell.shapes(li).each():
-                if sh.is_text() and "turns=" in sh.text.string:
-                    m = dict(re.findall(r"(\w+)=([-\d.]+)", sh.text.string))
-                    out.append({k: float(v) for k, v in m.items()})
+        if not cell.name.startswith(INDUCTOR_CELL):
+            continue
+        spiral = (pya.Region(cell.begin_shapes_rec(tm2)).merged()
+                  & pya.Region(cell.begin_shapes_rec(ind)).merged())
+        widths = [sh.bbox().width() * ly.dbu for li in pins for sh in cell.shapes(li).each()]
+        if spiral.is_empty() or not widths:
+            raise SystemExit(f"inductance_report: {cell.name} has no spiral inside its IND marker, or no pin")
+        out.append({
+            "cell": cell.name,
+            "turns": spiral.count(),
+            "w": min(widths),
+            "dout": spiral.bbox().width() * ly.dbu,
+        })
     return out
+
+
+def _match_spiral(drawn: list[dict], w: float, s: float, d: float, nr_r: int) -> list[dict]:
+    """The drawn spirals that are the realization's: same turn count, width
+    within the PyCell's grid, and -- from the metal's span, with the
+    realization's space -- the same diameter within the same grid. The
+    matched rows carry the measured diameter ``d``."""
+    out = []
+    for x in drawn:
+        if x["turns"] != nr_r or not _same(x["w"], w):
+            continue
+        meas = dict(x, d=spiral_diameter(x["dout"], nr_r, w, s))
+        if _same(meas["d"], d):
+            out.append(meas)
+    return out
+
+
+def _describe(drawn: list[dict], nr_r: int, w: float, s: float) -> str:
+    """The drawn spirals for a failure message: the diameter a spiral of the
+    request's turns and width has at the request's space, else its span."""
+    out = []
+    for x in drawn:
+        if x["turns"] == nr_r and _same(x["w"], w):
+            out.append(f"{x['cell']} (turns={x['turns']} w={x['w']:g} d={spiral_diameter(x['dout'], nr_r, w, s):g})")
+        else:
+            out.append(f"{x['cell']} (turns={x['turns']} w={x['w']:g} outer_span={x['dout']:g})")
+    return ", ".join(out) or "no inductor2 cell"
 
 
 def _netlist_values(text: str, names) -> dict:
@@ -121,38 +202,42 @@ def build(cell_dir: Path) -> Path:
     netlist = (Path(__file__).resolve().parent.parent / rz["netlist"]).read_text()
     inductors = {n for n, sp in rz["in_scope"].items() if sp["pcell"] == "inductor2"}
     nl_val = _netlist_values(netlist, inductors)
-    drawn = _drawn_labels(cell_dir / f"{rz['top_cell']}.gds")
+    drawn = _drawn_inductors(cell_dir / f"{rz['top_cell']}.gds")
     rows = {}
     for inst, spec in rz["in_scope"].items():
         if spec["pcell"] != "inductor2":
             continue
         p = spec["params"]
         n, w, s, d = int(p["nr_r"]), _um(p["w"]), _um(p["s"]), _um(p["d"])
-        match = [
-            x for x in drawn
-            if int(x["turns"]) == n and abs(x["width"] - w) < 0.05 and abs(x["space"] - s) < 0.05
-            and abs(x["diameter"] - d) < 0.01
-        ]
+        match = _match_spiral(drawn, w, s, d, n)
         if not match:
-            raise SystemExit(f"inductance_report: {inst}: no drawn PyCell label matches w={w} s={s} d={d} turns={n}")
+            raise SystemExit(
+                f"inductance_report: {inst}: no drawn spiral is w={w:g} s={s:g} d={d:g} turns={n}; "
+                f"the GDS carries {_describe(drawn, n, w, s)}. "
+                "inductor2 clamps d to the minimum it draws and labels the spiral with the requested "
+                "value (#703); fix realization.json and rerun layout/run_flow.sh."
+            )
         lval = l_lowfreq(n, w, s, d)
         em = _nearest_em_point(n, w, s, d)
+        m = match[0]
         rows[inst] = {
             "netlist_H": nl_val[inst],
             "drawn_lowfreq_H": lval,
             "drawn_over_netlist": round(lval / nl_val[inst], 5),
             "geometry_um": {"w": w, "s": s, "d": d, "turns": n},
-            "drawn_cells_matching_label": len(match),
+            "drawn_cells_matching": len(match),
+            "measured_um": {"turns": m["turns"], "w": round(m["w"], 5), "d": round(m["d"], 5), "outer_span": round(m["dout"], 5)},
             "em_verified": bool(em["within_0p5um_of_extracted_d"]),
             "em_point_relation": em,
         }
     rep = {
         "_comment": "Written by layout/inductance_report.py; regenerate with layout/run_flow.sh.",
-        "method": "low-frequency series L of sim/models/sg13g2_inductor_em.spice (em_ltot = kem_l * ind_lmw) evaluated at the drawn w/s/d/turns; geometry read back from the GDS PyCell label",
+        "method": "low-frequency series L of sim/models/sg13g2_inductor_em.spice (em_ltot = kem_l * ind_lmw) evaluated at the realization w/s/d/turns; turns, width and diameter measured from the GDS metal (merged TopMetal2 inside the IND marker, the pin width, the metal's outer span), not from the PyCell label, and required to equal the realization's",
         "limits": [
             "A model evaluation at the drawn geometry, not an EM or static solve of the GDS; it is a low-frequency figure (self-resonance and Q are not in it).",
             "kem_l is fitted at three extracted geometries (1, 4, 5 turns); em_verified=false marks a geometry away from them: an unvalidated interpolation.",
             "klt mom is a capacitance solve and the sg13g2 extraction deck has no inductor class, so klt cannot check these devices (layout/README.md).",
+            "The space is not measured: it enters the diameter through the realization, so a spiral drawn with another space fails the diameter match rather than reporting that space.",
         ],
         "inductors": rows,
     }

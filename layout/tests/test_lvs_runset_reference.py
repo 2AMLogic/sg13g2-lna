@@ -49,8 +49,8 @@ SPEC = {
     "XM1": {"pcell": "pmosHV", "params": {"w": "10u", "l": "1u", "ng": "1"}},
     "XM2": {"pcell": "pmosHV", "params": {"w": "10u", "l": "1u", "ng": "1"}},
     "XM3": {"pcell": "nmosHV", "params": {"w": "10u", "l": "1u", "ng": "1"}},
-    "Lc": {"pcell": "inductor2", "params": {"w": "6.1u", "s": "3.29u", "d": "109.15u", "nr_r": 5}},
-    "Le": {"pcell": "inductor2", "params": {"w": "8.22u", "s": "3.74u", "d": "30.13u", "nr_r": 4}},
+    "Lc": {"pcell": "inductor2", "params": {"w": "6.1u", "s": "3.29u", "d": "110.11u", "nr_r": 5}},
+    "Le": {"pcell": "inductor2", "params": {"w": "8.22u", "s": "3.74u", "d": "123.12u", "nr_r": 2}},
     "Cin": {"pcell": "cmim", "params": {"w": "64.5u", "l": "64.5u"}, "count": 16, "mim_top": "b1"},
     "Rseed": {"pcell": "rhigh", "params": {"w": "0.5u", "l": "98.82u", "b": "33"},
               "lvs_runset": {"w": "0.5u", "l": "99.975u", "ps": "0.18u", "b": "33"}},
@@ -114,7 +114,8 @@ class Projection(Base):
         self.assertEqual(c["RRseed"],
                          "RRseed vdd nc_a sub rhigh w=0.5u l=99.975u ps=0.18u b=33 m=1".split())
         self.assertEqual(c["CCin"], "CCin b1 xin cap_cmim w=64.5u l=64.5u m=16".split())
-        self.assertEqual(c["LLc"], "LLc vdd outn sub inductor w=6.1u s=3.29u d=109.15u nr_r=5".split())
+        self.assertEqual(c["LLc"], "LLc vdd outn sub inductor w=6.1u s=3.29u d=110.11u nr_r=5".split())
+        self.assertEqual(c["LLe"], "LLe e1 vss sub inductor w=8.22u s=3.74u d=123.12u nr_r=2".split())
         self.assertEqual(c["RPTAP1"], "RPTAP1 vss sub ptap1 w=80.950u l=0.78u".split())
         self.assertEqual(c["RNTAP2"], "RNTAP2 vdd nw_a ntap1 w=44.46u l=0.78u".split())
 

@@ -1,7 +1,7 @@
 {
   "_comment": "Written by layout/lna_core/generate.py alongside the GDS; regenerate both together.",
   "gds": "lna_core.gds",
-  "gds_sha256": "c3138ae217edf6c2d45bff38bb8be79860cb0f9fbbdd538ccc2f1dd6116b643c",
+  "gds_sha256": "79c449ee4817774270fb67c3d91f8ea11f174e87ce5c90596521de90475dd6b9",
   "top_cell": "lna_core",
   "nx": 8,
   "klayout_python": "0.30.12",

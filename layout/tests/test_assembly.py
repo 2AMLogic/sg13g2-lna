@@ -16,7 +16,10 @@ Covers the three things the assembly could get silently wrong:
   the landing-guard window covering the measured via-stack pads;
 * the inductor terminals (issue #698): a landing on a TopMetal1 stub south
   of the spiral's IND marker, and the guard that refuses top-level metal
-  inside a marker.
+  inside a marker;
+* the inductor diameter (issue #703): a ``d`` below the minimum the
+  ``inductor2`` PyCell draws is refused before anything is drawn, and every
+  committed inductor is drawable.
 """
 
 from __future__ import annotations
@@ -356,7 +359,10 @@ class InductorTerminals(unittest.TestCase):
     def test_terminal_is_a_landing_south_of_the_pin_on_a_topmetal1_stub(self):
         y0, dy = 50.0, generate.IND_LANDING_DY
         cv = generate.Canvas(_InductorPya, "top")
-        terms = generate.inductor(cv, {"params": {}}, -250.0, y0, "e1", "vss")
+        # a drawable 4-turn request (Lb's geometry; the fake's pins sit where
+        # the PyCell puts a 4-turn spiral's)
+        lb = {"params": {"w": "8.22u", "s": "3.74u", "d": "151.95u", "nr_r": 4}}
+        terms = generate.inductor(cv, "Lb", lb, -250.0, y0, "e1", "vss")
         self.assertEqual(terms, {"e1": (-275.315, y0 - dy), "vss": (-224.685, y0 - dy)})
         stubs = sorted((tuple(b) for b in cv.top.shapes(cv.layer(generate.TOPMETAL1))), key=lambda b: b[0])
         top = generate._snap(y0 - generate.IND_STUB_SHORT_OF_PIN)
@@ -373,6 +379,78 @@ class InductorTerminals(unittest.TestCase):
         dy = generate.IND_LANDING_DY
         self.assertGreaterEqual(dy, generate.ASSEMBLY_HALF)  # the spine's / pad run's half-width
         self.assertGreaterEqual(dy, generate._LANDING_HALF)  # the landing guard window
+
+
+#: The pre-#703 realization.json inductor entries: what the PyCell clamped.
+LE_BEFORE_703 = {"params": {"w": "8.22u", "s": "3.74u", "d": "30.13u", "nr_r": 4}}
+LC_BEFORE_703 = {"params": {"w": "6.1u", "s": "3.29u", "d": "109.15u", "nr_r": 5}}
+
+
+class InductorMinimumDiameter(unittest.TestCase):
+    """Issue #703: ``inductor2`` draws ``max(d, inductor_minD(w, s, nr_r))``
+    and labels the spiral with the requested ``d``, so a clamped request
+    puts a spiral in the GDS that nothing else describes.
+    ``generate.inductor_min_d`` transcribes the PDK's function and
+    ``inductor`` refuses such a request before anything is drawn."""
+
+    def test_transcription_is_the_pdk_s_own_minimum(self):
+        # utility_functions.inductor_minD(w, s, nr, 0.01) of the installed
+        # PDK (IHP-Open-PDK 0.3.0), evaluated with its GridFix on w and s as
+        # genLayout rounds them (#703)
+        for w, s, n, want in [
+            (8.22, 3.74, 4, 141.975), (6.1, 3.29, 5, 110.11), (8.22, 3.74, 2, 84.335),
+            (8.22, 3.29, 1, 47.67), (2.0, 2.1, 1, 14.76), (6.1, 3.29, 2, 64.875),
+            (5.0, 2.0, 3, 83.82), (3.3, 2.1, 6, 62.525), (8.22, 3.74, 3, 141.975),
+        ]:
+            with self.subTest(w=w, s=s, n=n):
+                self.assertAlmostEqual(generate.inductor_min_d(w, s, n), want, places=9)
+
+    def test_w_and_s_are_taken_as_the_pycell_rounds_them(self):
+        # genLayout floors w to 0.01 um and s to 0.005 um before it compares
+        self.assertEqual(generate.inductor_min_d(8.2249, 3.7449, 4), 141.975)
+        self.assertEqual(generate.inductor_min_d(8.2251, 3.7451, 4), generate.inductor_min_d(8.22, 3.745, 4))
+        self.assertNotEqual(generate.inductor_min_d(8.2251, 3.7451, 4), 141.975)  # s moved to 3.745
+        self.assertEqual(generate.inductor_min_d(8.231, 3.7451, 4), generate.inductor_min_d(8.23, 3.745, 4))
+
+    def test_every_committed_inductor_is_drawable(self):
+        rz = _rz()
+        for inst, spec in rz["in_scope"].items():
+            if spec["pcell"] == "inductor2":
+                p = spec["params"]
+                self.assertGreaterEqual(float(p["d"].rstrip("u")), generate.inductor_min_d(
+                    float(p["w"].rstrip("u")), float(p["s"].rstrip("u")), int(p["nr_r"])), inst)
+
+    def test_the_minimum_itself_is_accepted(self):
+        generate.check_inductor_diameter("Lc", {"w": "6.1u", "s": "3.29u", "d": "110.11u", "nr_r": 5})
+
+    def test_the_pre_703_le_is_refused_before_anything_is_drawn(self):
+        cv = generate.Canvas(_InductorPya, "top")
+        with self.assertRaises(SystemExit) as cm:
+            generate.inductor(cv, "Le", LE_BEFORE_703, -250.0, 50.0, "e1", "vss")
+        msg = str(cm.exception)
+        self.assertIn("Le", msg)
+        self.assertIn("d=30.13", msg)
+        self.assertIn("141.975", msg)
+        self.assertIn("#703", msg)
+        self.assertEqual(cv.ly.placed, ["top"])  # no PCell was created
+
+    def test_the_pre_703_lc_is_refused_too(self):
+        with self.assertRaises(SystemExit) as cm:
+            generate.check_inductor_diameter("Lc", LC_BEFORE_703["params"])
+        self.assertIn("d=109.15", str(cm.exception))
+        self.assertIn("110.11", str(cm.exception))
+
+    def test_a_d_the_pycell_floors_below_its_minimum_is_refused(self):
+        # 141.975 is the 4-turn minimum but off the PyCell's 0.01 um d grid:
+        # genLayout floors it to 141.97 and then clamps it back
+        with self.assertRaises(SystemExit):
+            generate.check_inductor_diameter("X", {"w": "8.22u", "s": "3.74u", "d": "141.975u", "nr_r": 4})
+        generate.check_inductor_diameter("X", {"w": "8.22u", "s": "3.74u", "d": "141.98u", "nr_r": 4})
+
+    def test_the_guard_runs_before_the_pycell_is_created(self):
+        src = inspect.getsource(generate.inductor)
+        self.assertLess(src.index("check_inductor_diameter("), src.index("cv.pcell("))
+        self.assertEqual(src.count("check_inductor_diameter("), 1)
 
 
 class InductorMarkerGuard(unittest.TestCase):

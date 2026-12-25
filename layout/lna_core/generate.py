@@ -25,6 +25,11 @@ per realization.json port. An inductor terminal reaches its spine over a
 TopMetal1 stub south of the spiral's IND marker (issue #698): IHP's LVS
 runset measures a spiral from the TopMetal1 / TopMetal2 inside that marker,
 so no top-level metal may enter one, and the script refuses such a GDS.
+An inductor whose requested ``d`` is below the minimum the ``inductor2``
+PyCell draws for its w/s/turns is refused before it is drawn (issue #703):
+the PyCell would draw that minimum and still label the spiral with the
+requested ``d``, so the GDS, ``inductance_report.json`` and the runset
+reference would all describe a spiral that does not exist.
 
 Floorplan (um, global coordinates; XR = 1.85*(nx-1), the HBT stripe span):
 
@@ -73,6 +78,7 @@ import argparse
 import hashlib
 import importlib.metadata
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -104,10 +110,67 @@ IND = (27, 0)
 
 HBT_STEP_X = 1.85  # npn13G2 emitter pitch (npn13G2_code.py stepX)
 
+#: The inductor2 PyCell's own grid (utility_functions.py SG13_GRID): every
+#: length it computes is floored onto it.
+_INDUCTOR_GRID = 0.005
+#: The grid genLayout floors w and d to (``GridFix(x * 5e5) * 2`` on a
+#: length in metres, i.e. every 0.01 um) and spaces turns on (its ``grid``):
+#: the pitch the low-frequency model shares (``GRID`` in
+#: .github/scripts/inductance_lowfreq.py).
+INDUCTOR_TURN_GRID = 0.01
+
 
 def _snap(v: float) -> int:
     """um -> dbu (1 nm), rounded to the 5 nm manufacturing grid."""
     return int(round(v * 200.0)) * 5
+
+
+def _inductor_grid_fix(x: float) -> float:
+    """The PyCell's GridFix: floor onto SG13_GRID, after its rounding epsilon."""
+    return math.floor(x / _INDUCTOR_GRID + 0.001) * _INDUCTOR_GRID
+
+
+def _inductor_floor_0p01(x: float) -> float:
+    """A length in um as genLayout uses w and d: floored to 0.01 um."""
+    return _inductor_grid_fix(x / 2) * 2
+
+
+def inductor_min_d(w: float, s: float, nr_r: int) -> float:
+    """The least inner diameter the inductor2 PyCell draws for ``nr_r`` turns
+    of width ``w`` and space ``s`` (um, taken as genLayout rounds them: w to
+    0.01 um, s to 0.005 um): a transcription of ``inductor_minD`` in the
+    PDK's utility_functions.py with the ``grid = 0.01`` genLayout passes it
+    (its other literals kept as written). Below it the PyCell draws this
+    minimum instead of ``d`` and still labels the spiral with the requested
+    value (issue #703). Checked equal to the installed PDK's own function
+    (PDK 0.3.0), bit for bit, on the committed geometries -- 141.975,
+    110.11 and 84.335 um -- and on 2000 random w/s/turn sets."""
+    w, s = _inductor_floor_0p01(w), _inductor_grid_fix(s)
+    sqrt2 = math.sqrt(2)
+    if nr_r == 1:
+        return _inductor_grid_fix((s + w + w) * (1 + sqrt2) / 2 + INDUCTOR_TURN_GRID * 2) * 2
+    if nr_r == 2:
+        return _inductor_grid_fix((_inductor_grid_fix(w / sqrt2 + s / 2) + _inductor_grid_fix(s * 0.4143)
+                                   + 0.02 + w) * 2 * (1 + sqrt2) + 0.01)
+    return _inductor_grid_fix(((_inductor_grid_fix(w / sqrt2 + s / 2) + _inductor_grid_fix(s * 0.4143))
+                              * 2 + 2 * s + 4 * w) * (1 + sqrt2))
+
+
+def check_inductor_diameter(inst: str, params: dict) -> None:
+    """Issue #703: refuse an inductor2 request the PyCell would clamp. ``d``
+    is floored to 0.01 um exactly as genLayout floors it before it compares
+    with the minimum, so what is refused is precisely what would be drawn
+    differently from what was asked."""
+    w, s, d = (float(params[k].rstrip("u")) for k in ("w", "s", "d"))
+    nr_r = int(params["nr_r"])
+    d_rounded = _inductor_floor_0p01(d)
+    d_min = inductor_min_d(w, s, nr_r)
+    if d_rounded < d_min:
+        raise SystemExit(
+            f"generate: {inst}: inductor2 d={d:g} um is below the minimum the PyCell draws for "
+            f"nr_r={nr_r} w={w:g} s={s:g} ({d_min:g} um); it would draw {d_min:g} um and still label "
+            f"the spiral d={d:g} (#703). Choose a drawable d, or another w/s/turn count."
+        )
 
 
 #: The PDK's well/substrate-tap PyCells: its LVS runset extracts these as
@@ -247,10 +310,11 @@ def small_cap(cv: Canvas, cp: dict, x: float, y: float, top_net: str, bot_net: s
     return {"top": (x + side / 2, y + side / 2), "bot": (x - 4.0, y + side / 2)}
 
 
-def inductor(cv: Canvas, spec: dict, cx: float, y0: float, la: str, lb: str) -> dict:
+def inductor(cv: Canvas, inst: str, spec: dict, cx: float, y0: float, la: str, lb: str) -> dict:
     """PDK inductor2 PyCell, origin at the bottom-centre of its pin edge.
     Its TopMetal1 pins LA (west) / LB (east) are labelled with the schematic
     nets on TopMetal1.text (positions read from the drawn cell's pin shapes).
+    A ``d`` the PyCell would clamp is refused first (``check_inductor_diameter``).
 
     Each pin sits on the edge of the cell's IND marker, which IHP's LVS
     runset measures the spiral from, so the assembly must not land on it
@@ -260,6 +324,7 @@ def inductor(cv: Canvas, spec: dict, cx: float, y0: float, la: str, lb: str) -> 
     ends 1 um below the edge, and encloses the landing's 1x1 via pad
     (+-0.95 um) -- and the returned terminal is the stub's landing,
     ``IND_LANDING_DY`` below the pin."""
+    check_inductor_diameter(inst, spec["params"])
     cell = cv.pcell("inductor2", dict(spec["params"]), cx, y0)
     pin = cv.ly.layer(126, 2)
     boxes = sorted((s.bbox() for s in cell.shapes(pin).each()), key=lambda b: b.center().x)
@@ -293,9 +358,9 @@ def draw_matching(cv: Canvas, rz: dict) -> dict:
     def add(net: str, pt: tuple[float, float], via: str) -> None:
         terms.setdefault(net, []).append((pt[0], pt[1], via))
 
-    le = inductor(cv, rz["Le"], -250.0, y_ind, "e1", "vss")
-    lc = inductor(cv, rz["Lc"], 100.0, y_ind, "vdd", "outn")
-    lb = inductor(cv, rz["Lb"], 470.0, y_ind, "xin", "rfin")
+    le = inductor(cv, "Le", rz["Le"], -250.0, y_ind, "e1", "vss")
+    lc = inductor(cv, "Lc", rz["Lc"], 100.0, y_ind, "vdd", "outn")
+    lb = inductor(cv, "Lb", rz["Lb"], 470.0, y_ind, "xin", "rfin")
     for pins in (le, lc, lb):
         for net, pt in pins.items():
             add(net, pt, "TopMetal1")

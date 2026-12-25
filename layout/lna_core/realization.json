@@ -87,24 +87,24 @@
       "params": {
         "w": "8.22u",
         "s": "3.74u",
-        "d": "30.13u",
-        "nr_r": 4
+        "d": "123.12u",
+        "nr_r": 2
       },
       "target_nH": 1.0,
       "role": "emitter-degeneration inductor (e1 -> vss), Rle modeled in device",
-      "realization_note": "Schematic 1 nH. A 1-turn PCell reaches only 0.03-0.37 nH, so Le is drawn with the 4-turn extracted cell's w/s (8.22/3.74 um, EM point p11) and d solved for 1.000 nH: d=30.13 um vs the extracted d=141.975 um. NOT EM-verified: interpolated d, outside every extracted geometry."
+      "realization_note": "Schematic 1 nH. A 1-turn PCell reaches only 0.03-0.37 nH, and the inductor2 PyCell cannot draw 4 turns of 8.22/3.74 um below its minimum d of 141.975 um (4.23 nH there): until #703 this entry asked for d=30.13 um, which the PyCell silently clamped to that minimum while labelling the spiral 30.13. Since #703 Le is 2 turns at the 4-turn extracted cell's w/s (8.22/3.74 um, EM point p11) with d solved for 1.000 nH above the 2-turn minimum (84.335 um): d=123.12 um, 0.99999 nH by l_lowfreq. NOT EM-verified: no extracted geometry has 2 turns, so kem_l is the 4-turn fit's. generate.py refuses a d below inductor_minD(w, s, nr_r)."
     },
     "Lc": {
       "pcell": "inductor2",
       "params": {
         "w": "6.1u",
         "s": "3.29u",
-        "d": "109.15u",
+        "d": "110.11u",
         "nr_r": 5
       },
       "target_nH": 5.0,
       "role": "load inductor (vdd -> outn), Rlc modeled in device",
-      "realization_note": "Schematic 5 nH. 5-turn w/s of the extracted EM point p13 (6.1/3.29 um); d=109.15 um vs the extracted d=110.11 um (1 um away), 5.000 nH vs 5.047 nH at the extracted d. Closest to an EM-verified geometry of the three."
+      "realization_note": "Schematic 5 nH. 5-turn w/s of the extracted EM point p13 (6.1/3.29 um). Since #703 d is the PyCell's minimum, 110.11 um, which is the extracted point itself: the PyCell cannot draw the 109.15 um this entry asked for before (it drew 110.11 um and labelled it 109.15). 5.047 nH by l_lowfreq, 0.95 % above the netlist, within the realization tolerance; em_verified: true. The sim/ lc_em bench variants instantiate the EM model's inductor at exactly this geometry."
     },
     "Lb": {
       "pcell": "inductor2",
@@ -116,7 +116,7 @@
       },
       "target_nH": 4.56374,
       "role": "input series inductor (xin -> rfin), Rlb modeled in device",
-      "realization_note": "Schematic 4.56374 nH. 4-turn w/s of EM point p11; d=151.95 um solved for 4.564 nH vs the extracted d=141.975 um (4.231 nH there): a 10 um extrapolation. NOT EM-verified."
+      "realization_note": "Schematic 4.56374 nH. 4-turn w/s of EM point p11; d=151.95 um solved for 4.564 nH vs the extracted d=141.975 um (4.231 nH there): a 10 um extrapolation. NOT EM-verified. d is above the 4-turn minimum (141.975 um), so the PyCell draws it as asked (#703)."
     },
     "Cin": {
       "pcell": "cmim",
