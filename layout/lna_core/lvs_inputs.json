@@ -25,9 +25,9 @@
       "gds_sha256": "79c449ee4817774270fb67c3d91f8ea11f174e87ce5c90596521de90475dd6b9",
       "reference": "layout/lna_core/lna_core.lvs_runset_reference.spice",
       "reference_sha256": "fa0d152e83b928eaa83610309fa0e0288f13293f6dc5a4df912b065fb92590d1",
-      "report_sha256": "23b135d33c8676b96b413fd9c7ea3baeba99737bf299497deaeaa5e3e26ddffb",
+      "report_sha256": "2ed799df0d72758935a3905dbdfd8b0f0208bd8c79489c7154c0e1654f22e2ec",
       "request": "lvs_runset_request.json",
-      "request_sha256": "ddc76f9b68426b9be21ba96117f1ef82e60c3b79707c47ba69eb8c344a08efcc"
+      "request_sha256": "e17c987af16cc8b40b97ed1f7d57a5640233b3cd21a6a5ee87ec42e931ca58ad"
     }
   },
   "schema": "sg13g2-lna.lvs-inputs/1"

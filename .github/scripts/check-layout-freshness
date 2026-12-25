@@ -179,6 +179,20 @@ runset_reference_rel = realization_rel.with_name(f"{cell}.lvs_runset_reference.s
 runset_request_name = "lvs_runset_request.json"
 runset_report_name = "lvs_runset_report.json"
 RUNSET_FILES = (runset_request_name, runset_reference_rel.name, runset_report_name)
+
+
+def same_runset_path(recorded, requested):
+    """klt 0.10.10 records a runset inside a PDK install as
+    `$PDK_ROOT/<relative>`; the request names it by absolute path. Equal, or
+    that token form of the same file below some root."""
+    if recorded == requested:
+        return True
+    token = "$PDK_ROOT/"
+    return (isinstance(recorded, str) and recorded.startswith(token)
+            and len(recorded) > len(token)
+            and requested.endswith("/" + recorded[len(token):]))
+
+
 runset_present = any((cd / n).exists() for n in RUNSET_FILES)
 rz = netlist = None
 
@@ -445,7 +459,7 @@ if side is not None:
             elif e["deck_sha256"] != str(runset.get("content_hash", "")).removeprefix("sha256:"):
                 fail(rel, f"runset digest {e['deck_sha256'][:12]} != the report's own "
                      f"provenance.runset.content_hash {str(runset.get('content_hash'))[:19]}")
-            elif runset.get("deck_file") != deck:
+            elif not same_runset_path(runset.get("deck_file"), deck):
                 fail(rel, f"runset path {runset.get('deck_file')!r} in the report != {deck!r} named by {req_name}")
         cmp(f"reference netlist {e['reference']}", e["reference_sha256"], ref_p)
         cmp(f"GDS {e['gds']}", e["gds_sha256"], gds_p)

@@ -868,6 +868,20 @@ named rs-rephash "runset digest"
 mkrs rs-notrunset; rsmut rs-notrunset lvs_runset_report.json 'd["engine"] = "klayout"'
 python3 -I "$TMP/rs-notrunset/layout/lvs_identity.py" "$TMP/rs-notrunset/$C" lvs_runset_request.json lvs_runset_report.json >/dev/null
 run rs-notrunset 1 "a request naming a runset beside a curated-engine report"
+# klt 0.10.10 spells a runset inside a PDK install as $PDK_ROOT/<relative>.
+rstoken() { # rstoken <name> <token path>: report records it, sidecar re-recorded
+  mkrs "$1"
+  rsmut "$1" lvs_runset_report.json "d['provenance']['runset']['deck_file'] = '$2'"
+  python3 -I "$TMP/$1/layout/lvs_identity.py" "$TMP/$1/$C" lvs_runset_request.json lvs_runset_report.json >/dev/null
+}
+rstoken rs-token '$PDK_ROOT/pdk/sg13g2.lvs'
+run rs-token 0 "report naming the request's runset as \$PDK_ROOT/<relative>"
+rstoken rs-tokenother '$PDK_ROOT/other/sg13g2.lvs'
+run rs-tokenother 1 "report naming a different runset under \$PDK_ROOT"
+named rs-tokenother "runset path"
+rstoken rs-tokenbare '$PDK_ROOT/'
+run rs-tokenbare 1 "report naming a bare \$PDK_ROOT/"
+named rs-tokenbare "runset path"
 named rs-notrunset "not a klayout-runset report"
 
 echo "$pass passed, $fail failed"

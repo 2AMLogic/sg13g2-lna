@@ -19,9 +19,9 @@
   "block": "sg13g2-lna",
   "command_scripts": {
     ".github/scripts/check-layout-freshness": {
-      "bytes": 31765,
+      "bytes": 32278,
       "role": "script of a declared CI command",
-      "sha256": "sha256:da461e56f43b174c4ceef715f5f930adff96c2c2f3fd8802c05132c45e1aab59"
+      "sha256": "sha256:506611e40a039903e958f75e013cd44006be18499a5ac72155d511b9ad01f4bd"
     },
     ".github/scripts/check-netlist-freshness": {
       "bytes": 7907,
@@ -79,9 +79,9 @@
       "sha256": "sha256:a576f8514980726e84abbd67a4fd070790356251680167575a5e50f252e0dc92"
     },
     ".github/scripts/test-check-layout-freshness.sh": {
-      "bytes": 43723,
+      "bytes": 44495,
       "role": "script of a declared CI command",
-      "sha256": "sha256:45de8f2519ed188bd63a382ab98d887f62e66ed3b7161c2e089b0518d312c50e"
+      "sha256": "sha256:0779634bb44c5634bf870e78d772b64b0b2ab0dead9bf8460f07f236ab64004a"
     },
     ".github/scripts/test-check-model-sources.sh": {
       "bytes": 2891,
@@ -333,9 +333,9 @@
       "sha256": "sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
     },
     "README.md": {
-      "bytes": 16985,
+      "bytes": 17113,
       "role": "README stating the block, its spec table pointer and the reproduction index",
-      "sha256": "sha256:5c408fb1823e1774ab7786d65ae036e3e48bbf1f8d3ce813cea3fe49899f4c49"
+      "sha256": "sha256:fde89953ec7d8e58be3118e4755c0d47730fcd8da999066697c6b21dc7a93c02"
     },
     "spec/target-spec.md": {
       "bytes": 44458,
