@@ -1904,6 +1904,69 @@
         "other": "klt >= 0.7.0 (sim/pdk.json klt_variant_campaign)",
         "pdk": "sim/pdk.json (IHP-Open-PDK v0.3.0, variant ihp-sg13g2)"
       }
+    },
+    {
+      "bench_generators": [
+        "sim/lna-characterization/drawn_passives.py"
+      ],
+      "classification": "variant-exploration",
+      "cold_start": [
+        {
+          "command": "sim/lna-characterization/run_lna_drawn_passives.sh",
+          "doc": "sim/lna-characterization/README.md",
+          "kind": "run",
+          "needs": [
+            "klt >= 0.7.0 (sim/pdk.json klt_variant_campaign)",
+            "a fleet runner image that supports it",
+            "PDK_ROOT/PDK",
+            "OSDI models including r3_cmc.osdi"
+          ]
+        },
+        {
+          "command": "python3 -I -m unittest discover -s sim/lna-characterization/tests -p test_drawn_passives.py",
+          "doc": "sim/lna-characterization/README.md",
+          "kind": "replay",
+          "needs": [
+            "python3 stdlib",
+            "no PDK, no ngspice, no klt"
+          ]
+        }
+      ],
+      "docs": [
+        "sim/lna-characterization/README.md"
+      ],
+      "dut": "present",
+      "family": "lna-characterization",
+      "id": "lna-char-drawn-passives-campaign-blocked",
+      "limitations": "The bench ships; it has not produced a record. The committed reports of the incomplete campaign (control sp_stab and noise, 27 of 27 cells each; drawn op, sp_band and noise, 243 corners each, 18 to 21 of them unsolved by ngspice) and the fleet's refusals are kept as evidence of the attempt, not as a measurement of the drawn variant. A derived variant: nothing here is evidence for the committed netlist and no ratified row is graded. cap_cmim has no substrate terminal (no bottom-plate or wiring parasitics; extraction is #232); device mismatch, IIP3 and inductor geometry are not measured. In the op analysis the three capacitor corners of a resistor corner are bit-identical (a MIM capacitor carries no DC), which klt flags as process_leg_check.",
+      "record_ids": [
+        "20261225-192446-5e07824a"
+      ],
+      "reducers": [
+        "sim/lna-characterization/drawn_passives.py"
+      ],
+      "replay_checks": [
+        "sim/lna-characterization/tests/test_drawn_passives.py"
+      ],
+      "result_status": "none-blocked",
+      "runners": [
+        "sim/lna-characterization/run_lna_drawn_passives.sh",
+        "sim/lna-characterization/campaign_requests.sh"
+      ],
+      "shared": [
+        "runner-common",
+        "pdk-pin",
+        "osdi-build",
+        "dut-netlist",
+        "passive-realization"
+      ],
+      "summary": "Issue #707: generator, runner and reducer for the matched LNA with every drawn R and C replaced by its PDK device (rppd, rhigh, cap_cmim) at the drawn geometry, over the 27 graded corners and all nine resistor x capacitor corners, with the unmodified netlist as control and a probe of each device. The first campaign (20261225-192446-5e07824a, 2026-12-25) is incomplete: the Spot batch fleet launched 5 of its 9 requests and refused the rest (batch_no_capacity: launches admitted but never launched), so the reducer wrote no record and none of its reports is a result. run_lna_drawn_passives.sh --resume submits the requests that have no report and reduces.",
+      "tool_pins": {
+        "ngspice": "ngspice via klt sim (fleet runner 47)",
+        "osdi_models": true,
+        "other": "klt >= 0.7.0 (sim/pdk.json klt_variant_campaign); r3_cmc.osdi built by sim/tools/build-osdi.sh",
+        "pdk": "sim/pdk.json (IHP-Open-PDK v0.3.0, variant ihp-sg13g2)"
+      }
     }
   ],
   "excluded_bench_like_paths": {
@@ -2019,6 +2082,12 @@
         "sim/tools/reducer_common.py"
       ],
       "why": "sourced or imported by every runner/reducer: PDK resolution, record-id reservation, installed-PDK identity check, shared reducer helpers"
+    },
+    "passive-realization": {
+      "paths": [
+        "layout/lna_core/realization.json"
+      ],
+      "why": "the drawn PDK device, geometry and unit count of every netlist R and C: the drawn-passive variant generator's second source (issue #707)"
     }
   },
   "support_dirs": {

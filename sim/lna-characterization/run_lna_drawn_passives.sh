@@ -3,12 +3,23 @@
 # rppd/rhigh/cap_cmim devices, over the 27 graded corners x resistor and
 # capacitor corners, plus the unmodified netlist as control.
 #
-#   sim/lna-characterization/run_lna_drawn_passives.sh
+#   sim/lna-characterization/run_lna_drawn_passives.sh                  run + reduce
+#   sim/lna-characterization/run_lna_drawn_passives.sh --resume <id>   resubmit the
+#                       members that have no report (capacity refusals), then reduce
+#   sim/lna-characterization/run_lna_drawn_passives.sh --reduce <id>   reduce only
 #
 # Requests go to the Spot batch fleet when KLT_SIM_BACKEND=batch; a failed
-# submit is reported, never replaced by a local grid.
+# submit is reported, never replaced by a local grid. --resume submits only
+# what a refused launch left without a report, never a member already run.
 #   LNA_DRAWN_SMOKE=1   nominal cell, typ/typ only (plumbing check, no record)
 #   LNA_DRAWN_CAPACITY_WAIT_S=<s>  batch capacity wait (default 600)
+#
+# Reduction is not masked by a failed request: the reports, logs and the record
+# are still written (the reducer refuses a record on any incomplete control or
+# report defect, and reports drawn cells ngspice could not solve as such), and
+# the script exits non-zero at the end. --reduce rewrites a committed
+# campaign's record from its reports with the provenance bullets the run
+# stored in netlist-snapshots/<id>/provenance.md, so it reproduces them.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -18,6 +29,21 @@ SIM_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 source "${SIM_DIR}/env.sh"
 # shellcheck source=campaign_requests.sh
 source "${SCRIPT_DIR}/campaign_requests.sh"
+
+usage() {
+  echo "usage: run_lna_drawn_passives.sh [--resume <record-id> | --reduce <record-id>]" >&2
+  exit 2
+}
+
+MODE=run
+REDUCE_ID=""
+if [[ "${1:-}" == "--resume" || "${1:-}" == "--reduce" ]]; then
+  [[ $# -eq 2 && -n "$2" ]] || usage
+  MODE="${1#--}"
+  REDUCE_ID="$2"
+elif [[ $# -gt 0 ]]; then
+  usage
+fi
 
 sim_require_pdk run_lna_drawn_passives.sh --osdi
 MODELS="${SG13G2_NGSPICE_MODELS}"
@@ -31,26 +57,100 @@ KLT_VERSION="$(klt --version 2>&1 | head -1)"
 python3 -I "${SCRIPT_DIR}/lna_variant_campaign.py" check-client \
   --runner run_lna_drawn_passives.sh -- "${KLT_VERSION}" || exit 3
 
-sim_record_paths
-GEN_ARGS=(--outdir "${SNAPSHOTS_OUT}")
-[[ -n "${LNA_DRAWN_SMOKE:-}" ]] && GEN_ARGS+=(--smoke)
-python3 -I "${SCRIPT_DIR}/drawn_passives.py" gen "${GEN_ARGS[@]}"
-
 EFFECTIVE_BACKEND="${KLT_SIM_BACKEND:-local}"
 CAPACITY_WAIT="${LNA_DRAWN_CAPACITY_WAIT_S:-600}"
-echo "run_lna_drawn_passives.sh: record ${RECORD_ID}; klt ${KLT_VERSION}; backend ${EFFECTIVE_BACKEND}"
-lna_run_requests "" 7 3
+FAILED=()
+if [[ "${MODE}" != "run" ]]; then
+  # An existing campaign's three reserved locations.
+  RECORD_ID="${REDUCE_ID}"
+  SNAPSHOTS_OUT="${SCRIPT_DIR}/netlist-snapshots/${RECORD_ID}"
+  CORNERS_OUT="${SCRIPT_DIR}/corners/${RECORD_ID}"
+  RECORDS_DIR="${SCRIPT_DIR}/records"
+  for d in "${SNAPSHOTS_OUT}" "${CORNERS_OUT}"; do
+    [[ -d "${d}" ]] || { echo "run_lna_drawn_passives.sh: no campaign at ${d}" >&2; exit 4; }
+  done
+fi
+
+if [[ "${MODE}" == "resume" ]]; then
+  # Only the members a refused launch left without a report go back to the fleet.
+  MISSING=()
+  for req in "${SNAPSHOTS_OUT}"/*.request.json; do
+    stem="$(basename "${req}" .request.json)"
+    [[ -s "${CORNERS_OUT}/${stem}.report.json" ]] || MISSING+=("${req}")
+  done
+  echo "run_lna_drawn_passives.sh: resuming record ${RECORD_ID} (${#MISSING[@]} request(s) without a report); klt ${KLT_VERSION}; backend ${EFFECTIVE_BACKEND}"
+  if [[ ${#MISSING[@]} -gt 0 ]]; then
+    RESUME_REPORT="${CORNERS_OUT}/resume-report.json"
+    klt sim --batch-set "${MISSING[@]}" -o "${CORNERS_OUT}/set" \
+      --max-in-flight "${#MISSING[@]}" --capacity-retries 3 \
+      --wait-for-capacity "${CAPACITY_WAIT}" --format json \
+      > "${RESUME_REPORT}" 2> "${CORNERS_OUT}/resume.stderr.log" || true
+    python3 -I "${SCRIPT_DIR}/lna_variant_campaign.py" collect-set \
+      --runner run_lna_drawn_passives.sh --envelope "${RESUME_REPORT}" \
+      --corners-out "${CORNERS_OUT}" > "${CORNERS_OUT}/resume-failures.txt" \
+      || { echo "run_lna_drawn_passives.sh: cannot read the set envelope ${RESUME_REPORT}" >&2; exit 1; }
+    while read -r stem rc; do
+      [[ -z "${stem}" ]] && continue
+      echo "run_lna_drawn_passives.sh: ${stem} exited ${rc} (see ${CORNERS_OUT}/resume.stderr.log)" >&2
+      FAILED+=("${stem}:${rc}")
+    done < "${CORNERS_OUT}/resume-failures.txt"
+  fi
+elif [[ "${MODE}" == "run" ]]; then
+  sim_record_paths
+  GEN_ARGS=(--outdir "${SNAPSHOTS_OUT}")
+  [[ -n "${LNA_DRAWN_SMOKE:-}" ]] && GEN_ARGS+=(--smoke)
+  python3 -I "${SCRIPT_DIR}/drawn_passives.py" gen "${GEN_ARGS[@]}"
+
+  echo "run_lna_drawn_passives.sh: record ${RECORD_ID}; klt ${KLT_VERSION}; backend ${EFFECTIVE_BACKEND}"
+  lna_run_requests "" 7 3
+  if [[ ${#FAILED[@]} -gt 0 ]]; then
+    echo "run_lna_drawn_passives.sh: requests that exited non-zero: ${FAILED[*]} (reducing anyway; see the record)" >&2
+  fi
+  [[ -n "${LNA_DRAWN_SMOKE:-}" ]] && { echo "run_lna_drawn_passives.sh: smoke done (no record)"; exit 0; }
+fi
+
+# The record's provenance is written once, by the run, and reused by --reduce.
+# A report whose status is not `pass` is named: its cells that ngspice could
+# not solve are listed in the record.
+PROVENANCE_FILE="${SNAPSHOTS_OUT}/provenance.md"
+if [[ ! -s "${PROVENANCE_FILE}" ]]; then
+  NOT_PASS="$(python3 -I - "${CORNERS_OUT}" <<'PYEOF'
+import glob, json, sys
+out = []
+for p in sorted(glob.glob(sys.argv[1] + "/*.report.json")):
+    try:
+        with open(p) as fh:
+            d = json.load(fh)
+    except (OSError, ValueError):
+        continue
+    if isinstance(d, dict) and d.get("status") not in (None, "pass"):
+        out.append("%s: status %s" % (p.rsplit("/", 1)[-1][:-len(".report.json")], d.get("status")))
+print("; ".join(out))
+PYEOF
+)"
+  PASSIVE_HASHES=""
+  for f in "${PASSIVE_INPUTS[@]}"; do
+    PASSIVE_HASHES+="\`$(basename "${f}")\` \`$(sha256sum "${f}" | cut -c1-64)\`; "
+  done
+  NOT_PASS_BULLET=""
+  [[ -n "${NOT_PASS}" ]] && NOT_PASS_BULLET="- **Reports whose status is not \`pass\`**: ${NOT_PASS} (cells ngspice could not solve; listed in the record).
+"
+  printf '%s\n' "- **PDK**: \`${PDK}\` release \`${SIM_PDK_RELEASE}\` (${SIM_PDK_ID_ROUTE}); HBT/MOS hashes in \`${RECORD_ID}.pdk-provenance.json\`.
+- **Passive model inputs** (sha256): ${PASSIVE_HASHES}
+- **Runner**: client \`${KLT_VERSION}\`; backend \`${EFFECTIVE_BACKEND}\` (each job's own capacity wait is in its report). Jobs:
+$(lna_job_bullets "${CORNERS_OUT}")
+${NOT_PASS_BULLET}- **Timestamp**: $(date -u +%Y-%m-%dT%H:%M:%SZ), Loom Builder (agent), issue #707." > "${PROVENANCE_FILE}"
+fi
+
+REDUCE_RC=0
+python3 -I "${SCRIPT_DIR}/drawn_passives.py" reduce --corners-dir "${CORNERS_OUT}" \
+  --records-dir "${RECORDS_DIR}" --record-id "${RECORD_ID}" \
+  --provenance "$(cat "${PROVENANCE_FILE}")" || REDUCE_RC=$?
+if (( REDUCE_RC != 0 )); then
+  echo "run_lna_drawn_passives.sh: reduction FAILED (exit ${REDUCE_RC}); see ${RECORDS_DIR}/${RECORD_ID}.md" >&2
+  exit 1
+fi
 if [[ ${#FAILED[@]} -gt 0 ]]; then
   echo "run_lna_drawn_passives.sh: failed requests: ${FAILED[*]}" >&2
   exit 1
 fi
-[[ -n "${LNA_DRAWN_SMOKE:-}" ]] && { echo "run_lna_drawn_passives.sh: smoke done (no record)"; exit 0; }
-
-PROVENANCE="- **PDK**: \`${PDK}\` release \`${SIM_PDK_RELEASE}\` (${SIM_PDK_ID_ROUTE}); HBT/MOS hashes in \`${RECORD_ID}.pdk-provenance.json\`.
-- **Passive model inputs** (sha256): $(for f in "${PASSIVE_INPUTS[@]}"; do printf '`%s` `%s`; ' "$(basename "${f}")" "$(sha256sum "${f}" | cut -c1-64)"; done)
-- **Runner**: client \`${KLT_VERSION}\`; backend \`${EFFECTIVE_BACKEND}\` (--wait-for-capacity ${CAPACITY_WAIT} s). Jobs:
-$(lna_job_bullets "${CORNERS_OUT}")
-- **Timestamp**: $(date -u +%Y-%m-%dT%H:%M:%SZ), Loom Builder (agent), issue #707."
-
-python3 -I "${SCRIPT_DIR}/drawn_passives.py" reduce --corners-dir "${CORNERS_OUT}" \
-  --records-dir "${RECORDS_DIR}" --record-id "${RECORD_ID}" --provenance "${PROVENANCE}"

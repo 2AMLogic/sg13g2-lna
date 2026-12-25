@@ -1,7 +1,12 @@
 """Drawn-passive variant generator and reducer checks (issue #707)."""
+import argparse
+import contextlib
 import copy
+import csv
 import importlib.util
+import io
 import json
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -69,6 +74,259 @@ class Reducer(unittest.TestCase):
         ref = D.load_reference()
         self.assertTrue(set(D.GRADED) <= set(ref))
         self.assertAlmostEqual(ref[D.V.norm_key("bcs", -40, 1.98)]["s11_db_worst"], -11.11244, places=4)
+
+
+class ReduceEndToEnd(unittest.TestCase):
+    """cmd_reduce on a synthetic campaign in klt sim's report shape: the
+    committed ideal values as the control, a slightly shifted copy as the
+    drawn variant, an ordered probe."""
+
+    RID = "20990101-000000-abcdef0"
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        self.cdir = root / "corners" / self.RID
+        self.sdir = root / "netlist-snapshots" / self.RID
+        self.rec = root / "records"
+        for d in (self.cdir, self.sdir, self.rec):
+            d.mkdir(parents=True)
+        for stem in D.STEMS:
+            (self.sdir / f"{stem}.spice").write_text(f"* deck {stem}\n")
+        self.ref = D.load_reference()
+        self.reports = {stem: self.build(stem) for stem in D.STEMS}
+        self.nominal = D.V.norm_key("typ", 27, 1.80)
+        # One S22 miss: the nominal cell at the worst capacitor and resistor corners.
+        worst = self.reports["drawn_sp_band"]
+        for m in self.corner("drawn_sp_band", D.proc_name("typ", "wcs", "wcs"))["measurements"]:
+            if m["name"] == "s22_db_worst":
+                m["value"] = -9.5
+        self.write_all()
+
+    def ideal(self, an, key):
+        """The committed value of every measurement; op at 125 C (the committed
+        slice ran no op request) borrows the 27 C one, as the reducer's control does."""
+        out = {}
+        for m in D.V.measurements(an):
+            out[m["name"]] = self.ref.get(key, {}).get(m["name"], self.ref.get((key[0], 27.0, key[2]), {}).get(m["name"], 0.5))
+        return out
+
+    def build(self, stem):
+        if stem == "probe":
+            names = [m["name"] for m in D.probe_inputs(REAL)[1]]
+            step = {"bcs": 0.9, "typ": 1.0, "wcs": 1.1}
+            cells = {(D.combo_name(r, c), float(t), 1.8): {n: (1e3 if n[0] == "r" else 1e-10) * step[r if n[0] == "r" else c]
+                                                         for n in names}
+                     for r, c in D.COMBOS for t in D.V.TEMPS}
+        else:
+            an = stem.split("_", 1)[1]
+            cells = {k: self.ideal(an, k) for k in D.GRADED} if stem.startswith("control_") else {}
+            if not cells:
+                for r, c in D.COMBOS:
+                    for k in D.GRADED:
+                        vals = self.ideal(an, k)
+                        if "ic1" in vals:  # bias up with both corners, drawn typ/typ included
+                            vals["ic1"] *= 1 + 1e-4 + 1e-3 * D.RC.index(r) + 5e-4 * D.RC.index(c)
+                        if "s22_db_worst" in vals:
+                            vals["s22_db_worst"] += 0.3 * D.RC.index(r) + 0.6 * D.RC.index(c)
+                        cells[(D.proc_name(k[0], r, c),) + k[1:]] = vals
+        libs, osdi = D.MODEL_INPUTS[stem]
+        return {
+            "schema_version": 4, "status": "pass",
+            "environment": {"backend": {"resolved": "local", "source": "flag", "requested": "local"},
+                            "netlist_closure": [{"sha256": D.V.sha256(self.sdir / f"{stem}.spice"), "scope": "external"}],
+                            "corner_section_libs": [{"name": n, "sha256": "0" * 64} for n in sorted(libs)],
+                            "osdi_preload": [{"name": n, "sha256": "0" * 64} for n in sorted(osdi)]},
+            "diagnostics": [{"severity": "warning", "code": "model_bin_range_preflight"}],
+            "corners": [{"corner_id": f"{p}/{v}V/{t}C", "process": p, "supply_v": {"vdd": v}, "temperature_c": t,
+                         "status": "pass",
+                         "measurements": [{"name": n, "value": x, "unit": "", "status": "pass"} for n, x in vals.items()],
+                         "diagnostics": [{"severity": "info", "code": "dc_homotopy_recovery"}] if vals.get("ic1", 0) > 4e-3 else []}
+                        for (p, t, v), vals in cells.items()],
+        }
+
+    def write(self, stem):
+        (self.cdir / f"{stem}.report.json").write_text(json.dumps(self.reports[stem]))
+
+    def write_all(self):
+        for stem in D.STEMS:
+            self.write(stem)
+
+    def corner(self, stem, proc, temp=27, vdd=1.8):
+        return next(c for c in self.reports[stem]["corners"] if c["process"] == proc and c["temperature_c"] == temp
+                    and c["supply_v"]["vdd"] == vdd)
+
+    def reduce(self):
+        D.cmd_reduce(argparse.Namespace(corners_dir=str(self.cdir), records_dir=str(self.rec), record_id=self.RID,
+                                        provenance="- **Runner**: synthetic test", snapshots_dir=None))
+
+    def md(self):
+        return (self.rec / f"{self.RID}.md").read_text()
+
+    def rows(self, name):
+        with open(self.rec / f"{self.RID}-{name}.csv", newline="") as f:
+            return list(csv.DictReader(f))
+
+    def test_complete_campaign_writes_the_record(self):
+        self.reduce()
+        md = self.md()
+        self.assertIn("DERIVED VARIANT: drawn PDK resistors and MIM capacitors", md)
+        self.assertIn("**REPRODUCED**: 27 cells", md)
+        self.assertIn("deck hash equal to its `netlist-snapshots/%s/` deck): **PASS**" % self.RID, md)
+        self.assertIn("capacitors the converse), at -40, 27 and 125 C: **PASS**", md)
+        self.assertIn("- **Runner**: synthetic test", md)
+        self.assertIn("| `Cin` | cmim w=64.5u l=64.5u x16 | 90 pF | 100 pF | 110 pF |", md)
+        self.assertIn("| `R3b` | rppd w=1u l=1.005u x1 | 900 Ohm | 1000 Ohm | 1100 Ohm |", md)
+        for title, key in D.KEY_CELLS:
+            self.assertIn(f"### {title}: {D.V.cell_text(key)}", md)
+        self.assertIn("| mu min 10M-30G | 1.00000037 .. 1.00000037 |", md)  # the margin over 1 stays visible
+        # limit rows: a miss is counted as it stands, the negative-resistance check included
+        self.assertIn("| S22 < -10 dB | 0 | 0 | **1 MISS** | 0 | -9.5 (typ/27C/1.80V, wcs/wcs) |", md)
+        self.assertIn("| max abs(S22) < 1 | 0 | 0 | 0 | 0 | 0.999999631 (typ/-40C/1.62V, typ/typ) |", md)
+        self.assertIn("| I_C1 <= 4.5 mA | 0 | 0 | 0 | 0 | 4.16384 mA (bcs/-40C/1.98V, wcs/wcs) |", md)
+        self.assertIn("**0 of the 243 drawn cells**: every analysis returned every cell.", md)
+        self.assertIn("The ideal-passive reference already misses cells of `NF < 1.5 dB` (27 of 27): those rows' drawn counts", md)
+        self.assertIn("| `drawn_op` | 243 | 243 | 88 | {\"dc_homotopy_recovery\": 88} | model_bin_range_preflight |", md)
+        self.assertIn("- `cap_cmim` has no substrate terminal", md)
+        self.assertIn("Ideal values for `ic1`, `pdc` come from the same-campaign control", md)
+
+        summary, compare, probe = self.rows("summary"), self.rows("compare"), self.rows("probe")
+        self.assertEqual((len(summary), len(compare), len(probe)), (27 + 243, 243, 27))
+        self.assertEqual(summary[0]["variant"], "control_ideal_passives")
+        self.assertEqual(summary[0]["status"], "pass")
+        self.assertEqual({r["status"] for r in summary[27:]}, {"op=pass;sp_band=pass;sp_stab=pass;noise=pass"})
+        row = next(r for r in compare if (r["res_corner"], r["cap_corner"], r["corner_label"], r["temp_c"], r["vdd_v"])
+                   == ("typ", "typ", "typ", "27.0", "1.8"))
+        self.assertAlmostEqual(float(row["d_ic1"]), 1e-4 * float(row["ideal_ic1"]), places=15)
+        self.assertEqual(float(row["d_s22_db_worst"]), 0.0)
+        # the 125 C slice carries no op columns: the ideal there is the same-campaign control's
+        hot = next(r for r in compare if (r["res_corner"], r["cap_corner"], r["temp_c"]) == ("typ", "typ", "125.0"))
+        self.assertNotEqual(hot["ideal_pdc"], "")
+        self.assertEqual({(r["res_corner"], r["cap_corner"], r["temp_c"]) for r in probe},
+                         {(r, c, str(t)) for r, c in D.COMBOS for t in D.V.TEMPS})
+
+    def test_control_outside_the_rule_fails_the_record(self):
+        next(m for m in self.corner("control_noise", "typ")["measurements"] if m["name"] == "nf290_db_mid")["value"] += 1e-3
+        self.write("control_noise")
+        with self.assertRaisesRegex(SystemExit, "control replay, model-input or probe check FAILED"):
+            self.reduce()
+        self.assertIn("**NOT REPRODUCED**: 27 cells", self.md())
+
+    def test_unordered_probe_fails_the_record(self):
+        for c in self.reports["probe"]["corners"]:
+            for m in c["measurements"]:
+                if m["name"].startswith("r_"):
+                    m["value"] = 1.0
+        self.write("probe")
+        with self.assertRaisesRegex(SystemExit, "FAILED"):
+            self.reduce()
+        md = self.md()
+        self.assertIn("at -40, 27 and 125 C: **FAIL**", md)
+        self.assertIn("own-axis corners not ordered bcs<typ<wcs", md)
+
+    def test_missing_drawn_cell_writes_nothing(self):
+        report = self.reports["drawn_noise"]
+        report["corners"].remove(self.corner("drawn_noise", D.proc_name("wcs", "bcs", "wcs"), -40, 1.62))
+        self.write("drawn_noise")
+        with self.assertRaisesRegex(SystemExit, "no record written"):
+            self.reduce()
+        self.assertFalse((self.rec / f"{self.RID}.md").exists())
+
+    def test_wrong_models_or_deck_fails_the_record(self):
+        env = self.reports["drawn_op"]["environment"]
+        env["corner_section_libs"] = [x for x in env["corner_section_libs"] if x["name"] != "cornerCAP.lib"]
+        env["netlist_closure"][0]["sha256"] = "f" * 64
+        self.write("drawn_op")
+        with self.assertRaisesRegex(SystemExit, "FAILED"):
+            self.reduce()
+        md = self.md()
+        self.assertIn("deck): **FAIL**", md)
+        self.assertIn("- drawn_op: corner-section libs loaded ['cornerHBT.lib', 'cornerMOShv.lib', 'cornerRES.lib'], "
+                      "expected ['cornerCAP.lib', 'cornerHBT.lib', 'cornerMOShv.lib', 'cornerRES.lib']", md)
+        self.assertIn("- drawn_op: ran deck sha256 " + "f" * 64, md)
+
+    def abort(self, stem, proc, temp=27, vdd=1.8, codes=("nonconvergence", "singular_matrix", "timestep_too_small")):
+        """Mark a corner the way klt reports an analysis ngspice aborted."""
+        corner = self.corner(stem, proc, temp, vdd)
+        corner["status"] = "error"
+        corner["diagnostics"] = [{"severity": "error", "code": c} for c in codes + ("analysis_aborted",)]
+        for m in corner["measurements"]:
+            m["value"], m["status"] = None, "error"
+        self.write(stem)
+        return (proc, temp, vdd)
+
+    def test_unsolved_drawn_cells_are_reported_not_counted(self):
+        a = self.abort("drawn_op", D.proc_name("wcs", "bcs", "typ"), 27, 1.62)
+        b = self.abort("drawn_sp_band", D.proc_name("wcs", "bcs", "typ"), 27, 1.62)
+        c = self.abort("drawn_noise", D.proc_name("typ", "typ", "typ"), -40, 1.8)
+        self.reduce()  # no exit: an unsolved drawn cell is a finding, not a failed reduction
+        md = self.md()
+        self.assertIn("**2 of the 243 drawn cells** have no result in at least one analysis.", md)
+        self.assertIn("Such a cell is not a miss and is not counted as one", md)
+        self.assertIn("| wcs/27C/1.62V | bcs/typ | op, sp_band |", md)
+        self.assertIn("| typ/-40C/1.80V | typ/typ | noise |", md)
+        self.assertIn("(VDD 1.62/1.8 V, -40/27 C, HBT+MOS typ/wcs) and on 2 of 9 resistor/capacitor combinations.", md)
+        self.assertIn("| S22 < -10 dB | 0 | 0 | **1 MISS** | 2 | -9.5 (typ/27C/1.80V, wcs/wcs) |", md)
+        self.assertIn("| NF < 1.5 dB | 27 | 26 | **241 MISS** | 2 | 4.37794 (wcs/125C/1.98V, typ/typ) |", md)
+        self.assertIn("typ/typ: 26 of 27 cells solved; 2 of 9 combinations have a cell without a result.", md)
+        self.assertIn("Change = drawn minus ideal at the same cell, over the solved cells (26 of 27).", md)
+        self.assertIn("| `drawn_op` | 243 | 242 | 89 |", md)
+        self.assertIn("| `drawn_sp_band` | 243 | 242 |", md)
+        binding = md[md.index("### binding S22 and gain: wcs/125C/1.62V"):]
+        binding = binding[:binding.index("### binding NF")]
+        self.assertNotIn("not solved", binding)  # a hot cell: every combination solved there
+        summary = {r["status"] for r in self.rows("summary")[27:]}
+        self.assertIn("op=unsolved;sp_band=unsolved;sp_stab=pass;noise=pass", summary)
+        self.assertIn("op=pass;sp_band=pass;sp_stab=pass;noise=unsolved", summary)
+        row = next(r for r in self.rows("compare") if (r["corner_label"], r["temp_c"], r["vdd_v"], r["res_corner"]) == ("wcs", "27.0", "1.62", "bcs"))
+        self.assertEqual((row["status"], row["ic1"], row["d_ic1"]), ("op=unsolved;sp_band=unsolved;sp_stab=pass;noise=pass", "", ""))
+        self.assertTrue(row["ideal_ic1"])  # the ideal column stands even where the drawn cell has no result
+        self.assertEqual(len(self.rows("compare")), 243)
+
+    def test_unsolved_control_cell_or_other_failure_writes_nothing(self):
+        self.abort("control_op", "typ")
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err), self.assertRaisesRegex(SystemExit, "no record written"):
+            self.reduce()
+        self.assertIn("control: unsolved cell", err.getvalue())  # the control must be complete
+        self.assertFalse((self.rec / f"{self.RID}.md").exists())
+
+    def test_errored_cell_without_a_solver_abort_writes_nothing(self):
+        corner = self.corner("drawn_op", D.proc_name("typ", "typ", "typ"))
+        corner["status"] = "error"
+        corner["diagnostics"] = [{"severity": "error", "code": "engine_killed"}]
+        self.write("drawn_op")
+        with self.assertRaisesRegex(SystemExit, "no record written"):
+            self.reduce()
+        self.assertFalse((self.rec / f"{self.RID}.md").exists())
+
+    def test_recovered_cell_keeps_its_warning_and_is_solved(self):
+        corner = self.corner("control_op", "typ")
+        corner["diagnostics"] = [{"severity": "warning", "code": "nonconvergence"},
+                                 {"severity": "info", "code": "dc_homotopy_recovery"}]
+        self.write("control_op")
+        self.reduce()
+        self.assertIn("**0 of the 243 drawn cells**", self.md())
+
+    def test_fleet_report_is_read_from_the_runner(self):
+        """A fleet report names what the runner loaded under environment.remote;
+        the runner's list is the one checked, not the client's request."""
+        report = self.reports["drawn_sp_stab"]
+        env = report["environment"]
+        libs, osdi = D.MODEL_INPUTS["drawn_sp_stab"]
+        env["backend"] = {"resolved": "batch", "source": "flag", "requested": "batch"}
+        env["remote"] = {"runner_corner_section_libs": [{"name": n, "sha256": "1" * 64} for n in sorted(libs)],
+                         "runner_osdi_preload": [{"name": n, "sha256": "1" * 64} for n in sorted(osdi - {"r3_cmc.osdi"})],
+                         "runner_netlist_closure": [{"sha256": D.V.sha256(self.sdir / "drawn_sp_stab.spice")}],
+                         "netlist_closure_verified_by": "worker"}
+        self.assertEqual(D.loaded_names(report, "libs"), libs)
+        self.assertEqual(D.deck_sha256(report), D.V.sha256(self.sdir / "drawn_sp_stab.spice"))
+        self.write("drawn_sp_stab")
+        with self.assertRaisesRegex(SystemExit, "FAILED"):
+            self.reduce()
+        self.assertIn("drawn_sp_stab: OSDI models preloaded ['mosvar.osdi', 'psp103.osdi', 'psp103_nqs.osdi'], "
+                      "expected ['mosvar.osdi', 'psp103.osdi', 'psp103_nqs.osdi', 'r3_cmc.osdi']", self.md())
 
 
 if __name__ == "__main__":

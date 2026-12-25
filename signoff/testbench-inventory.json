@@ -2743,6 +2743,82 @@
         "other": "klt >= 0.7.0 (sim/pdk.json klt_variant_campaign)",
         "pdk": "sim/pdk.json (IHP-Open-PDK v0.3.0, variant ihp-sg13g2)"
       }
+    },
+    {
+      "bench_generators": [
+        "sim/lna-characterization/drawn_passives.py"
+      ],
+      "classification": "variant-exploration",
+      "cold_start": [
+        {
+          "command": "sim/lna-characterization/run_lna_drawn_passives.sh",
+          "doc": "sim/lna-characterization/README.md",
+          "kind": "run",
+          "needs": [
+            "klt >= 0.7.0 (sim/pdk.json klt_variant_campaign)",
+            "a fleet runner image that supports it",
+            "PDK_ROOT/PDK",
+            "OSDI models including r3_cmc.osdi"
+          ]
+        },
+        {
+          "command": "python3 -I -m unittest discover -s sim/lna-characterization/tests -p test_drawn_passives.py",
+          "doc": "sim/lna-characterization/README.md",
+          "kind": "replay",
+          "needs": [
+            "python3 stdlib",
+            "no PDK, no ngspice, no klt"
+          ]
+        }
+      ],
+      "docs": [
+        "sim/lna-characterization/README.md"
+      ],
+      "dut": "present",
+      "family": "lna-characterization",
+      "id": "lna-char-drawn-passives-campaign-blocked",
+      "limitations": "The bench ships; it has not produced a record. The committed reports of the incomplete campaign (control sp_stab and noise, 27 of 27 cells each; drawn op, sp_band and noise, 243 corners each, 18 to 21 of them unsolved by ngspice) and the fleet's refusals are kept as evidence of the attempt, not as a measurement of the drawn variant. A derived variant: nothing here is evidence for the committed netlist and no ratified row is graded. cap_cmim has no substrate terminal (no bottom-plate or wiring parasitics; extraction is #232); device mismatch, IIP3 and inductor geometry are not measured. In the op analysis the three capacitor corners of a resistor corner are bit-identical (a MIM capacitor carries no DC), which klt flags as process_leg_check.",
+      "records": [
+        {
+          "corners": {
+            "files": 2371,
+            "git_blob_digest": "sha256:0879d8166bda35f4bc4ed16da13e4519b2ab1df21330c7c53164f08b4f5c6c21"
+          },
+          "id": "20261225-192446-5e07824a",
+          "netlist_snapshots": {
+            "files": 18,
+            "git_blob_digest": "sha256:7ae42cb00168a0b73aea8ca2f105b3ad588ee44068249d33cd7230998f6ece7e"
+          },
+          "published_files": [
+            "sim/lna-characterization/records/20261225-192446-5e07824a.pdk-provenance.json"
+          ]
+        }
+      ],
+      "reducers": [
+        "sim/lna-characterization/drawn_passives.py"
+      ],
+      "replay_checks": [
+        "sim/lna-characterization/tests/test_drawn_passives.py"
+      ],
+      "result_status": "none-blocked",
+      "runners": [
+        "sim/lna-characterization/run_lna_drawn_passives.sh",
+        "sim/lna-characterization/campaign_requests.sh"
+      ],
+      "shared": [
+        "runner-common",
+        "pdk-pin",
+        "osdi-build",
+        "dut-netlist",
+        "passive-realization"
+      ],
+      "summary": "Issue #707: generator, runner and reducer for the matched LNA with every drawn R and C replaced by its PDK device (rppd, rhigh, cap_cmim) at the drawn geometry, over the 27 graded corners and all nine resistor x capacitor corners, with the unmodified netlist as control and a probe of each device. The first campaign (20261225-192446-5e07824a, 2026-12-25) is incomplete: the Spot batch fleet launched 5 of its 9 requests and refused the rest (batch_no_capacity: launches admitted but never launched), so the reducer wrote no record and none of its reports is a result. run_lna_drawn_passives.sh --resume submits the requests that have no report and reduces.",
+      "tool_pins": {
+        "ngspice": "ngspice via klt sim (fleet runner 47)",
+        "osdi_models": true,
+        "other": "klt >= 0.7.0 (sim/pdk.json klt_variant_campaign); r3_cmc.osdi built by sim/tools/build-osdi.sh",
+        "pdk": "sim/pdk.json (IHP-Open-PDK v0.3.0, variant ihp-sg13g2)"
+      }
     }
   ],
   "excluded_bench_like_paths": {
@@ -2818,6 +2894,7 @@
   "files": {
     "README.md": "sha256:9528c541331a9fb74ee6ed5a2be86d9b3e48b83c79d5dc0def286921436847a6",
     "design/netlist/lna.spice": "sha256:151aec66ade8f05257795721527b580014edda14793bdafb2a0816d1a212ec64",
+    "layout/lna_core/realization.json": "sha256:ff0257147fc4a72f985d7f9ab00f8d3c16e0a2d34ef484c427aa3cc7370ac97d",
     "measurements/README.md": "sha256:e6b5cbee2067b1126570089f27a050ace8de608f6bab0a95c67380e89f993954",
     "measurements/results-verdicts.json": "sha256:a32d21ba7108423713c933034e5053713454dc40bc6ca82194cd2df3ca1ef6b1",
     "sim/README.md": "sha256:3de3018d8c0467562d01857116ecae76be5bc04b3ffc913b1a0f15801381834f",
@@ -2900,8 +2977,9 @@
     "sim/lna-bias-pvt/tests/test_mc_campaign.py": "sha256:fe240c0effbb97e4b9a8ee4c4fd601c5d2c58e58ee2a917a32f1492ccb47fee7",
     "sim/lna-bias-pvt/tests/test_reduce_biasop.py": "sha256:83118b28df19600737795c8619f30c9b9df5d5a44d018ebc693008c40bcedb39",
     "sim/lna-bias-pvt/tests/test_startup_waveform_audit.py": "sha256:931e4fbe0ee1a7c1dbd442617c8dba77a87a8f141f3433d332355383db792380",
-    "sim/lna-characterization/README.md": "sha256:d4d38099fd67d5d23d4f26304b15a91e96f6e47962de836acf7ce68604e565a1",
+    "sim/lna-characterization/README.md": "sha256:7b0ab97265db079b02123fab9ae19ceb2adab0d1d4268e92285503637598d1ad",
     "sim/lna-characterization/campaign_requests.sh": "sha256:52bdebd2126bf67b730b995947f58b917dbcc3849fd1dab721e18282e1551af6",
+    "sim/lna-characterization/drawn_passives.py": "sha256:84efb96fc8fe82de6ad74d4ad9048c70917a795b792fb75152cff837f74ba4db",
     "sim/lna-characterization/gen_spec_envelopes.py": "sha256:38d72939b4a36dd27375eb920dace8e7e006d2a8aac5af12b9f2809d5f794b72",
     "sim/lna-characterization/lna_variant_campaign.py": "sha256:00af6ee59a776726006a18e866c7ca0aa0f51ae50c7df11ba9b634909e4fee44",
     "sim/lna-characterization/parse_lna_sweep.py": "sha256:1e88995b1e8ae92890aa345a64ecdcc0e7d8a15a72c31b2998e57cbad67ee303",
@@ -2965,6 +3043,7 @@
     "sim/lna-characterization/records/20261221-193859-cbf1fdf6-summary.csv": "sha256:c124f55acd749623eca3771cd58509ce1e8335156a18275b243e24a4b7b0ef83",
     "sim/lna-characterization/records/20261221-193859-cbf1fdf6.md": "sha256:957ed6fcd38cf8348d8ccec19014bd001d10de6ce98f795e390eb71b3e2cec76",
     "sim/lna-characterization/records/20261221-193859-cbf1fdf6.pdk-provenance.json": "sha256:cfc05055463206753923dbbf71de47879ec1c8469ec8bbfe0a8fe7a7551a5682",
+    "sim/lna-characterization/records/20261225-192446-5e07824a.pdk-provenance.json": "sha256:cfc05055463206753923dbbf71de47879ec1c8469ec8bbfe0a8fe7a7551a5682",
     "sim/lna-characterization/records/issue-258-xout-bleed-convergence-20261116.md": "sha256:53eee615518d19ac477d903c2835d16dfa796e76e007f98be2752f0b8fc01cd0",
     "sim/lna-characterization/records/issue-258-xout-bleed-convergence.md": "sha256:c020167a0731cb2f4e00da9214c15538ea384ea24c1a7269d24b65e2903365bc",
     "sim/lna-characterization/records/issue-27-matched-dut-provenance.md": "sha256:3038efb1284858f21da10ff1e66d2328de97ca20a8ae88d76f514f70820943c7",
@@ -2972,6 +3051,7 @@
     "sim/lna-characterization/records/issue-679-matched-dut-determinant.md": "sha256:f96394969ef9bee4c0e22800d2a89efe53b2f2a34e81594b2c3948ee126e20f6",
     "sim/lna-characterization/reduce_spec_envelopes.py": "sha256:5245764ee0a42e9a20fca6c638beb10e0451b6076e2d7eadf90a659ce1485c04",
     "sim/lna-characterization/render_results.py": "sha256:9e9c76d2f9f10f04ca3b016fe51a006405c166c534767b54e7a38c92cd754dc7",
+    "sim/lna-characterization/run_lna_drawn_passives.sh": "sha256:ff894129f96ed9dbf94c0107dbae0f148b1a6011654071be024bb1bde8fb4e10",
     "sim/lna-characterization/run_lna_iip3.sh": "sha256:5d06c3cdf897d64d12f85e2dfdc9e69a2f0cbc67049d691eec3d47585760ef2a",
     "sim/lna-characterization/run_lna_sweep.sh": "sha256:012e5fdf97fc1c4082907b11e97ceb809ff55bf37bc4d23b454c32ae3f29f76b",
     "sim/lna-characterization/run_lna_variant.sh": "sha256:8768e194ddf01fef895b02afa005f2b4a3a4ce09893dfd089f2c3bacd7cbd347",
@@ -2979,6 +3059,7 @@
     "sim/lna-characterization/testbench/tb_lna_iip3.spice.tmpl": "sha256:eda18bdb0fb22b389d50ce5ec1326f2b2da2ed207c7cc75895d05c58766efd98",
     "sim/lna-characterization/testbench/tb_lna_sparam.spice.tmpl": "sha256:7b2fc01379680b7a611e0f23f252b32033c597737b4d5a79267785035cde2943",
     "sim/lna-characterization/testbench/tb_resistor_noise_temp_probe.spice": "sha256:14d069161e9155af578d027fa4cc859d6cab33dca68be6871528b94922515b54",
+    "sim/lna-characterization/tests/test_drawn_passives.py": "sha256:0b4785f61714908e96e4bf9a145f2496f84383907b89addddf09b094aa27709a",
     "sim/lna-characterization/tests/test_lna_variant_campaign.py": "sha256:155cc5b3b5e5cd4c7dcba0be929d0011988bd6311a5b495b650b200f7dbac9bd",
     "sim/lna-characterization/tests/test_parse_lna_sweep.py": "sha256:026104408ab50ec98e85156da5833bdd61140c716daef4fbccd924ca30627377",
     "sim/lna-characterization/tests/test_render_results.py": "sha256:f338c815416b0d61517c715e5e47f54a69cb7cd72d3847fc88be11b0ef798f41",
@@ -3126,6 +3207,12 @@
         "sim/tools/build-osdi.sh"
       ],
       "why": "builds/checks the PSP103 OSDI device models that MOS-bearing benches pre_osdi-load"
+    },
+    "passive-realization": {
+      "paths": [
+        "layout/lna_core/realization.json"
+      ],
+      "why": "the drawn PDK device, geometry and unit count of every netlist R and C: the drawn-passive variant generator's second source (issue #707)"
     },
     "pdk-pin": {
       "paths": [

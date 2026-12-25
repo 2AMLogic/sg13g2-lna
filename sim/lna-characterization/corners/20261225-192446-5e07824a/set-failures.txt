@@ -1,0 +1,8 @@
+control_noise 4
+control_op 4
+control_sp_band 4
+drawn_noise 4
+drawn_op 4
+drawn_sp_band 4
+drawn_sp_stab 1
+probe 4

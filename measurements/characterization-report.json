@@ -57,7 +57,7 @@
   "inputs": {
     "coverage_index": {
       "path": "signoff/testbench-coverage.json",
-      "sha256": "sha256:8d0395b9ae0d27dbac4c2f96093dabf9557a41958c4bdcb10799ca2cc17ceaf9"
+      "sha256": "sha256:61fa9b6636cb3af65df5a10d6b706da2c058238392a9f7ea7123fb5e97c3fd87"
     },
     "ratified_rows": {
       "path": "spec/ratified-rows.json",
