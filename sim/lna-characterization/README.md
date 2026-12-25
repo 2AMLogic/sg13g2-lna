@@ -1337,6 +1337,29 @@ model, and any inductor re-model re-runs the gate. The item-5
 still omits |Δ|; giving the graded envelope the trace is a new envelope
 record, not an edit of that one.
 
+## Drawn-passive derived variant (issue #707)
+
+`run_lna_drawn_passives.sh` + `drawn_passives.py` measure a circuit **derived**
+from the committed netlist: every R and C that
+`layout/lna_core/realization.json` draws is replaced by its PDK device (`rppd`,
+`rhigh`, `cap_cmim`) at the drawn geometry and unit count. Inductors and their
+loss resistors are unchanged. Its records are **not** evidence for
+`design/netlist/lna.spice` and grade no ratified row.
+
+- The generator fails if a netlist R or C is not listed in exactly one of
+  `in_scope` / `modeled_in_device` / `out_of_scope`, or if an `in_scope` or
+  `modeled_in_device` R or C entry has no netlist card.
+- Resistor `bn` is tied to the net the drawn substrate taps tie to (`vss`).
+- Benches are variant `matched`'s `op`, `sp_band`, `sp_stab` and `noise`, with
+  `r3_cmc.osdi` preloaded, over the 27 graded corners (typ/bcs/wcs) and all nine
+  `res_*` x `cap_*` combinations: one request (fleet job) per analysis, with the
+  combinations on the process axis (`<corner>_r-<res>_c-<cap>`).
+- The same campaign runs the unmodified netlist as a control, compared with the
+  committed ideal-passive slices at 1e-6 relative, and a `probe` request that
+  reads R and C of each drawn device back from the loaded models.
+- Limit: `cap_cmim` has no substrate terminal, so bottom-plate capacitance and
+  wiring parasitics are absent (extraction, #232).
+
 ## What these numbers do and do not license
 
 **Do**: treat the three complete `present-dut` slices — `20261106-054735-64b37ae`
