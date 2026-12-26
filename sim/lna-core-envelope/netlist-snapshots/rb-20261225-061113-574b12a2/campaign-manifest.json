@@ -1,0 +1,8864 @@
+{
+  "backend_field": "batch",
+  "design_netlist_sha256": "23f9445b01dbec997a2247e40deb6fcaf09b4c2a4a3301c0aae2d37ad27768d1",
+  "divider": {
+    "points": {
+      "d0": [
+        1000,
+        11000
+      ],
+      "dm1": [
+        1250,
+        10750
+      ],
+      "dm2": [
+        1500,
+        10500
+      ],
+      "dm3": [
+        1750,
+        10250
+      ],
+      "dp1": [
+        750,
+        11250
+      ],
+      "dp2": [
+        500,
+        11500
+      ],
+      "dp3": [
+        250,
+        11750
+      ]
+    },
+    "r2a_base_ohm": 1000,
+    "step_ohm": 250,
+    "sum_ohm": 12000
+  },
+  "em_model_sha256": "6f24f9857ab7810c91bda5f6307e78f1dfcbe2afd750bb023e28156ded06d6a0",
+  "generator_sha256": "0b6bd281ab46194392b5debe2c5aa9f8493f81c5e3d87189467641c010fd3f95",
+  "git_sha": "574b12a2",
+  "grid": {
+    "labels": [
+      "typ",
+      "bcs",
+      "wcs",
+      "sf",
+      "fs"
+    ],
+    "n_cells": 45,
+    "temps_c": [
+      -40,
+      27,
+      125
+    ],
+    "vdds_v": [
+      1.62,
+      1.8,
+      1.98
+    ]
+  },
+  "hot_cells": [
+    [
+      "wcs",
+      125.0,
+      1.62
+    ],
+    [
+      "typ",
+      125.0,
+      1.8
+    ],
+    [
+      "bcs",
+      125.0,
+      1.98
+    ]
+  ],
+  "issue": 693,
+  "loss_cases": {
+    "ideal": {
+      "desc": "ideal Le and Lc (as committed)",
+      "lc": "ideal",
+      "le_q": null
+    },
+    "lc_em": {
+      "desc": "Lc = EM-extracted 5-turn model; Le ideal",
+      "lc": "em",
+      "le_q": null
+    },
+    "le_q10": {
+      "desc": "Le + series R, Q=10 at 2.44175 GHz (bracket); Lc ideal",
+      "lc": "ideal",
+      "le_q": 10
+    },
+    "le_q20": {
+      "desc": "Le + series R, Q=20 at 2.44175 GHz (bracket); Lc ideal",
+      "lc": "ideal",
+      "le_q": 20
+    },
+    "le_q5": {
+      "desc": "Le + series R, Q=5 at 2.44175 GHz (bracket); Lc ideal",
+      "lc": "ideal",
+      "le_q": 5
+    }
+  },
+  "min_klt_version": "0.7.0",
+  "note": "Generated requests only. Contains no measured result; a record of results exists only once reports are collected under corners/<record-id>/ and reduced.",
+  "pdk_pin": "v0.3.0",
+  "rb_bracket": {
+    "analyses": [
+      "op",
+      "sp_band",
+      "noise"
+    ],
+    "card": {
+      "rbi": "22*(4/Nx)**0.95*vbic_rbx",
+      "rbp": "5.5*(4/Nx)",
+      "rbx": "6.93*(4/Nx)**0.95*vbic_rbx",
+      "source": "sg13g2_hbt_mod.lib .subckt npn13G2 (IHP-Open-PDK v0.3.0)"
+    },
+    "hot_temp_c": 125,
+    "losses": [
+      "ideal",
+      "lc_em"
+    ],
+    "model": "npn13g2_nx_vbic",
+    "readback_measurements": [
+      "rbx_q1",
+      "rbi_q1",
+      "rbp_q1",
+      "rbx_q2",
+      "rbi_q2",
+      "rbp_q2",
+      "rbx_qb",
+      "rbi_qb",
+      "rbx_qa",
+      "rbi_qa",
+      "rbx_q3",
+      "rbi_q3",
+      "rbx_qc",
+      "rbi_qc"
+    ],
+    "readback_rel_tol": 1e-06,
+    "scaled_devices": [
+      "XQ1",
+      "XQ2"
+    ],
+    "scaled_parameters": [
+      "rbx",
+      "rbi"
+    ],
+    "sizings": [
+      "s_ctrl_a8",
+      "s_fixi_a80"
+    ],
+    "steps": {
+      "rb01": 0.01,
+      "rb05": 0.05,
+      "rb10": 0.1,
+      "rb100": 1.0,
+      "rb25": 0.25,
+      "rb50": 0.5
+    },
+    "steps_requested": [
+      "rb100",
+      "rb50",
+      "rb25",
+      "rb10",
+      "rb05",
+      "rb01"
+    ],
+    "vbic_rbx_by_section": {
+      "hbt_bcs": 0.88,
+      "hbt_typ": 1.0,
+      "hbt_wcs": 1.12
+    },
+    "wrapper": "npn13g2_rbmult"
+  },
+  "record_id": "rb-20261225-061113-574b12a2",
+  "requests": [
+    {
+      "analysis": "op",
+      "case": "rb__s_ctrl_a8__ideal__rb100",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "ic1",
+        "ic2",
+        "ib1",
+        "ib2",
+        "vb2",
+        "vce1",
+        "vce2",
+        "vbe1",
+        "vbe2",
+        "vbc1",
+        "vbc2",
+        "idd",
+        "pdc",
+        "rbx_q1",
+        "rbi_q1",
+        "rbp_q1",
+        "rbx_q2",
+        "rbi_q2",
+        "rbp_q2",
+        "rbx_qb",
+        "rbi_qb",
+        "rbx_qa",
+        "rbi_qa",
+        "rbx_q3",
+        "rbi_q3",
+        "rbx_qc",
+        "rbi_qc"
+      ],
+      "kind": "rb",
+      "loss": "ideal",
+      "negative": null,
+      "netlist": "rb__s_ctrl_a8__ideal__rb100__op.spice",
+      "netlist_sha256": "4ee2c7e997ace4ed4127afd1235ac66f9ebd552169a25389a47d5d86fa819e15",
+      "probe_level": null,
+      "rb_label": "rb100",
+      "rb_scale": 1.0,
+      "request": "rb__s_ctrl_a8__ideal__rb100__op.request.json",
+      "request_sha256": "4cba315df20e206887e746b06eee1e88a87cfcd110b4831835b7b42389836868",
+      "sizing": "s_ctrl_a8",
+      "solver": null,
+      "stem": "rb__s_ctrl_a8__ideal__rb100__op"
+    },
+    {
+      "analysis": "sp_band",
+      "case": "rb__s_ctrl_a8__ideal__rb100",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "s21_db_mid",
+        "s21_db_min",
+        "s21_db_max",
+        "s11_db_mid",
+        "s11_db_worst",
+        "s22_db_mid",
+        "s22_db_worst",
+        "s12_db_mid",
+        "mu_band_min",
+        "k_band_min",
+        "nf_sp_db_mid",
+        "nf_sp_db_worst",
+        "nfmin_sp_db_mid",
+        "nfmin_sp_db_lo",
+        "nfmin_sp_db_worst",
+        "cin_ff_mid"
+      ],
+      "kind": "rb",
+      "loss": "ideal",
+      "negative": null,
+      "netlist": "rb__s_ctrl_a8__ideal__rb100__sp_band.spice",
+      "netlist_sha256": "73e473a4d5e265484e9720d0ea781c9c3dd45f5cd849cfa941829a6d6691f1e2",
+      "probe_level": null,
+      "rb_label": "rb100",
+      "rb_scale": 1.0,
+      "request": "rb__s_ctrl_a8__ideal__rb100__sp_band.request.json",
+      "request_sha256": "8b11bef07dc48dd4132977d34c075f1091f7809d50bcc2e13eaaeed6e82d337c",
+      "sizing": "s_ctrl_a8",
+      "solver": null,
+      "stem": "rb__s_ctrl_a8__ideal__rb100__sp_band"
+    },
+    {
+      "analysis": "noise",
+      "case": "rb__s_ctrl_a8__ideal__rb100",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "nf290_db_lo",
+        "nf290_db_mid",
+        "nf290_db_hi",
+        "nf290_db_worst",
+        "nf290_db_f00",
+        "nf290_db_f01",
+        "nf290_db_f02",
+        "nf290_db_f03",
+        "nf290_db_f04",
+        "nf290_db_f05",
+        "nf290_db_f06",
+        "nf290_db_f07",
+        "nf290_db_f08",
+        "nf290_db_f09",
+        "nf290_db_f10"
+      ],
+      "kind": "rb",
+      "loss": "ideal",
+      "negative": null,
+      "netlist": "rb__s_ctrl_a8__ideal__rb100__noise.spice",
+      "netlist_sha256": "1633866d02cfb70ae2b6af97778d2f67e05dd588ba7bcd6ca921bef993b4eb6f",
+      "probe_level": null,
+      "rb_label": "rb100",
+      "rb_scale": 1.0,
+      "request": "rb__s_ctrl_a8__ideal__rb100__noise.request.json",
+      "request_sha256": "f16e790dd6a3fb828f16ef98db874387c0f14b700efc938b9f16af609c7f654a",
+      "sizing": "s_ctrl_a8",
+      "solver": null,
+      "stem": "rb__s_ctrl_a8__ideal__rb100__noise"
+    },
+    {
+      "analysis": "op",
+      "case": "rb__s_fixi_a80__ideal__rb100",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "ic1",
+        "ic2",
+        "ib1",
+        "ib2",
+        "vb2",
+        "vce1",
+        "vce2",
+        "vbe1",
+        "vbe2",
+        "vbc1",
+        "vbc2",
+        "idd",
+        "pdc",
+        "rbx_q1",
+        "rbi_q1",
+        "rbp_q1",
+        "rbx_q2",
+        "rbi_q2",
+        "rbp_q2",
+        "rbx_qb",
+        "rbi_qb",
+        "rbx_qa",
+        "rbi_qa",
+        "rbx_q3",
+        "rbi_q3",
+        "rbx_qc",
+        "rbi_qc"
+      ],
+      "kind": "rb",
+      "loss": "ideal",
+      "negative": null,
+      "netlist": "rb__s_fixi_a80__ideal__rb100__op.spice",
+      "netlist_sha256": "ed349c717a11d553bfc4060e7acd20758d290a0f59bc371b1445126f398473a5",
+      "probe_level": null,
+      "rb_label": "rb100",
+      "rb_scale": 1.0,
+      "request": "rb__s_fixi_a80__ideal__rb100__op.request.json",
+      "request_sha256": "64de20b7d1a09e6b6c1334c305e114b67b30212a446e63aa47564e5156320c38",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rb__s_fixi_a80__ideal__rb100__op"
+    },
+    {
+      "analysis": "sp_band",
+      "case": "rb__s_fixi_a80__ideal__rb100",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "s21_db_mid",
+        "s21_db_min",
+        "s21_db_max",
+        "s11_db_mid",
+        "s11_db_worst",
+        "s22_db_mid",
+        "s22_db_worst",
+        "s12_db_mid",
+        "mu_band_min",
+        "k_band_min",
+        "nf_sp_db_mid",
+        "nf_sp_db_worst",
+        "nfmin_sp_db_mid",
+        "nfmin_sp_db_lo",
+        "nfmin_sp_db_worst",
+        "cin_ff_mid"
+      ],
+      "kind": "rb",
+      "loss": "ideal",
+      "negative": null,
+      "netlist": "rb__s_fixi_a80__ideal__rb100__sp_band.spice",
+      "netlist_sha256": "c2b8a2baff4d5bd0d0cce79dcafc6aa65f497f20849d63bb82c8870d9c6efe05",
+      "probe_level": null,
+      "rb_label": "rb100",
+      "rb_scale": 1.0,
+      "request": "rb__s_fixi_a80__ideal__rb100__sp_band.request.json",
+      "request_sha256": "003672138e70facfccf5c010750bc27667f4f8d99da2b16de371509d5f3fe0c9",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rb__s_fixi_a80__ideal__rb100__sp_band"
+    },
+    {
+      "analysis": "noise",
+      "case": "rb__s_fixi_a80__ideal__rb100",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "nf290_db_lo",
+        "nf290_db_mid",
+        "nf290_db_hi",
+        "nf290_db_worst",
+        "nf290_db_f00",
+        "nf290_db_f01",
+        "nf290_db_f02",
+        "nf290_db_f03",
+        "nf290_db_f04",
+        "nf290_db_f05",
+        "nf290_db_f06",
+        "nf290_db_f07",
+        "nf290_db_f08",
+        "nf290_db_f09",
+        "nf290_db_f10"
+      ],
+      "kind": "rb",
+      "loss": "ideal",
+      "negative": null,
+      "netlist": "rb__s_fixi_a80__ideal__rb100__noise.spice",
+      "netlist_sha256": "29edeadf98bd5caf96b5a41208385ef84e755ca24e33a0f21576990cb810b647",
+      "probe_level": null,
+      "rb_label": "rb100",
+      "rb_scale": 1.0,
+      "request": "rb__s_fixi_a80__ideal__rb100__noise.request.json",
+      "request_sha256": "18f1859fc63dac7d02ef8a1847e2cdb033240979bac8f44544d75c7902d8a3d8",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rb__s_fixi_a80__ideal__rb100__noise"
+    },
+    {
+      "analysis": "op",
+      "case": "rb__s_ctrl_a8__lc_em__rb100",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "ic1",
+        "ic2",
+        "ib1",
+        "ib2",
+        "vb2",
+        "vce1",
+        "vce2",
+        "vbe1",
+        "vbe2",
+        "vbc1",
+        "vbc2",
+        "idd",
+        "pdc",
+        "rbx_q1",
+        "rbi_q1",
+        "rbp_q1",
+        "rbx_q2",
+        "rbi_q2",
+        "rbp_q2",
+        "rbx_qb",
+        "rbi_qb",
+        "rbx_qa",
+        "rbi_qa",
+        "rbx_q3",
+        "rbi_q3",
+        "rbx_qc",
+        "rbi_qc"
+      ],
+      "kind": "rb",
+      "loss": "lc_em",
+      "negative": null,
+      "netlist": "rb__s_ctrl_a8__lc_em__rb100__op.spice",
+      "netlist_sha256": "5ab5eb28881cb2436e634d20ed20e7e4a55812fc117595b55747a6fd4739e884",
+      "probe_level": null,
+      "rb_label": "rb100",
+      "rb_scale": 1.0,
+      "request": "rb__s_ctrl_a8__lc_em__rb100__op.request.json",
+      "request_sha256": "ad5b0d39b97169bccd048e8c1412789c42dc1c2ec1a004e1170052b0a325a633",
+      "sizing": "s_ctrl_a8",
+      "solver": null,
+      "stem": "rb__s_ctrl_a8__lc_em__rb100__op"
+    },
+    {
+      "analysis": "sp_band",
+      "case": "rb__s_ctrl_a8__lc_em__rb100",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "s21_db_mid",
+        "s21_db_min",
+        "s21_db_max",
+        "s11_db_mid",
+        "s11_db_worst",
+        "s22_db_mid",
+        "s22_db_worst",
+        "s12_db_mid",
+        "mu_band_min",
+        "k_band_min",
+        "nf_sp_db_mid",
+        "nf_sp_db_worst",
+        "nfmin_sp_db_mid",
+        "nfmin_sp_db_lo",
+        "nfmin_sp_db_worst",
+        "cin_ff_mid"
+      ],
+      "kind": "rb",
+      "loss": "lc_em",
+      "negative": null,
+      "netlist": "rb__s_ctrl_a8__lc_em__rb100__sp_band.spice",
+      "netlist_sha256": "66bbad41d228a1f261f7a08ea6fa688947e15290042df1bebc0f43219e78a353",
+      "probe_level": null,
+      "rb_label": "rb100",
+      "rb_scale": 1.0,
+      "request": "rb__s_ctrl_a8__lc_em__rb100__sp_band.request.json",
+      "request_sha256": "d605306ab1ecc8951f8037aeffba7b5446b43f4ba08526171560c9f7366d30a4",
+      "sizing": "s_ctrl_a8",
+      "solver": null,
+      "stem": "rb__s_ctrl_a8__lc_em__rb100__sp_band"
+    },
+    {
+      "analysis": "noise",
+      "case": "rb__s_ctrl_a8__lc_em__rb100",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "nf290_db_lo",
+        "nf290_db_mid",
+        "nf290_db_hi",
+        "nf290_db_worst",
+        "nf290_db_f00",
+        "nf290_db_f01",
+        "nf290_db_f02",
+        "nf290_db_f03",
+        "nf290_db_f04",
+        "nf290_db_f05",
+        "nf290_db_f06",
+        "nf290_db_f07",
+        "nf290_db_f08",
+        "nf290_db_f09",
+        "nf290_db_f10"
+      ],
+      "kind": "rb",
+      "loss": "lc_em",
+      "negative": null,
+      "netlist": "rb__s_ctrl_a8__lc_em__rb100__noise.spice",
+      "netlist_sha256": "cc79cd1c9f16a36254a9dd21962949d418b260f0f318e4f4d116b83ad656721c",
+      "probe_level": null,
+      "rb_label": "rb100",
+      "rb_scale": 1.0,
+      "request": "rb__s_ctrl_a8__lc_em__rb100__noise.request.json",
+      "request_sha256": "2ffeb1f3773302a7f7f48edb5b50592dbab8d69f96c7fcec36eecc74a6a8836e",
+      "sizing": "s_ctrl_a8",
+      "solver": null,
+      "stem": "rb__s_ctrl_a8__lc_em__rb100__noise"
+    },
+    {
+      "analysis": "op",
+      "case": "rb__s_fixi_a80__lc_em__rb100",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "ic1",
+        "ic2",
+        "ib1",
+        "ib2",
+        "vb2",
+        "vce1",
+        "vce2",
+        "vbe1",
+        "vbe2",
+        "vbc1",
+        "vbc2",
+        "idd",
+        "pdc",
+        "rbx_q1",
+        "rbi_q1",
+        "rbp_q1",
+        "rbx_q2",
+        "rbi_q2",
+        "rbp_q2",
+        "rbx_qb",
+        "rbi_qb",
+        "rbx_qa",
+        "rbi_qa",
+        "rbx_q3",
+        "rbi_q3",
+        "rbx_qc",
+        "rbi_qc"
+      ],
+      "kind": "rb",
+      "loss": "lc_em",
+      "negative": null,
+      "netlist": "rb__s_fixi_a80__lc_em__rb100__op.spice",
+      "netlist_sha256": "4d948bb66d4d23d06f16c2a7f0e923e0efdb53cd041fccf92758baff7c9fb7e8",
+      "probe_level": null,
+      "rb_label": "rb100",
+      "rb_scale": 1.0,
+      "request": "rb__s_fixi_a80__lc_em__rb100__op.request.json",
+      "request_sha256": "aba4202ceb6417ab55924549680cb8ae1e151ccdd57f907b1baa39c2a82c82a1",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rb__s_fixi_a80__lc_em__rb100__op"
+    },
+    {
+      "analysis": "sp_band",
+      "case": "rb__s_fixi_a80__lc_em__rb100",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "s21_db_mid",
+        "s21_db_min",
+        "s21_db_max",
+        "s11_db_mid",
+        "s11_db_worst",
+        "s22_db_mid",
+        "s22_db_worst",
+        "s12_db_mid",
+        "mu_band_min",
+        "k_band_min",
+        "nf_sp_db_mid",
+        "nf_sp_db_worst",
+        "nfmin_sp_db_mid",
+        "nfmin_sp_db_lo",
+        "nfmin_sp_db_worst",
+        "cin_ff_mid"
+      ],
+      "kind": "rb",
+      "loss": "lc_em",
+      "negative": null,
+      "netlist": "rb__s_fixi_a80__lc_em__rb100__sp_band.spice",
+      "netlist_sha256": "6e7976cb23993d6b4bd836194c17dc20f4e7bc49ee471ccb3ab3179ebdfdf20c",
+      "probe_level": null,
+      "rb_label": "rb100",
+      "rb_scale": 1.0,
+      "request": "rb__s_fixi_a80__lc_em__rb100__sp_band.request.json",
+      "request_sha256": "c15f15dcdd836685093ec6526d72b2990dee811fdbd5e3cb951187037155cbf8",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rb__s_fixi_a80__lc_em__rb100__sp_band"
+    },
+    {
+      "analysis": "noise",
+      "case": "rb__s_fixi_a80__lc_em__rb100",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "nf290_db_lo",
+        "nf290_db_mid",
+        "nf290_db_hi",
+        "nf290_db_worst",
+        "nf290_db_f00",
+        "nf290_db_f01",
+        "nf290_db_f02",
+        "nf290_db_f03",
+        "nf290_db_f04",
+        "nf290_db_f05",
+        "nf290_db_f06",
+        "nf290_db_f07",
+        "nf290_db_f08",
+        "nf290_db_f09",
+        "nf290_db_f10"
+      ],
+      "kind": "rb",
+      "loss": "lc_em",
+      "negative": null,
+      "netlist": "rb__s_fixi_a80__lc_em__rb100__noise.spice",
+      "netlist_sha256": "51deae363cecc0affb5410d266f379a46963e9f1da7ad9aa5318f74c70d243ed",
+      "probe_level": null,
+      "rb_label": "rb100",
+      "rb_scale": 1.0,
+      "request": "rb__s_fixi_a80__lc_em__rb100__noise.request.json",
+      "request_sha256": "56e6ea3ddb4740284903b27d5c8974a655937c17f23217cdac1bdc84e34540cb",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rb__s_fixi_a80__lc_em__rb100__noise"
+    },
+    {
+      "analysis": "op",
+      "case": "rb__s_ctrl_a8__ideal__rb50",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "ic1",
+        "ic2",
+        "ib1",
+        "ib2",
+        "vb2",
+        "vce1",
+        "vce2",
+        "vbe1",
+        "vbe2",
+        "vbc1",
+        "vbc2",
+        "idd",
+        "pdc",
+        "rbx_q1",
+        "rbi_q1",
+        "rbp_q1",
+        "rbx_q2",
+        "rbi_q2",
+        "rbp_q2",
+        "rbx_qb",
+        "rbi_qb",
+        "rbx_qa",
+        "rbi_qa",
+        "rbx_q3",
+        "rbi_q3",
+        "rbx_qc",
+        "rbi_qc"
+      ],
+      "kind": "rb",
+      "loss": "ideal",
+      "negative": null,
+      "netlist": "rb__s_ctrl_a8__ideal__rb50__op.spice",
+      "netlist_sha256": "7358110a38af6b42b276baac850eb9858b71b3084b06dd08c0f074e40d7f69d3",
+      "probe_level": null,
+      "rb_label": "rb50",
+      "rb_scale": 0.5,
+      "request": "rb__s_ctrl_a8__ideal__rb50__op.request.json",
+      "request_sha256": "269d82dc02fb04ed4b48828c80273ab5134f2326c5f7419b4e02a6efee93fee4",
+      "sizing": "s_ctrl_a8",
+      "solver": null,
+      "stem": "rb__s_ctrl_a8__ideal__rb50__op"
+    },
+    {
+      "analysis": "sp_band",
+      "case": "rb__s_ctrl_a8__ideal__rb50",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "s21_db_mid",
+        "s21_db_min",
+        "s21_db_max",
+        "s11_db_mid",
+        "s11_db_worst",
+        "s22_db_mid",
+        "s22_db_worst",
+        "s12_db_mid",
+        "mu_band_min",
+        "k_band_min",
+        "nf_sp_db_mid",
+        "nf_sp_db_worst",
+        "nfmin_sp_db_mid",
+        "nfmin_sp_db_lo",
+        "nfmin_sp_db_worst",
+        "cin_ff_mid"
+      ],
+      "kind": "rb",
+      "loss": "ideal",
+      "negative": null,
+      "netlist": "rb__s_ctrl_a8__ideal__rb50__sp_band.spice",
+      "netlist_sha256": "c11840d8d121739cdab619fb0fa31c466fae916cfd75f0a839c1d5024151dcc2",
+      "probe_level": null,
+      "rb_label": "rb50",
+      "rb_scale": 0.5,
+      "request": "rb__s_ctrl_a8__ideal__rb50__sp_band.request.json",
+      "request_sha256": "972dcc2d02d727a66f84ddbae22ebd8d8c9bae0ae910da70684ce1342e9cd899",
+      "sizing": "s_ctrl_a8",
+      "solver": null,
+      "stem": "rb__s_ctrl_a8__ideal__rb50__sp_band"
+    },
+    {
+      "analysis": "noise",
+      "case": "rb__s_ctrl_a8__ideal__rb50",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "nf290_db_lo",
+        "nf290_db_mid",
+        "nf290_db_hi",
+        "nf290_db_worst",
+        "nf290_db_f00",
+        "nf290_db_f01",
+        "nf290_db_f02",
+        "nf290_db_f03",
+        "nf290_db_f04",
+        "nf290_db_f05",
+        "nf290_db_f06",
+        "nf290_db_f07",
+        "nf290_db_f08",
+        "nf290_db_f09",
+        "nf290_db_f10"
+      ],
+      "kind": "rb",
+      "loss": "ideal",
+      "negative": null,
+      "netlist": "rb__s_ctrl_a8__ideal__rb50__noise.spice",
+      "netlist_sha256": "51c7ed8c3189877ef3d19c6fbe612ffde4bd55e97034dd5ee62439b0dfd8bef3",
+      "probe_level": null,
+      "rb_label": "rb50",
+      "rb_scale": 0.5,
+      "request": "rb__s_ctrl_a8__ideal__rb50__noise.request.json",
+      "request_sha256": "6b4fdf469338924a769c88a30e6a9af25899f4c0d786099b4a3ab1262881665e",
+      "sizing": "s_ctrl_a8",
+      "solver": null,
+      "stem": "rb__s_ctrl_a8__ideal__rb50__noise"
+    },
+    {
+      "analysis": "op",
+      "case": "rb__s_fixi_a80__ideal__rb50",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "ic1",
+        "ic2",
+        "ib1",
+        "ib2",
+        "vb2",
+        "vce1",
+        "vce2",
+        "vbe1",
+        "vbe2",
+        "vbc1",
+        "vbc2",
+        "idd",
+        "pdc",
+        "rbx_q1",
+        "rbi_q1",
+        "rbp_q1",
+        "rbx_q2",
+        "rbi_q2",
+        "rbp_q2",
+        "rbx_qb",
+        "rbi_qb",
+        "rbx_qa",
+        "rbi_qa",
+        "rbx_q3",
+        "rbi_q3",
+        "rbx_qc",
+        "rbi_qc"
+      ],
+      "kind": "rb",
+      "loss": "ideal",
+      "negative": null,
+      "netlist": "rb__s_fixi_a80__ideal__rb50__op.spice",
+      "netlist_sha256": "11d432812c34c625b404357d7753014fd940b73b20040592bb9a3b5febd27162",
+      "probe_level": null,
+      "rb_label": "rb50",
+      "rb_scale": 0.5,
+      "request": "rb__s_fixi_a80__ideal__rb50__op.request.json",
+      "request_sha256": "4214dcc0c8ec4adea607a7f1c3087d836c87f56caa02486d9b5f2b2e63b3797d",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rb__s_fixi_a80__ideal__rb50__op"
+    },
+    {
+      "analysis": "sp_band",
+      "case": "rb__s_fixi_a80__ideal__rb50",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "s21_db_mid",
+        "s21_db_min",
+        "s21_db_max",
+        "s11_db_mid",
+        "s11_db_worst",
+        "s22_db_mid",
+        "s22_db_worst",
+        "s12_db_mid",
+        "mu_band_min",
+        "k_band_min",
+        "nf_sp_db_mid",
+        "nf_sp_db_worst",
+        "nfmin_sp_db_mid",
+        "nfmin_sp_db_lo",
+        "nfmin_sp_db_worst",
+        "cin_ff_mid"
+      ],
+      "kind": "rb",
+      "loss": "ideal",
+      "negative": null,
+      "netlist": "rb__s_fixi_a80__ideal__rb50__sp_band.spice",
+      "netlist_sha256": "4d171ac17eb809b8ab668953cff12cc30b2db0de251934605dfd68445c24fcef",
+      "probe_level": null,
+      "rb_label": "rb50",
+      "rb_scale": 0.5,
+      "request": "rb__s_fixi_a80__ideal__rb50__sp_band.request.json",
+      "request_sha256": "43393d7ab80968704d64e269c8ac09c4857d0e2b881664f970a30e651a12be7a",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rb__s_fixi_a80__ideal__rb50__sp_band"
+    },
+    {
+      "analysis": "noise",
+      "case": "rb__s_fixi_a80__ideal__rb50",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "nf290_db_lo",
+        "nf290_db_mid",
+        "nf290_db_hi",
+        "nf290_db_worst",
+        "nf290_db_f00",
+        "nf290_db_f01",
+        "nf290_db_f02",
+        "nf290_db_f03",
+        "nf290_db_f04",
+        "nf290_db_f05",
+        "nf290_db_f06",
+        "nf290_db_f07",
+        "nf290_db_f08",
+        "nf290_db_f09",
+        "nf290_db_f10"
+      ],
+      "kind": "rb",
+      "loss": "ideal",
+      "negative": null,
+      "netlist": "rb__s_fixi_a80__ideal__rb50__noise.spice",
+      "netlist_sha256": "afd72c6171d4496e5c3c233ec498952079e18fe45b30fd9433278cdd3b65d01b",
+      "probe_level": null,
+      "rb_label": "rb50",
+      "rb_scale": 0.5,
+      "request": "rb__s_fixi_a80__ideal__rb50__noise.request.json",
+      "request_sha256": "6210f973190d6af318a71cc86f2ae24a08fd471c139bdce03ac4dfdabf453103",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rb__s_fixi_a80__ideal__rb50__noise"
+    },
+    {
+      "analysis": "op",
+      "case": "rb__s_ctrl_a8__lc_em__rb50",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "ic1",
+        "ic2",
+        "ib1",
+        "ib2",
+        "vb2",
+        "vce1",
+        "vce2",
+        "vbe1",
+        "vbe2",
+        "vbc1",
+        "vbc2",
+        "idd",
+        "pdc",
+        "rbx_q1",
+        "rbi_q1",
+        "rbp_q1",
+        "rbx_q2",
+        "rbi_q2",
+        "rbp_q2",
+        "rbx_qb",
+        "rbi_qb",
+        "rbx_qa",
+        "rbi_qa",
+        "rbx_q3",
+        "rbi_q3",
+        "rbx_qc",
+        "rbi_qc"
+      ],
+      "kind": "rb",
+      "loss": "lc_em",
+      "negative": null,
+      "netlist": "rb__s_ctrl_a8__lc_em__rb50__op.spice",
+      "netlist_sha256": "4decdd6b12b7ba920bf30e8be2f519c578742e4aa39d59f0092992c5953147c2",
+      "probe_level": null,
+      "rb_label": "rb50",
+      "rb_scale": 0.5,
+      "request": "rb__s_ctrl_a8__lc_em__rb50__op.request.json",
+      "request_sha256": "d743209e52cd1ac001be0976871eaf5f42e7b19f1df69b73af24c282f7058ebf",
+      "sizing": "s_ctrl_a8",
+      "solver": null,
+      "stem": "rb__s_ctrl_a8__lc_em__rb50__op"
+    },
+    {
+      "analysis": "sp_band",
+      "case": "rb__s_ctrl_a8__lc_em__rb50",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "s21_db_mid",
+        "s21_db_min",
+        "s21_db_max",
+        "s11_db_mid",
+        "s11_db_worst",
+        "s22_db_mid",
+        "s22_db_worst",
+        "s12_db_mid",
+        "mu_band_min",
+        "k_band_min",
+        "nf_sp_db_mid",
+        "nf_sp_db_worst",
+        "nfmin_sp_db_mid",
+        "nfmin_sp_db_lo",
+        "nfmin_sp_db_worst",
+        "cin_ff_mid"
+      ],
+      "kind": "rb",
+      "loss": "lc_em",
+      "negative": null,
+      "netlist": "rb__s_ctrl_a8__lc_em__rb50__sp_band.spice",
+      "netlist_sha256": "0f09cf9ee4fe668cdaed634c0c7e4234fb18b9c88d6ca5bcbb972b3a05daa57a",
+      "probe_level": null,
+      "rb_label": "rb50",
+      "rb_scale": 0.5,
+      "request": "rb__s_ctrl_a8__lc_em__rb50__sp_band.request.json",
+      "request_sha256": "d70e68fc0254f9aacafe135496169d5474de390b523d41c7aaa42a70c4070c5e",
+      "sizing": "s_ctrl_a8",
+      "solver": null,
+      "stem": "rb__s_ctrl_a8__lc_em__rb50__sp_band"
+    },
+    {
+      "analysis": "noise",
+      "case": "rb__s_ctrl_a8__lc_em__rb50",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "nf290_db_lo",
+        "nf290_db_mid",
+        "nf290_db_hi",
+        "nf290_db_worst",
+        "nf290_db_f00",
+        "nf290_db_f01",
+        "nf290_db_f02",
+        "nf290_db_f03",
+        "nf290_db_f04",
+        "nf290_db_f05",
+        "nf290_db_f06",
+        "nf290_db_f07",
+        "nf290_db_f08",
+        "nf290_db_f09",
+        "nf290_db_f10"
+      ],
+      "kind": "rb",
+      "loss": "lc_em",
+      "negative": null,
+      "netlist": "rb__s_ctrl_a8__lc_em__rb50__noise.spice",
+      "netlist_sha256": "e22da7905bcd85f6036b18f78b09677718f58a3274ff933c9c28de2f2d09f271",
+      "probe_level": null,
+      "rb_label": "rb50",
+      "rb_scale": 0.5,
+      "request": "rb__s_ctrl_a8__lc_em__rb50__noise.request.json",
+      "request_sha256": "8e08ae80d5cc679403199ced9a32bb4c9d72008dc38e5b545a1ebf89e281bf05",
+      "sizing": "s_ctrl_a8",
+      "solver": null,
+      "stem": "rb__s_ctrl_a8__lc_em__rb50__noise"
+    },
+    {
+      "analysis": "op",
+      "case": "rb__s_fixi_a80__lc_em__rb50",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "ic1",
+        "ic2",
+        "ib1",
+        "ib2",
+        "vb2",
+        "vce1",
+        "vce2",
+        "vbe1",
+        "vbe2",
+        "vbc1",
+        "vbc2",
+        "idd",
+        "pdc",
+        "rbx_q1",
+        "rbi_q1",
+        "rbp_q1",
+        "rbx_q2",
+        "rbi_q2",
+        "rbp_q2",
+        "rbx_qb",
+        "rbi_qb",
+        "rbx_qa",
+        "rbi_qa",
+        "rbx_q3",
+        "rbi_q3",
+        "rbx_qc",
+        "rbi_qc"
+      ],
+      "kind": "rb",
+      "loss": "lc_em",
+      "negative": null,
+      "netlist": "rb__s_fixi_a80__lc_em__rb50__op.spice",
+      "netlist_sha256": "b8a45005eaa39f697ddcff6a6f396f2db923582ac1db445b085a7b49b72c56c4",
+      "probe_level": null,
+      "rb_label": "rb50",
+      "rb_scale": 0.5,
+      "request": "rb__s_fixi_a80__lc_em__rb50__op.request.json",
+      "request_sha256": "8ffc3b0628e83c5751441fe9a5c2316a44f0d8e184e8e351743b4a6b10f13fd8",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rb__s_fixi_a80__lc_em__rb50__op"
+    },
+    {
+      "analysis": "sp_band",
+      "case": "rb__s_fixi_a80__lc_em__rb50",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "s21_db_mid",
+        "s21_db_min",
+        "s21_db_max",
+        "s11_db_mid",
+        "s11_db_worst",
+        "s22_db_mid",
+        "s22_db_worst",
+        "s12_db_mid",
+        "mu_band_min",
+        "k_band_min",
+        "nf_sp_db_mid",
+        "nf_sp_db_worst",
+        "nfmin_sp_db_mid",
+        "nfmin_sp_db_lo",
+        "nfmin_sp_db_worst",
+        "cin_ff_mid"
+      ],
+      "kind": "rb",
+      "loss": "lc_em",
+      "negative": null,
+      "netlist": "rb__s_fixi_a80__lc_em__rb50__sp_band.spice",
+      "netlist_sha256": "056b4979068eec9932bec680434c26abd4757e68c5f54c9824db9f6ae802e136",
+      "probe_level": null,
+      "rb_label": "rb50",
+      "rb_scale": 0.5,
+      "request": "rb__s_fixi_a80__lc_em__rb50__sp_band.request.json",
+      "request_sha256": "2ea28c3acab98498d21df7270d50bf0e8f3111b02c116705b5232ab1fb5185b6",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rb__s_fixi_a80__lc_em__rb50__sp_band"
+    },
+    {
+      "analysis": "noise",
+      "case": "rb__s_fixi_a80__lc_em__rb50",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "nf290_db_lo",
+        "nf290_db_mid",
+        "nf290_db_hi",
+        "nf290_db_worst",
+        "nf290_db_f00",
+        "nf290_db_f01",
+        "nf290_db_f02",
+        "nf290_db_f03",
+        "nf290_db_f04",
+        "nf290_db_f05",
+        "nf290_db_f06",
+        "nf290_db_f07",
+        "nf290_db_f08",
+        "nf290_db_f09",
+        "nf290_db_f10"
+      ],
+      "kind": "rb",
+      "loss": "lc_em",
+      "negative": null,
+      "netlist": "rb__s_fixi_a80__lc_em__rb50__noise.spice",
+      "netlist_sha256": "3f00abc6ade257a0455a57f418f684e1b47a56adc565a6f4f6556b97d46393c6",
+      "probe_level": null,
+      "rb_label": "rb50",
+      "rb_scale": 0.5,
+      "request": "rb__s_fixi_a80__lc_em__rb50__noise.request.json",
+      "request_sha256": "d3429f50036ef615d90661df75936e1d90c855ad6db35a052c1528eb54edd5ab",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rb__s_fixi_a80__lc_em__rb50__noise"
+    },
+    {
+      "analysis": "op",
+      "case": "rb__s_ctrl_a8__ideal__rb25",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "ic1",
+        "ic2",
+        "ib1",
+        "ib2",
+        "vb2",
+        "vce1",
+        "vce2",
+        "vbe1",
+        "vbe2",
+        "vbc1",
+        "vbc2",
+        "idd",
+        "pdc",
+        "rbx_q1",
+        "rbi_q1",
+        "rbp_q1",
+        "rbx_q2",
+        "rbi_q2",
+        "rbp_q2",
+        "rbx_qb",
+        "rbi_qb",
+        "rbx_qa",
+        "rbi_qa",
+        "rbx_q3",
+        "rbi_q3",
+        "rbx_qc",
+        "rbi_qc"
+      ],
+      "kind": "rb",
+      "loss": "ideal",
+      "negative": null,
+      "netlist": "rb__s_ctrl_a8__ideal__rb25__op.spice",
+      "netlist_sha256": "0daca6fc2cd38e8adc7ec22952b26404f3a2c8f37e5aa16d4e2c7ac6298fa863",
+      "probe_level": null,
+      "rb_label": "rb25",
+      "rb_scale": 0.25,
+      "request": "rb__s_ctrl_a8__ideal__rb25__op.request.json",
+      "request_sha256": "565ea973c16d62ef02da2cb08ee41e20cfc79f853ddb47287d1c1db4e0c0f493",
+      "sizing": "s_ctrl_a8",
+      "solver": null,
+      "stem": "rb__s_ctrl_a8__ideal__rb25__op"
+    },
+    {
+      "analysis": "sp_band",
+      "case": "rb__s_ctrl_a8__ideal__rb25",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "s21_db_mid",
+        "s21_db_min",
+        "s21_db_max",
+        "s11_db_mid",
+        "s11_db_worst",
+        "s22_db_mid",
+        "s22_db_worst",
+        "s12_db_mid",
+        "mu_band_min",
+        "k_band_min",
+        "nf_sp_db_mid",
+        "nf_sp_db_worst",
+        "nfmin_sp_db_mid",
+        "nfmin_sp_db_lo",
+        "nfmin_sp_db_worst",
+        "cin_ff_mid"
+      ],
+      "kind": "rb",
+      "loss": "ideal",
+      "negative": null,
+      "netlist": "rb__s_ctrl_a8__ideal__rb25__sp_band.spice",
+      "netlist_sha256": "1caab3f0f3ac2db07d1d111544cb8a5550eee25bce743b87b7f01c0253689186",
+      "probe_level": null,
+      "rb_label": "rb25",
+      "rb_scale": 0.25,
+      "request": "rb__s_ctrl_a8__ideal__rb25__sp_band.request.json",
+      "request_sha256": "412c40556448e6067773274cbb90dad1b0558f87b5315f1b8e83f075db1b2731",
+      "sizing": "s_ctrl_a8",
+      "solver": null,
+      "stem": "rb__s_ctrl_a8__ideal__rb25__sp_band"
+    },
+    {
+      "analysis": "noise",
+      "case": "rb__s_ctrl_a8__ideal__rb25",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "nf290_db_lo",
+        "nf290_db_mid",
+        "nf290_db_hi",
+        "nf290_db_worst",
+        "nf290_db_f00",
+        "nf290_db_f01",
+        "nf290_db_f02",
+        "nf290_db_f03",
+        "nf290_db_f04",
+        "nf290_db_f05",
+        "nf290_db_f06",
+        "nf290_db_f07",
+        "nf290_db_f08",
+        "nf290_db_f09",
+        "nf290_db_f10"
+      ],
+      "kind": "rb",
+      "loss": "ideal",
+      "negative": null,
+      "netlist": "rb__s_ctrl_a8__ideal__rb25__noise.spice",
+      "netlist_sha256": "d36a757f88151134ce2dcbc14b022691ca2096f93dd6b6c39669d3a160d47f55",
+      "probe_level": null,
+      "rb_label": "rb25",
+      "rb_scale": 0.25,
+      "request": "rb__s_ctrl_a8__ideal__rb25__noise.request.json",
+      "request_sha256": "701ece38c4f17da96ddb70a704f8fd8a47cae22ff6a3a6e4506213d2b053d227",
+      "sizing": "s_ctrl_a8",
+      "solver": null,
+      "stem": "rb__s_ctrl_a8__ideal__rb25__noise"
+    },
+    {
+      "analysis": "op",
+      "case": "rb__s_fixi_a80__ideal__rb25",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "ic1",
+        "ic2",
+        "ib1",
+        "ib2",
+        "vb2",
+        "vce1",
+        "vce2",
+        "vbe1",
+        "vbe2",
+        "vbc1",
+        "vbc2",
+        "idd",
+        "pdc",
+        "rbx_q1",
+        "rbi_q1",
+        "rbp_q1",
+        "rbx_q2",
+        "rbi_q2",
+        "rbp_q2",
+        "rbx_qb",
+        "rbi_qb",
+        "rbx_qa",
+        "rbi_qa",
+        "rbx_q3",
+        "rbi_q3",
+        "rbx_qc",
+        "rbi_qc"
+      ],
+      "kind": "rb",
+      "loss": "ideal",
+      "negative": null,
+      "netlist": "rb__s_fixi_a80__ideal__rb25__op.spice",
+      "netlist_sha256": "cd361d833ac48239d8e76b89e5cf9107e40fbca3d466247296959195c32f35aa",
+      "probe_level": null,
+      "rb_label": "rb25",
+      "rb_scale": 0.25,
+      "request": "rb__s_fixi_a80__ideal__rb25__op.request.json",
+      "request_sha256": "52e429748a1123337f61fd7a146f21bfba556444dc67feb0be0339d6faa7ce08",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rb__s_fixi_a80__ideal__rb25__op"
+    },
+    {
+      "analysis": "sp_band",
+      "case": "rb__s_fixi_a80__ideal__rb25",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "s21_db_mid",
+        "s21_db_min",
+        "s21_db_max",
+        "s11_db_mid",
+        "s11_db_worst",
+        "s22_db_mid",
+        "s22_db_worst",
+        "s12_db_mid",
+        "mu_band_min",
+        "k_band_min",
+        "nf_sp_db_mid",
+        "nf_sp_db_worst",
+        "nfmin_sp_db_mid",
+        "nfmin_sp_db_lo",
+        "nfmin_sp_db_worst",
+        "cin_ff_mid"
+      ],
+      "kind": "rb",
+      "loss": "ideal",
+      "negative": null,
+      "netlist": "rb__s_fixi_a80__ideal__rb25__sp_band.spice",
+      "netlist_sha256": "903325c0f92a609da1392e9b039af8ebca39ac1699cc4d62c2e1498b0c4ec4bb",
+      "probe_level": null,
+      "rb_label": "rb25",
+      "rb_scale": 0.25,
+      "request": "rb__s_fixi_a80__ideal__rb25__sp_band.request.json",
+      "request_sha256": "99cc97ba2213f2848ea40d50b1bc5f6a7f96b7f254e593e1b8218bb4873a9bf8",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rb__s_fixi_a80__ideal__rb25__sp_band"
+    },
+    {
+      "analysis": "noise",
+      "case": "rb__s_fixi_a80__ideal__rb25",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "nf290_db_lo",
+        "nf290_db_mid",
+        "nf290_db_hi",
+        "nf290_db_worst",
+        "nf290_db_f00",
+        "nf290_db_f01",
+        "nf290_db_f02",
+        "nf290_db_f03",
+        "nf290_db_f04",
+        "nf290_db_f05",
+        "nf290_db_f06",
+        "nf290_db_f07",
+        "nf290_db_f08",
+        "nf290_db_f09",
+        "nf290_db_f10"
+      ],
+      "kind": "rb",
+      "loss": "ideal",
+      "negative": null,
+      "netlist": "rb__s_fixi_a80__ideal__rb25__noise.spice",
+      "netlist_sha256": "d745673c3d501bdda69ceb5538acd5b7efe6a67c039ba5f57bcdea4c90b46b84",
+      "probe_level": null,
+      "rb_label": "rb25",
+      "rb_scale": 0.25,
+      "request": "rb__s_fixi_a80__ideal__rb25__noise.request.json",
+      "request_sha256": "6f529d386c82de161f8ba0e027f21a08a2711cf3c94bf75b97f3b9de826bc3de",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rb__s_fixi_a80__ideal__rb25__noise"
+    },
+    {
+      "analysis": "op",
+      "case": "rb__s_ctrl_a8__lc_em__rb25",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "ic1",
+        "ic2",
+        "ib1",
+        "ib2",
+        "vb2",
+        "vce1",
+        "vce2",
+        "vbe1",
+        "vbe2",
+        "vbc1",
+        "vbc2",
+        "idd",
+        "pdc",
+        "rbx_q1",
+        "rbi_q1",
+        "rbp_q1",
+        "rbx_q2",
+        "rbi_q2",
+        "rbp_q2",
+        "rbx_qb",
+        "rbi_qb",
+        "rbx_qa",
+        "rbi_qa",
+        "rbx_q3",
+        "rbi_q3",
+        "rbx_qc",
+        "rbi_qc"
+      ],
+      "kind": "rb",
+      "loss": "lc_em",
+      "negative": null,
+      "netlist": "rb__s_ctrl_a8__lc_em__rb25__op.spice",
+      "netlist_sha256": "f37c4759c801169065eac1675919821d96ce1f8d988d9a6316d1eafde4806173",
+      "probe_level": null,
+      "rb_label": "rb25",
+      "rb_scale": 0.25,
+      "request": "rb__s_ctrl_a8__lc_em__rb25__op.request.json",
+      "request_sha256": "43c58cbc385bebcd08d8fb34f44fea2b0b8e176cd4af6a79b1bb4fe7afb9ba41",
+      "sizing": "s_ctrl_a8",
+      "solver": null,
+      "stem": "rb__s_ctrl_a8__lc_em__rb25__op"
+    },
+    {
+      "analysis": "sp_band",
+      "case": "rb__s_ctrl_a8__lc_em__rb25",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "s21_db_mid",
+        "s21_db_min",
+        "s21_db_max",
+        "s11_db_mid",
+        "s11_db_worst",
+        "s22_db_mid",
+        "s22_db_worst",
+        "s12_db_mid",
+        "mu_band_min",
+        "k_band_min",
+        "nf_sp_db_mid",
+        "nf_sp_db_worst",
+        "nfmin_sp_db_mid",
+        "nfmin_sp_db_lo",
+        "nfmin_sp_db_worst",
+        "cin_ff_mid"
+      ],
+      "kind": "rb",
+      "loss": "lc_em",
+      "negative": null,
+      "netlist": "rb__s_ctrl_a8__lc_em__rb25__sp_band.spice",
+      "netlist_sha256": "69d95a061bf90f1e74820935428e98296e76e14a0743f1b8590e35ba36cbc5c0",
+      "probe_level": null,
+      "rb_label": "rb25",
+      "rb_scale": 0.25,
+      "request": "rb__s_ctrl_a8__lc_em__rb25__sp_band.request.json",
+      "request_sha256": "d4931fb2f1cd9530469967813f2546d2bc1be86d336afbbcf5869f7750b9d8a8",
+      "sizing": "s_ctrl_a8",
+      "solver": null,
+      "stem": "rb__s_ctrl_a8__lc_em__rb25__sp_band"
+    },
+    {
+      "analysis": "noise",
+      "case": "rb__s_ctrl_a8__lc_em__rb25",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "nf290_db_lo",
+        "nf290_db_mid",
+        "nf290_db_hi",
+        "nf290_db_worst",
+        "nf290_db_f00",
+        "nf290_db_f01",
+        "nf290_db_f02",
+        "nf290_db_f03",
+        "nf290_db_f04",
+        "nf290_db_f05",
+        "nf290_db_f06",
+        "nf290_db_f07",
+        "nf290_db_f08",
+        "nf290_db_f09",
+        "nf290_db_f10"
+      ],
+      "kind": "rb",
+      "loss": "lc_em",
+      "negative": null,
+      "netlist": "rb__s_ctrl_a8__lc_em__rb25__noise.spice",
+      "netlist_sha256": "e5c1f9d3c9c6c7f825079039dd310127e980de3311942f3d892165c506658cf1",
+      "probe_level": null,
+      "rb_label": "rb25",
+      "rb_scale": 0.25,
+      "request": "rb__s_ctrl_a8__lc_em__rb25__noise.request.json",
+      "request_sha256": "8469f06679293b260d89f2a515ada3d30d1c6a48370e0be8612f1948f98f253c",
+      "sizing": "s_ctrl_a8",
+      "solver": null,
+      "stem": "rb__s_ctrl_a8__lc_em__rb25__noise"
+    },
+    {
+      "analysis": "op",
+      "case": "rb__s_fixi_a80__lc_em__rb25",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "ic1",
+        "ic2",
+        "ib1",
+        "ib2",
+        "vb2",
+        "vce1",
+        "vce2",
+        "vbe1",
+        "vbe2",
+        "vbc1",
+        "vbc2",
+        "idd",
+        "pdc",
+        "rbx_q1",
+        "rbi_q1",
+        "rbp_q1",
+        "rbx_q2",
+        "rbi_q2",
+        "rbp_q2",
+        "rbx_qb",
+        "rbi_qb",
+        "rbx_qa",
+        "rbi_qa",
+        "rbx_q3",
+        "rbi_q3",
+        "rbx_qc",
+        "rbi_qc"
+      ],
+      "kind": "rb",
+      "loss": "lc_em",
+      "negative": null,
+      "netlist": "rb__s_fixi_a80__lc_em__rb25__op.spice",
+      "netlist_sha256": "cea8d93faed2372df23b5a0b29303168a985529094454e5d202f0012051cbc9f",
+      "probe_level": null,
+      "rb_label": "rb25",
+      "rb_scale": 0.25,
+      "request": "rb__s_fixi_a80__lc_em__rb25__op.request.json",
+      "request_sha256": "c36e84161dd32288402b90042768fe2c7bea954a062fb729eff04809f92459f5",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rb__s_fixi_a80__lc_em__rb25__op"
+    },
+    {
+      "analysis": "sp_band",
+      "case": "rb__s_fixi_a80__lc_em__rb25",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "s21_db_mid",
+        "s21_db_min",
+        "s21_db_max",
+        "s11_db_mid",
+        "s11_db_worst",
+        "s22_db_mid",
+        "s22_db_worst",
+        "s12_db_mid",
+        "mu_band_min",
+        "k_band_min",
+        "nf_sp_db_mid",
+        "nf_sp_db_worst",
+        "nfmin_sp_db_mid",
+        "nfmin_sp_db_lo",
+        "nfmin_sp_db_worst",
+        "cin_ff_mid"
+      ],
+      "kind": "rb",
+      "loss": "lc_em",
+      "negative": null,
+      "netlist": "rb__s_fixi_a80__lc_em__rb25__sp_band.spice",
+      "netlist_sha256": "2ba6a2e246a7796029e572b25c165ff6fea233ecf3d72426613cb787bafdd02f",
+      "probe_level": null,
+      "rb_label": "rb25",
+      "rb_scale": 0.25,
+      "request": "rb__s_fixi_a80__lc_em__rb25__sp_band.request.json",
+      "request_sha256": "1efdfed94fc6b163cd815c2b5fec4e699064f525ad4f0845c66279685f302395",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rb__s_fixi_a80__lc_em__rb25__sp_band"
+    },
+    {
+      "analysis": "noise",
+      "case": "rb__s_fixi_a80__lc_em__rb25",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "nf290_db_lo",
+        "nf290_db_mid",
+        "nf290_db_hi",
+        "nf290_db_worst",
+        "nf290_db_f00",
+        "nf290_db_f01",
+        "nf290_db_f02",
+        "nf290_db_f03",
+        "nf290_db_f04",
+        "nf290_db_f05",
+        "nf290_db_f06",
+        "nf290_db_f07",
+        "nf290_db_f08",
+        "nf290_db_f09",
+        "nf290_db_f10"
+      ],
+      "kind": "rb",
+      "loss": "lc_em",
+      "negative": null,
+      "netlist": "rb__s_fixi_a80__lc_em__rb25__noise.spice",
+      "netlist_sha256": "8de16939e7f8febe2a3deaa5aa705afde6de412980a1de609a1cb993f2341fa0",
+      "probe_level": null,
+      "rb_label": "rb25",
+      "rb_scale": 0.25,
+      "request": "rb__s_fixi_a80__lc_em__rb25__noise.request.json",
+      "request_sha256": "b5dae637d9191f13b32a179bf71eb7e258f6799c59423643f9a6a541e3736947",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rb__s_fixi_a80__lc_em__rb25__noise"
+    },
+    {
+      "analysis": "op",
+      "case": "rb__s_ctrl_a8__ideal__rb10",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "ic1",
+        "ic2",
+        "ib1",
+        "ib2",
+        "vb2",
+        "vce1",
+        "vce2",
+        "vbe1",
+        "vbe2",
+        "vbc1",
+        "vbc2",
+        "idd",
+        "pdc",
+        "rbx_q1",
+        "rbi_q1",
+        "rbp_q1",
+        "rbx_q2",
+        "rbi_q2",
+        "rbp_q2",
+        "rbx_qb",
+        "rbi_qb",
+        "rbx_qa",
+        "rbi_qa",
+        "rbx_q3",
+        "rbi_q3",
+        "rbx_qc",
+        "rbi_qc"
+      ],
+      "kind": "rb",
+      "loss": "ideal",
+      "negative": null,
+      "netlist": "rb__s_ctrl_a8__ideal__rb10__op.spice",
+      "netlist_sha256": "37c1bd901fba78669b8f689c08d7d58bc6a9a702e6e28f06e3a99250fba5d8fb",
+      "probe_level": null,
+      "rb_label": "rb10",
+      "rb_scale": 0.1,
+      "request": "rb__s_ctrl_a8__ideal__rb10__op.request.json",
+      "request_sha256": "2ed6e3b3ab6e528e6021de4801105a7b9e2c8ca2690ff8ece24592e2fa231d3a",
+      "sizing": "s_ctrl_a8",
+      "solver": null,
+      "stem": "rb__s_ctrl_a8__ideal__rb10__op"
+    },
+    {
+      "analysis": "sp_band",
+      "case": "rb__s_ctrl_a8__ideal__rb10",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "s21_db_mid",
+        "s21_db_min",
+        "s21_db_max",
+        "s11_db_mid",
+        "s11_db_worst",
+        "s22_db_mid",
+        "s22_db_worst",
+        "s12_db_mid",
+        "mu_band_min",
+        "k_band_min",
+        "nf_sp_db_mid",
+        "nf_sp_db_worst",
+        "nfmin_sp_db_mid",
+        "nfmin_sp_db_lo",
+        "nfmin_sp_db_worst",
+        "cin_ff_mid"
+      ],
+      "kind": "rb",
+      "loss": "ideal",
+      "negative": null,
+      "netlist": "rb__s_ctrl_a8__ideal__rb10__sp_band.spice",
+      "netlist_sha256": "6dea1da4e84433aa671e17272d3b1577a8c081da9ea83ba9380c92cb06c9870a",
+      "probe_level": null,
+      "rb_label": "rb10",
+      "rb_scale": 0.1,
+      "request": "rb__s_ctrl_a8__ideal__rb10__sp_band.request.json",
+      "request_sha256": "261de80059a89897eeb7b5b918cc7066597a597121386218da2e53ac299ec400",
+      "sizing": "s_ctrl_a8",
+      "solver": null,
+      "stem": "rb__s_ctrl_a8__ideal__rb10__sp_band"
+    },
+    {
+      "analysis": "noise",
+      "case": "rb__s_ctrl_a8__ideal__rb10",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "nf290_db_lo",
+        "nf290_db_mid",
+        "nf290_db_hi",
+        "nf290_db_worst",
+        "nf290_db_f00",
+        "nf290_db_f01",
+        "nf290_db_f02",
+        "nf290_db_f03",
+        "nf290_db_f04",
+        "nf290_db_f05",
+        "nf290_db_f06",
+        "nf290_db_f07",
+        "nf290_db_f08",
+        "nf290_db_f09",
+        "nf290_db_f10"
+      ],
+      "kind": "rb",
+      "loss": "ideal",
+      "negative": null,
+      "netlist": "rb__s_ctrl_a8__ideal__rb10__noise.spice",
+      "netlist_sha256": "65e5cf263bd72278abe7f768b8fcde7cd3d22e1c75aa2f281aed5d7bf4fb8fab",
+      "probe_level": null,
+      "rb_label": "rb10",
+      "rb_scale": 0.1,
+      "request": "rb__s_ctrl_a8__ideal__rb10__noise.request.json",
+      "request_sha256": "6030d0c14ba9836a332d50dab3587366cf3eb32f54db5125b1a5cb290c867cdb",
+      "sizing": "s_ctrl_a8",
+      "solver": null,
+      "stem": "rb__s_ctrl_a8__ideal__rb10__noise"
+    },
+    {
+      "analysis": "op",
+      "case": "rb__s_fixi_a80__ideal__rb10",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "ic1",
+        "ic2",
+        "ib1",
+        "ib2",
+        "vb2",
+        "vce1",
+        "vce2",
+        "vbe1",
+        "vbe2",
+        "vbc1",
+        "vbc2",
+        "idd",
+        "pdc",
+        "rbx_q1",
+        "rbi_q1",
+        "rbp_q1",
+        "rbx_q2",
+        "rbi_q2",
+        "rbp_q2",
+        "rbx_qb",
+        "rbi_qb",
+        "rbx_qa",
+        "rbi_qa",
+        "rbx_q3",
+        "rbi_q3",
+        "rbx_qc",
+        "rbi_qc"
+      ],
+      "kind": "rb",
+      "loss": "ideal",
+      "negative": null,
+      "netlist": "rb__s_fixi_a80__ideal__rb10__op.spice",
+      "netlist_sha256": "5ccf62fb3a960a3bdb98cd54b6e9955cf8780e762802df1332ab1c17be20caa7",
+      "probe_level": null,
+      "rb_label": "rb10",
+      "rb_scale": 0.1,
+      "request": "rb__s_fixi_a80__ideal__rb10__op.request.json",
+      "request_sha256": "56ec692fa6f4707e2fb3afdd54a4af787cf1a80bc3e732d1f72fbc842d352da3",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rb__s_fixi_a80__ideal__rb10__op"
+    },
+    {
+      "analysis": "sp_band",
+      "case": "rb__s_fixi_a80__ideal__rb10",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "s21_db_mid",
+        "s21_db_min",
+        "s21_db_max",
+        "s11_db_mid",
+        "s11_db_worst",
+        "s22_db_mid",
+        "s22_db_worst",
+        "s12_db_mid",
+        "mu_band_min",
+        "k_band_min",
+        "nf_sp_db_mid",
+        "nf_sp_db_worst",
+        "nfmin_sp_db_mid",
+        "nfmin_sp_db_lo",
+        "nfmin_sp_db_worst",
+        "cin_ff_mid"
+      ],
+      "kind": "rb",
+      "loss": "ideal",
+      "negative": null,
+      "netlist": "rb__s_fixi_a80__ideal__rb10__sp_band.spice",
+      "netlist_sha256": "6cb388269c246a59135fde29def56119ecc84f2565facddcfa5cbd8935524e28",
+      "probe_level": null,
+      "rb_label": "rb10",
+      "rb_scale": 0.1,
+      "request": "rb__s_fixi_a80__ideal__rb10__sp_band.request.json",
+      "request_sha256": "2ecb0eb78b6f584fdbcfe8804179be3649c89732081454525987e8d8d8128132",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rb__s_fixi_a80__ideal__rb10__sp_band"
+    },
+    {
+      "analysis": "noise",
+      "case": "rb__s_fixi_a80__ideal__rb10",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "nf290_db_lo",
+        "nf290_db_mid",
+        "nf290_db_hi",
+        "nf290_db_worst",
+        "nf290_db_f00",
+        "nf290_db_f01",
+        "nf290_db_f02",
+        "nf290_db_f03",
+        "nf290_db_f04",
+        "nf290_db_f05",
+        "nf290_db_f06",
+        "nf290_db_f07",
+        "nf290_db_f08",
+        "nf290_db_f09",
+        "nf290_db_f10"
+      ],
+      "kind": "rb",
+      "loss": "ideal",
+      "negative": null,
+      "netlist": "rb__s_fixi_a80__ideal__rb10__noise.spice",
+      "netlist_sha256": "58fa27b2de9bf602e4417197e68dd69bdea55cbb822871afb41d411ce4a1d3f3",
+      "probe_level": null,
+      "rb_label": "rb10",
+      "rb_scale": 0.1,
+      "request": "rb__s_fixi_a80__ideal__rb10__noise.request.json",
+      "request_sha256": "c8bc5b86e061296242c88f2123e479a398351233b94cf4773a367fe81ba73d72",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rb__s_fixi_a80__ideal__rb10__noise"
+    },
+    {
+      "analysis": "op",
+      "case": "rb__s_ctrl_a8__lc_em__rb10",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "ic1",
+        "ic2",
+        "ib1",
+        "ib2",
+        "vb2",
+        "vce1",
+        "vce2",
+        "vbe1",
+        "vbe2",
+        "vbc1",
+        "vbc2",
+        "idd",
+        "pdc",
+        "rbx_q1",
+        "rbi_q1",
+        "rbp_q1",
+        "rbx_q2",
+        "rbi_q2",
+        "rbp_q2",
+        "rbx_qb",
+        "rbi_qb",
+        "rbx_qa",
+        "rbi_qa",
+        "rbx_q3",
+        "rbi_q3",
+        "rbx_qc",
+        "rbi_qc"
+      ],
+      "kind": "rb",
+      "loss": "lc_em",
+      "negative": null,
+      "netlist": "rb__s_ctrl_a8__lc_em__rb10__op.spice",
+      "netlist_sha256": "ff54c772bbe44d455d4aaebbff8b374f19e2e700797cd96ced6a97fd990a97d9",
+      "probe_level": null,
+      "rb_label": "rb10",
+      "rb_scale": 0.1,
+      "request": "rb__s_ctrl_a8__lc_em__rb10__op.request.json",
+      "request_sha256": "6fd13dd49bbc51aefea03bfe944e97bc8be378d188277fdb2263ba6a40676338",
+      "sizing": "s_ctrl_a8",
+      "solver": null,
+      "stem": "rb__s_ctrl_a8__lc_em__rb10__op"
+    },
+    {
+      "analysis": "sp_band",
+      "case": "rb__s_ctrl_a8__lc_em__rb10",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "s21_db_mid",
+        "s21_db_min",
+        "s21_db_max",
+        "s11_db_mid",
+        "s11_db_worst",
+        "s22_db_mid",
+        "s22_db_worst",
+        "s12_db_mid",
+        "mu_band_min",
+        "k_band_min",
+        "nf_sp_db_mid",
+        "nf_sp_db_worst",
+        "nfmin_sp_db_mid",
+        "nfmin_sp_db_lo",
+        "nfmin_sp_db_worst",
+        "cin_ff_mid"
+      ],
+      "kind": "rb",
+      "loss": "lc_em",
+      "negative": null,
+      "netlist": "rb__s_ctrl_a8__lc_em__rb10__sp_band.spice",
+      "netlist_sha256": "4df616227c01c8d6a170dc34bfe6bb7b0dd56478cafc390825e0a9b28616bd04",
+      "probe_level": null,
+      "rb_label": "rb10",
+      "rb_scale": 0.1,
+      "request": "rb__s_ctrl_a8__lc_em__rb10__sp_band.request.json",
+      "request_sha256": "5d22c0f40d3e1cfee3136dcf4ef3abb37b37d09c3744e93a34b4bd1a1a8aa307",
+      "sizing": "s_ctrl_a8",
+      "solver": null,
+      "stem": "rb__s_ctrl_a8__lc_em__rb10__sp_band"
+    },
+    {
+      "analysis": "noise",
+      "case": "rb__s_ctrl_a8__lc_em__rb10",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "nf290_db_lo",
+        "nf290_db_mid",
+        "nf290_db_hi",
+        "nf290_db_worst",
+        "nf290_db_f00",
+        "nf290_db_f01",
+        "nf290_db_f02",
+        "nf290_db_f03",
+        "nf290_db_f04",
+        "nf290_db_f05",
+        "nf290_db_f06",
+        "nf290_db_f07",
+        "nf290_db_f08",
+        "nf290_db_f09",
+        "nf290_db_f10"
+      ],
+      "kind": "rb",
+      "loss": "lc_em",
+      "negative": null,
+      "netlist": "rb__s_ctrl_a8__lc_em__rb10__noise.spice",
+      "netlist_sha256": "280823812d08c7b2c71d8664ef5719360683ab02a974781bb0eb58596825738b",
+      "probe_level": null,
+      "rb_label": "rb10",
+      "rb_scale": 0.1,
+      "request": "rb__s_ctrl_a8__lc_em__rb10__noise.request.json",
+      "request_sha256": "934a5a80b1f356da38e34baa03173b18b64f4b7bc2741243a16dca65c51a4c92",
+      "sizing": "s_ctrl_a8",
+      "solver": null,
+      "stem": "rb__s_ctrl_a8__lc_em__rb10__noise"
+    },
+    {
+      "analysis": "op",
+      "case": "rb__s_fixi_a80__lc_em__rb10",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "ic1",
+        "ic2",
+        "ib1",
+        "ib2",
+        "vb2",
+        "vce1",
+        "vce2",
+        "vbe1",
+        "vbe2",
+        "vbc1",
+        "vbc2",
+        "idd",
+        "pdc",
+        "rbx_q1",
+        "rbi_q1",
+        "rbp_q1",
+        "rbx_q2",
+        "rbi_q2",
+        "rbp_q2",
+        "rbx_qb",
+        "rbi_qb",
+        "rbx_qa",
+        "rbi_qa",
+        "rbx_q3",
+        "rbi_q3",
+        "rbx_qc",
+        "rbi_qc"
+      ],
+      "kind": "rb",
+      "loss": "lc_em",
+      "negative": null,
+      "netlist": "rb__s_fixi_a80__lc_em__rb10__op.spice",
+      "netlist_sha256": "909d306dc331d0a572103073964a5dcb521e6d58e04810dc4ae54f6cf6459c61",
+      "probe_level": null,
+      "rb_label": "rb10",
+      "rb_scale": 0.1,
+      "request": "rb__s_fixi_a80__lc_em__rb10__op.request.json",
+      "request_sha256": "4bf58b7a9b4440cc0824d96e39159e38c09d8820e7496ff8bfc1443df7e037c6",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rb__s_fixi_a80__lc_em__rb10__op"
+    },
+    {
+      "analysis": "sp_band",
+      "case": "rb__s_fixi_a80__lc_em__rb10",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "s21_db_mid",
+        "s21_db_min",
+        "s21_db_max",
+        "s11_db_mid",
+        "s11_db_worst",
+        "s22_db_mid",
+        "s22_db_worst",
+        "s12_db_mid",
+        "mu_band_min",
+        "k_band_min",
+        "nf_sp_db_mid",
+        "nf_sp_db_worst",
+        "nfmin_sp_db_mid",
+        "nfmin_sp_db_lo",
+        "nfmin_sp_db_worst",
+        "cin_ff_mid"
+      ],
+      "kind": "rb",
+      "loss": "lc_em",
+      "negative": null,
+      "netlist": "rb__s_fixi_a80__lc_em__rb10__sp_band.spice",
+      "netlist_sha256": "daeb554d60b4dae8b42bcded430fe37d00d56d2c1a1145075b7481160dcb2265",
+      "probe_level": null,
+      "rb_label": "rb10",
+      "rb_scale": 0.1,
+      "request": "rb__s_fixi_a80__lc_em__rb10__sp_band.request.json",
+      "request_sha256": "e9dd8020a1367e2209118ce3b58af1953d8919eb3eef6f630f2d8575e4734d35",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rb__s_fixi_a80__lc_em__rb10__sp_band"
+    },
+    {
+      "analysis": "noise",
+      "case": "rb__s_fixi_a80__lc_em__rb10",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "nf290_db_lo",
+        "nf290_db_mid",
+        "nf290_db_hi",
+        "nf290_db_worst",
+        "nf290_db_f00",
+        "nf290_db_f01",
+        "nf290_db_f02",
+        "nf290_db_f03",
+        "nf290_db_f04",
+        "nf290_db_f05",
+        "nf290_db_f06",
+        "nf290_db_f07",
+        "nf290_db_f08",
+        "nf290_db_f09",
+        "nf290_db_f10"
+      ],
+      "kind": "rb",
+      "loss": "lc_em",
+      "negative": null,
+      "netlist": "rb__s_fixi_a80__lc_em__rb10__noise.spice",
+      "netlist_sha256": "83051583587b8becdf3a50eb566f7d794266663a53dd04118f5a9142c948a5fb",
+      "probe_level": null,
+      "rb_label": "rb10",
+      "rb_scale": 0.1,
+      "request": "rb__s_fixi_a80__lc_em__rb10__noise.request.json",
+      "request_sha256": "4c28885bb14d967ee4e106eb9b61759329862c8bce9685f075e55f6911718709",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rb__s_fixi_a80__lc_em__rb10__noise"
+    },
+    {
+      "analysis": "op",
+      "case": "rb__s_ctrl_a8__ideal__rb05",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "ic1",
+        "ic2",
+        "ib1",
+        "ib2",
+        "vb2",
+        "vce1",
+        "vce2",
+        "vbe1",
+        "vbe2",
+        "vbc1",
+        "vbc2",
+        "idd",
+        "pdc",
+        "rbx_q1",
+        "rbi_q1",
+        "rbp_q1",
+        "rbx_q2",
+        "rbi_q2",
+        "rbp_q2",
+        "rbx_qb",
+        "rbi_qb",
+        "rbx_qa",
+        "rbi_qa",
+        "rbx_q3",
+        "rbi_q3",
+        "rbx_qc",
+        "rbi_qc"
+      ],
+      "kind": "rb",
+      "loss": "ideal",
+      "negative": null,
+      "netlist": "rb__s_ctrl_a8__ideal__rb05__op.spice",
+      "netlist_sha256": "55dc5361eb470f62ea114269887df9e2ef9e4abfb2936715d3a6884a25654c50",
+      "probe_level": null,
+      "rb_label": "rb05",
+      "rb_scale": 0.05,
+      "request": "rb__s_ctrl_a8__ideal__rb05__op.request.json",
+      "request_sha256": "40ca8162df476a8e117456f09100c3b8173e0ea1b9b292d99690fd0eafc912e7",
+      "sizing": "s_ctrl_a8",
+      "solver": null,
+      "stem": "rb__s_ctrl_a8__ideal__rb05__op"
+    },
+    {
+      "analysis": "sp_band",
+      "case": "rb__s_ctrl_a8__ideal__rb05",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "s21_db_mid",
+        "s21_db_min",
+        "s21_db_max",
+        "s11_db_mid",
+        "s11_db_worst",
+        "s22_db_mid",
+        "s22_db_worst",
+        "s12_db_mid",
+        "mu_band_min",
+        "k_band_min",
+        "nf_sp_db_mid",
+        "nf_sp_db_worst",
+        "nfmin_sp_db_mid",
+        "nfmin_sp_db_lo",
+        "nfmin_sp_db_worst",
+        "cin_ff_mid"
+      ],
+      "kind": "rb",
+      "loss": "ideal",
+      "negative": null,
+      "netlist": "rb__s_ctrl_a8__ideal__rb05__sp_band.spice",
+      "netlist_sha256": "51ab8988913f939aa979d7667c9c8c41189e9748c0f70a2fae2cefc98af65542",
+      "probe_level": null,
+      "rb_label": "rb05",
+      "rb_scale": 0.05,
+      "request": "rb__s_ctrl_a8__ideal__rb05__sp_band.request.json",
+      "request_sha256": "39caf8192347b3d0a7c6a7321793aa9bde3e05aff1896a3b0544ee1d06e039b2",
+      "sizing": "s_ctrl_a8",
+      "solver": null,
+      "stem": "rb__s_ctrl_a8__ideal__rb05__sp_band"
+    },
+    {
+      "analysis": "noise",
+      "case": "rb__s_ctrl_a8__ideal__rb05",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "nf290_db_lo",
+        "nf290_db_mid",
+        "nf290_db_hi",
+        "nf290_db_worst",
+        "nf290_db_f00",
+        "nf290_db_f01",
+        "nf290_db_f02",
+        "nf290_db_f03",
+        "nf290_db_f04",
+        "nf290_db_f05",
+        "nf290_db_f06",
+        "nf290_db_f07",
+        "nf290_db_f08",
+        "nf290_db_f09",
+        "nf290_db_f10"
+      ],
+      "kind": "rb",
+      "loss": "ideal",
+      "negative": null,
+      "netlist": "rb__s_ctrl_a8__ideal__rb05__noise.spice",
+      "netlist_sha256": "aaa160dfe5a9295e9f3ea4fa91b25bf41cfad3fcd03a74a53b22801fe67a0a65",
+      "probe_level": null,
+      "rb_label": "rb05",
+      "rb_scale": 0.05,
+      "request": "rb__s_ctrl_a8__ideal__rb05__noise.request.json",
+      "request_sha256": "f4fe243fc9477f2909f47b24b5758c93f93f927cdf7a56c4efbb18ea59f084f8",
+      "sizing": "s_ctrl_a8",
+      "solver": null,
+      "stem": "rb__s_ctrl_a8__ideal__rb05__noise"
+    },
+    {
+      "analysis": "op",
+      "case": "rb__s_fixi_a80__ideal__rb05",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "ic1",
+        "ic2",
+        "ib1",
+        "ib2",
+        "vb2",
+        "vce1",
+        "vce2",
+        "vbe1",
+        "vbe2",
+        "vbc1",
+        "vbc2",
+        "idd",
+        "pdc",
+        "rbx_q1",
+        "rbi_q1",
+        "rbp_q1",
+        "rbx_q2",
+        "rbi_q2",
+        "rbp_q2",
+        "rbx_qb",
+        "rbi_qb",
+        "rbx_qa",
+        "rbi_qa",
+        "rbx_q3",
+        "rbi_q3",
+        "rbx_qc",
+        "rbi_qc"
+      ],
+      "kind": "rb",
+      "loss": "ideal",
+      "negative": null,
+      "netlist": "rb__s_fixi_a80__ideal__rb05__op.spice",
+      "netlist_sha256": "e898d8518644e75ade83cefa1879212b553bcde6a7f77d44632469f73d4b8c6c",
+      "probe_level": null,
+      "rb_label": "rb05",
+      "rb_scale": 0.05,
+      "request": "rb__s_fixi_a80__ideal__rb05__op.request.json",
+      "request_sha256": "657059bd6a63d23fff76e57ccbf2d148809b51e883c90b6b1af8320fe6347af3",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rb__s_fixi_a80__ideal__rb05__op"
+    },
+    {
+      "analysis": "sp_band",
+      "case": "rb__s_fixi_a80__ideal__rb05",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "s21_db_mid",
+        "s21_db_min",
+        "s21_db_max",
+        "s11_db_mid",
+        "s11_db_worst",
+        "s22_db_mid",
+        "s22_db_worst",
+        "s12_db_mid",
+        "mu_band_min",
+        "k_band_min",
+        "nf_sp_db_mid",
+        "nf_sp_db_worst",
+        "nfmin_sp_db_mid",
+        "nfmin_sp_db_lo",
+        "nfmin_sp_db_worst",
+        "cin_ff_mid"
+      ],
+      "kind": "rb",
+      "loss": "ideal",
+      "negative": null,
+      "netlist": "rb__s_fixi_a80__ideal__rb05__sp_band.spice",
+      "netlist_sha256": "a8b4a53c34c50964e29dc948b999d30e542bb2b8fa906d4641e2f2bd2b1364fd",
+      "probe_level": null,
+      "rb_label": "rb05",
+      "rb_scale": 0.05,
+      "request": "rb__s_fixi_a80__ideal__rb05__sp_band.request.json",
+      "request_sha256": "3f7378fce8e3e94f18c937e1f82145d120b3ea4611332a34c7a1a9dce76869e9",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rb__s_fixi_a80__ideal__rb05__sp_band"
+    },
+    {
+      "analysis": "noise",
+      "case": "rb__s_fixi_a80__ideal__rb05",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "nf290_db_lo",
+        "nf290_db_mid",
+        "nf290_db_hi",
+        "nf290_db_worst",
+        "nf290_db_f00",
+        "nf290_db_f01",
+        "nf290_db_f02",
+        "nf290_db_f03",
+        "nf290_db_f04",
+        "nf290_db_f05",
+        "nf290_db_f06",
+        "nf290_db_f07",
+        "nf290_db_f08",
+        "nf290_db_f09",
+        "nf290_db_f10"
+      ],
+      "kind": "rb",
+      "loss": "ideal",
+      "negative": null,
+      "netlist": "rb__s_fixi_a80__ideal__rb05__noise.spice",
+      "netlist_sha256": "cab5addb3575e4a685dd8ae27f1cc77773acfaa5b05e1258a5754257882488bb",
+      "probe_level": null,
+      "rb_label": "rb05",
+      "rb_scale": 0.05,
+      "request": "rb__s_fixi_a80__ideal__rb05__noise.request.json",
+      "request_sha256": "0bac08984a23073dd442a36ad7a440a75f3fc964b05465cd7d2f19853afc02e1",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rb__s_fixi_a80__ideal__rb05__noise"
+    },
+    {
+      "analysis": "op",
+      "case": "rb__s_ctrl_a8__lc_em__rb05",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "ic1",
+        "ic2",
+        "ib1",
+        "ib2",
+        "vb2",
+        "vce1",
+        "vce2",
+        "vbe1",
+        "vbe2",
+        "vbc1",
+        "vbc2",
+        "idd",
+        "pdc",
+        "rbx_q1",
+        "rbi_q1",
+        "rbp_q1",
+        "rbx_q2",
+        "rbi_q2",
+        "rbp_q2",
+        "rbx_qb",
+        "rbi_qb",
+        "rbx_qa",
+        "rbi_qa",
+        "rbx_q3",
+        "rbi_q3",
+        "rbx_qc",
+        "rbi_qc"
+      ],
+      "kind": "rb",
+      "loss": "lc_em",
+      "negative": null,
+      "netlist": "rb__s_ctrl_a8__lc_em__rb05__op.spice",
+      "netlist_sha256": "bdbf608573eef84acc26ba8968ab543cc4e443db337f305ee6267cd8ba7b932e",
+      "probe_level": null,
+      "rb_label": "rb05",
+      "rb_scale": 0.05,
+      "request": "rb__s_ctrl_a8__lc_em__rb05__op.request.json",
+      "request_sha256": "dbfb8da0ceabde5db129d4593bd6d368bb9f53bdcbe89edafbec8e19bebf8fee",
+      "sizing": "s_ctrl_a8",
+      "solver": null,
+      "stem": "rb__s_ctrl_a8__lc_em__rb05__op"
+    },
+    {
+      "analysis": "sp_band",
+      "case": "rb__s_ctrl_a8__lc_em__rb05",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "s21_db_mid",
+        "s21_db_min",
+        "s21_db_max",
+        "s11_db_mid",
+        "s11_db_worst",
+        "s22_db_mid",
+        "s22_db_worst",
+        "s12_db_mid",
+        "mu_band_min",
+        "k_band_min",
+        "nf_sp_db_mid",
+        "nf_sp_db_worst",
+        "nfmin_sp_db_mid",
+        "nfmin_sp_db_lo",
+        "nfmin_sp_db_worst",
+        "cin_ff_mid"
+      ],
+      "kind": "rb",
+      "loss": "lc_em",
+      "negative": null,
+      "netlist": "rb__s_ctrl_a8__lc_em__rb05__sp_band.spice",
+      "netlist_sha256": "51e69b83eb505546aee3099e87daae4e94958bfa7d04584a718778f215495e20",
+      "probe_level": null,
+      "rb_label": "rb05",
+      "rb_scale": 0.05,
+      "request": "rb__s_ctrl_a8__lc_em__rb05__sp_band.request.json",
+      "request_sha256": "9ec7c2075a06ff6791d1bc1b81e5089573790e204501fc61d16983f8c5b09bf1",
+      "sizing": "s_ctrl_a8",
+      "solver": null,
+      "stem": "rb__s_ctrl_a8__lc_em__rb05__sp_band"
+    },
+    {
+      "analysis": "noise",
+      "case": "rb__s_ctrl_a8__lc_em__rb05",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "nf290_db_lo",
+        "nf290_db_mid",
+        "nf290_db_hi",
+        "nf290_db_worst",
+        "nf290_db_f00",
+        "nf290_db_f01",
+        "nf290_db_f02",
+        "nf290_db_f03",
+        "nf290_db_f04",
+        "nf290_db_f05",
+        "nf290_db_f06",
+        "nf290_db_f07",
+        "nf290_db_f08",
+        "nf290_db_f09",
+        "nf290_db_f10"
+      ],
+      "kind": "rb",
+      "loss": "lc_em",
+      "negative": null,
+      "netlist": "rb__s_ctrl_a8__lc_em__rb05__noise.spice",
+      "netlist_sha256": "82ddb44aedcba30064ddf8887f14d9d102c95e83cfed6a616d3d15218ea36855",
+      "probe_level": null,
+      "rb_label": "rb05",
+      "rb_scale": 0.05,
+      "request": "rb__s_ctrl_a8__lc_em__rb05__noise.request.json",
+      "request_sha256": "6e08c06a8a4dad207ce333f029517e4a28a0ac19b3cc49bfea34335b0274d8f1",
+      "sizing": "s_ctrl_a8",
+      "solver": null,
+      "stem": "rb__s_ctrl_a8__lc_em__rb05__noise"
+    },
+    {
+      "analysis": "op",
+      "case": "rb__s_fixi_a80__lc_em__rb05",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "ic1",
+        "ic2",
+        "ib1",
+        "ib2",
+        "vb2",
+        "vce1",
+        "vce2",
+        "vbe1",
+        "vbe2",
+        "vbc1",
+        "vbc2",
+        "idd",
+        "pdc",
+        "rbx_q1",
+        "rbi_q1",
+        "rbp_q1",
+        "rbx_q2",
+        "rbi_q2",
+        "rbp_q2",
+        "rbx_qb",
+        "rbi_qb",
+        "rbx_qa",
+        "rbi_qa",
+        "rbx_q3",
+        "rbi_q3",
+        "rbx_qc",
+        "rbi_qc"
+      ],
+      "kind": "rb",
+      "loss": "lc_em",
+      "negative": null,
+      "netlist": "rb__s_fixi_a80__lc_em__rb05__op.spice",
+      "netlist_sha256": "e71a2f99b7721f7348d3a0eac795f62460295ea37a586d4438aec47bf24b7c93",
+      "probe_level": null,
+      "rb_label": "rb05",
+      "rb_scale": 0.05,
+      "request": "rb__s_fixi_a80__lc_em__rb05__op.request.json",
+      "request_sha256": "f0cdb737e7f296903632572c0232f4e940e3f55588f36fd11ab9fc5988e497d9",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rb__s_fixi_a80__lc_em__rb05__op"
+    },
+    {
+      "analysis": "sp_band",
+      "case": "rb__s_fixi_a80__lc_em__rb05",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "s21_db_mid",
+        "s21_db_min",
+        "s21_db_max",
+        "s11_db_mid",
+        "s11_db_worst",
+        "s22_db_mid",
+        "s22_db_worst",
+        "s12_db_mid",
+        "mu_band_min",
+        "k_band_min",
+        "nf_sp_db_mid",
+        "nf_sp_db_worst",
+        "nfmin_sp_db_mid",
+        "nfmin_sp_db_lo",
+        "nfmin_sp_db_worst",
+        "cin_ff_mid"
+      ],
+      "kind": "rb",
+      "loss": "lc_em",
+      "negative": null,
+      "netlist": "rb__s_fixi_a80__lc_em__rb05__sp_band.spice",
+      "netlist_sha256": "3296afbd346c672d0b13f1ea1bc741be75488dd45761bb1e6647d62c300d9d2e",
+      "probe_level": null,
+      "rb_label": "rb05",
+      "rb_scale": 0.05,
+      "request": "rb__s_fixi_a80__lc_em__rb05__sp_band.request.json",
+      "request_sha256": "8a657e6284da2833d3d5c649f86ba476390bc93be7b39b8cb84234596e28ab99",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rb__s_fixi_a80__lc_em__rb05__sp_band"
+    },
+    {
+      "analysis": "noise",
+      "case": "rb__s_fixi_a80__lc_em__rb05",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "nf290_db_lo",
+        "nf290_db_mid",
+        "nf290_db_hi",
+        "nf290_db_worst",
+        "nf290_db_f00",
+        "nf290_db_f01",
+        "nf290_db_f02",
+        "nf290_db_f03",
+        "nf290_db_f04",
+        "nf290_db_f05",
+        "nf290_db_f06",
+        "nf290_db_f07",
+        "nf290_db_f08",
+        "nf290_db_f09",
+        "nf290_db_f10"
+      ],
+      "kind": "rb",
+      "loss": "lc_em",
+      "negative": null,
+      "netlist": "rb__s_fixi_a80__lc_em__rb05__noise.spice",
+      "netlist_sha256": "e7d4ad408b95835401ad09a0e2b3e116654f5caf17c0c7bc2a06c0a4a4a5b3de",
+      "probe_level": null,
+      "rb_label": "rb05",
+      "rb_scale": 0.05,
+      "request": "rb__s_fixi_a80__lc_em__rb05__noise.request.json",
+      "request_sha256": "94e4e37eb538ca9f57c6679218b0d7e17ad4b1bc3dae67d58eccae11546a608f",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rb__s_fixi_a80__lc_em__rb05__noise"
+    },
+    {
+      "analysis": "op",
+      "case": "rb__s_ctrl_a8__ideal__rb01",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "ic1",
+        "ic2",
+        "ib1",
+        "ib2",
+        "vb2",
+        "vce1",
+        "vce2",
+        "vbe1",
+        "vbe2",
+        "vbc1",
+        "vbc2",
+        "idd",
+        "pdc",
+        "rbx_q1",
+        "rbi_q1",
+        "rbp_q1",
+        "rbx_q2",
+        "rbi_q2",
+        "rbp_q2",
+        "rbx_qb",
+        "rbi_qb",
+        "rbx_qa",
+        "rbi_qa",
+        "rbx_q3",
+        "rbi_q3",
+        "rbx_qc",
+        "rbi_qc"
+      ],
+      "kind": "rb",
+      "loss": "ideal",
+      "negative": null,
+      "netlist": "rb__s_ctrl_a8__ideal__rb01__op.spice",
+      "netlist_sha256": "2700bc6c169011e15d716a7e9f89f8113fda1662460c3922acae598c8202e430",
+      "probe_level": null,
+      "rb_label": "rb01",
+      "rb_scale": 0.01,
+      "request": "rb__s_ctrl_a8__ideal__rb01__op.request.json",
+      "request_sha256": "12b4e7f6c7434fb5f8ec89b287904d33d72f3cb59de8e1bc4aabff0bb354c1da",
+      "sizing": "s_ctrl_a8",
+      "solver": null,
+      "stem": "rb__s_ctrl_a8__ideal__rb01__op"
+    },
+    {
+      "analysis": "sp_band",
+      "case": "rb__s_ctrl_a8__ideal__rb01",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "s21_db_mid",
+        "s21_db_min",
+        "s21_db_max",
+        "s11_db_mid",
+        "s11_db_worst",
+        "s22_db_mid",
+        "s22_db_worst",
+        "s12_db_mid",
+        "mu_band_min",
+        "k_band_min",
+        "nf_sp_db_mid",
+        "nf_sp_db_worst",
+        "nfmin_sp_db_mid",
+        "nfmin_sp_db_lo",
+        "nfmin_sp_db_worst",
+        "cin_ff_mid"
+      ],
+      "kind": "rb",
+      "loss": "ideal",
+      "negative": null,
+      "netlist": "rb__s_ctrl_a8__ideal__rb01__sp_band.spice",
+      "netlist_sha256": "50c462f461ac106e9fa117bc9ec2c03d81203d9aba1ddf3a0ae7480eb82cd4b7",
+      "probe_level": null,
+      "rb_label": "rb01",
+      "rb_scale": 0.01,
+      "request": "rb__s_ctrl_a8__ideal__rb01__sp_band.request.json",
+      "request_sha256": "916b9a15eb706e01ba268c6393e2d1b738e813087be36864c94bdbb8b90494a5",
+      "sizing": "s_ctrl_a8",
+      "solver": null,
+      "stem": "rb__s_ctrl_a8__ideal__rb01__sp_band"
+    },
+    {
+      "analysis": "noise",
+      "case": "rb__s_ctrl_a8__ideal__rb01",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "nf290_db_lo",
+        "nf290_db_mid",
+        "nf290_db_hi",
+        "nf290_db_worst",
+        "nf290_db_f00",
+        "nf290_db_f01",
+        "nf290_db_f02",
+        "nf290_db_f03",
+        "nf290_db_f04",
+        "nf290_db_f05",
+        "nf290_db_f06",
+        "nf290_db_f07",
+        "nf290_db_f08",
+        "nf290_db_f09",
+        "nf290_db_f10"
+      ],
+      "kind": "rb",
+      "loss": "ideal",
+      "negative": null,
+      "netlist": "rb__s_ctrl_a8__ideal__rb01__noise.spice",
+      "netlist_sha256": "d58639754416fdfc362b6eab8fbcadee09be94d181b05002ce7e9d637b5ad00f",
+      "probe_level": null,
+      "rb_label": "rb01",
+      "rb_scale": 0.01,
+      "request": "rb__s_ctrl_a8__ideal__rb01__noise.request.json",
+      "request_sha256": "fbcecc5a6950d1218837748fbfe875a89951764d45b142b26ec300543e4314f6",
+      "sizing": "s_ctrl_a8",
+      "solver": null,
+      "stem": "rb__s_ctrl_a8__ideal__rb01__noise"
+    },
+    {
+      "analysis": "op",
+      "case": "rb__s_fixi_a80__ideal__rb01",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "ic1",
+        "ic2",
+        "ib1",
+        "ib2",
+        "vb2",
+        "vce1",
+        "vce2",
+        "vbe1",
+        "vbe2",
+        "vbc1",
+        "vbc2",
+        "idd",
+        "pdc",
+        "rbx_q1",
+        "rbi_q1",
+        "rbp_q1",
+        "rbx_q2",
+        "rbi_q2",
+        "rbp_q2",
+        "rbx_qb",
+        "rbi_qb",
+        "rbx_qa",
+        "rbi_qa",
+        "rbx_q3",
+        "rbi_q3",
+        "rbx_qc",
+        "rbi_qc"
+      ],
+      "kind": "rb",
+      "loss": "ideal",
+      "negative": null,
+      "netlist": "rb__s_fixi_a80__ideal__rb01__op.spice",
+      "netlist_sha256": "2aa590d9f9273ff97a55e6c3dac11433621c7cf781ae5e5dfe01009202b25ea2",
+      "probe_level": null,
+      "rb_label": "rb01",
+      "rb_scale": 0.01,
+      "request": "rb__s_fixi_a80__ideal__rb01__op.request.json",
+      "request_sha256": "3b12e262c53805df025dbc8193b27906e42739a7e66598222390a3cfb093ec5e",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rb__s_fixi_a80__ideal__rb01__op"
+    },
+    {
+      "analysis": "sp_band",
+      "case": "rb__s_fixi_a80__ideal__rb01",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "s21_db_mid",
+        "s21_db_min",
+        "s21_db_max",
+        "s11_db_mid",
+        "s11_db_worst",
+        "s22_db_mid",
+        "s22_db_worst",
+        "s12_db_mid",
+        "mu_band_min",
+        "k_band_min",
+        "nf_sp_db_mid",
+        "nf_sp_db_worst",
+        "nfmin_sp_db_mid",
+        "nfmin_sp_db_lo",
+        "nfmin_sp_db_worst",
+        "cin_ff_mid"
+      ],
+      "kind": "rb",
+      "loss": "ideal",
+      "negative": null,
+      "netlist": "rb__s_fixi_a80__ideal__rb01__sp_band.spice",
+      "netlist_sha256": "1c0c645b61f52ab588ca6a5321c6133823c624a75b525ac8861841162112fb4f",
+      "probe_level": null,
+      "rb_label": "rb01",
+      "rb_scale": 0.01,
+      "request": "rb__s_fixi_a80__ideal__rb01__sp_band.request.json",
+      "request_sha256": "32ae0cd4044f36ec05e95bb082ef8d601dd60e12d4ae3979838d9170e88ae50f",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rb__s_fixi_a80__ideal__rb01__sp_band"
+    },
+    {
+      "analysis": "noise",
+      "case": "rb__s_fixi_a80__ideal__rb01",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "nf290_db_lo",
+        "nf290_db_mid",
+        "nf290_db_hi",
+        "nf290_db_worst",
+        "nf290_db_f00",
+        "nf290_db_f01",
+        "nf290_db_f02",
+        "nf290_db_f03",
+        "nf290_db_f04",
+        "nf290_db_f05",
+        "nf290_db_f06",
+        "nf290_db_f07",
+        "nf290_db_f08",
+        "nf290_db_f09",
+        "nf290_db_f10"
+      ],
+      "kind": "rb",
+      "loss": "ideal",
+      "negative": null,
+      "netlist": "rb__s_fixi_a80__ideal__rb01__noise.spice",
+      "netlist_sha256": "501f21d97e52a0b9524067ae9af0d4611d07eec946260bd91aaf610f4aa05a37",
+      "probe_level": null,
+      "rb_label": "rb01",
+      "rb_scale": 0.01,
+      "request": "rb__s_fixi_a80__ideal__rb01__noise.request.json",
+      "request_sha256": "f7fd150874b2f37e6374cd66a68de2bc1867373c9b351927c410e6397f6c8b21",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rb__s_fixi_a80__ideal__rb01__noise"
+    },
+    {
+      "analysis": "op",
+      "case": "rb__s_ctrl_a8__lc_em__rb01",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "ic1",
+        "ic2",
+        "ib1",
+        "ib2",
+        "vb2",
+        "vce1",
+        "vce2",
+        "vbe1",
+        "vbe2",
+        "vbc1",
+        "vbc2",
+        "idd",
+        "pdc",
+        "rbx_q1",
+        "rbi_q1",
+        "rbp_q1",
+        "rbx_q2",
+        "rbi_q2",
+        "rbp_q2",
+        "rbx_qb",
+        "rbi_qb",
+        "rbx_qa",
+        "rbi_qa",
+        "rbx_q3",
+        "rbi_q3",
+        "rbx_qc",
+        "rbi_qc"
+      ],
+      "kind": "rb",
+      "loss": "lc_em",
+      "negative": null,
+      "netlist": "rb__s_ctrl_a8__lc_em__rb01__op.spice",
+      "netlist_sha256": "cb90654d5134bb45c668b4924fd56457922eb1ae4279db5870a678778120a29f",
+      "probe_level": null,
+      "rb_label": "rb01",
+      "rb_scale": 0.01,
+      "request": "rb__s_ctrl_a8__lc_em__rb01__op.request.json",
+      "request_sha256": "ac347f636053d1ad72261a872f3a6620b8a6c324ac8537644585a9187e437283",
+      "sizing": "s_ctrl_a8",
+      "solver": null,
+      "stem": "rb__s_ctrl_a8__lc_em__rb01__op"
+    },
+    {
+      "analysis": "sp_band",
+      "case": "rb__s_ctrl_a8__lc_em__rb01",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "s21_db_mid",
+        "s21_db_min",
+        "s21_db_max",
+        "s11_db_mid",
+        "s11_db_worst",
+        "s22_db_mid",
+        "s22_db_worst",
+        "s12_db_mid",
+        "mu_band_min",
+        "k_band_min",
+        "nf_sp_db_mid",
+        "nf_sp_db_worst",
+        "nfmin_sp_db_mid",
+        "nfmin_sp_db_lo",
+        "nfmin_sp_db_worst",
+        "cin_ff_mid"
+      ],
+      "kind": "rb",
+      "loss": "lc_em",
+      "negative": null,
+      "netlist": "rb__s_ctrl_a8__lc_em__rb01__sp_band.spice",
+      "netlist_sha256": "618881c5a096f4423b0352d001d24d3582e17ac3516e21472459191fed7120a6",
+      "probe_level": null,
+      "rb_label": "rb01",
+      "rb_scale": 0.01,
+      "request": "rb__s_ctrl_a8__lc_em__rb01__sp_band.request.json",
+      "request_sha256": "388a9824076e6e1dc5a9c51864e0e6b44cfce8c1ce6d60ba8ba6bcd4932ff1c7",
+      "sizing": "s_ctrl_a8",
+      "solver": null,
+      "stem": "rb__s_ctrl_a8__lc_em__rb01__sp_band"
+    },
+    {
+      "analysis": "noise",
+      "case": "rb__s_ctrl_a8__lc_em__rb01",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "nf290_db_lo",
+        "nf290_db_mid",
+        "nf290_db_hi",
+        "nf290_db_worst",
+        "nf290_db_f00",
+        "nf290_db_f01",
+        "nf290_db_f02",
+        "nf290_db_f03",
+        "nf290_db_f04",
+        "nf290_db_f05",
+        "nf290_db_f06",
+        "nf290_db_f07",
+        "nf290_db_f08",
+        "nf290_db_f09",
+        "nf290_db_f10"
+      ],
+      "kind": "rb",
+      "loss": "lc_em",
+      "negative": null,
+      "netlist": "rb__s_ctrl_a8__lc_em__rb01__noise.spice",
+      "netlist_sha256": "09542a7a386376d9a7652a49a81f0260f59e280983435be1aced595cb35a9ea1",
+      "probe_level": null,
+      "rb_label": "rb01",
+      "rb_scale": 0.01,
+      "request": "rb__s_ctrl_a8__lc_em__rb01__noise.request.json",
+      "request_sha256": "bcc1646258b7c18e2f8b56a22472170ca7594e5524ffa5ebdcdc1695cfab1ecd",
+      "sizing": "s_ctrl_a8",
+      "solver": null,
+      "stem": "rb__s_ctrl_a8__lc_em__rb01__noise"
+    },
+    {
+      "analysis": "op",
+      "case": "rb__s_fixi_a80__lc_em__rb01",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "ic1",
+        "ic2",
+        "ib1",
+        "ib2",
+        "vb2",
+        "vce1",
+        "vce2",
+        "vbe1",
+        "vbe2",
+        "vbc1",
+        "vbc2",
+        "idd",
+        "pdc",
+        "rbx_q1",
+        "rbi_q1",
+        "rbp_q1",
+        "rbx_q2",
+        "rbi_q2",
+        "rbp_q2",
+        "rbx_qb",
+        "rbi_qb",
+        "rbx_qa",
+        "rbi_qa",
+        "rbx_q3",
+        "rbi_q3",
+        "rbx_qc",
+        "rbi_qc"
+      ],
+      "kind": "rb",
+      "loss": "lc_em",
+      "negative": null,
+      "netlist": "rb__s_fixi_a80__lc_em__rb01__op.spice",
+      "netlist_sha256": "135deb319bc527508846ca6c8c50efb08ae2826f77972aab759069ddbe6547f5",
+      "probe_level": null,
+      "rb_label": "rb01",
+      "rb_scale": 0.01,
+      "request": "rb__s_fixi_a80__lc_em__rb01__op.request.json",
+      "request_sha256": "a29635f81de566cb690666c6c7ef9c4968e38342c67dfb7f41baf74aec81099f",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rb__s_fixi_a80__lc_em__rb01__op"
+    },
+    {
+      "analysis": "sp_band",
+      "case": "rb__s_fixi_a80__lc_em__rb01",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "s21_db_mid",
+        "s21_db_min",
+        "s21_db_max",
+        "s11_db_mid",
+        "s11_db_worst",
+        "s22_db_mid",
+        "s22_db_worst",
+        "s12_db_mid",
+        "mu_band_min",
+        "k_band_min",
+        "nf_sp_db_mid",
+        "nf_sp_db_worst",
+        "nfmin_sp_db_mid",
+        "nfmin_sp_db_lo",
+        "nfmin_sp_db_worst",
+        "cin_ff_mid"
+      ],
+      "kind": "rb",
+      "loss": "lc_em",
+      "negative": null,
+      "netlist": "rb__s_fixi_a80__lc_em__rb01__sp_band.spice",
+      "netlist_sha256": "47df02334afd6a81c10a16fffdd2488f94af99d600d0ab4c9684f5a9e1c739c6",
+      "probe_level": null,
+      "rb_label": "rb01",
+      "rb_scale": 0.01,
+      "request": "rb__s_fixi_a80__lc_em__rb01__sp_band.request.json",
+      "request_sha256": "af89508740906008a5e5e99b1d347bff91f2c2343bfc549560201f90aa959033",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rb__s_fixi_a80__lc_em__rb01__sp_band"
+    },
+    {
+      "analysis": "noise",
+      "case": "rb__s_fixi_a80__lc_em__rb01",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          125.0,
+          1.62
+        ],
+        [
+          "typ",
+          125.0,
+          1.8
+        ],
+        [
+          "typ",
+          125.0,
+          1.98
+        ],
+        [
+          "bcs",
+          125.0,
+          1.62
+        ],
+        [
+          "bcs",
+          125.0,
+          1.8
+        ],
+        [
+          "bcs",
+          125.0,
+          1.98
+        ],
+        [
+          "wcs",
+          125.0,
+          1.62
+        ],
+        [
+          "wcs",
+          125.0,
+          1.8
+        ],
+        [
+          "wcs",
+          125.0,
+          1.98
+        ],
+        [
+          "sf",
+          125.0,
+          1.62
+        ],
+        [
+          "sf",
+          125.0,
+          1.8
+        ],
+        [
+          "sf",
+          125.0,
+          1.98
+        ],
+        [
+          "fs",
+          125.0,
+          1.62
+        ],
+        [
+          "fs",
+          125.0,
+          1.8
+        ],
+        [
+          "fs",
+          125.0,
+          1.98
+        ]
+      ],
+      "expected_measurements": [
+        "nf290_db_lo",
+        "nf290_db_mid",
+        "nf290_db_hi",
+        "nf290_db_worst",
+        "nf290_db_f00",
+        "nf290_db_f01",
+        "nf290_db_f02",
+        "nf290_db_f03",
+        "nf290_db_f04",
+        "nf290_db_f05",
+        "nf290_db_f06",
+        "nf290_db_f07",
+        "nf290_db_f08",
+        "nf290_db_f09",
+        "nf290_db_f10"
+      ],
+      "kind": "rb",
+      "loss": "lc_em",
+      "negative": null,
+      "netlist": "rb__s_fixi_a80__lc_em__rb01__noise.spice",
+      "netlist_sha256": "c81e7955bd7731ceacd1086984ee0cb6ba3263715382888d09ca3f4b4bc95029",
+      "probe_level": null,
+      "rb_label": "rb01",
+      "rb_scale": 0.01,
+      "request": "rb__s_fixi_a80__lc_em__rb01__noise.request.json",
+      "request_sha256": "eea3e14306d866baae11986d2318a9ba6851750044896b4f0a13b0375ecbf6fa",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rb__s_fixi_a80__lc_em__rb01__noise"
+    }
+  ],
+  "schema": "core-envelope-campaign/1",
+  "set": "rb-hot",
+  "sizing": {
+    "s_ctrl_a8": {
+      "desc": "committed core (control): Nx=8, XMis w=512u, no edit",
+      "m": null,
+      "nx": null,
+      "xmis_w_um": null
+    },
+    "s_fixi_a80": {
+      "desc": "larger emitter array: RF cascode pair Nx=10 m=8, XMis w=51.2u",
+      "m": 8,
+      "nx": 10,
+      "xmis_w_um": "51.2"
+    }
+  },
+  "status": "request-set-not-run"
+}

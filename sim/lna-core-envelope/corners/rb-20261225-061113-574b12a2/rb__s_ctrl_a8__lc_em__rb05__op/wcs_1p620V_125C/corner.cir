@@ -1,0 +1,123 @@
+* klt sim -- generated corner deck, do not edit
+.lib /var/tmp/eda-job-klt-sim-5e083d29bb09/inputs/cornerHBT.lib hbt_wcs
+.lib /var/tmp/eda-job-klt-sim-5e083d29bb09/inputs/cornerMOShv.lib mos_ss
+.include /var/tmp/eda-job-klt-sim-5e083d29bb09/inputs/netlist.cir
+.temp 125
+.control
+pre_osdi /opt/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi
+pre_osdi /opt/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi
+pre_osdi /opt/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi
+save all
+alter vdd=1.62
+op 
+echo klt_expr_begin ic1
+let ic1 = @q.xa.xq1.xq.qnpn13g2[ic]
+print ic1
+echo klt_expr_end
+echo klt_expr_begin ic2
+let ic2 = @q.xa.xq2.xq.qnpn13g2[ic]
+print ic2
+echo klt_expr_end
+echo klt_expr_begin ib1
+let ib1 = @q.xa.xq1.xq.qnpn13g2[ib]
+print ib1
+echo klt_expr_end
+echo klt_expr_begin ib2
+let ib2 = @q.xa.xq2.xq.qnpn13g2[ib]
+print ib2
+echo klt_expr_end
+echo klt_expr_begin vb2
+let vb2 = v(xa.vb2)
+print vb2
+echo klt_expr_end
+echo klt_expr_begin vce1
+let vce1 = v(xa.casc) - v(xa.e1)
+print vce1
+echo klt_expr_end
+echo klt_expr_begin vce2
+let vce2 = v(xa.outn) - v(xa.casc)
+print vce2
+echo klt_expr_end
+echo klt_expr_begin vbe1
+let vbe1 = v(xa.b1) - v(xa.e1)
+print vbe1
+echo klt_expr_end
+echo klt_expr_begin vbe2
+let vbe2 = v(xa.vb2) - v(xa.casc)
+print vbe2
+echo klt_expr_end
+echo klt_expr_begin vbc1
+let vbc1 = v(xa.b1) - v(xa.casc)
+print vbc1
+echo klt_expr_end
+echo klt_expr_begin vbc2
+let vbc2 = v(xa.vb2) - v(xa.outn)
+print vbc2
+echo klt_expr_end
+echo klt_expr_begin idd
+let idd = -i(vdd)
+print idd
+echo klt_expr_end
+echo klt_expr_begin pdc
+let pdc = v(vdd)*(-i(vdd))
+print pdc
+echo klt_expr_end
+echo klt_expr_begin rbx_q1
+let rbx_q1 = @xa.xq1.xq:npn13g2_nx_vbic[rbx]
+print rbx_q1
+echo klt_expr_end
+echo klt_expr_begin rbi_q1
+let rbi_q1 = @xa.xq1.xq:npn13g2_nx_vbic[rbi]
+print rbi_q1
+echo klt_expr_end
+echo klt_expr_begin rbp_q1
+let rbp_q1 = @xa.xq1.xq:npn13g2_nx_vbic[rbp]
+print rbp_q1
+echo klt_expr_end
+echo klt_expr_begin rbx_q2
+let rbx_q2 = @xa.xq2.xq:npn13g2_nx_vbic[rbx]
+print rbx_q2
+echo klt_expr_end
+echo klt_expr_begin rbi_q2
+let rbi_q2 = @xa.xq2.xq:npn13g2_nx_vbic[rbi]
+print rbi_q2
+echo klt_expr_end
+echo klt_expr_begin rbp_q2
+let rbp_q2 = @xa.xq2.xq:npn13g2_nx_vbic[rbp]
+print rbp_q2
+echo klt_expr_end
+echo klt_expr_begin rbx_qb
+let rbx_qb = @xa.xqb:npn13g2_nx_vbic[rbx]
+print rbx_qb
+echo klt_expr_end
+echo klt_expr_begin rbi_qb
+let rbi_qb = @xa.xqb:npn13g2_nx_vbic[rbi]
+print rbi_qb
+echo klt_expr_end
+echo klt_expr_begin rbx_qa
+let rbx_qa = @xa.xqa:npn13g2_nx_vbic[rbx]
+print rbx_qa
+echo klt_expr_end
+echo klt_expr_begin rbi_qa
+let rbi_qa = @xa.xqa:npn13g2_nx_vbic[rbi]
+print rbi_qa
+echo klt_expr_end
+echo klt_expr_begin rbx_q3
+let rbx_q3 = @xa.xq3:npn13g2_nx_vbic[rbx]
+print rbx_q3
+echo klt_expr_end
+echo klt_expr_begin rbi_q3
+let rbi_q3 = @xa.xq3:npn13g2_nx_vbic[rbi]
+print rbi_q3
+echo klt_expr_end
+echo klt_expr_begin rbx_qc
+let rbx_qc = @xa.xqc:npn13g2_nx_vbic[rbx]
+print rbx_qc
+echo klt_expr_end
+echo klt_expr_begin rbi_qc
+let rbi_qc = @xa.xqc:npn13g2_nx_vbic[rbi]
+print rbi_qc
+echo klt_expr_end
+quit
+.endc
+.end

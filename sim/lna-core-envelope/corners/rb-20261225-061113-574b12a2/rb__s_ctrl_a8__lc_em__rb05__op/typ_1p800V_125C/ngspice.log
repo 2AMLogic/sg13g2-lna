@@ -1,0 +1,101 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * klt sim -- generated corner deck, do not edit
+
+Doing analysis at TEMP = 125.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+
+The temperature limiting function received NaN.
+Please check your power dissipation and improve your heat sink Rth!
+    This message will be shown only once.
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+
+No. of Data Rows : 1
+klt_expr_begin ic1
+ic1 = 3.90690728e-03
+klt_expr_end
+klt_expr_begin ic2
+ic2 = 3.89771024e-03
+klt_expr_end
+klt_expr_begin ib1
+ib1 = 9.22479635e-06
+klt_expr_end
+klt_expr_begin ib2
+ib2 = 9.19776629e-06
+klt_expr_end
+klt_expr_begin vb2
+vb2 = 1.64156871e+00
+klt_expr_end
+klt_expr_begin vce1
+vce1 = 8.85296739e-01
+klt_expr_end
+klt_expr_begin vce2
+vce2 = 8.78920036e-01
+klt_expr_end
+klt_expr_begin vbe1
+vbe1 = 7.56348424e-01
+klt_expr_end
+klt_expr_begin vbe2
+vbe2 = 7.56271975e-01
+klt_expr_end
+klt_expr_begin vbc1
+vbc1 = -1.2894831e-01
+klt_expr_end
+klt_expr_begin vbc2
+vbc2 = -1.2264806e-01
+klt_expr_end
+klt_expr_begin idd
+idd = 4.70030221e-03
+klt_expr_end
+klt_expr_begin pdc
+pdc = 8.46054397e-03
+klt_expr_end
+klt_expr_begin rbx_q1
+rbx_q1 = 1.79359648e-01
+klt_expr_end
+klt_expr_begin rbi_q1
+rbi_q1 = 5.69395708e-01
+klt_expr_end
+klt_expr_begin rbp_q1
+rbp_q1 = 2.75000000e+00
+klt_expr_end
+klt_expr_begin rbx_q2
+rbx_q2 = 1.79359648e-01
+klt_expr_end
+klt_expr_begin rbi_q2
+rbi_q2 = 5.69395708e-01
+klt_expr_end
+klt_expr_begin rbp_q2
+rbp_q2 = 2.75000000e+00
+klt_expr_end
+klt_expr_begin rbx_qb
+rbx_qb = 3.58719296e+00
+klt_expr_end
+klt_expr_begin rbi_qb
+rbi_qb = 1.13879142e+01
+klt_expr_end
+klt_expr_begin rbx_qa
+rbx_qa = 2.58636745e+01
+klt_expr_end
+klt_expr_begin rbi_qa
+rbi_qa = 8.21069033e+01
+klt_expr_end
+klt_expr_begin rbx_q3
+rbx_q3 = 2.58636745e+01
+klt_expr_end
+klt_expr_begin rbi_q3
+rbi_q3 = 8.21069033e+01
+klt_expr_end
+klt_expr_begin rbx_qc
+rbx_qc = 2.58636745e+01
+klt_expr_end
+klt_expr_begin rbi_qc
+rbi_qc = 8.21069033e+01
+klt_expr_end
+ngspice-47 done

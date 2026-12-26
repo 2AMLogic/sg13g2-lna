@@ -1,0 +1,346 @@
+{
+  "backend_field": "batch",
+  "design_netlist_sha256": "23f9445b01dbec997a2247e40deb6fcaf09b4c2a4a3301c0aae2d37ad27768d1",
+  "divider": {
+    "points": {
+      "d0": [
+        1000,
+        11000
+      ],
+      "dm1": [
+        1250,
+        10750
+      ],
+      "dm2": [
+        1500,
+        10500
+      ],
+      "dm3": [
+        1750,
+        10250
+      ],
+      "dp1": [
+        750,
+        11250
+      ],
+      "dp2": [
+        500,
+        11500
+      ],
+      "dp3": [
+        250,
+        11750
+      ]
+    },
+    "r2a_base_ohm": 1000,
+    "step_ohm": 250,
+    "sum_ohm": 12000
+  },
+  "em_model_sha256": "6f24f9857ab7810c91bda5f6307e78f1dfcbe2afd750bb023e28156ded06d6a0",
+  "generator_sha256": "0b6bd281ab46194392b5debe2c5aa9f8493f81c5e3d87189467641c010fd3f95",
+  "git_sha": "574b12a2",
+  "grid": {
+    "labels": [
+      "typ",
+      "bcs",
+      "wcs",
+      "sf",
+      "fs"
+    ],
+    "n_cells": 45,
+    "temps_c": [
+      -40,
+      27,
+      125
+    ],
+    "vdds_v": [
+      1.62,
+      1.8,
+      1.98
+    ]
+  },
+  "hot_cells": [
+    [
+      "wcs",
+      125.0,
+      1.62
+    ],
+    [
+      "typ",
+      125.0,
+      1.8
+    ],
+    [
+      "bcs",
+      125.0,
+      1.98
+    ]
+  ],
+  "issue": 693,
+  "loss_cases": {
+    "ideal": {
+      "desc": "ideal Le and Lc (as committed)",
+      "lc": "ideal",
+      "le_q": null
+    },
+    "lc_em": {
+      "desc": "Lc = EM-extracted 5-turn model; Le ideal",
+      "lc": "em",
+      "le_q": null
+    },
+    "le_q10": {
+      "desc": "Le + series R, Q=10 at 2.44175 GHz (bracket); Lc ideal",
+      "lc": "ideal",
+      "le_q": 10
+    },
+    "le_q20": {
+      "desc": "Le + series R, Q=20 at 2.44175 GHz (bracket); Lc ideal",
+      "lc": "ideal",
+      "le_q": 20
+    },
+    "le_q5": {
+      "desc": "Le + series R, Q=5 at 2.44175 GHz (bracket); Lc ideal",
+      "lc": "ideal",
+      "le_q": 5
+    }
+  },
+  "min_klt_version": "0.7.0",
+  "note": "Generated requests only. Contains no measured result; a record of results exists only once reports are collected under corners/<record-id>/ and reduced.",
+  "pdk_pin": "v0.3.0",
+  "rb_bracket": {
+    "analyses": [
+      "op",
+      "sp_band",
+      "noise"
+    ],
+    "card": {
+      "rbi": "22*(4/Nx)**0.95*vbic_rbx",
+      "rbp": "5.5*(4/Nx)",
+      "rbx": "6.93*(4/Nx)**0.95*vbic_rbx",
+      "source": "sg13g2_hbt_mod.lib .subckt npn13G2 (IHP-Open-PDK v0.3.0)"
+    },
+    "hot_temp_c": 125,
+    "losses": [
+      "ideal",
+      "lc_em"
+    ],
+    "model": "npn13g2_nx_vbic",
+    "readback_measurements": [
+      "rbx_q1",
+      "rbi_q1",
+      "rbp_q1",
+      "rbx_q2",
+      "rbi_q2",
+      "rbp_q2",
+      "rbx_qb",
+      "rbi_qb",
+      "rbx_qa",
+      "rbi_qa",
+      "rbx_q3",
+      "rbi_q3",
+      "rbx_qc",
+      "rbi_qc"
+    ],
+    "readback_rel_tol": 1e-06,
+    "scaled_devices": [
+      "XQ1",
+      "XQ2"
+    ],
+    "scaled_parameters": [
+      "rbx",
+      "rbi"
+    ],
+    "sizings": [
+      "s_ctrl_a8",
+      "s_fixi_a80"
+    ],
+    "steps": {
+      "rb01": 0.01,
+      "rb05": 0.05,
+      "rb10": 0.1,
+      "rb100": 1.0,
+      "rb25": 0.25,
+      "rb50": 0.5
+    },
+    "steps_requested": [
+      "rb50"
+    ],
+    "vbic_rbx_by_section": {
+      "hbt_bcs": 0.88,
+      "hbt_typ": 1.0,
+      "hbt_wcs": 1.12
+    },
+    "wrapper": "npn13g2_rbmult"
+  },
+  "record_id": "rbgate-20261225-060314-574b12a2",
+  "requests": [
+    {
+      "analysis": "op",
+      "case": "rb__s_fixi_a80__ideal__rb50",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          27.0,
+          1.8
+        ]
+      ],
+      "expected_measurements": [
+        "ic1",
+        "ic2",
+        "ib1",
+        "ib2",
+        "vb2",
+        "vce1",
+        "vce2",
+        "vbe1",
+        "vbe2",
+        "vbc1",
+        "vbc2",
+        "idd",
+        "pdc",
+        "rbx_q1",
+        "rbi_q1",
+        "rbp_q1",
+        "rbx_q2",
+        "rbi_q2",
+        "rbp_q2",
+        "rbx_qb",
+        "rbi_qb",
+        "rbx_qa",
+        "rbi_qa",
+        "rbx_q3",
+        "rbi_q3",
+        "rbx_qc",
+        "rbi_qc"
+      ],
+      "kind": "rb",
+      "loss": "ideal",
+      "negative": null,
+      "netlist": "rb__s_fixi_a80__ideal__rb50__op.spice",
+      "netlist_sha256": "11d432812c34c625b404357d7753014fd940b73b20040592bb9a3b5febd27162",
+      "probe_level": null,
+      "rb_label": "rb50",
+      "rb_scale": 0.5,
+      "request": "rb__s_fixi_a80__ideal__rb50__op.request.json",
+      "request_sha256": "089b5c4eded909121b977fd065b839ef280789c1b8f86251310d8baaa4c97a4d",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rb__s_fixi_a80__ideal__rb50__op"
+    },
+    {
+      "analysis": "sp_band",
+      "case": "rb__s_fixi_a80__ideal__rb50",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          27.0,
+          1.8
+        ]
+      ],
+      "expected_measurements": [
+        "s21_db_mid",
+        "s21_db_min",
+        "s21_db_max",
+        "s11_db_mid",
+        "s11_db_worst",
+        "s22_db_mid",
+        "s22_db_worst",
+        "s12_db_mid",
+        "mu_band_min",
+        "k_band_min",
+        "nf_sp_db_mid",
+        "nf_sp_db_worst",
+        "nfmin_sp_db_mid",
+        "nfmin_sp_db_lo",
+        "nfmin_sp_db_worst",
+        "cin_ff_mid"
+      ],
+      "kind": "rb",
+      "loss": "ideal",
+      "negative": null,
+      "netlist": "rb__s_fixi_a80__ideal__rb50__sp_band.spice",
+      "netlist_sha256": "4d171ac17eb809b8ab668953cff12cc30b2db0de251934605dfd68445c24fcef",
+      "probe_level": null,
+      "rb_label": "rb50",
+      "rb_scale": 0.5,
+      "request": "rb__s_fixi_a80__ideal__rb50__sp_band.request.json",
+      "request_sha256": "20e875efcfacd1d0345a026285beaaa265393fabe0cb22b4a19e0c4e51b4928b",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rb__s_fixi_a80__ideal__rb50__sp_band"
+    },
+    {
+      "analysis": "noise",
+      "case": "rb__s_fixi_a80__ideal__rb50",
+      "divider_k": 0,
+      "divider_ohm": [
+        1000,
+        11000
+      ],
+      "expected_cells": [
+        [
+          "typ",
+          27.0,
+          1.8
+        ]
+      ],
+      "expected_measurements": [
+        "nf290_db_lo",
+        "nf290_db_mid",
+        "nf290_db_hi",
+        "nf290_db_worst",
+        "nf290_db_f00",
+        "nf290_db_f01",
+        "nf290_db_f02",
+        "nf290_db_f03",
+        "nf290_db_f04",
+        "nf290_db_f05",
+        "nf290_db_f06",
+        "nf290_db_f07",
+        "nf290_db_f08",
+        "nf290_db_f09",
+        "nf290_db_f10"
+      ],
+      "kind": "rb",
+      "loss": "ideal",
+      "negative": null,
+      "netlist": "rb__s_fixi_a80__ideal__rb50__noise.spice",
+      "netlist_sha256": "afd72c6171d4496e5c3c233ec498952079e18fe45b30fd9433278cdd3b65d01b",
+      "probe_level": null,
+      "rb_label": "rb50",
+      "rb_scale": 0.5,
+      "request": "rb__s_fixi_a80__ideal__rb50__noise.request.json",
+      "request_sha256": "a16bf3a3b7970f7b345f3ad52938716ebdb143df09469f18f0e4a96da32bc809",
+      "sizing": "s_fixi_a80",
+      "solver": null,
+      "stem": "rb__s_fixi_a80__ideal__rb50__noise"
+    }
+  ],
+  "schema": "core-envelope-campaign/1",
+  "set": "rb-gate",
+  "sizing": {
+    "s_ctrl_a8": {
+      "desc": "committed core (control): Nx=8, XMis w=512u, no edit",
+      "m": null,
+      "nx": null,
+      "xmis_w_um": null
+    },
+    "s_fixi_a80": {
+      "desc": "larger emitter array: RF cascode pair Nx=10 m=8, XMis w=51.2u",
+      "m": 8,
+      "nx": 10,
+      "xmis_w_um": "51.2"
+    }
+  },
+  "status": "request-set-not-run"
+}

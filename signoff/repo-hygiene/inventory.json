@@ -333,9 +333,9 @@
       "sha256": "sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
     },
     "README.md": {
-      "bytes": 17113,
+      "bytes": 17187,
       "role": "README stating the block, its spec table pointer and the reproduction index",
-      "sha256": "sha256:fde89953ec7d8e58be3118e4755c0d47730fcd8da999066697c6b21dc7a93c02"
+      "sha256": "sha256:005d59d3acc16caaaa34bcb5b6703959cd4282e15dbb0f6b92f6eded8d63cb89"
     },
     "spec/target-spec.md": {
       "bytes": 44458,

@@ -7,6 +7,11 @@
 
 ## Entries
 
+### 2026-12-25
+
+- **PR #706**: layout: draw Le at a diameter the inductor2 PyCell can draw, and measure the spirals from the metal (#703)
+- **Issue #703** (closed): Le and Lc are drawn at the inductor2 PyCell's minimum diameter, not the d realization.json records (Le: 141.975 um drawn, 30.13 um on paper; 4.23 nH vs 1.00 nH)
+
 ### 2026-12-24
 
 - **PR #704**: layout: land the inductors below their IND markers, so the PDK runset extracts the spirals as drawn (#698)
