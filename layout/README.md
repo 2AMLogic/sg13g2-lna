@@ -32,6 +32,9 @@ layout/
                                 envelope pinning the GDS by hash (issue #228; called by
                                 run_flow.sh, derives its pass, never hand-set)
   tools/fetch-pcell-deps.sh     fetches the two PyCell submodule shims (pinned, sha256-checked)
+  tools/report_publisher.sh    sourced by both LVS runners (run_flow.sh, run_lvs_runset.sh):
+                               stages a klt report in a .tmp file, records exits 0 and 3,
+                               publishes it, and binds the LVS report to its inputs (#719)
   build/                        fetched shims + ERC control scratch (gitignored, generated)
   lna_core/
     realization.json            scope: which netlist instances are drawn, and as which PDK device
@@ -1239,9 +1242,11 @@ python3 stdlib: no klayout, klt or PDK. It fails, naming the relationship, if:
    not `sha256:` plus the committed GDS hash. This only pins the extraction and
 scoped-LVS reports to the same GDS; it does not make them block signoff
 evidence (the partial-scope guard above still applies);
-4. `lna_core/lvs_inputs.json` (written by `layout/lvs_identity.py`, called from
-   `run_flow.sh` only after a successful `klt lvs` invocation, exit 0 or the
-   recorded mismatch exit 3) is missing/malformed, or the current bytes of an
+4. `lna_core/lvs_inputs.json` (written by `layout/lvs_identity.py`, called
+   through `layout/tools/report_publisher.sh` — the publication path both
+   `run_flow.sh` and `run_lvs_runset.sh` source (#719) — only after a
+   successful `klt lvs` invocation, exit 0 or the recorded mismatch exit 3)
+   is missing/malformed, or the current bytes of an
    LVS report, its committed request, its reference netlist (path taken from
    the request: the scoped `lna_core.lvs_reference.spice`, or
    `design/netlist/lna.spice` for the full compare) or the GDS differ from what

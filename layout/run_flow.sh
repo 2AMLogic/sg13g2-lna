@@ -32,6 +32,8 @@
 # is_release=false for those). Override with KLT="klt" to use the host's.
 # DRC/LVS exit 3 ("ran, found violations/mismatch") is a successful run and
 # is recorded, not treated as a script failure; any other non-zero exit is.
+# That publication sequence (run_klt / run_lvs, steps 4-7) is
+# layout/tools/report_publisher.sh, shared with run_lvs_runset.sh (#719).
 # ERC exit 4 is the same contract's "not_checked" antenna verdict (item 11
 # runs without --pdk: the antenna half is item 3's deck evidence, not this
 # spec's subject), and the control runs may also exit 3 (violations -- the
@@ -58,26 +60,9 @@ PYTHON="${PYTHON:-python3}"
 NX_ARGS=()
 if [[ -n "${NX:-}" ]]; then NX_ARGS=(--nx "${NX}"); fi
 
-# run_klt <out.json> <args...>: exit 0 and 3 are recorded runs.
-run_klt() {
-  local out="$1"; shift
-  local rc=0
-  (cd "${CELL_DIR}" && "${KLT_CMD[@]}" "$@" --format json) > "${out}.tmp" || rc=$?
-  if [[ ${rc} -ne 0 && ${rc} -ne 3 ]]; then
-    echo "run_flow: klt $1 failed (exit ${rc}); output left in ${out}.tmp" >&2
-    exit "${rc}"
-  fi
-  mv "${out}.tmp" "${out}"
-  echo "run_flow: klt $1 -> $(basename "${out}") (exit ${rc})"
-}
-
-# run_lvs <report.json> <request.json>: run_klt, then (only on a successful
-# invocation, exit 0 or recorded mismatch 3) bind the published report to the
-# GDS / reference / request bytes it was produced from (issue #130).
-run_lvs() {
-  run_klt "${CELL_DIR}/$1" lvs "$2"
-  python3 -I "${LAYOUT_DIR}/lvs_identity.py" "${CELL_DIR}" "$2" "$1"
-}
+# shellcheck source-path=SCRIPTDIR
+# shellcheck source=tools/report_publisher.sh
+source "${LAYOUT_DIR}/tools/report_publisher.sh" run_flow
 
 "${LAYOUT_DIR}/tools/fetch-pcell-deps.sh"
 "${PYTHON}" "${CELL_DIR}/generate.py" "${NX_ARGS[@]}"
@@ -87,8 +72,8 @@ python3 -I "${LAYOUT_DIR}/lvs_reference.py" "${CELL_DIR}"
 "${KLT_CMD[@]}" version --format json > "${CELL_DIR}/klt_version.json"
 run_klt "${CELL_DIR}/drc_report.json" drc lna_core.gds --deck sg13g2
 run_klt "${CELL_DIR}/extract_report.json" extract lna_core.gds --deck sg13g2 -o lna_core.extracted.spice
-run_lvs lvs_report.json lvs_request.json
-run_lvs lvs_full_report.json lvs_full_request.json
+run_lvs "${CELL_DIR}/lvs_report.json" lvs_request.json
+run_lvs "${CELL_DIR}/lvs_full_report.json" lvs_full_request.json
 python3 -I "${LAYOUT_DIR}/item2_envelope.py" "${REPO_ROOT}"
 
 # ---------------------------------------------------------------- ERC (#35) --

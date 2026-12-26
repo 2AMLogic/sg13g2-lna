@@ -204,9 +204,11 @@ class RunFlowWiringTest(unittest.TestCase):
             cell.mkdir(parents=True)
             shutil.copyfile(source / "run_flow.sh", layout / "run_flow.sh")
 
-            # Earlier flow steps do not contribute to the ERC record.
+            # Earlier flow steps do not contribute to the ERC record. The
+            # sourced report publisher (issue #719) is staged with its caller.
             (layout / "tools").mkdir()
             (layout / "tools/fetch-pcell-deps.sh").symlink_to(shutil.which("true"))
+            shutil.copyfile(source / "tools/report_publisher.sh", layout / "tools/report_publisher.sh")
             for script in (
                 "lna_core/generate.py",
                 "lvs_reference.py",
