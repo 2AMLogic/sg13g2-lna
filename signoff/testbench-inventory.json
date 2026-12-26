@@ -2791,7 +2791,7 @@
           "doc": "sim/lna-characterization/README.md",
           "kind": "run",
           "needs": [
-            "klt >= 0.7.0 (sim/pdk.json klt_variant_campaign)",
+            "klt >= 0.10.0 (sim/pdk.json klt_drawn_passives)",
             "a fleet runner image that supports it",
             "PDK_ROOT/PDK",
             "OSDI models including r3_cmc.osdi"
@@ -2802,7 +2802,7 @@
           "doc": "sim/lna-characterization/README.md",
           "kind": "run",
           "needs": [
-            "klt >= 0.7.0 (sim/pdk.json klt_variant_campaign)",
+            "klt >= 0.10.0 (sim/pdk.json klt_drawn_passives)",
             "a fleet runner image that supports it",
             "PDK_ROOT/PDK",
             "OSDI models including r3_cmc.osdi",
@@ -2814,8 +2814,7 @@
           "doc": "sim/lna-characterization/README.md",
           "kind": "run",
           "needs": [
-            "klt >= 0.7.0 (sim/pdk.json klt_variant_campaign)",
-            "PDK_ROOT/PDK",
+            "klt >= 0.10.0 (sim/pdk.json klt_drawn_passives)",
             "the campaign's committed netlist-snapshots/<record-id> and corners/<record-id>"
           ]
         },
@@ -2889,7 +2888,7 @@
       "tool_pins": {
         "ngspice": "ngspice via klt sim (fleet runner 47)",
         "osdi_models": true,
-        "other": "klt >= 0.7.0 (sim/pdk.json klt_variant_campaign); r3_cmc.osdi built by sim/tools/build-osdi.sh",
+        "other": "klt >= 0.10.0 (sim/pdk.json klt_drawn_passives); r3_cmc.osdi built by sim/tools/build-osdi.sh",
         "pdk": "sim/pdk.json (IHP-Open-PDK v0.3.0, variant ihp-sg13g2)"
       }
     }
@@ -3050,11 +3049,11 @@
     "sim/lna-bias-pvt/tests/test_mc_campaign.py": "sha256:fe240c0effbb97e4b9a8ee4c4fd601c5d2c58e58ee2a917a32f1492ccb47fee7",
     "sim/lna-bias-pvt/tests/test_reduce_biasop.py": "sha256:83118b28df19600737795c8619f30c9b9df5d5a44d018ebc693008c40bcedb39",
     "sim/lna-bias-pvt/tests/test_startup_waveform_audit.py": "sha256:931e4fbe0ee1a7c1dbd442617c8dba77a87a8f141f3433d332355383db792380",
-    "sim/lna-characterization/README.md": "sha256:c67a27374a12a3d03d0873348664abc73a1ddbf73476b0165ae26d93890bb480",
-    "sim/lna-characterization/campaign_requests.sh": "sha256:84df638c4681de12bc30c3f60f1730edb5128497fa6cfc6683e45708067b0a3b",
-    "sim/lna-characterization/drawn_passives.py": "sha256:e57135ad735a2dc920750ec755ee4a065f52efaa0ba41a9a5a1243a266b17ad0",
+    "sim/lna-characterization/README.md": "sha256:8264fd68e59bf95ebb479e3dfece76a7bad21d5b90451c52ef05c821c3a2a141",
+    "sim/lna-characterization/campaign_requests.sh": "sha256:6ee76544c60ad97d24ee23867697e7ef7a0928e75ee0fbfc057adcb11a01fe43",
+    "sim/lna-characterization/drawn_passives.py": "sha256:186608eafb5442e5cc5732f759bcdd019254de37155312cc427ac160f521fcdf",
     "sim/lna-characterization/gen_spec_envelopes.py": "sha256:38d72939b4a36dd27375eb920dace8e7e006d2a8aac5af12b9f2809d5f794b72",
-    "sim/lna-characterization/lna_variant_campaign.py": "sha256:1337ba7fd851eeb861867f83365c7b7267a79dee4ad69671f87fbcd758b75041",
+    "sim/lna-characterization/lna_variant_campaign.py": "sha256:914e97c6970f0412e95f8f73d7dfb198e2cb1941c52a287de381c92e4b1c6807",
     "sim/lna-characterization/parse_lna_sweep.py": "sha256:1e88995b1e8ae92890aa345a64ecdcc0e7d8a15a72c31b2998e57cbad67ee303",
     "sim/lna-characterization/records/20260918-210908-4293920-iip3.csv": "sha256:9dd508231693cfa438c19c93d4dfe6ccc45b8e00ad245459410a7ddd5b1d4f8d",
     "sim/lna-characterization/records/20260918-210908-4293920-sparam.csv": "sha256:b7cb25ed8d8b405a36d3c1f6f6c738b19383fc88ce6702790aa9c99e9612a38e",
@@ -3128,7 +3127,7 @@
     "sim/lna-characterization/records/issue-679-matched-dut-determinant.md": "sha256:f96394969ef9bee4c0e22800d2a89efe53b2f2a34e81594b2c3948ee126e20f6",
     "sim/lna-characterization/reduce_spec_envelopes.py": "sha256:5245764ee0a42e9a20fca6c638beb10e0451b6076e2d7eadf90a659ce1485c04",
     "sim/lna-characterization/render_results.py": "sha256:9e9c76d2f9f10f04ca3b016fe51a006405c166c534767b54e7a38c92cd754dc7",
-    "sim/lna-characterization/run_lna_drawn_passives.sh": "sha256:c2b7739954a0563a2af2e7c367c2140b0bb9da4a43f5bfe9b71f5b157dea45be",
+    "sim/lna-characterization/run_lna_drawn_passives.sh": "sha256:a0906136b211548206642f72c36ddf598783133ae95792502aebb1490c6bac76",
     "sim/lna-characterization/run_lna_iip3.sh": "sha256:5d06c3cdf897d64d12f85e2dfdc9e69a2f0cbc67049d691eec3d47585760ef2a",
     "sim/lna-characterization/run_lna_sweep.sh": "sha256:012e5fdf97fc1c4082907b11e97ceb809ff55bf37bc4d23b454c32ae3f29f76b",
     "sim/lna-characterization/run_lna_variant.sh": "sha256:8768e194ddf01fef895b02afa005f2b4a3a4ce09893dfd089f2c3bacd7cbd347",
@@ -3136,8 +3135,8 @@
     "sim/lna-characterization/testbench/tb_lna_iip3.spice.tmpl": "sha256:eda18bdb0fb22b389d50ce5ec1326f2b2da2ed207c7cc75895d05c58766efd98",
     "sim/lna-characterization/testbench/tb_lna_sparam.spice.tmpl": "sha256:7b2fc01379680b7a611e0f23f252b32033c597737b4d5a79267785035cde2943",
     "sim/lna-characterization/testbench/tb_resistor_noise_temp_probe.spice": "sha256:14d069161e9155af578d027fa4cc859d6cab33dca68be6871528b94922515b54",
-    "sim/lna-characterization/tests/test_campaign_runners.py": "sha256:59032850c59762e945d68b022d6dd85203557b7aea0ca69c0840302defe8ed74",
-    "sim/lna-characterization/tests/test_drawn_passives.py": "sha256:55f94a675abd5cf245cb2df4c94582d00336760c82790974ed853809aea0f0b7",
+    "sim/lna-characterization/tests/test_campaign_runners.py": "sha256:5b3f140ae10aa892cc678b9b05853e03206dea538ab99cda9a216c67cfe045e1",
+    "sim/lna-characterization/tests/test_drawn_passives.py": "sha256:e9257a1e4d8a40d987f4e2094fa2f28523157ec2c39bbd872ce33756a48ae287",
     "sim/lna-characterization/tests/test_lna_variant_campaign.py": "sha256:155cc5b3b5e5cd4c7dcba0be929d0011988bd6311a5b495b650b200f7dbac9bd",
     "sim/lna-characterization/tests/test_parse_lna_sweep.py": "sha256:026104408ab50ec98e85156da5833bdd61140c716daef4fbccd924ca30627377",
     "sim/lna-characterization/tests/test_render_results.py": "sha256:f338c815416b0d61517c715e5e47f54a69cb7cd72d3847fc88be11b0ef798f41",
@@ -3242,7 +3241,7 @@
     "sim/models/SOURCE.md": "sha256:8f9877a436b43bb493c748817761043ff587d4ee3b11910c94f2c6ce85f9b39e",
     "sim/models/check_sources.sh": "sha256:5f57da9fc99f5a1c0fcd0633c9ca670e312f204d07b9272a0e134de27ba14729",
     "sim/models/sg13g2_inductor_em.spice": "sha256:6f24f9857ab7810c91bda5f6307e78f1dfcbe2afd750bb023e28156ded06d6a0",
-    "sim/pdk.json": "sha256:d485b20e5040c061087b6b20b62c5f22d65ed15744175e5075b7a67964bf8175",
+    "sim/pdk.json": "sha256:e28c7a9a2986644ea1f3fc64a8d55eb5842f173202099e2f247e25a606d9fd30",
     "sim/tests/test-core-envelope-lifecycle.sh": "sha256:54d93ed82f6ca17d9e68b3f99097a55821d116f0bda0ddec7a38c7b2b0a190ed",
     "sim/tools/build-osdi.sh": "sha256:fc971eee41ecf6285afbc2ec1aa34ea856ce0a8ec416cb15d05bce9ed1c94f21",
     "sim/tools/pdk_identity.py": "sha256:49e8ecc6b88970eb8b0ced39d8f7b302e0455d7e4cffe162a8536d8b2416a67b",

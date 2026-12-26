@@ -36,9 +36,12 @@ import json
 import math
 import os
 import re
+import shutil
+import subprocess
 import sys
 import tempfile
 from collections import Counter
+from datetime import datetime, timezone
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -318,6 +321,8 @@ def unsolved_cells(report: dict) -> dict:
     with no result."""
     out = {}
     for c in report.get("corners") or []:
+        if not isinstance(c, dict):
+            continue
         codes = {d.get("code") for d in c.get("diagnostics") or [] if isinstance(d, dict)}
         if "analysis_aborted" in codes and codes & set(SOLVER_FAILURES):
             try:
@@ -338,6 +343,10 @@ def read_report(path: Path, keys, names, issues: list, raw: dict) -> tuple[dict,
         return {}, {}
     report = json.loads(path.read_text())
     raw[path.name[: -len(".report.json")]] = report
+    return report_cells(report, keys, names, emit)
+
+
+def report_cells(report, keys, names, emit):
     failed = unsolved_cells(report)
 
     def checked(kind, cell=None, measurement=None, detail=""):
@@ -346,7 +355,7 @@ def read_report(path: Path, keys, names, issues: list, raw: dict) -> tuple[dict,
 
     cells, _ = V.validate_report_cells(report.get("corners", []), keys, names, checked)
     valid = {k: c["values"] for k, c in cells.items() if c.get("valid")}
-    return valid, {k: v for k, v in failed.items() if k in set(keys) and k not in valid}
+    return valid, {k: v for k, v in failed.items() if k in cells and k not in valid}
 
 
 def split_combos(cells: dict) -> dict:
@@ -428,10 +437,54 @@ def check_sources(snapshots: Path) -> list[str]:
     return problems
 
 
-def check_model_inputs(raw: dict, snapshots: Path) -> list[str]:
+# The record quotes source bytes for libraries and loaded bytes for OSDI binaries.
+PASSIVE_FILES = ("cornerRES.lib", "resistors_mod.lib", "cornerCAP.lib", "capacitors_mod.lib", "r3_cmc.osdi")
+
+
+def named_hashes(entries, field="sha256"):
+    if not isinstance(entries, list) or not entries:
+        raise ValueError(f"missing model list for {field}")
+    result = {}
+    for item in entries:
+        if not isinstance(item, dict):
+            raise ValueError(f"invalid model entry for {field}")
+        name, digest = item.get("name"), item.get(field)
+        if (not isinstance(name, str) or not name or name in result
+                or not isinstance(digest, str) or not re.fullmatch("[a-f0-9]{64}", digest)):
+            raise ValueError(f"invalid or duplicate model identity {name!r} ({field})")
+        result[name] = digest
+    return result
+
+
+def fleet_model_hashes(stem, env):
+    """Bind original library bytes to the transformed closure the worker saw."""
+    remote = env["remote"]
+    staged = named_hashes(env.get("staged_model_inputs"))
+    sources = named_hashes(env["staged_model_inputs"], "source_sha256")
+    worker = named_hashes(remote.get("runner_model_inputs"))
+    sections = named_hashes(remote.get("runner_corner_section_libs"))
+    originals = named_hashes(env.get("corner_section_libs"))
+    binaries = named_hashes(remote.get("runner_osdi_preload"))
+    for item in env["staged_model_inputs"]:
+        if not item.get("rewritten") and item["source_sha256"] != item["sha256"]:
+            raise ValueError(f"{item['name']} source digest differs without a staging rewrite")
+    if staged != worker:
+        raise ValueError("staged model inputs differ from the worker's model inputs")
+    if any(originals.get(n) != sources.get(n) or sections[n] != worker.get(n) for n in sections):
+        raise ValueError("corner-section source or worker digest differs from staged library")
+    if stem == "probe" or stem.startswith("drawn_"):
+        if not set(PASSIVE_FILES[:-1]) <= sources.keys() or PASSIVE_FILES[-1] not in binaries:
+            raise ValueError("passive model closure incomplete")
+    return {**{n: (sources[n], digest) for n, digest in worker.items()},
+            **{n: (digest, digest) for n, digest in binaries.items()}}
+
+
+def model_evidence(raw: dict, snapshots: Path, *, require_fleet=False):
     """Every report must have loaded what its request names, and must have run
     the committed snapshot deck."""
     problems = []
+    identities = {}
+    closures = {}
     for stem in sorted(raw):
         want_libs, want_osdi = MODEL_INPUTS[stem]
         libs, osdi = loaded_names(raw[stem], "libs"), loaded_names(raw[stem], "osdi")
@@ -444,6 +497,29 @@ def check_model_inputs(raw: dict, snapshots: Path) -> list[str]:
         got = deck_sha256(raw[stem])
         if got is None or got != want:
             problems.append(f"{stem}: ran deck sha256 {got}, expected the snapshot's {want}")
+        if on_fleet(raw[stem]):
+            if require_fleet and not (raw[stem]["environment"].get("remote") or {}).get("job_id"):
+                problems.append(f"{stem}: missing batch job ID")
+            try:
+                hashes = fleet_model_hashes(stem, raw[stem]["environment"])
+            except (KeyError, ValueError, TypeError) as exc:
+                problems.append(f"{stem}: {exc}")
+                continue
+            group = stem.split("_", 1)[0]
+            if closures.setdefault(group, set(hashes)) != set(hashes):
+                problems.append(f"{stem}: model closure differs between {group} jobs")
+            for name, identity in hashes.items():
+                if identities.setdefault(name, identity) != identity:
+                    problems.append(f"{stem}: {name} source or worker sha256 differs between jobs")
+        elif require_fleet:
+            problems.append(f"{stem}: missing batch worker evidence")
+    if closures.keys() == {"control", "drawn", "probe"} and closures["drawn"] != closures["control"] | closures["probe"]:
+        problems.append("drawn model closure differs from the combined control and probe inputs")
+    return identities, problems
+
+
+def check_model_inputs(raw: dict, snapshots: Path, *, require_fleet=False) -> list[str]:
+    _, problems = model_evidence(raw, snapshots, require_fleet=require_fleet)
     return problems
 
 
@@ -456,41 +532,163 @@ def read_artifact(path: Path) -> dict:
     return data if isinstance(data, dict) else {}
 
 
-def recover_reports(corners: Path, snapshots: Path) -> None:
-    missing = {stem for stem in STEMS
-               if not ((path := corners / f"{stem}.report.json").is_file() and path.stat().st_size)}
-    if not missing:
-        return
+def complete_member(report, stem, snapshots):
+    """Use the same cell, measurement and model checks as publication."""
+    if not isinstance(report.get("corners"), list) or not report["corners"]:
+        return False
+    try:
+        problems = check_model_inputs({stem: report}, snapshots, require_fleet=True)
+        if problems:
+            return False
+        request = json.loads((snapshots / f"{stem}.request.json").read_text())
+        axes = request["corners"]
+        keys = [V.norm_key(p["name"], t, v) for p in axes["process"]
+                for t in axes["temperature_c"] for v in axes["supply_v"]["vdd"]]
+        names = [m["name"] for m in request["measurements"]]
+        _, failed = report_cells(report, keys, names, lambda kind, *args, **kw: problems.append(kind))
+    except (KeyError, AttributeError, IndexError, TypeError, ValueError):
+        return False
+    return not problems and (not failed or stem.startswith("drawn_"))
 
-    attempts = [corners / "set"]
-    retries = {int(m[1] or 1): path for path in corners.glob("resume*-set")
-               if (m := re.fullmatch(r"resume(\d*)-set", path.name))}
-    attempts.extend(retries[n] for n in sorted(retries))
-    for attempt in attempts:
-        manifest = read_artifact(attempt / "set-manifest.json")
-        member_dirs = {Path(entry["request"]).name: Path(entry["dir"]).name
-                       for entry in manifest.get("requests") or []
-                       if isinstance(entry, dict) and isinstance(entry.get("request"), str)
-                       and isinstance(entry.get("dir"), str)}
-        receipts = {p.parent.name: read_artifact(p).get("netlist_sha256")
-                    for p in sorted(attempt.glob("*/batch-receipt.json"))}
-        for stem in sorted(missing):
-            request_name = f"{stem}.request.json"
-            deck_hash = V.sha256(snapshots / f"{stem}.spice")
-            candidates = [member_dirs.get(request_name), stem, f"{stem}.request"]
-            candidates += [name for name, sha in receipts.items() if sha == deck_hash]
-            for name in dict.fromkeys(candidates):
-                if not name or name in (".", ".."):
-                    continue
-                src = attempt / name / "report.json"
-                report = read_artifact(src)
-                if report.get("corners") and not check_model_inputs({stem: report}, snapshots):
-                    V.copy_set_report(src, corners / f"{stem}.report.json")
-                    print(f"resume: recovered {stem} from {src}")
-                    missing.remove(stem)
+
+def attempt_members(corners, stem, deck_hash):
+    """Find raw reports and jobs even when an archived path names another checkout."""
+    request = f"{stem}.request.json"
+    paths = sorted(corners.glob(f"*/{stem}/report.json")) + sorted(corners.glob(f"*/{stem}.request/report.json"))
+    jobs = {}
+    for receipt in sorted(corners.glob("*/*/batch-receipt.json")):
+        data = read_artifact(receipt)
+        if data.get("netlist_sha256") == deck_hash:
+            paths.append(receipt.parent / "report.json")
+            if data.get("job_id"):
+                jobs[data["job_id"]] = receipt
+    # Old retries overwrote the set manifest but preserved separate envelopes.
+    for doc in [*sorted(corners.glob("*/set-manifest.json")), *sorted(corners.glob("*-report.json"))]:
+        entries = read_artifact(doc).get("requests")
+        if not isinstance(entries, list):
+            continue
+        for entry in entries:
+            if not isinstance(entry, dict) or not isinstance(entry.get("request"), str):
+                continue
+            if Path(entry["request"]).name != request:
+                continue
+            if doc.name == "set-manifest.json" and isinstance(entry.get("dir"), str):
+                dirname = Path(entry["dir"]).name
+                if dirname and dirname not in (".", ".."):
+                    paths.append(doc.parent / dirname / "report.json")
+            for job in [entry.get("job_id"), *(entry.get("job_ids") or [])]:
+                if job:
+                    jobs.setdefault(job, None)
+    # An interrupted attach can leave a complete report before promotion.
+    paths.extend(sorted((corners / "attach" / stem).glob("*/report.json")))
+    return list(dict.fromkeys(paths)), jobs
+
+
+def reported_job(report, deck_hash):
+    """Associate an incomplete report with a job only when the worker verified the deck."""
+    try:
+        if deck_sha256(report) == deck_hash:
+            return report["environment"]["remote"].get("job_id")
+    except (AttributeError, IndexError, KeyError, TypeError):
+        pass
+    return None
+
+
+def collect_recorded_job(stem, job, receipt, snapshots, corners):
+    """Return a complete report, or None for a confirmed lost job. Never launch here."""
+    if not isinstance(job, str) or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]*", job):
+        raise ValueError("invalid batch job ID")
+    request_path = snapshots / f"{stem}.request.json"
+    base = ["klt", "sim", str(request_path)]
+    evidence = read_artifact(receipt) if receipt else {}
+    state = evidence.get("state")
+    if state not in ("done", "failed", "timeout", "cancelled"):
+        status = subprocess.run([*base, "--job-status", job, "--format", "json"],
+                                stdout=subprocess.PIPE, text=True, check=True)
+        response = json.loads(status.stdout)
+        if response.get("job_id") != job:
+            raise ValueError("job-status returned another job ID")
+        state = response["state"]
+    if state in ("cancelled", "timeout"):
+        return None
+    if state not in ("done", "failed"):
+        raise ValueError(f"job state {state!r}; resume again after it finishes")
+
+    parent = corners / "attach" / stem
+    parent.mkdir(parents=True, exist_ok=True)
+    attempt = Path(tempfile.mkdtemp(prefix=f"{job}-", dir=parent))
+    artifacts = attempt / "artifacts"
+    artifacts.mkdir()
+    cmd = [*base, "--backend", "batch", "--attach", job, "-o", str(artifacts), "--format", "json"]
+    if receipt:
+        shutil.copyfile(receipt, artifacts / "batch-receipt.json")
+        # klt #9725 started forwarding the set's retry count into the member
+        # request. Repeat the flag only if those are the exact submitted bytes.
+        # klt itself checks the copied receipt before collection.
+        request = json.loads(request_path.read_text())
+        request["batch"] = {**request.get("batch", {}), "capacity_retries": 3}
+        canonical = json.dumps(request, sort_keys=True, separators=(",", ":")).encode()
+        if hashlib.sha256(canonical).hexdigest() == evidence.get("request_sha256"):
+            cmd += ["--capacity-retries", "3"]
+    report = attempt / "report.json"
+    with report.open("w") as out, (attempt / "stderr.log").open("w") as err:
+        result = subprocess.run(cmd, stdout=out, stderr=err)
+    # ngspice solver aborts can give a complete drawn report a verdict exit of 4.
+    collected = read_artifact(report)
+    if reported_job(collected, V.sha256(snapshots / f"{stem}.spice")) == job:
+        if complete_member(collected, stem, snapshots):
+            return report
+        problems = check_model_inputs({stem: collected}, snapshots, require_fleet=True)
+        if not problems and collected.get("environment", {}).get("remote", {}).get("state") in ("done", "failed"):
+            print(f"resume: terminal {job} returned an incomplete {stem} grid; retained {report}", file=sys.stderr)
+            return None
+    raise ValueError(f"attach exited {result.returncode} without a complete report; see {attempt}")
+
+
+def recover_reports(corners, snapshots):
+    missing = []
+    for stem in sorted(STEMS):
+        dest = corners / f"{stem}.report.json"
+        promoted = read_artifact(dest)
+        if complete_member(promoted, stem, snapshots):
+            continue
+        deck_hash = V.sha256(snapshots / f"{stem}.spice")
+        paths, jobs = attempt_members(corners, stem, deck_hash)
+        if job := reported_job(promoted, deck_hash):
+            jobs.setdefault(job, None)
+        src = None
+        for path in paths:
+            candidate = read_artifact(path)
+            if complete_member(candidate, stem, snapshots):
+                src = path
+                break
+            if job := reported_job(candidate, deck_hash):
+                jobs.setdefault(job, None)
+        if src is None:
+            errors = []
+            for job, receipt in jobs.items():
+                try:
+                    src = collect_recorded_job(stem, job, receipt, snapshots, corners)
+                except (ValueError, OSError, KeyError, subprocess.CalledProcessError) as exc:
+                    errors.append(f"{stem}: {job}: {exc}")
+                if src:
                     break
-        if not missing:
-            break
+            if not src and errors:
+                raise SystemExit("resume: cannot replace a recorded job:\n" + "\n".join(errors))
+        if src:
+            V.copy_set_report(src, dest)
+            print(f"resume: recovered {stem} from {src}", file=sys.stderr)
+        else:
+            missing.append(stem)
+    return missing
+
+
+def cmd_collect_set(a):
+    def accepted(stem, path):
+        return stem in STEMS and complete_member(read_artifact(path), stem, Path(a.snapshots_dir))
+
+    for stem, rc in V.collect_batch_set(a.runner, a.envelope, a.corners_out, accepted):
+        print(stem, rc)
 
 
 def cmd_resume_check(a):
@@ -511,7 +709,8 @@ def cmd_resume_check(a):
             raise SystemExit(f"resume: {request_path} differs from the generated full-grid request")
         if not deck_path.is_file() or deck_path.read_text() != deck:
             raise SystemExit(f"resume: {deck_path} differs from the deck generated from the current sources")
-    recover_reports(Path(a.corners_dir), snapshots)
+    for stem in recover_reports(Path(a.corners_dir), snapshots):
+        print(stem)
 
 
 def diagnostic_summary(report: dict) -> tuple[int, int, dict, list]:
@@ -596,6 +795,42 @@ def _f(col, x, scale=1):
 LIMIT_SCALE = {"ic1": (1e3, "mA"), "pdc": (1e3, "mW")}
 
 
+def passive_bullet(hashes):
+    pairs = "; ".join(f"`{name}` `{hashes[name][0]}`" for name in PASSIVE_FILES)
+    return f"- **Passive model inputs** (sha256): {pairs};"
+
+
+def job_bullets(raw):
+    lines = []
+    for stem, report in sorted(raw.items()):
+        remote = report["environment"]["remote"]
+        lines.append(f"  - `{stem}`: job `{remote['job_id']}`, {remote.get('instance_type')}, "
+                     f"runner klt `{remote.get('runner_klt_version')}`, state `{remote.get('state')}`, "
+                     f"status `{report['status']}`, {len(report['corners'])} corners")
+    return lines
+
+
+def runner_provenance(raw, hashes, pdk_path, version):
+    """Describe the jobs and the PDK identity saved when the record was reserved."""
+    pdk = json.loads(pdk_path.read_text())
+    clients = sorted({r["environment"]["remote"].get("client_klt_version") or "unreported" for r in raw.values()})
+    client_text = ", ".join(f"`{v}`" for v in clients)
+    lines = [
+        f"- **PDK**: `{pdk['pinned_variant']}` release `{pdk['installed_release_raw']}` "
+        f"({pdk['identity_route']}); submission-host HBT/MOS hashes in `{pdk_path.name}`.",
+        passive_bullet(hashes),
+        f"- **Runner**: client klt {client_text} (reported by the clients); reduction on `{version}`; backend `batch`. Jobs:",
+    ]
+    lines.extend(job_bullets(raw))
+    failures = [f"{stem}: status {report['status']}" for stem, report in sorted(raw.items()) if report["status"] != "pass"]
+    if failures:
+        lines.append("- **Reports whose status is not `pass`**: " + "; ".join(failures)
+                     + " (cells ngspice could not solve; listed in the record).")
+    lines.append("- **Timestamp**: " + datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+                 + ", Loom Builder (agent), issue #707.")
+    return "\n".join(lines) + "\n"
+
+
 def cmd_reduce(a):
     cdir = Path(a.corners_dir)
     rid = a.record_id
@@ -630,12 +865,29 @@ def cmd_reduce(a):
     # the same-campaign control supplies the ideal value there.
     ideal = {k: {**control[k], **ref[k]} for k in GRADED}
     no_ref = sorted({col for col, _, _ in FIGURES for k in GRADED if col not in ref[k]})
-    input_problems = check_model_inputs(raw, snapshots)
+    version = a.runner_version
+    hashes, input_problems = model_evidence(raw, snapshots, require_fleet=bool(version))
     failures = [f"control differs from the committed reference: {V.cell_text(k)} {n}: committed {w!r}, control {g!r}"
                 for k, n, w, g in bad[:20]] + probe_problems + input_problems
     if failures:
         print("\n".join(failures), file=sys.stderr)
         raise SystemExit("reduce: control replay, model-input or probe check FAILED; no record written")
+
+    out = Path(a.records_dir)
+    saved = snapshots / "provenance.md"
+    provenance = a.provenance
+    save_provenance = False
+    if version:
+        if saved.is_file() and saved.stat().st_size:
+            provenance = saved.read_text()
+            if [line for line in provenance.splitlines() if ": job `" in line] != job_bullets(raw):
+                raise SystemExit("reduce: stored job list differs from fleet reports; no record written")
+        else:
+            provenance = runner_provenance(raw, hashes, out / f"{rid}.pdk-provenance.json", version)
+            save_provenance = True
+    recorded = [line.rstrip() for line in provenance.splitlines() if line.startswith("- **Passive model inputs**")]
+    if (version or recorded) and (not set(PASSIVE_FILES) <= hashes.keys() or recorded != [passive_bullet(hashes)]):
+        raise SystemExit("reduce: published passive hashes differ from fleet reports; no record written")
 
     def status(rc, key):
         """Per-analysis state of one drawn cell, in the reference summaries' format."""
@@ -700,7 +952,7 @@ def cmd_reduce(a):
         "  for all 9 combinations of resistor corner and capacitor corner (`res_*` x `cap_*`).",
         "- **Ideal-passive reference**: committed records " + ", ".join(f"`{x}`" for x in REFERENCE_IDS) + ".",
     ]
-    md += [a.provenance.strip(), ""] if a.provenance else [""]
+    md += [provenance.strip(), ""] if provenance else [""]
 
     md += ["## Control: unmodified netlist in the same campaign", "",
            f"Rule: relative difference <= {CONTROL_REL_TOL:g} (absolute floor {CONTROL_ABS_TOL:g}), the strict replay",
@@ -840,7 +1092,6 @@ def cmd_reduce(a):
            "", f"Files: `{rid}-summary.csv`, `{rid}-compare.csv`, `{rid}-probe.csv`;",
            f"`netlist-snapshots/{rid}/`, `corners/{rid}/`.", ""]
     outputs[f"{rid}.md"] = "\n".join(md)
-    out = Path(a.records_dir)
     out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=out) as temp:
         staging = Path(temp)
@@ -848,6 +1099,11 @@ def cmd_reduce(a):
             (staging / name).write_text(contents)
         for name in outputs:
             (staging / name).replace(out / name)
+    if save_provenance:
+        with tempfile.TemporaryDirectory(dir=snapshots) as temp:
+            pending = Path(temp) / saved.name
+            pending.write_text(provenance)
+            pending.replace(saved)
     print(f"reduce: wrote {out / (rid + '.md')}")
     if n_unsolved:
         print(f"reduce: {n_unsolved} drawn cells have no result in at least one analysis (reported in the record)",
@@ -861,6 +1117,12 @@ def main(argv=None):
     g.add_argument("--smoke", action="store_true", help="nominal cell, typ/typ only (plumbing check)")
     g.add_argument("--backend")
     g.set_defaults(fn=cmd_gen)
+    collect = sub.add_parser("collect-set")
+    collect.add_argument("--runner", required=True)
+    collect.add_argument("--snapshots-dir", required=True)
+    collect.add_argument("--corners-out", required=True)
+    collect.add_argument("--envelope", required=True)
+    collect.set_defaults(fn=cmd_collect_set)
     resume = sub.add_parser("resume-check")
     resume.add_argument("--snapshots-dir", required=True)
     resume.add_argument("--corners-dir", required=True)
@@ -870,6 +1132,7 @@ def main(argv=None):
     r.add_argument("--records-dir", required=True)
     r.add_argument("--record-id", required=True)
     r.add_argument("--snapshots-dir", help="the campaign's netlist-snapshots/<record-id> (default: the corners dir's sibling)")
+    r.add_argument("--runner-version", help="publish with the campaign PDK identity and job provenance")
     r.add_argument("--provenance", default="", help="markdown bullets appended to the record header")
     r.set_defaults(fn=cmd_reduce)
     a = p.parse_args(argv)

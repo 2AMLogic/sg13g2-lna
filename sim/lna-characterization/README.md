@@ -1439,7 +1439,7 @@ ngspice-47, `klt sim --backend local`; they are not part of the record):
   in 2 s without homotopy. A later campaign that can solve those cells may
   find misses among them; this one does not claim either way.
 
-Cold start (klt >= 0.7.0 with batch-fleet access, `PDK_ROOT`/`PDK`, the OSDI
+Cold start (klt >= 0.10.0 with batch-fleet access, `PDK_ROOT`/`PDK`, the OSDI
 models including `r3_cmc.osdi`; nine fleet jobs with `--wait-for-capacity 600`;
 the full grid selects the batch backend itself):
 
@@ -1447,9 +1447,18 @@ the full grid selects the batch backend itself):
 sim/lna-characterization/run_lna_drawn_passives.sh
 ```
 
-Resume locks the campaign, verifies that its nine full-grid requests and
-decks match the current design and bench, and recovers completed reports from
-earlier set artifacts. It submits the remaining requests. Each attempt gets
+The 0.10.0 client reads the worker's netlist closure, corner-section libraries
+and OSDI hashes from batch reports. The runner checks the client version before
+reserving a record or submitting a job.
+
+Resume locks the campaign and verifies its nine requests and decks. It checks
+each promoted or archived report against the deck, model evidence, requested
+cells and measurements. Drawn solver aborts count as accounted-for cells.
+When a local report is incomplete, resume searches the other attempts, then
+collects a recorded job with `klt sim --attach`. Receipts and set manifests
+supply job IDs. Collection output and stderr stay under `attach/<member>/`.
+A pending job or an inconclusive collection stops the resume. Only members
+still missing after recovery go into a new submission. Each attempt gets
 its own set directory for the manifest, member receipts and reports
 (`set/`, `resume-set/`, `resume2-set/`, …) alongside its envelope, log
 and failure list. If a submission exits nonzero, its status is carried
@@ -1457,7 +1466,11 @@ through reduction to the runner's exit.
 
 Reduce rewrites the record from the stored reports. It requires the current
 design and realization to match the hashes in the snapshot decks. The
-reducer checks and renders all the outputs before publishing them. A figure
+passive library hashes in the record identify the original sources. For each
+job the reducer checks the staged closure, including rewritten include paths,
+against the worker's hashes. OSDI hashes come from the worker's loaded
+binaries. Shared models must agree across jobs, including jobs collected on
+a different host. The reducer checks and renders all outputs before publication. A figure
 with zero solved cells shows an unavailable range or worst value.
 
 ```bash

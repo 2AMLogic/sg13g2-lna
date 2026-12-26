@@ -34,6 +34,11 @@ source "${SIM_DIR}/env.sh"
 # shellcheck source=campaign_requests.sh
 source "${SCRIPT_DIR}/campaign_requests.sh"
 
+# Only promote members that contain the requested grid and worker evidence.
+lna_collect_set() {
+  python3 -I "${SCRIPT_DIR}/drawn_passives.py" collect-set --snapshots-dir "${SNAPSHOTS_OUT}" "$@"
+}
+
 usage() {
   echo "usage: run_lna_drawn_passives.sh [--resume <record-id> | --reduce <record-id>]" >&2
   exit 2
@@ -53,17 +58,16 @@ elif [[ $# -gt 0 ]]; then
   usage
 fi
 
-sim_require_pdk run_lna_drawn_passives.sh --osdi
-MODELS="${SG13G2_NGSPICE_MODELS}"
-PASSIVE_INPUTS=("${MODELS}/cornerRES.lib" "${MODELS}/resistors_mod.lib" "${MODELS}/cornerCAP.lib"
-  "${MODELS}/capacitors_mod.lib" "${OSDI_DIR}/r3_cmc.osdi")
-for f in "${PASSIVE_INPUTS[@]}"; do
-  [[ -f "${f}" ]] || { echo "run_lna_drawn_passives.sh: ${f} not found" >&2; exit 3; }
-done
-
 KLT_VERSION="$(klt --version 2>&1 | head -1)"
-python3 -I "${SCRIPT_DIR}/lna_variant_campaign.py" check-client \
+python3 -I "${SCRIPT_DIR}/lna_variant_campaign.py" check-client --campaign klt_drawn_passives \
   --runner run_lna_drawn_passives.sh -- "${KLT_VERSION}" || exit 3
+
+if [[ "${MODE}" != "reduce" ]]; then
+  sim_require_pdk run_lna_drawn_passives.sh --osdi
+  for f in "${SG13G2_NGSPICE_MODELS}"/{cornerRES,resistors_mod,cornerCAP,capacitors_mod}.lib "${OSDI_DIR}/r3_cmc.osdi"; do
+    [[ -f "${f}" ]] || { echo "run_lna_drawn_passives.sh: ${f} not found" >&2; exit 3; }
+  done
+fi
 
 # Only the single-cell smoke may run locally.
 if [[ "${MODE}" != "run" || -z "${LNA_DRAWN_SMOKE:-}" ]]; then
@@ -94,13 +98,12 @@ fi
 
 if [[ "${MODE}" == "resume" ]]; then
   # The lock covers validation, recovery, submission and record publication.
-  python3 -I "${SCRIPT_DIR}/drawn_passives.py" resume-check \
-    --snapshots-dir "${SNAPSHOTS_OUT}" --corners-dir "${CORNERS_OUT}"
+  missing_stems="$(python3 -I "${SCRIPT_DIR}/drawn_passives.py" resume-check \
+    --snapshots-dir "${SNAPSHOTS_OUT}" --corners-dir "${CORNERS_OUT}")"
   MISSING=()
-  for req in "${SNAPSHOTS_OUT}"/*.request.json; do
-    stem="$(basename "${req}" .request.json)"
-    [[ -s "${CORNERS_OUT}/${stem}.report.json" ]] || MISSING+=("${req}")
-  done
+  while IFS= read -r stem; do
+    [[ -z "${stem}" ]] || MISSING+=("${SNAPSHOTS_OUT}/${stem}.request.json")
+  done <<< "${missing_stems}"
   echo "run_lna_drawn_passives.sh: resuming record ${RECORD_ID} (${#MISSING[@]} request(s) without a report); klt ${KLT_VERSION}; backend ${EFFECTIVE_BACKEND}"
   if [[ ${#MISSING[@]} -gt 0 ]]; then
     # Reserve the next attempt name, including artifact-only interrupted runs.
@@ -136,63 +139,9 @@ elif [[ "${MODE}" == "run" ]]; then
   fi
 fi
 
-# The record's provenance is stored once, with the first record written from the
-# complete report set, and reused by --reduce. Until then it is a draft.
-# A report whose status is not `pass` is named: its cells that ngspice could
-# not solve are listed in the record. The client klt is read from the reports:
-# a resumed campaign is submitted by whichever client each submission ran.
-PROVENANCE_FILE="${SNAPSHOTS_OUT}/provenance.md"
-PROVENANCE_SOURCE="${PROVENANCE_FILE}"
-if [[ ! -s "${PROVENANCE_FILE}" ]]; then
-  PROVENANCE_SOURCE="$(mktemp)"
-  trap 'rm -f "${PROVENANCE_SOURCE}"' EXIT
-  PROVENANCE_FACTS="$(python3 -I - "${CORNERS_OUT}" <<'PYEOF'
-import glob, json, sys
-not_pass, clients = [], set()
-for p in sorted(glob.glob(sys.argv[1] + "/*.report.json")):
-    try:
-        with open(p) as fh:
-            d = json.load(fh)
-    except (OSError, ValueError):
-        continue
-    if not isinstance(d, dict):
-        continue
-    if d.get("status") not in (None, "pass"):
-        not_pass.append("%s: status %s" % (p.rsplit("/", 1)[-1][:-len(".report.json")], d.get("status")))
-    remote = (d.get("environment") or {}).get("remote")
-    if isinstance(remote, dict) and remote.get("client_klt_version"):
-        clients.add(remote["client_klt_version"])
-print("; ".join(not_pass))
-print(", ".join("`%s`" % v for v in sorted(clients)))
-PYEOF
-)"
-  NOT_PASS="${PROVENANCE_FACTS%%$'\n'*}"
-  CLIENTS="${PROVENANCE_FACTS#*$'\n'}"
-  PASSIVE_HASHES=""
-  for f in "${PASSIVE_INPUTS[@]}"; do
-    PASSIVE_HASHES+="\`$(basename "${f}")\` \`$(sha256sum "${f}" | cut -c1-64)\`; "
-  done
-  NOT_PASS_BULLET=""
-  [[ -n "${NOT_PASS}" ]] && NOT_PASS_BULLET="- **Reports whose status is not \`pass\`**: ${NOT_PASS} (cells ngspice could not solve; listed in the record).
-"
-  printf '%s\n' "- **PDK**: \`${PDK}\` release \`${SIM_PDK_RELEASE}\` (${SIM_PDK_ID_ROUTE}); HBT/MOS hashes in \`${RECORD_ID}.pdk-provenance.json\`.
-- **Passive model inputs** (sha256): ${PASSIVE_HASHES}
-- **Runner**: client klt at submission ${CLIENTS:-\`${KLT_VERSION}\`} (each report's own \`client_klt_version\`); reduction on \`${KLT_VERSION}\`; backend \`${EFFECTIVE_BACKEND}\` (each job's own capacity wait is in its report). Jobs:
-$(lna_job_bullets "${CORNERS_OUT}")
-${NOT_PASS_BULLET}- **Timestamp**: $(date -u +%Y-%m-%dT%H:%M:%SZ), Loom Builder (agent), issue #707." > "${PROVENANCE_SOURCE}"
-fi
-
-REDUCE_RC=0
 python3 -I "${SCRIPT_DIR}/drawn_passives.py" reduce --corners-dir "${CORNERS_OUT}" \
-  --records-dir "${RECORDS_DIR}" --record-id "${RECORD_ID}" \
-  --provenance "$(cat "${PROVENANCE_SOURCE}")" || REDUCE_RC=$?
-if (( REDUCE_RC != 0 )); then
-  echo "run_lna_drawn_passives.sh: reduction FAILED (exit ${REDUCE_RC}); no record written (see above)" >&2
-  exit 1
-fi
-if [[ "${PROVENANCE_SOURCE}" != "${PROVENANCE_FILE}" ]]; then
-  cat "${PROVENANCE_SOURCE}" > "${PROVENANCE_FILE}"
-fi
+  --snapshots-dir "${SNAPSHOTS_OUT}" --records-dir "${RECORDS_DIR}" --record-id "${RECORD_ID}" \
+  --runner-version "${KLT_VERSION}" || exit 1
 if [[ ${#FAILED[@]} -gt 0 ]]; then
   echo "run_lna_drawn_passives.sh: failed requests: ${FAILED[*]}" >&2
   exit 1

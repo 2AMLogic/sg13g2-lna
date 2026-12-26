@@ -194,7 +194,7 @@ class ReduceEndToEnd(unittest.TestCase):
 
     def reduce(self):
         D.cmd_reduce(argparse.Namespace(corners_dir=str(self.cdir), records_dir=str(self.rec), record_id=self.RID,
-                                        provenance="- **Runner**: synthetic test", snapshots_dir=None))
+                                        provenance="- **Runner**: synthetic test", runner_version=None, snapshots_dir=None))
 
     def md(self):
         return (self.rec / f"{self.RID}.md").read_text()

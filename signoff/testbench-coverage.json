@@ -1930,7 +1930,7 @@
           "doc": "sim/lna-characterization/README.md",
           "kind": "run",
           "needs": [
-            "klt >= 0.7.0 (sim/pdk.json klt_variant_campaign)",
+            "klt >= 0.10.0 (sim/pdk.json klt_drawn_passives)",
             "a fleet runner image that supports it",
             "PDK_ROOT/PDK",
             "OSDI models including r3_cmc.osdi"
@@ -1941,7 +1941,7 @@
           "doc": "sim/lna-characterization/README.md",
           "kind": "run",
           "needs": [
-            "klt >= 0.7.0 (sim/pdk.json klt_variant_campaign)",
+            "klt >= 0.10.0 (sim/pdk.json klt_drawn_passives)",
             "a fleet runner image that supports it",
             "PDK_ROOT/PDK",
             "OSDI models including r3_cmc.osdi",
@@ -1953,8 +1953,7 @@
           "doc": "sim/lna-characterization/README.md",
           "kind": "run",
           "needs": [
-            "klt >= 0.7.0 (sim/pdk.json klt_variant_campaign)",
-            "PDK_ROOT/PDK",
+            "klt >= 0.10.0 (sim/pdk.json klt_drawn_passives)",
             "the campaign's committed netlist-snapshots/<record-id> and corners/<record-id>"
           ]
         },
@@ -2011,7 +2010,7 @@
       "tool_pins": {
         "ngspice": "ngspice via klt sim (fleet runner 47)",
         "osdi_models": true,
-        "other": "klt >= 0.7.0 (sim/pdk.json klt_variant_campaign); r3_cmc.osdi built by sim/tools/build-osdi.sh",
+        "other": "klt >= 0.10.0 (sim/pdk.json klt_drawn_passives); r3_cmc.osdi built by sim/tools/build-osdi.sh",
         "pdk": "sim/pdk.json (IHP-Open-PDK v0.3.0, variant ihp-sg13g2)"
       }
     }

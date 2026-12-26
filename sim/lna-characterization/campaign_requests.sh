@@ -2,6 +2,10 @@
 # Sourced by the variant and IIP3 runners after sim/env.sh. sim_require_pdk
 # supplies SIM_SCRIPT_NAME and sim_record_paths supplies the output directories.
 
+lna_collect_set() {
+  python3 -I "${SCRIPT_DIR}/lna_variant_campaign.py" collect-set "$@"
+}
+
 # Submit one batch attempt. Keep its member artifacts, envelope, and logs under
 # the supplied names and report both member and aggregate exit status in FAILED.
 lna_run_batch_set() {
@@ -18,7 +22,7 @@ lna_run_batch_set() {
     > "${set_report}" 2> "${set_errlog}" || set_rc=$?
 
   # collect-set promotes the reports named in the envelope to the serial paths.
-  python3 -I "${SCRIPT_DIR}/lna_variant_campaign.py" collect-set \
+  lna_collect_set \
     --runner "${SIM_SCRIPT_NAME}" --envelope "${set_report}" \
     --corners-out "${CORNERS_OUT}" > "${failures}" || return 1
   while read -r stem rc; do
