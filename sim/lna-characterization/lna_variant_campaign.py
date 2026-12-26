@@ -76,6 +76,7 @@ import os
 import re
 import shutil
 import sys
+import tempfile
 from collections import Counter
 from pathlib import Path
 
@@ -671,20 +672,12 @@ def request(variant: str, analysis: str, netlist_name: str, smoke: bool, backend
     )
 
 
-def check_client_floor(version_text: str, runner: str = "") -> None:
-    """klt client version-floor preflight shared by every sim campaign
-    (run_lna_variant.sh, run_lna_iip3.sh and the core-envelope gate runner;
-    previously three copies of this comparison -- issue #475). The floor and
-    its feature diagnostic are recorded in ONE place, sim/pdk.json
-    klt_variant_campaign. Semantic-version comparison on the first
-    three-part version found in the text; raises SystemExit (message carries
-    the runner's failure context, the floor and the missing features) when
-    the text has no version or is below the floor. The shell entry points
-    map the nonzero exit to exit 3, before any request is generated. This
-    checks the CLIENT klt; the batch runner image must carry the same
-    features and is checked by klt itself (batch_runner_version_mismatch).
+def check_client_floor(version_text: str, runner: str = "", campaign: str = "klt_variant_campaign") -> None:
+    """Check the client against the campaign's floor and feature list in sim/pdk.json.
+    The shell runners map failure to exit 3 before generating any requests.
+    klt checks the batch runner image separately (batch_runner_version_mismatch).
     """
-    cfg = json.loads(PDK_JSON.read_text())["klt_variant_campaign"]
+    cfg = json.loads(PDK_JSON.read_text())[campaign]
     floor_s, feats = cfg["min_version"], cfg["required_features"]
     prefix = f"{runner}: " if runner else ""
 
@@ -696,16 +689,18 @@ def check_client_floor(version_text: str, runner: str = "") -> None:
     if have is None:
         raise SystemExit(f"{prefix}cannot parse a version from `klt --version` output "
                          f"{version_text!r}; need klt >= {floor_s}.")
-    if have < floor:
-        raise SystemExit(f"{prefix}klt {'.'.join(map(str, have))} is older than the required "
-                         f"floor {floor_s} (sim/pdk.json klt_variant_campaign.min_version). "
+    # A development or prerelease build of the minimum release may predate its features.
+    prerelease = re.search(r"\d+\.\d+\.\d+[-.]?(?:dev|a|b|rc|alpha|beta|pre)", version_text, re.I)
+    if have < floor or (campaign == "klt_drawn_passives" and have == floor and prerelease):
+        raise SystemExit(f"{prefix}{version_text.strip()} is older than the required "
+                         f"floor {floor_s} (sim/pdk.json {campaign}.min_version). "
                          "It lacks: " + ", ".join(feats)
                          + f'. Use a newer klt (e.g. `uvx --from "klayout-tools>={floor_s}" '
                          "klt`); do not run the grid locally.")
 
 
 def cmd_check_client(a):
-    check_client_floor(a.version_text, a.runner)
+    check_client_floor(a.version_text, a.runner, a.campaign)
     return 0
 
 
@@ -2029,7 +2024,16 @@ def apply_analyses(spec: str) -> None:
     ANALYSES_REQUIRED = [x for x in ANALYSES_ALL if x in want]
 
 
-def collect_batch_set(runner, envelope, corners_out):
+def copy_set_report(source, destination):
+    """Promote a report without leaving a partial destination if interrupted."""
+    destination = Path(destination)
+    with tempfile.TemporaryDirectory(dir=destination.parent) as temp:
+        report = Path(temp) / destination.name
+        shutil.copyfile(source, report)
+        report.replace(destination)
+
+
+def collect_batch_set(runner, envelope, corners_out, accept_report=None):
     """Collect one `klt sim --batch-set` run's member reports (issue #454).
 
     The single reader of the set envelope on the batch path of
@@ -2064,7 +2068,11 @@ def collect_batch_set(runner, envelope, corners_out):
         if stem:
             src = r.get("report")
             if src and os.path.isfile(src):
-                shutil.copyfile(src, os.path.join(corners_out, f"{stem}.report.json"))
+                if accept_report and not accept_report(stem, Path(src)):
+                    print(f"{runner}: incomplete or mismatched report for {stem} at {src}", file=sys.stderr)
+                    entries.append((stem, r.get("exit_code") or 4))
+                    continue
+                copy_set_report(src, Path(corners_out) / f"{stem}.report.json")
             else:
                 print(f"{runner}: {stem}: no report to collect "
                       f"({'missing ' + src if src else 'member never produced one'})",
@@ -2140,6 +2148,8 @@ def main():
     cc = sub.add_parser("check-client",
                         help="exit nonzero if `klt --version` text is below the floor "
                              "(sim/pdk.json klt_variant_campaign.min_version)")
+    cc.add_argument("--campaign", choices=("klt_variant_campaign", "klt_drawn_passives"),
+                    default="klt_variant_campaign")
     cc.add_argument("version_text", help="output of `klt --version`")
     cc.add_argument("--runner", default="",
                     help="runner label prefixing the failure message (e.g. run_lna_variant.sh)")

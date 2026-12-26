@@ -1,0 +1,14 @@
+- **PDK**: `ihp-sg13g2` release `0.3.0` (tarball-marker); HBT/MOS hashes in `20261225-192446-5e07824a.pdk-provenance.json`.
+- **Passive model inputs** (sha256): `cornerRES.lib` `2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e`; `resistors_mod.lib` `c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f`; `cornerCAP.lib` `4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56`; `capacitors_mod.lib` `94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e`; `r3_cmc.osdi` `4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350`; 
+- **Runner**: client klt at submission `0.10.11.dev1174+gb92839e8efc0`, `0.10.12.dev16+g9ff9a5764e1a`, `0.10.13.dev69+g313afe9c48c3` (each report's own `client_klt_version`); reduction on `klt 0.10.11.dev1174+gb92839e8efc0`; backend `batch` (each job's own capacity wait is in its report). Jobs:
+  - `control_noise`: job `klt-sim-57adcc83a07d`, c7i.4xlarge, runner klt `0.10.0`, state `done`, status `pass`, 27 corners
+  - `control_op`: job `klt-sim-c3415d9a1840`, m6i.4xlarge, runner klt `0.10.0`, state `done`, status `pass`, 27 corners
+  - `control_sp_band`: job `klt-sim-3c3a2d6b65ee`, c7i.4xlarge, runner klt `0.10.0`, state `done`, status `pass`, 27 corners
+  - `control_sp_stab`: job `klt-sim-127fa1259801`, c7i.4xlarge, runner klt `0.10.0`, state `done`, status `pass`, 27 corners
+  - `drawn_noise`: job `klt-sim-30ffb78e5597`, c7i.4xlarge, runner klt `0.10.0`, state `failed`, status `error`, 243 corners
+  - `drawn_op`: job `klt-sim-a376b519233d`, c7i.4xlarge, runner klt `0.10.0`, state `failed`, status `error`, 243 corners
+  - `drawn_sp_band`: job `klt-sim-3f54a5b96d52`, c7i.4xlarge, runner klt `0.10.0`, state `failed`, status `error`, 243 corners
+  - `drawn_sp_stab`: job `klt-sim-0c340a8c79cd`, c6i.4xlarge, runner klt `0.10.0`, state `failed`, status `error`, 243 corners
+  - `probe`: job `klt-sim-044951b851d5`, c7i.4xlarge, runner klt `0.10.0`, state `done`, status `pass`, 27 corners
+- **Reports whose status is not `pass`**: drawn_noise: status error; drawn_op: status error; drawn_sp_band: status error; drawn_sp_stab: status error (cells ngspice could not solve; listed in the record).
+- **Timestamp**: 2026-12-26T09:21:16Z, Loom Builder (agent), issue #707.

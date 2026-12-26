@@ -1,0 +1,1165 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * klt sim -- generated corner deck, do not edit
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+
+The temperature limiting function received NaN.
+Please check your power dissipation and improve your heat sink Rth!
+    This message will be shown only once.
+
+Note: Starting dynamic gmin stepping
+OSDI(debug) n.xa.xr2b.nr1: WARNING: V(i1,c) voltage is greater than specified by vmax
+OSDI(debug) n.xa.xr2a.nr1: WARNING: V(i2,c) voltage is greater than specified by vmax
+OSDI(debug) n.xa.xr2b.nr1: WARNING: V(i1,c) voltage is greater than specified by vmax
+OSDI(debug) n.xa.xr2a.nr1: WARNING: V(i2,c) voltage is greater than specified by vmax
+Warning: Dynamic gmin stepping failed
+Note: Starting true gmin stepping
+Warning: True gmin stepping failed
+Note: Starting source stepping
+Warning: singular matrix:  check node n.xa.xmis.nsg13_hv_pmos#BS
+
+Warning: source stepping failed
+Note: Transient op started
+Error: Transient op failed, timestep too small
+
+
+Error: The operating point could not be simulated successfully.
+    Any of the following steps may fail.!
+
+
+AC operating point failed -
+
+Last Node Voltages
+------------------
+
+Node                                   Last Voltage        Previous Iter
+----                                   ------------        -------------
+vdd                                            1.62                 1.62
+pin                                             nan                  nan
+pout                                            nan                  nan
+xa.outn                                         nan                  nan
+xa.vb2                                          nan                  nan
+xa.casc                                         nan                  nan
+xa.xq2.s1                                       nan                  nan
+xa.xq2.t                                       -nan                 -nan
+xa.b1                                           nan                  nan
+xa.e1                                           nan                  nan
+xa.xq1.s1                                      -nan                 -nan
+xa.xq1.t                                        nan                  nan
+xa.lc_x                                         nan                  nan
+xa.xcin_0.1                                     nan                  nan
+xa.xin                                          nan                  nan
+xa.xcin_1.1                                     nan                  nan
+xa.xcin_2.1                                     nan                  nan
+xa.xcin_3.1                                     nan                  nan
+xa.xcin_4.1                                     nan                  nan
+xa.xcin_5.1                                     nan                  nan
+xa.xcin_6.1                                     nan                  nan
+xa.xcin_7.1                                     nan                  nan
+xa.xcin_8.1                                     nan                  nan
+xa.xcin_9.1                                     nan                  nan
+xa.xcin_10.1                                    nan                  nan
+xa.xcin_11.1                                    nan                  nan
+xa.xcin_12.1                                    nan                  nan
+xa.xcin_13.1                                    nan                  nan
+xa.xcin_14.1                                    nan                  nan
+xa.xcin_15.1                                    nan                  nan
+xa.xcout_0.1                                    nan                  nan
+xa.xout                                         nan                  nan
+xa.xcout_1.1                                    nan                  nan
+xa.xcout_2.1                                    nan                  nan
+xa.xcout_3.1                                    nan                  nan
+xa.xcout_4.1                                    nan                  nan
+xa.xcout_5.1                                    nan                  nan
+xa.xcout_6.1                                    nan                  nan
+xa.xcout_7.1                                    nan                  nan
+xa.xcout_8.1                                    nan                  nan
+xa.xcout_9.1                                    nan                  nan
+xa.xcout_10.1                                   nan                  nan
+xa.xcout_11.1                                   nan                  nan
+xa.xcout_12.1                                   nan                  nan
+xa.xcout_13.1                                   nan                  nan
+xa.xcout_14.1                                   nan                  nan
+xa.xcout_15.1                                   nan                  nan
+xa.lb_x                                         nan                  nan
+xa.xcpin_0.1                                    nan                  nan
+xa.xcpout_0.1                                   nan                  nan
+xa.xcsout_0.1                                   nan                  nan
+xa.xrbleed.dt                                   nan                  nan
+xa.xcbyp2_0.1                                   nan                  nan
+xa.xcbyp2_1.1                                   nan                  nan
+xa.xcbyp2_2.1                                   nan                  nan
+xa.xcbyp2_3.1                                   nan                  nan
+xa.xcbyp2_4.1                                   nan                  nan
+xa.xcbyp2_5.1                                   nan                  nan
+xa.xcbyp2_6.1                                   nan                  nan
+xa.xcbyp2_7.1                                   nan                  nan
+xa.xcbyp2_8.1                                   nan                  nan
+xa.xcbyp2_9.1                                   nan                  nan
+xa.xcbyp2_10.1                                  nan                  nan
+xa.xcbyp2_11.1                                  nan                  nan
+xa.xcbyp2_12.1                                  nan                  nan
+xa.xcbyp2_13.1                                  nan                  nan
+xa.xcbyp2_14.1                                  nan                  nan
+xa.xcbyp2_15.1                                  nan                  nan
+xa.xcvdd_0.1                                   -nan                 -nan
+xa.xcvdd_1.1                                   -nan                 -nan
+xa.xcvdd_2.1                                   -nan                 -nan
+xa.xcvdd_3.1                                   -nan                 -nan
+xa.xcvdd_4.1                                   -nan                 -nan
+xa.xcvdd_5.1                                   -nan                 -nan
+xa.xcvdd_6.1                                   -nan                 -nan
+xa.xcvdd_7.1                                   -nan                 -nan
+xa.xcvdd_8.1                                   -nan                 -nan
+xa.xcvdd_9.1                                   -nan                 -nan
+xa.xcvdd_10.1                                  -nan                 -nan
+xa.xcvdd_11.1                                  -nan                 -nan
+xa.xcvdd_12.1                                  -nan                 -nan
+xa.xcvdd_13.1                                  -nan                 -nan
+xa.xcvdd_14.1                                  -nan                 -nan
+xa.xcvdd_15.1                                  -nan                 -nan
+xa.xr2a.dt                                      nan                  nan
+xa.xr2b.dt                                      nan                  nan
+xa.nc_b                                         nan                  nan
+xa.nc_a                                         nan                  nan
+xa.nc_e                                         nan                  nan
+xa.xqb.s1                                      -nan                 -nan
+xa.xqb.t                                        nan                  nan
+xa.xrp.dt                                       nan                  nan
+xa.xqa.s1                                      -nan                 -nan
+xa.xqa.t                                        nan                  nan
+xa.xrseed.dt                                    nan                  nan
+xa.vbg                                          nan                  nan
+xa.cb3                                          nan                  nan
+xa.xrsum.dt                                     nan                  nan
+xa.xqc.s1                                      -nan                 -nan
+xa.xqc.t                                        nan                  nan
+xa.gsvo                                         nan                  nan
+xa.es                                           nan                  nan
+xa.dn                                           nan                  nan
+xa.vl                                           nan                  nan
+xa.xrtail.dt                                    nan                  nan
+xa.xrl.dt                                       nan                  nan
+xa.bref                                         nan                  nan
+xa.xr3b.dt                                      nan                  nan
+xa.xq3.s1                                      -nan                 -nan
+xa.xq3.t                                        nan                  nan
+xa.xcbref_0.1                                   nan                  nan
+xa.xcbref_1.1                                   nan                  nan
+xa.xcbref_2.1                                   nan                  nan
+xa.xcbref_3.1                                   nan                  nan
+xa.xcbref_4.1                                   nan                  nan
+xa.xcbref_5.1                                   nan                  nan
+xa.xcbref_6.1                                   nan                  nan
+xa.xcbref_7.1                                   nan                  nan
+xa.xcbref_8.1                                   nan                  nan
+xa.xcbref_9.1                                   nan                  nan
+xa.xcbref_10.1                                  nan                  nan
+xa.xcbref_11.1                                  nan                  nan
+xa.xcbref_12.1                                  nan                  nan
+xa.xcbref_13.1                                  nan                  nan
+xa.xcbref_14.1                                  nan                  nan
+xa.xcbref_15.1                                  nan                  nan
+l.xa.lb#branch                                  nan                  nan
+l.xa.lc#branch                                  nan                  nan
+l.xa.le#branch                                  nan                  nan
+vp2#branch                                      nan                  nan
+vp1#branch                                      nan                  nan
+vdd#branch                                      nan                  nan
+
+doAnalyses: SP:  Timestep too small; frequency = 0: trouble with xa.xq2:npn13g2_nx_vbic-instance q.xa.xq2.qnpn13g2
+
+
+sp simulation(s) aborted
+klt_expr_begin mu_min
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "vecmin(((1 - mag(s_1_1)^2)/(mag(s_2_2 - conj(s_1_1)*(s_1_1*s_2_2 - s_1_2*s_2_1)) + mag(s_1_2*s_2_1))))" invalid
+Warning from checkvalid: vector mu_min is not available or has zero length.
+klt_expr_end
+klt_expr_begin n_mu_lt1
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mean(((1 - mag(s_1_1)^2)/(mag(s_2_2 - conj(s_1_1)*(s_1_1*s_2_2 - s_1_2*s_2_1)) + mag(s_1_2*s_2_1))) lt 1)*length(frequency)" invalid
+Warning from checkvalid: vector n_mu_lt1 is not available or has zero length.
+klt_expr_end
+klt_expr_begin f_mu_lt1_lo_hz
+Warning from checkvalid: vector frequency is not available or has zero length.
+Error: RHS "vecmin(mag(frequency) + 1e12*(((1 - mag(s_1_1)^2)/(mag(s_2_2 - conj(s_1_1)*(s_1_1*s_2_2 - s_1_2*s_2_1)) + mag(s_1_2*s_2_1))) ge 1))" invalid
+Warning from checkvalid: vector f_mu_lt1_lo_hz is not available or has zero length.
+klt_expr_end
+klt_expr_begin f_mu_lt1_hi_hz
+Warning from checkvalid: vector frequency is not available or has zero length.
+Error: RHS "vecmax(mag(frequency)*(((1 - mag(s_1_1)^2)/(mag(s_2_2 - conj(s_1_1)*(s_1_1*s_2_2 - s_1_2*s_2_1)) + mag(s_1_2*s_2_1))) lt 1))" invalid
+Warning from checkvalid: vector f_mu_lt1_hi_hz is not available or has zero length.
+klt_expr_end
+klt_expr_begin k_min
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "vecmin(((1 - mag(s_1_1)^2 - mag(s_2_2)^2 + mag((s_1_1*s_2_2 - s_1_2*s_2_1))^2)/(2*mag(s_1_2*s_2_1))))" invalid
+Warning from checkvalid: vector k_min is not available or has zero length.
+klt_expr_end
+klt_expr_begin n_k_lt1
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mean(((1 - mag(s_1_1)^2 - mag(s_2_2)^2 + mag((s_1_1*s_2_2 - s_1_2*s_2_1))^2)/(2*mag(s_1_2*s_2_1))) lt 1)*length(frequency)" invalid
+Warning from checkvalid: vector n_k_lt1 is not available or has zero length.
+klt_expr_end
+klt_expr_begin s11_mag_max
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "vecmax(mag(s_1_1))" invalid
+Warning from checkvalid: vector s11_mag_max is not available or has zero length.
+klt_expr_end
+klt_expr_begin s22_mag_max
+Warning from checkvalid: vector s_2_2 is not available or has zero length.
+Error: RHS "vecmax(mag(s_2_2))" invalid
+Warning from checkvalid: vector s22_mag_max is not available or has zero length.
+klt_expr_end
+klt_expr_begin n_s22_gt1
+Warning from checkvalid: vector s_2_2 is not available or has zero length.
+Error: RHS "mean(mag(s_2_2) gt 1.000001)*length(frequency)" invalid
+Warning from checkvalid: vector n_s22_gt1 is not available or has zero length.
+klt_expr_end
+klt_expr_begin s11_mag_gt1_n
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mean(mag(s_1_1) gt 1.000001)*length(frequency)" invalid
+Warning from checkvalid: vector s11_mag_gt1_n is not available or has zero length.
+klt_expr_end
+klt_expr_begin n_pts
+Warning from checkvalid: vector frequency is not available or has zero length.
+Error: RHS "length(frequency)" invalid
+Warning from checkvalid: vector n_pts is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_max
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "vecmax(mag((s_1_1*s_2_2 - s_1_2*s_2_1)))" invalid
+Warning from checkvalid: vector delta_mag_max is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_min
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "vecmin(mag((s_1_1*s_2_2 - s_1_2*s_2_1)))" invalid
+Warning from checkvalid: vector delta_mag_min is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f000
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[0]" invalid
+Warning from checkvalid: vector delta_mag_f000 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f001
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[1]" invalid
+Warning from checkvalid: vector delta_mag_f001 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f002
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[2]" invalid
+Warning from checkvalid: vector delta_mag_f002 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f003
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[3]" invalid
+Warning from checkvalid: vector delta_mag_f003 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f004
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[4]" invalid
+Warning from checkvalid: vector delta_mag_f004 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f005
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[5]" invalid
+Warning from checkvalid: vector delta_mag_f005 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f006
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[6]" invalid
+Warning from checkvalid: vector delta_mag_f006 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f007
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[7]" invalid
+Warning from checkvalid: vector delta_mag_f007 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f008
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[8]" invalid
+Warning from checkvalid: vector delta_mag_f008 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f009
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[9]" invalid
+Warning from checkvalid: vector delta_mag_f009 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f010
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[10]" invalid
+Warning from checkvalid: vector delta_mag_f010 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f011
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[11]" invalid
+Warning from checkvalid: vector delta_mag_f011 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f012
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[12]" invalid
+Warning from checkvalid: vector delta_mag_f012 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f013
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[13]" invalid
+Warning from checkvalid: vector delta_mag_f013 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f014
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[14]" invalid
+Warning from checkvalid: vector delta_mag_f014 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f015
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[15]" invalid
+Warning from checkvalid: vector delta_mag_f015 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f016
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[16]" invalid
+Warning from checkvalid: vector delta_mag_f016 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f017
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[17]" invalid
+Warning from checkvalid: vector delta_mag_f017 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f018
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[18]" invalid
+Warning from checkvalid: vector delta_mag_f018 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f019
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[19]" invalid
+Warning from checkvalid: vector delta_mag_f019 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f020
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[20]" invalid
+Warning from checkvalid: vector delta_mag_f020 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f021
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[21]" invalid
+Warning from checkvalid: vector delta_mag_f021 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f022
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[22]" invalid
+Warning from checkvalid: vector delta_mag_f022 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f023
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[23]" invalid
+Warning from checkvalid: vector delta_mag_f023 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f024
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[24]" invalid
+Warning from checkvalid: vector delta_mag_f024 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f025
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[25]" invalid
+Warning from checkvalid: vector delta_mag_f025 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f026
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[26]" invalid
+Warning from checkvalid: vector delta_mag_f026 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f027
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[27]" invalid
+Warning from checkvalid: vector delta_mag_f027 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f028
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[28]" invalid
+Warning from checkvalid: vector delta_mag_f028 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f029
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[29]" invalid
+Warning from checkvalid: vector delta_mag_f029 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f030
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[30]" invalid
+Warning from checkvalid: vector delta_mag_f030 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f031
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[31]" invalid
+Warning from checkvalid: vector delta_mag_f031 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f032
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[32]" invalid
+Warning from checkvalid: vector delta_mag_f032 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f033
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[33]" invalid
+Warning from checkvalid: vector delta_mag_f033 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f034
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[34]" invalid
+Warning from checkvalid: vector delta_mag_f034 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f035
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[35]" invalid
+Warning from checkvalid: vector delta_mag_f035 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f036
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[36]" invalid
+Warning from checkvalid: vector delta_mag_f036 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f037
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[37]" invalid
+Warning from checkvalid: vector delta_mag_f037 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f038
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[38]" invalid
+Warning from checkvalid: vector delta_mag_f038 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f039
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[39]" invalid
+Warning from checkvalid: vector delta_mag_f039 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f040
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[40]" invalid
+Warning from checkvalid: vector delta_mag_f040 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f041
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[41]" invalid
+Warning from checkvalid: vector delta_mag_f041 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f042
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[42]" invalid
+Warning from checkvalid: vector delta_mag_f042 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f043
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[43]" invalid
+Warning from checkvalid: vector delta_mag_f043 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f044
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[44]" invalid
+Warning from checkvalid: vector delta_mag_f044 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f045
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[45]" invalid
+Warning from checkvalid: vector delta_mag_f045 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f046
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[46]" invalid
+Warning from checkvalid: vector delta_mag_f046 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f047
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[47]" invalid
+Warning from checkvalid: vector delta_mag_f047 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f048
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[48]" invalid
+Warning from checkvalid: vector delta_mag_f048 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f049
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[49]" invalid
+Warning from checkvalid: vector delta_mag_f049 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f050
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[50]" invalid
+Warning from checkvalid: vector delta_mag_f050 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f051
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[51]" invalid
+Warning from checkvalid: vector delta_mag_f051 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f052
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[52]" invalid
+Warning from checkvalid: vector delta_mag_f052 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f053
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[53]" invalid
+Warning from checkvalid: vector delta_mag_f053 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f054
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[54]" invalid
+Warning from checkvalid: vector delta_mag_f054 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f055
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[55]" invalid
+Warning from checkvalid: vector delta_mag_f055 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f056
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[56]" invalid
+Warning from checkvalid: vector delta_mag_f056 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f057
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[57]" invalid
+Warning from checkvalid: vector delta_mag_f057 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f058
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[58]" invalid
+Warning from checkvalid: vector delta_mag_f058 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f059
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[59]" invalid
+Warning from checkvalid: vector delta_mag_f059 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f060
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[60]" invalid
+Warning from checkvalid: vector delta_mag_f060 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f061
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[61]" invalid
+Warning from checkvalid: vector delta_mag_f061 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f062
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[62]" invalid
+Warning from checkvalid: vector delta_mag_f062 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f063
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[63]" invalid
+Warning from checkvalid: vector delta_mag_f063 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f064
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[64]" invalid
+Warning from checkvalid: vector delta_mag_f064 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f065
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[65]" invalid
+Warning from checkvalid: vector delta_mag_f065 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f066
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[66]" invalid
+Warning from checkvalid: vector delta_mag_f066 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f067
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[67]" invalid
+Warning from checkvalid: vector delta_mag_f067 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f068
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[68]" invalid
+Warning from checkvalid: vector delta_mag_f068 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f069
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[69]" invalid
+Warning from checkvalid: vector delta_mag_f069 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f070
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[70]" invalid
+Warning from checkvalid: vector delta_mag_f070 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f071
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[71]" invalid
+Warning from checkvalid: vector delta_mag_f071 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f072
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[72]" invalid
+Warning from checkvalid: vector delta_mag_f072 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f073
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[73]" invalid
+Warning from checkvalid: vector delta_mag_f073 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f074
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[74]" invalid
+Warning from checkvalid: vector delta_mag_f074 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f075
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[75]" invalid
+Warning from checkvalid: vector delta_mag_f075 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f076
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[76]" invalid
+Warning from checkvalid: vector delta_mag_f076 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f077
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[77]" invalid
+Warning from checkvalid: vector delta_mag_f077 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f078
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[78]" invalid
+Warning from checkvalid: vector delta_mag_f078 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f079
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[79]" invalid
+Warning from checkvalid: vector delta_mag_f079 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f080
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[80]" invalid
+Warning from checkvalid: vector delta_mag_f080 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f081
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[81]" invalid
+Warning from checkvalid: vector delta_mag_f081 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f082
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[82]" invalid
+Warning from checkvalid: vector delta_mag_f082 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f083
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[83]" invalid
+Warning from checkvalid: vector delta_mag_f083 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f084
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[84]" invalid
+Warning from checkvalid: vector delta_mag_f084 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f085
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[85]" invalid
+Warning from checkvalid: vector delta_mag_f085 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f086
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[86]" invalid
+Warning from checkvalid: vector delta_mag_f086 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f087
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[87]" invalid
+Warning from checkvalid: vector delta_mag_f087 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f088
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[88]" invalid
+Warning from checkvalid: vector delta_mag_f088 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f089
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[89]" invalid
+Warning from checkvalid: vector delta_mag_f089 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f090
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[90]" invalid
+Warning from checkvalid: vector delta_mag_f090 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f091
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[91]" invalid
+Warning from checkvalid: vector delta_mag_f091 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f092
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[92]" invalid
+Warning from checkvalid: vector delta_mag_f092 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f093
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[93]" invalid
+Warning from checkvalid: vector delta_mag_f093 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f094
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[94]" invalid
+Warning from checkvalid: vector delta_mag_f094 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f095
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[95]" invalid
+Warning from checkvalid: vector delta_mag_f095 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f096
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[96]" invalid
+Warning from checkvalid: vector delta_mag_f096 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f097
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[97]" invalid
+Warning from checkvalid: vector delta_mag_f097 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f098
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[98]" invalid
+Warning from checkvalid: vector delta_mag_f098 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f099
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[99]" invalid
+Warning from checkvalid: vector delta_mag_f099 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f100
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[100]" invalid
+Warning from checkvalid: vector delta_mag_f100 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f101
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[101]" invalid
+Warning from checkvalid: vector delta_mag_f101 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f102
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[102]" invalid
+Warning from checkvalid: vector delta_mag_f102 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f103
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[103]" invalid
+Warning from checkvalid: vector delta_mag_f103 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f104
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[104]" invalid
+Warning from checkvalid: vector delta_mag_f104 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f105
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[105]" invalid
+Warning from checkvalid: vector delta_mag_f105 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f106
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[106]" invalid
+Warning from checkvalid: vector delta_mag_f106 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f107
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[107]" invalid
+Warning from checkvalid: vector delta_mag_f107 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f108
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[108]" invalid
+Warning from checkvalid: vector delta_mag_f108 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f109
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[109]" invalid
+Warning from checkvalid: vector delta_mag_f109 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f110
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[110]" invalid
+Warning from checkvalid: vector delta_mag_f110 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f111
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[111]" invalid
+Warning from checkvalid: vector delta_mag_f111 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f112
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[112]" invalid
+Warning from checkvalid: vector delta_mag_f112 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f113
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[113]" invalid
+Warning from checkvalid: vector delta_mag_f113 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f114
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[114]" invalid
+Warning from checkvalid: vector delta_mag_f114 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f115
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[115]" invalid
+Warning from checkvalid: vector delta_mag_f115 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f116
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[116]" invalid
+Warning from checkvalid: vector delta_mag_f116 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f117
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[117]" invalid
+Warning from checkvalid: vector delta_mag_f117 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f118
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[118]" invalid
+Warning from checkvalid: vector delta_mag_f118 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f119
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[119]" invalid
+Warning from checkvalid: vector delta_mag_f119 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f120
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[120]" invalid
+Warning from checkvalid: vector delta_mag_f120 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f121
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[121]" invalid
+Warning from checkvalid: vector delta_mag_f121 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f122
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[122]" invalid
+Warning from checkvalid: vector delta_mag_f122 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f123
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[123]" invalid
+Warning from checkvalid: vector delta_mag_f123 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f124
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[124]" invalid
+Warning from checkvalid: vector delta_mag_f124 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f125
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[125]" invalid
+Warning from checkvalid: vector delta_mag_f125 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f126
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[126]" invalid
+Warning from checkvalid: vector delta_mag_f126 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f127
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[127]" invalid
+Warning from checkvalid: vector delta_mag_f127 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f128
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[128]" invalid
+Warning from checkvalid: vector delta_mag_f128 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f129
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[129]" invalid
+Warning from checkvalid: vector delta_mag_f129 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f130
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[130]" invalid
+Warning from checkvalid: vector delta_mag_f130 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f131
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[131]" invalid
+Warning from checkvalid: vector delta_mag_f131 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f132
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[132]" invalid
+Warning from checkvalid: vector delta_mag_f132 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f133
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[133]" invalid
+Warning from checkvalid: vector delta_mag_f133 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f134
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[134]" invalid
+Warning from checkvalid: vector delta_mag_f134 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f135
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[135]" invalid
+Warning from checkvalid: vector delta_mag_f135 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f136
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[136]" invalid
+Warning from checkvalid: vector delta_mag_f136 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f137
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[137]" invalid
+Warning from checkvalid: vector delta_mag_f137 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f138
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[138]" invalid
+Warning from checkvalid: vector delta_mag_f138 is not available or has zero length.
+klt_expr_end
+klt_expr_begin delta_mag_f139
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[139]" invalid
+Warning from checkvalid: vector delta_mag_f139 is not available or has zero length.
+klt_expr_end
+klt_expr_begin f000_hz
+Warning from checkvalid: vector frequency is not available or has zero length.
+Error: RHS "real(frequency[0])" invalid
+Warning from checkvalid: vector f000_hz is not available or has zero length.
+klt_expr_end
+klt_expr_begin mu_f000
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "((1 - mag(s_1_1)^2)/(mag(s_2_2 - conj(s_1_1)*(s_1_1*s_2_2 - s_1_2*s_2_1)) + mag(s_1_2*s_2_1)))[0]" invalid
+Warning from checkvalid: vector mu_f000 is not available or has zero length.
+klt_expr_end
+klt_expr_begin k_f000
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "((1 - mag(s_1_1)^2 - mag(s_2_2)^2 + mag((s_1_1*s_2_2 - s_1_2*s_2_1))^2)/(2*mag(s_1_2*s_2_1)))[0]" invalid
+Warning from checkvalid: vector k_f000 is not available or has zero length.
+klt_expr_end
+klt_expr_begin s11_re_f000
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "real(s_1_1)[0]" invalid
+Warning from checkvalid: vector s11_re_f000 is not available or has zero length.
+klt_expr_end
+klt_expr_begin s11_im_f000
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "imag(s_1_1)[0]" invalid
+Warning from checkvalid: vector s11_im_f000 is not available or has zero length.
+klt_expr_end
+klt_expr_begin s21_re_f000
+Warning from checkvalid: vector s_2_1 is not available or has zero length.
+Error: RHS "real(s_2_1)[0]" invalid
+Warning from checkvalid: vector s21_re_f000 is not available or has zero length.
+klt_expr_end
+klt_expr_begin s21_im_f000
+Warning from checkvalid: vector s_2_1 is not available or has zero length.
+Error: RHS "imag(s_2_1)[0]" invalid
+Warning from checkvalid: vector s21_im_f000 is not available or has zero length.
+klt_expr_end
+klt_expr_begin s12_re_f000
+Warning from checkvalid: vector s_1_2 is not available or has zero length.
+Error: RHS "real(s_1_2)[0]" invalid
+Warning from checkvalid: vector s12_re_f000 is not available or has zero length.
+klt_expr_end
+klt_expr_begin s12_im_f000
+Warning from checkvalid: vector s_1_2 is not available or has zero length.
+Error: RHS "imag(s_1_2)[0]" invalid
+Warning from checkvalid: vector s12_im_f000 is not available or has zero length.
+klt_expr_end
+klt_expr_begin s22_re_f000
+Warning from checkvalid: vector s_2_2 is not available or has zero length.
+Error: RHS "real(s_2_2)[0]" invalid
+Warning from checkvalid: vector s22_re_f000 is not available or has zero length.
+klt_expr_end
+klt_expr_begin s22_im_f000
+Warning from checkvalid: vector s_2_2 is not available or has zero length.
+Error: RHS "imag(s_2_2)[0]" invalid
+Warning from checkvalid: vector s22_im_f000 is not available or has zero length.
+klt_expr_end
+klt_expr_begin f095_hz
+Warning from checkvalid: vector frequency is not available or has zero length.
+Error: RHS "real(frequency[95])" invalid
+Warning from checkvalid: vector f095_hz is not available or has zero length.
+klt_expr_end
+klt_expr_begin mu_f095
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "((1 - mag(s_1_1)^2)/(mag(s_2_2 - conj(s_1_1)*(s_1_1*s_2_2 - s_1_2*s_2_1)) + mag(s_1_2*s_2_1)))[95]" invalid
+Warning from checkvalid: vector mu_f095 is not available or has zero length.
+klt_expr_end
+klt_expr_begin k_f095
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "((1 - mag(s_1_1)^2 - mag(s_2_2)^2 + mag((s_1_1*s_2_2 - s_1_2*s_2_1))^2)/(2*mag(s_1_2*s_2_1)))[95]" invalid
+Warning from checkvalid: vector k_f095 is not available or has zero length.
+klt_expr_end
+klt_expr_begin s11_re_f095
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "real(s_1_1)[95]" invalid
+Warning from checkvalid: vector s11_re_f095 is not available or has zero length.
+klt_expr_end
+klt_expr_begin s11_im_f095
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "imag(s_1_1)[95]" invalid
+Warning from checkvalid: vector s11_im_f095 is not available or has zero length.
+klt_expr_end
+klt_expr_begin s21_re_f095
+Warning from checkvalid: vector s_2_1 is not available or has zero length.
+Error: RHS "real(s_2_1)[95]" invalid
+Warning from checkvalid: vector s21_re_f095 is not available or has zero length.
+klt_expr_end
+klt_expr_begin s21_im_f095
+Warning from checkvalid: vector s_2_1 is not available or has zero length.
+Error: RHS "imag(s_2_1)[95]" invalid
+Warning from checkvalid: vector s21_im_f095 is not available or has zero length.
+klt_expr_end
+klt_expr_begin s12_re_f095
+Warning from checkvalid: vector s_1_2 is not available or has zero length.
+Error: RHS "real(s_1_2)[95]" invalid
+Warning from checkvalid: vector s12_re_f095 is not available or has zero length.
+klt_expr_end
+klt_expr_begin s12_im_f095
+Warning from checkvalid: vector s_1_2 is not available or has zero length.
+Error: RHS "imag(s_1_2)[95]" invalid
+Warning from checkvalid: vector s12_im_f095 is not available or has zero length.
+klt_expr_end
+klt_expr_begin s22_re_f095
+Warning from checkvalid: vector s_2_2 is not available or has zero length.
+Error: RHS "real(s_2_2)[95]" invalid
+Warning from checkvalid: vector s22_re_f095 is not available or has zero length.
+klt_expr_end
+klt_expr_begin s22_im_f095
+Warning from checkvalid: vector s_2_2 is not available or has zero length.
+Error: RHS "imag(s_2_2)[95]" invalid
+Warning from checkvalid: vector s22_im_f095 is not available or has zero length.
+klt_expr_end
+klt_expr_begin f096_hz
+Warning from checkvalid: vector frequency is not available or has zero length.
+Error: RHS "real(frequency[96])" invalid
+Warning from checkvalid: vector f096_hz is not available or has zero length.
+klt_expr_end
+klt_expr_begin mu_f096
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "((1 - mag(s_1_1)^2)/(mag(s_2_2 - conj(s_1_1)*(s_1_1*s_2_2 - s_1_2*s_2_1)) + mag(s_1_2*s_2_1)))[96]" invalid
+Warning from checkvalid: vector mu_f096 is not available or has zero length.
+klt_expr_end
+klt_expr_begin k_f096
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "((1 - mag(s_1_1)^2 - mag(s_2_2)^2 + mag((s_1_1*s_2_2 - s_1_2*s_2_1))^2)/(2*mag(s_1_2*s_2_1)))[96]" invalid
+Warning from checkvalid: vector k_f096 is not available or has zero length.
+klt_expr_end
+klt_expr_begin s11_re_f096
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "real(s_1_1)[96]" invalid
+Warning from checkvalid: vector s11_re_f096 is not available or has zero length.
+klt_expr_end
+klt_expr_begin s11_im_f096
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "imag(s_1_1)[96]" invalid
+Warning from checkvalid: vector s11_im_f096 is not available or has zero length.
+klt_expr_end
+klt_expr_begin s21_re_f096
+Warning from checkvalid: vector s_2_1 is not available or has zero length.
+Error: RHS "real(s_2_1)[96]" invalid
+Warning from checkvalid: vector s21_re_f096 is not available or has zero length.
+klt_expr_end
+klt_expr_begin s21_im_f096
+Warning from checkvalid: vector s_2_1 is not available or has zero length.
+Error: RHS "imag(s_2_1)[96]" invalid
+Warning from checkvalid: vector s21_im_f096 is not available or has zero length.
+klt_expr_end
+klt_expr_begin s12_re_f096
+Warning from checkvalid: vector s_1_2 is not available or has zero length.
+Error: RHS "real(s_1_2)[96]" invalid
+Warning from checkvalid: vector s12_re_f096 is not available or has zero length.
+klt_expr_end
+klt_expr_begin s12_im_f096
+Warning from checkvalid: vector s_1_2 is not available or has zero length.
+Error: RHS "imag(s_1_2)[96]" invalid
+Warning from checkvalid: vector s12_im_f096 is not available or has zero length.
+klt_expr_end
+klt_expr_begin s22_re_f096
+Warning from checkvalid: vector s_2_2 is not available or has zero length.
+Error: RHS "real(s_2_2)[96]" invalid
+Warning from checkvalid: vector s22_re_f096 is not available or has zero length.
+klt_expr_end
+klt_expr_begin s22_im_f096
+Warning from checkvalid: vector s_2_2 is not available or has zero length.
+Error: RHS "imag(s_2_2)[96]" invalid
+Warning from checkvalid: vector s22_im_f096 is not available or has zero length.
+klt_expr_end
+klt_expr_begin f139_hz
+Warning from checkvalid: vector frequency is not available or has zero length.
+Error: RHS "real(frequency[139])" invalid
+Warning from checkvalid: vector f139_hz is not available or has zero length.
+klt_expr_end
+klt_expr_begin mu_f139
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "((1 - mag(s_1_1)^2)/(mag(s_2_2 - conj(s_1_1)*(s_1_1*s_2_2 - s_1_2*s_2_1)) + mag(s_1_2*s_2_1)))[139]" invalid
+Warning from checkvalid: vector mu_f139 is not available or has zero length.
+klt_expr_end
+klt_expr_begin k_f139
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "((1 - mag(s_1_1)^2 - mag(s_2_2)^2 + mag((s_1_1*s_2_2 - s_1_2*s_2_1))^2)/(2*mag(s_1_2*s_2_1)))[139]" invalid
+Warning from checkvalid: vector k_f139 is not available or has zero length.
+klt_expr_end
+klt_expr_begin s11_re_f139
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "real(s_1_1)[139]" invalid
+Warning from checkvalid: vector s11_re_f139 is not available or has zero length.
+klt_expr_end
+klt_expr_begin s11_im_f139
+Warning from checkvalid: vector s_1_1 is not available or has zero length.
+Error: RHS "imag(s_1_1)[139]" invalid
+Warning from checkvalid: vector s11_im_f139 is not available or has zero length.
+klt_expr_end
+klt_expr_begin s21_re_f139
+Warning from checkvalid: vector s_2_1 is not available or has zero length.
+Error: RHS "real(s_2_1)[139]" invalid
+Warning from checkvalid: vector s21_re_f139 is not available or has zero length.
+klt_expr_end
+klt_expr_begin s21_im_f139
+Warning from checkvalid: vector s_2_1 is not available or has zero length.
+Error: RHS "imag(s_2_1)[139]" invalid
+Warning from checkvalid: vector s21_im_f139 is not available or has zero length.
+klt_expr_end
+klt_expr_begin s12_re_f139
+Warning from checkvalid: vector s_1_2 is not available or has zero length.
+Error: RHS "real(s_1_2)[139]" invalid
+Warning from checkvalid: vector s12_re_f139 is not available or has zero length.
+klt_expr_end
+klt_expr_begin s12_im_f139
+Warning from checkvalid: vector s_1_2 is not available or has zero length.
+Error: RHS "imag(s_1_2)[139]" invalid
+Warning from checkvalid: vector s12_im_f139 is not available or has zero length.
+klt_expr_end
+klt_expr_begin s22_re_f139
+Warning from checkvalid: vector s_2_2 is not available or has zero length.
+Error: RHS "real(s_2_2)[139]" invalid
+Warning from checkvalid: vector s22_re_f139 is not available or has zero length.
+klt_expr_end
+klt_expr_begin s22_im_f139
+Warning from checkvalid: vector s_2_2 is not available or has zero length.
+Error: RHS "imag(s_2_2)[139]" invalid
+Warning from checkvalid: vector s22_im_f139 is not available or has zero length.
+klt_expr_end
+ngspice-47 done

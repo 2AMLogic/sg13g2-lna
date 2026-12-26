@@ -2,6 +2,40 @@
 # Sourced by the variant and IIP3 runners after sim/env.sh. sim_require_pdk
 # supplies SIM_SCRIPT_NAME and sim_record_paths supplies the output directories.
 
+lna_collect_set() {
+  python3 -I "${SCRIPT_DIR}/lna_variant_campaign.py" collect-set "$@"
+}
+
+# Submit one batch attempt. Keep its member artifacts, envelope, and logs under
+# the supplied names and report both member and aggregate exit status in FAILED.
+lna_run_batch_set() {
+  local set_out=$1 evidence=$2 max_in_flight=$3 capacity_retries=$4
+  shift 4
+  local set_report="${CORNERS_OUT}/${evidence}-report.json"
+  local set_errlog="${CORNERS_OUT}/${evidence}.stderr.log" failures="${CORNERS_OUT}/${evidence}-failures.txt"
+  local stem rc set_rc=0
+  mkdir -p "${set_out}"
+  echo "${SIM_SCRIPT_NAME}: klt sim --batch-set $# requests, max-in-flight ${max_in_flight}, --wait-for-capacity ${CAPACITY_WAIT}"
+  klt sim --batch-set "$@" -o "${set_out}" \
+    --max-in-flight "${max_in_flight}" --capacity-retries "${capacity_retries}" \
+    --wait-for-capacity "${CAPACITY_WAIT}" --format json \
+    > "${set_report}" 2> "${set_errlog}" || set_rc=$?
+
+  # collect-set promotes the reports named in the envelope to the serial paths.
+  lna_collect_set \
+    --runner "${SIM_SCRIPT_NAME}" --envelope "${set_report}" \
+    --corners-out "${CORNERS_OUT}" > "${failures}" || return 1
+  while read -r stem rc; do
+    [[ -z "${stem}" ]] && continue
+    echo "${SIM_SCRIPT_NAME}: ${stem} exited ${rc} (see ${set_errlog}, ${set_report})" >&2
+    FAILED+=("${stem}:${rc}")
+  done < "${failures}"
+  if (( set_rc != 0 && ${#FAILED[@]} == 0 )); then
+    FAILED+=("batch-set:${set_rc}")
+    echo "${SIM_SCRIPT_NAME}: --batch-set exited ${set_rc} with no per-request failure (see ${set_errlog})" >&2
+  fi
+}
+
 # Run the generated requests and leave member or aggregate failures in FAILED
 # for reduction and the final record. An unreadable envelope stops the runner
 # before reduction. Call directly under set -e.
@@ -12,30 +46,7 @@ lna_run_requests() {
   FAILED=()
 
   if [[ "${EFFECTIVE_BACKEND}" == "batch" ]]; then
-    local set_out="${CORNERS_OUT}/set" set_report="${CORNERS_OUT}/set-report.json"
-    local set_errlog="${CORNERS_OUT}/set.stderr.log" failures="${CORNERS_OUT}/set-failures.txt"
-    local set_rc=0
-    mkdir -p "${set_out}"
-    echo "${SIM_SCRIPT_NAME}: klt sim --batch-set ${#requests[@]} requests, max-in-flight ${max_in_flight}, --wait-for-capacity ${CAPACITY_WAIT}"
-    klt sim --batch-set "${requests[@]}" -o "${set_out}" \
-      --max-in-flight "${max_in_flight}" --capacity-retries "${capacity_retries}" \
-      --wait-for-capacity "${CAPACITY_WAIT}" --format json \
-      > "${set_report}" 2> "${set_errlog}" || set_rc=$?
-
-    # collect-set copies the reports named in the envelope to the serial
-    # report paths and lists failed members in envelope order.
-    python3 -I "${SCRIPT_DIR}/lna_variant_campaign.py" collect-set \
-      --runner "${SIM_SCRIPT_NAME}" --envelope "${set_report}" \
-      --corners-out "${CORNERS_OUT}" > "${failures}" || return 1
-    while read -r stem rc; do
-      [[ -z "${stem}" ]] && continue
-      echo "${SIM_SCRIPT_NAME}: ${stem} exited ${rc} (see ${set_errlog}, ${set_report})" >&2
-      FAILED+=("${stem}:${rc}")
-    done < "${failures}"
-    if (( set_rc != 0 && ${#FAILED[@]} == 0 )); then
-      FAILED+=("batch-set:${set_rc}")
-      echo "${SIM_SCRIPT_NAME}: --batch-set exited ${set_rc} with no per-request failure (see ${set_errlog})" >&2
-    fi
+    lna_run_batch_set "${CORNERS_OUT}/set" set "${max_in_flight}" "${capacity_retries}" "${requests[@]}"
   else
     local req report errlog
     local -a args=(--format json)

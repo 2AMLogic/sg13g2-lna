@@ -41,5 +41,15 @@
       "options.osdi_preload",
       "options.stage_model_inputs"
     ]
+  },
+  "klt_drawn_passives": {
+    "_comment": "First release with the worker provenance used to validate this batch campaign. The v0.10.0 client lifts runner_corner_section_libs, runner_osdi_preload and runner_netlist_closure and verifies the closure against the worker. The preceding v0.9.2 release does not.",
+    "min_version": "0.10.0",
+    "required_features": [
+      "sim --batch-set with capacity waits and retries",
+      "sim --attach and --job-status",
+      "staged model source and worker hashes",
+      "worker-verified netlist closure"
+    ]
   }
 }

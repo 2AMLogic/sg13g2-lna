@@ -1,0 +1,81 @@
+* klt sim -- generated corner deck, do not edit
+.lib /var/tmp/eda-job-klt-sim-044951b851d5/inputs/cornerRES.lib res_wcs
+.lib /var/tmp/eda-job-klt-sim-044951b851d5/inputs/cornerCAP.lib cap_typ
+.include /home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-707/sim/lna-characterization/netlist-snapshots/20261225-192446-5e07824a/probe.spice
+.temp 27
+.control
+pre_osdi /opt/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi
+save all
+alter vdd=1.8
+ac lin 1 1e+06 1e+06
+echo klt_expr_begin c_cin
+let c_cin = -imag(i(vcin))/(2*pi*1e+06)
+print c_cin
+echo klt_expr_end
+echo klt_expr_begin c_cout
+let c_cout = -imag(i(vcout))/(2*pi*1e+06)
+print c_cout
+echo klt_expr_end
+echo klt_expr_begin c_cpin
+let c_cpin = -imag(i(vcpin))/(2*pi*1e+06)
+print c_cpin
+echo klt_expr_end
+echo klt_expr_begin c_cpout
+let c_cpout = -imag(i(vcpout))/(2*pi*1e+06)
+print c_cpout
+echo klt_expr_end
+echo klt_expr_begin c_csout
+let c_csout = -imag(i(vcsout))/(2*pi*1e+06)
+print c_csout
+echo klt_expr_end
+echo klt_expr_begin r_rbleed
+let r_rbleed = -1/real(i(vrbleed))
+print r_rbleed
+echo klt_expr_end
+echo klt_expr_begin c_cbyp2
+let c_cbyp2 = -imag(i(vcbyp2))/(2*pi*1e+06)
+print c_cbyp2
+echo klt_expr_end
+echo klt_expr_begin c_cvdd
+let c_cvdd = -imag(i(vcvdd))/(2*pi*1e+06)
+print c_cvdd
+echo klt_expr_end
+echo klt_expr_begin r_r2a
+let r_r2a = -1/real(i(vr2a))
+print r_r2a
+echo klt_expr_end
+echo klt_expr_begin r_r2b
+let r_r2b = -1/real(i(vr2b))
+print r_r2b
+echo klt_expr_end
+echo klt_expr_begin r_rp
+let r_rp = -1/real(i(vrp))
+print r_rp
+echo klt_expr_end
+echo klt_expr_begin r_rseed
+let r_rseed = -1/real(i(vrseed))
+print r_rseed
+echo klt_expr_end
+echo klt_expr_begin r_rsum
+let r_rsum = -1/real(i(vrsum))
+print r_rsum
+echo klt_expr_end
+echo klt_expr_begin r_rtail
+let r_rtail = -1/real(i(vrtail))
+print r_rtail
+echo klt_expr_end
+echo klt_expr_begin r_rl
+let r_rl = -1/real(i(vrl))
+print r_rl
+echo klt_expr_end
+echo klt_expr_begin r_r3b
+let r_r3b = -1/real(i(vr3b))
+print r_r3b
+echo klt_expr_end
+echo klt_expr_begin c_cbref
+let c_cbref = -imag(i(vcbref))/(2*pi*1e+06)
+print c_cbref
+echo klt_expr_end
+quit
+.endc
+.end

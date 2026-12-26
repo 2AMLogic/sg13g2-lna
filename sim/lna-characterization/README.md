@@ -1337,6 +1337,161 @@ model, and any inductor re-model re-runs the gate. The item-5
 still omits |Δ|; giving the graded envelope the trace is a new envelope
 record, not an edit of that one.
 
+## Drawn-passive derived variant (issue #707)
+
+The drawn-passive campaign (`drawn_passives.py` + `run_lna_drawn_passives.sh`,
+first run as `20261225-192446-5e07824a`) measures a circuit **derived** from the committed
+netlist: every R and C that `layout/lna_core/realization.json` draws is replaced
+by its PDK device (`rppd`, `rhigh`, `cap_cmim`) at the drawn geometry and unit
+count. Inductors and their loss resistors are unchanged. Its record is **not**
+evidence for `design/netlist/lna.spice` and grades no ratified row: it is the
+measurement the spec's "passive tolerance" disclosure says is missing, taken
+before any design decision on replacing the ideal passives.
+
+- The generator fails if a netlist R or C is not listed in exactly one of
+  `in_scope` / `modeled_in_device` / `out_of_scope`, or if an `in_scope` or
+  `modeled_in_device` R or C entry has no netlist card.
+- Resistor `bn` is tied to the net the drawn substrate taps tie to (`vss`).
+- Benches are variant `matched`'s `op`, `sp_band`, `sp_stab` and `noise`, with
+  `r3_cmc.osdi` preloaded, over the 27 graded corners (typ/bcs/wcs) and all nine
+  `res_*` x `cap_*` combinations: one request (fleet job) per analysis, with the
+  combinations on the process axis (`<corner>_r-<res>_c-<cap>`).
+- The same campaign runs the unmodified netlist as a control, compared with the
+  committed ideal-passive slices (`20261106-054735-64b37ae`,
+  `20261116-022647-eacd53a`, `20261116-023212-eacd53a`) at 1e-6 relative, the
+  strict replay rule of `sim/lna-core-envelope`. The control must be solved at
+  all 27 cells in all four analyses or no record is written.
+- That the corners reached the devices is read two ways from the reports: each
+  report's own account of the corner-section libraries and OSDI models the
+  runner loaded (and of the deck hash it ran, equal to the snapshot deck), and
+  a `probe` request that reads R and C of each drawn device alone back from the
+  loaded models, which must order bcs < typ < wcs on its own axis and ignore
+  the other.
+- Limit rows are counted as they stand over the solved cells, the Stability
+  row's negative-resistance check (max |S11|, max |S22| < 1) included; a miss is
+  reported as a miss and nothing is relaxed. A drawn cell whose analysis
+  ngspice aborted is listed as unsolved, with the analyses that returned
+  nothing, and never dropped; the figures of its other analyses are kept and
+  counted, and a figure it lacks is neither a pass nor a miss.
+- Limit: `cap_cmim` has no substrate terminal, so bottom-plate capacitance and
+  wiring parasitics are absent (extraction, #232). Device mismatch, IIP3 and
+  inductor geometry are not measured.
+
+**The campaign is complete: record `20261225-192446-5e07824a`.** The Spot batch
+fleet launched the nine requests over four submissions, five on 2026-12-25 and
+four on 2026-12-26 (`control_sp_band`, `drawn_sp_stab` and `probe` from the
+fourth set; `control_op` from a single-request submission after the set's
+member was again left pending). Every refusal (`batch_no_capacity`: launch
+reservations holding the shared vCPU budget) is kept under
+`corners/20261225-192446-5e07824a/` (`set.stderr.log`, `resume.stderr.log`,
+`resume2.stderr.log`, `resume3.stderr.log`, `single*-control_op.stderr.log`).
+The reducer's gates hold: the control solved all 27 cells in all four analyses
+and reproduced the committed ideal-passive slices (1215 values, largest
+relative difference 0); each report loaded the corner-section libraries and
+OSDI models its request names and ran its snapshot deck; the probe ordered every
+drawn R and C bcs < typ < wcs on its own axis and unchanged by the other. The
+record's tables carry every cell. A figure is counted wherever its own analysis
+solved: 222 of the 243 drawn cells solved in all four, and 3 more in all but
+`noise`, so S-parameter and supply figures cover 225 cells and NF 222. In
+outline:
+
+- **Device models alone (typ/typ, 26 of 27 cells solved).** Gain falls by 0.20
+  to 0.35 dB and NF rises by at most 0.023 dB. S22 comes up from -15.64 ..
+  -14.97 dB to -10.64 .. -9.85 dB (three cells miss the row) and in-band mu
+  falls from 5.57 .. 6.04 to 3.10 .. 3.40: `Rbleed`'s `rppd` parasitic
+  capacitance (below). I_C1 moves by -0.05 .. +0.06 mA, Pdc by -0.13 ..
+  +0.15 mW and S11 by at most 0.12 dB (worst -11.12 dB).
+- **Capacitor corners.** With a capacitor corner every cell with an S22 result
+  misses the S22 row (150 of 150; 159 of 225 over all combinations): worst -6.43 dB at `cap_bcs` (-10 %) and -4.53 dB at `cap_wcs`
+  (+10 %). Gain falls by 0.85 to 2.03 dB there (worst 16.69 dB, above 15 dB)
+  and in-band mu to 1.68. S11 misses at 8 of 25 solved cells, all of `wcs/bcs`
+  (worst -9.65 dB).
+- **Resistor corners.** At `res_bcs` the bias current reaches 4.69 mA and Pdc
+  11.0 mW: 24 and 27 of 225 measured cells miss the two supply rows, which the
+  ideal-passive circuit does not approach (at most 4.15 mA and 9.77 mW).
+- **Gain and broadband stability.** Every measured cell meets the gain,
+  mu and broadband reflection limits. The smallest gain is 16.6912 dB,
+  1.6912 dB above its limit. The largest |S11| is 0.998997641, about 0.001
+  below unity. The mu and max |S22| margins are near numerical resolution
+  (minimum mu 1.0000003). NF misses at all 222 measured cells, as it does
+  in the ideal-passive reference (DR-0004).
+- **Unsolved.** 21 of the 243 drawn cells have no result in at least one
+  analysis (18 in all four, 3 in `noise` only), on 5 graded cells at VDD <=
+  1.80 V and T <= 27 C and in all nine passive combinations: the DC operating
+  point failed every homotopy. They are listed in the record. A figure from an
+  aborted analysis is neither a pass nor a miss.
+
+Two single-cell diagnostics were run locally (one nominal cell each,
+ngspice-47, `klt sim --backend local`; they are not part of the record):
+
+- **Where the S22 change comes from.** In the `sp_band` bench at typ/27 C/1.80 V
+  with typ/typ passives, replacing only `Rbleed` by its `rppd` device gives the
+  full variant's S22 (worst -10.25 dB against -10.28 dB; band centre -16.2 dB
+  against the ideal netlist's -48.4 dB) and its in-band mu (3.25 against 6.01);
+  replacing all eight capacitors moves S22 by 0.02 dB. The `r3_cmc` model gives
+  that resistor, 386.65 um by 1 um, 27.1 fF of parasitic capacitance (read from
+  the model alone at 1 MHz; 5 % of `Cpout`, which hangs on the same node). The
+  ideal 100 kOhm card has none, which is why the committed match looks 5 dB
+  deeper than the drawn one.
+- **The unsolved cells are a solver path, not a proven absence.** At
+  wcs/27 C/1.62 V with typ/typ passives (one of them) the same fleet deck with
+  `.nodeset` values taken from the ideal control's operating point converges
+  in 2 s without homotopy. A later campaign that can solve those cells may
+  find misses among them; this one does not claim either way.
+
+Cold start (klt >= 0.10.0 with batch-fleet access, `PDK_ROOT`/`PDK`, the OSDI
+models including `r3_cmc.osdi`; nine fleet jobs with `--wait-for-capacity 600`;
+the full grid selects the batch backend itself):
+
+```bash
+sim/lna-characterization/run_lna_drawn_passives.sh
+```
+
+The 0.10.0 client reads the worker's netlist closure, corner-section libraries
+and OSDI hashes from batch reports. The runner checks the client version before
+reserving a record or submitting a job.
+
+Resume locks the campaign and verifies its nine requests and decks. It checks
+each promoted or archived report against the deck, model evidence, requested
+cells and measurements. Drawn solver aborts count as accounted-for cells.
+When a local report is incomplete, resume searches the other attempts, then
+collects a recorded job with `klt sim --attach`. Receipts and set manifests
+supply job IDs. Collection output and stderr stay under `attach/<member>/`.
+A pending job or an inconclusive collection stops the resume. Only members
+still missing after recovery go into a new submission. Each attempt gets
+its own set directory for the manifest, member receipts and reports
+(`set/`, `resume-set/`, `resume2-set/`, …) alongside its envelope, log
+and failure list. If a submission exits nonzero, its status is carried
+through reduction to the runner's exit.
+
+Reduce rewrites the record from the stored reports. It requires the current
+design and realization to match the hashes in the snapshot decks. The
+passive library hashes in the record identify the original sources. For each
+job the reducer checks the staged closure, including rewritten include paths,
+against the worker's hashes. OSDI hashes come from the worker's loaded
+binaries. Shared models must agree across jobs, including jobs collected on
+a different host. The reducer checks and renders all outputs before publication. A figure
+with zero solved cells shows an unavailable range or worst value.
+
+```bash
+sim/lna-characterization/run_lna_drawn_passives.sh --resume <record-id>
+sim/lna-characterization/run_lna_drawn_passives.sh --reduce <record-id>
+```
+
+Replay needs only the Python 3 standard library. The tests exercise the
+generator, control rule, probe and reducer on a synthetic campaign with
+unsolved cells. `test_campaign_runners.py` uses a stub klt to check resume
+validation, report recovery, submission status and artifact preservation.
+
+```bash
+python3 -I -m unittest discover -s sim/lna-characterization/tests -p test_drawn_passives.py
+python3 -I sim/lna-characterization/drawn_passives.py reduce --corners-dir sim/lna-characterization/corners/<record-id> --records-dir /tmp/drawn-replay --record-id <record-id>
+```
+
+The last command rewrites the record's CSVs and markdown into `/tmp/drawn-replay`
+from the committed reports (without the runner's provenance bullets, which only
+`run_lna_drawn_passives.sh --reduce` supplies).
+
 ## What these numbers do and do not license
 
 **Do**: treat the three complete `present-dut` slices — `20261106-054735-64b37ae`
