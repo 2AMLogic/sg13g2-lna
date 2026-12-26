@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "job_id": "klt-sim-ff759c9ff4f1",
+  "state": "cancelled",
+  "bucket": "<bucket>",
+  "region": "us-east-1",
+  "job_uri": "s3://<bucket>/jobs/klt-sim-ff759c9ff4f1"
+}

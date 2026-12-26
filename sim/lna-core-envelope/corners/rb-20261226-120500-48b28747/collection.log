@@ -1,0 +1,120 @@
+2026-12-26T12:00:48Z 20261226-120048 hot record rb-20261226-120500-48b28747 at 48b28747; client klt 0.10.0; backend batch; collected by collect-driver.sh (K=6, capacity wait 600s, one --submit-only + --attach per request), the array s_fixi_a80 first
+2026-12-26T12:00:48Z rb__s_fixi_a80__ideal__rb100__op: submit attempt 1 (--submit-only, --wait-for-capacity 600)
+2026-12-26T12:00:52Z rb__s_fixi_a80__ideal__rb100__noise: submit attempt 1 (--submit-only, --wait-for-capacity 600)
+2026-12-26T12:00:56Z rb__s_fixi_a80__ideal__rb100__sp_band: submit attempt 1 (--submit-only, --wait-for-capacity 600)
+2026-12-26T12:01:00Z rb__s_fixi_a80__ideal__rb01__op: submit attempt 1 (--submit-only, --wait-for-capacity 600)
+2026-12-26T12:01:04Z rb__s_fixi_a80__ideal__rb01__noise: submit attempt 1 (--submit-only, --wait-for-capacity 600)
+2026-12-26T12:01:08Z rb__s_fixi_a80__ideal__rb01__sp_band: submit attempt 1 (--submit-only, --wait-for-capacity 600)
+2026-12-26T12:11:00Z rb__s_fixi_a80__ideal__rb100__noise: submit attempt 1 refused, exit 1: 2am#10251) + 64 vCPU held by 2 other launch(es) with unconfirmed admission, counted here (2am#10327) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -96 vCPU left (floor 2) \u2014 the spot quota is shared with ci-spot (batch-fleet.md \u00a7vCPU budget) (capacity wait budget of 600s exhausted after 5 launch attempt(s))",     "code": "batch_no_capacity"   } } 
+2026-12-26T12:11:24Z rb__s_fixi_a80__ideal__rb100__noise: cancel of the refused attempt's job klt-sim-971597f524b6: ob_id": "klt-sim-971597f524b6",   "state": "cancelled",   "bucket": "<bucket>",   "region": "us-east-1",   "job_uri": "s3://<bucket>/jobs/klt-sim-971597f524b6" } 
+2026-12-26T12:12:02Z rb__s_fixi_a80__ideal__rb100__op: submit attempt 1 refused, exit 1: 2am#10251) + 64 vCPU held by 2 other launch(es) with unconfirmed admission, counted here (2am#10327) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -64 vCPU left (floor 2) \u2014 the spot quota is shared with ci-spot (batch-fleet.md \u00a7vCPU budget) (capacity wait budget of 600s exhausted after 6 launch attempt(s))",     "code": "batch_no_capacity"   } } 
+2026-12-26T12:12:09Z rb__s_fixi_a80__ideal__rb100__noise: submit attempt 2 (--submit-only, --wait-for-capacity 600)
+2026-12-26T12:12:18Z rb__s_fixi_a80__ideal__rb100__sp_band: submit attempt 1 refused, exit 1: 2am#10251) + 32 vCPU held by 1 other launch(es) with unconfirmed admission, counted here (2am#10327) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -32 vCPU left (floor 2) \u2014 the spot quota is shared with ci-spot (batch-fleet.md \u00a7vCPU budget) (capacity wait budget of 600s exhausted after 5 launch attempt(s))",     "code": "batch_no_capacity"   } } 
+2026-12-26T12:12:18Z rb__s_fixi_a80__ideal__rb01__sp_band: submit attempt 1 refused, exit 1: 2am#10251) + 32 vCPU held by 1 other launch(es) with unconfirmed admission, counted here (2am#10327) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -32 vCPU left (floor 2) \u2014 the spot quota is shared with ci-spot (batch-fleet.md \u00a7vCPU budget) (capacity wait budget of 600s exhausted after 5 launch attempt(s))",     "code": "batch_no_capacity"   } } 
+2026-12-26T12:12:23Z rb__s_fixi_a80__ideal__rb01__op: submit attempt 1 refused, exit 1: 2am#10251) + 96 vCPU held by 3 other launch(es) with unconfirmed admission, counted here (2am#10327) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -96 vCPU left (floor 2) \u2014 the spot quota is shared with ci-spot (batch-fleet.md \u00a7vCPU budget) (capacity wait budget of 600s exhausted after 5 launch attempt(s))",     "code": "batch_no_capacity"   } } 
+2026-12-26T12:12:25Z rb__s_fixi_a80__ideal__rb100__op: cancel of the refused attempt's job klt-sim-8e24b944c274: ob_id": "klt-sim-8e24b944c274",   "state": "cancelled",   "bucket": "<bucket>",   "region": "us-east-1",   "job_uri": "s3://<bucket>/jobs/klt-sim-8e24b944c274" } 
+2026-12-26T12:12:28Z rb__s_fixi_a80__ideal__rb01__noise: submit attempt 1 refused, exit 1: m#10251) + 288 vCPU held by 9 other launch(es) with unconfirmed admission, counted here (2am#10327) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -288 vCPU left (floor 2) \u2014 the spot quota is shared with ci-spot (batch-fleet.md \u00a7vCPU budget) (capacity wait budget of 600s exhausted after 5 launch attempt(s))",     "code": "batch_no_capacity"   } } 
+2026-12-26T12:12:38Z rb__s_fixi_a80__ideal__rb100__sp_band: cancel of the refused attempt's job klt-sim-3c12817f91af: ob_id": "klt-sim-3c12817f91af",   "state": "cancelled",   "bucket": "<bucket>",   "region": "us-east-1",   "job_uri": "s3://<bucket>/jobs/klt-sim-3c12817f91af" } 
+2026-12-26T12:12:38Z rb__s_fixi_a80__ideal__rb01__sp_band: cancel of the refused attempt's job klt-sim-2d6b6ed721c3: ob_id": "klt-sim-2d6b6ed721c3",   "state": "cancelled",   "bucket": "<bucket>",   "region": "us-east-1",   "job_uri": "s3://<bucket>/jobs/klt-sim-2d6b6ed721c3" } 
+2026-12-26T12:12:41Z rb__s_fixi_a80__ideal__rb01__op: cancel of the refused attempt's job klt-sim-8afa476a2e27: ob_id": "klt-sim-8afa476a2e27",   "state": "cancelled",   "bucket": "<bucket>",   "region": "us-east-1",   "job_uri": "s3://<bucket>/jobs/klt-sim-8afa476a2e27" } 
+2026-12-26T12:12:44Z rb__s_fixi_a80__ideal__rb01__noise: cancel of the refused attempt's job klt-sim-41a2935ea55f: ob_id": "klt-sim-41a2935ea55f",   "state": "cancelled",   "bucket": "<bucket>",   "region": "us-east-1",   "job_uri": "s3://<bucket>/jobs/klt-sim-41a2935ea55f" } 
+2026-12-26T12:13:10Z rb__s_fixi_a80__ideal__rb100__op: submit attempt 2 (--submit-only, --wait-for-capacity 600)
+2026-12-26T12:13:23Z rb__s_fixi_a80__ideal__rb100__sp_band: submit attempt 2 (--submit-only, --wait-for-capacity 600)
+2026-12-26T12:13:23Z rb__s_fixi_a80__ideal__rb01__sp_band: submit attempt 2 (--submit-only, --wait-for-capacity 600)
+2026-12-26T12:13:26Z rb__s_fixi_a80__ideal__rb01__op: submit attempt 2 (--submit-only, --wait-for-capacity 600)
+2026-12-26T12:13:29Z rb__s_fixi_a80__ideal__rb01__noise: submit attempt 2 (--submit-only, --wait-for-capacity 600)
+2026-12-26T12:22:48Z rb__s_fixi_a80__ideal__rb100__noise: submit attempt 2 refused, exit 1: m#10251) + 128 vCPU held by 4 other launch(es) with unconfirmed admission, counted here (2am#10327) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -128 vCPU left (floor 2) \u2014 the spot quota is shared with ci-spot (batch-fleet.md \u00a7vCPU budget) (capacity wait budget of 600s exhausted after 5 launch attempt(s))",     "code": "batch_no_capacity"   } } 
+2026-12-26T12:22:56Z rb__s_fixi_a80__ideal__rb100__noise: cancel of the refused attempt's job klt-sim-d2d60353e06b: ob_id": "klt-sim-d2d60353e06b",   "state": "cancelled",   "bucket": "<bucket>",   "region": "us-east-1",   "job_uri": "s3://<bucket>/jobs/klt-sim-d2d60353e06b" } 
+2026-12-26T12:24:26Z rb__s_fixi_a80__ideal__rb100__noise: submit attempt 3 (--submit-only, --wait-for-capacity 600)
+2026-12-26T12:24:27Z rb__s_fixi_a80__ideal__rb100__sp_band: submit attempt 2 refused, exit 1: am#10251) + 128 vCPU held by 4 other launch(es) with unconfirmed admission, counted here (2am#10327) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -96 vCPU left (floor 2) \u2014 the spot quota is shared with ci-spot (batch-fleet.md \u00a7vCPU budget) (capacity wait budget of 600s exhausted after 5 launch attempt(s))",     "code": "batch_no_capacity"   } } 
+2026-12-26T12:24:28Z rb__s_fixi_a80__ideal__rb01__sp_band: submit attempt 2 refused, exit 1: am#10251) + 128 vCPU held by 4 other launch(es) with unconfirmed admission, counted here (2am#10327) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -96 vCPU left (floor 2) \u2014 the spot quota is shared with ci-spot (batch-fleet.md \u00a7vCPU budget) (capacity wait budget of 600s exhausted after 5 launch attempt(s))",     "code": "batch_no_capacity"   } } 
+2026-12-26T12:24:29Z rb__s_fixi_a80__ideal__rb01__noise: submit attempt 2 refused, exit 1: m#10251) + 160 vCPU held by 5 other launch(es) with unconfirmed admission, counted here (2am#10327) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -128 vCPU left (floor 2) \u2014 the spot quota is shared with ci-spot (batch-fleet.md \u00a7vCPU budget) (capacity wait budget of 600s exhausted after 5 launch attempt(s))",     "code": "batch_no_capacity"   } } 
+2026-12-26T12:24:33Z rb__s_fixi_a80__ideal__rb01__op: submit attempt 2 refused, exit 1:  counted here (2am#10327) + 96 vCPU held by 3 other waiting launch(es), not counted here (2am#10172) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -32 vCPU left (floor 2) \u2014 the spot quota is shared with ci-spot (batch-fleet.md \u00a7vCPU budget) (capacity wait budget of 600s exhausted after 5 launch attempt(s))",     "code": "batch_no_capacity"   } } 
+2026-12-26T12:24:35Z rb__s_fixi_a80__ideal__rb100__sp_band: cancel of the refused attempt's job klt-sim-38f581973c93: ob_id": "klt-sim-38f581973c93",   "state": "cancelled",   "bucket": "<bucket>",   "region": "us-east-1",   "job_uri": "s3://<bucket>/jobs/klt-sim-38f581973c93" } 
+2026-12-26T12:24:37Z rb__s_fixi_a80__ideal__rb01__sp_band: cancel of the refused attempt's job klt-sim-f3c09cdd5ded: ob_id": "klt-sim-f3c09cdd5ded",   "state": "cancelled",   "bucket": "<bucket>",   "region": "us-east-1",   "job_uri": "s3://<bucket>/jobs/klt-sim-f3c09cdd5ded" } 
+2026-12-26T12:24:37Z rb__s_fixi_a80__ideal__rb01__noise: cancel of the refused attempt's job klt-sim-cf591c85af31: ob_id": "klt-sim-cf591c85af31",   "state": "cancelled",   "bucket": "<bucket>",   "region": "us-east-1",   "job_uri": "s3://<bucket>/jobs/klt-sim-cf591c85af31" } 
+2026-12-26T12:24:41Z rb__s_fixi_a80__ideal__rb01__op: cancel of the refused attempt's job klt-sim-b7d6fba7bafe: ob_id": "klt-sim-b7d6fba7bafe",   "state": "cancelled",   "bucket": "<bucket>",   "region": "us-east-1",   "job_uri": "s3://<bucket>/jobs/klt-sim-b7d6fba7bafe" } 
+2026-12-26T12:25:14Z rb__s_fixi_a80__ideal__rb100__op: job klt-sim-c034ab8eb4b0 submitted and launched (attempt 2); attaching
+2026-12-26T12:25:29Z ABORT: a report shows another runner klt than the client klt 0.10.0
+2026-12-26T12:25:49Z rb__s_fixi_a80__ideal__rb100__op: cancelled klt-sim-c034ab8eb4b0 on abort
+2026-12-26T12:34:30Z note on 12:00 to 12:25 UTC (collect-driver.sh, K=6): every launch attempt of the six lanes was refused batch_no_capacity (5 to 6 launch attempts per 600 s wait: "N vCPU already running + 160 vCPU in flight + 64 vCPU of it under 2 durable request(s) of finished job(s) + 32 to 288 vCPU held by 1 to 9 other launch(es) with unconfirmed admission ... exceeds BATCH_MAX_VCPU=224"); each refused attempt's accepted job was cancelled. One launch was admitted, klt-sim-c034ab8eb4b0 (rb100 op) at 12:25:14Z. The driver then misread the still-empty stdout file of that job's running --attach as a report "showing another runner klt", aborted, and cancelled the launched job: a driver fault, not a fleet or runner finding. No report came back. Stopped 12:29:48Z; its last pending jobs (attempt 2/3) are cancelled below.
+2026-12-26T12:34:30Z a one-cell probe of the gate's op request with the host klt 0.10.13.dev142+g6772c82548e1 (job klt-sim-a7c64a386c92, m6i.4xlarge, 32 s on the instance) was admitted between 12:28 and 12:33 UTC and reports runner_klt_version 0.10.0, runner_compatibility match: the fleet image's klt has not moved, so the gate verdict rbgate-20261225-060314-574b12a2 still authorizes hot for a klt 0.10.0 client.
+2026-12-26T12:34:30Z collect-driver-v2.sh takes over: two lanes over one queue, so this record's own launch evaluations rarely overlap (six at once counted 192 vCPU against every launch, their own included).
+2026-12-26T12:35:18Z collect-driver-v2.sh start: 72 members, K=2 lanes over one queue, capacity wait 600s, client klt 0.10.0, next index 0; ledger: refused 5, submitted 1
+2026-12-26T12:35:21Z rb__s_fixi_a80__ideal__rb100__op: job klt-sim-c034ab8eb4b0 is cancelled; submitting again
+2026-12-26T12:35:21Z rb__s_fixi_a80__ideal__rb100__op: submit attempt 1 (--submit-only, --wait-for-capacity 600)
+2026-12-26T12:36:08Z rb__s_fixi_a80__ideal__rb100__noise: submit attempt 1 (--submit-only, --wait-for-capacity 600)
+2026-12-26T12:36:53Z rb__s_fixi_a80__ideal__rb100__noise: cancelled klt-sim-47359bf5c587, the pending job of collect-driver.sh's attempt 3 (never launched)
+2026-12-26T12:47:11Z rb__s_fixi_a80__ideal__rb100__noise: submit attempt 1 refused, exit 1:  + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -32 vCPU left (floor 2) \u2014 the spot quota is shared with ci-spot (batch-fleet.md \u00a7vCPU budget) (capacity wait budget of 600s exhausted after 6 launch attempt(s))",     "code": "batch_no_capacity"   } } 
+2026-12-26T12:47:27Z rb__s_fixi_a80__ideal__rb100__noise: cancelled job klt-sim-3e8eecf5e6cf
+2026-12-26T12:47:36Z rb__s_fixi_a80__ideal__rb100__op: job klt-sim-ef556e8dd7fe submitted and launched (attempt 1)
+2026-12-26T12:47:36Z rb__s_fixi_a80__ideal__rb100__sp_band: submit attempt 1 (--submit-only, --wait-for-capacity 600)
+2026-12-26T12:48:16Z rb__s_fixi_a80__ideal__rb100__noise: submit attempt 2 (--submit-only, --wait-for-capacity 600)
+2026-12-26T12:48:18Z rb__s_fixi_a80__ideal__rb100__op: collected job klt-sim-ef556e8dd7fe (attach exit 0; pass|done|0|0.10.0)
+2026-12-26T12:50:34Z rb__s_fixi_a80__ideal__rb100__sp_band: job klt-sim-d47b94452573 submitted and launched (attempt 1)
+2026-12-26T12:50:34Z lane 3551725 stops: a parsed report shows another runner klt than the client klt 0.10.0
+2026-12-26T12:51:14Z rb__s_fixi_a80__ideal__rb100__sp_band: collected job klt-sim-d47b94452573 (attach exit 0; pass|done|0|0.10.0)
+2026-12-26T12:53:53Z collect-driver-v2.sh first run (12:35 to 12:53 UTC) stopped by hand: its runner-version check compared the report's "0.10.0" with klt --version's text "klt 0.10.0", so after the first good report one lane read every report as another runner (lane 1 at 12:50:34Z; nothing was cancelled for it). Two reports were collected first. klt-sim-b148ffef216b (rb100 noise, attempt 2, never launched) cancelled at 12:53 UTC. The check and the restart are fixed in collect-driver-v2.sh; it resumes from the ledger.
+2026-12-26T12:53:55Z collect-driver-v2.sh start: 72 members, K=2 lanes over one queue, capacity wait 600s, client klt 0.10.0, next index 0; ledger: collected 2, refused 4
+2026-12-26T12:53:55Z rb__s_fixi_a80__ideal__rb100__noise: submit attempt 1 (--submit-only, --wait-for-capacity 600)
+2026-12-26T12:54:45Z rb__s_fixi_a80__ideal__rb01__op: submit attempt 1 (--submit-only, --wait-for-capacity 600)
+2026-12-26T13:04:59Z rb__s_fixi_a80__ideal__rb100__noise: submit attempt 1 refused, exit 1:  + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -16 vCPU left (floor 2) \u2014 the spot quota is shared with ci-spot (batch-fleet.md \u00a7vCPU budget) (capacity wait budget of 600s exhausted after 6 launch attempt(s))",     "code": "batch_no_capacity"   } } 
+2026-12-26T13:05:13Z rb__s_fixi_a80__ideal__rb100__noise: cancelled job klt-sim-09c3c5bf6e6c
+2026-12-26T13:06:19Z rb__s_fixi_a80__ideal__rb100__noise: submit attempt 2 (--submit-only, --wait-for-capacity 600)
+2026-12-26T13:06:59Z rb__s_fixi_a80__ideal__rb01__op: job klt-sim-be7b884622ab submitted and launched (attempt 1)
+2026-12-26T13:06:59Z rb__s_fixi_a80__ideal__rb01__noise: submit attempt 1 (--submit-only, --wait-for-capacity 600)
+2026-12-26T13:08:16Z rb__s_fixi_a80__ideal__rb01__op: collected job klt-sim-be7b884622ab (attach exit 0; pass|done|0|0.10.0)
+2026-12-26T13:08:39Z rb__s_fixi_a80__ideal__rb100__noise: job klt-sim-c7a6f07f003c submitted and launched (attempt 2)
+2026-12-26T13:08:39Z rb__s_fixi_a80__ideal__rb01__sp_band: submit attempt 1 (--submit-only, --wait-for-capacity 600)
+2026-12-26T13:09:53Z rb__s_fixi_a80__ideal__rb100__noise: collected job klt-sim-c7a6f07f003c (attach exit 0; pass|done|0|0.10.0)
+2026-12-26T13:10:17Z rb__s_fixi_a80__ideal__rb01__noise: job klt-sim-20f9c59e3cff submitted and launched (attempt 1)
+2026-12-26T13:10:17Z rb__s_fixi_a80__ideal__rb50__op: submit attempt 1 (--submit-only, --wait-for-capacity 600)
+2026-12-26T13:10:58Z rb__s_fixi_a80__ideal__rb01__noise: collected job klt-sim-20f9c59e3cff (attach exit 0; pass|done|0|0.10.0)
+2026-12-26T13:16:15Z rb__s_fixi_a80__ideal__rb50__op: job klt-sim-3de110655592 submitted and launched (attempt 1)
+2026-12-26T13:16:15Z rb__s_fixi_a80__ideal__rb50__noise: submit attempt 1 (--submit-only, --wait-for-capacity 600)
+2026-12-26T13:17:00Z rb__s_fixi_a80__ideal__rb50__op: collected job klt-sim-3de110655592 (attach exit 0; pass|done|0|0.10.0)
+2026-12-26T13:18:43Z rb__s_fixi_a80__ideal__rb01__sp_band: job klt-sim-e94c0255bf06 submitted and launched (attempt 1)
+2026-12-26T13:18:43Z rb__s_fixi_a80__ideal__rb50__sp_band: submit attempt 1 (--submit-only, --wait-for-capacity 600)
+2026-12-26T13:19:22Z rb__s_fixi_a80__ideal__rb01__sp_band: collected job klt-sim-e94c0255bf06 (attach exit 0; pass|done|0|0.10.0)
+2026-12-26T13:20:15Z rb__s_fixi_a80__ideal__rb50__sp_band: job klt-sim-85ba0b126b40 submitted and launched (attempt 1)
+2026-12-26T13:20:15Z rb__s_fixi_a80__ideal__rb25__op: submit attempt 1 (--submit-only, --wait-for-capacity 600)
+2026-12-26T13:20:54Z rb__s_fixi_a80__ideal__rb50__sp_band: collected job klt-sim-85ba0b126b40 (attach exit 0; pass|done|0|0.10.0)
+2026-12-26T13:21:48Z rb__s_fixi_a80__ideal__rb25__op: job klt-sim-100d6b5bea60 submitted and launched (attempt 1)
+2026-12-26T13:21:48Z rb__s_fixi_a80__ideal__rb25__noise: submit attempt 1 (--submit-only, --wait-for-capacity 600)
+2026-12-26T13:22:25Z rb__s_fixi_a80__ideal__rb25__op: collected job klt-sim-100d6b5bea60 (attach exit 0; pass|done|0|0.10.0)
+2026-12-26T13:23:08Z rb__s_fixi_a80__ideal__rb25__noise: job klt-sim-6bfc605e9754 submitted and launched (attempt 1)
+2026-12-26T13:23:08Z rb__s_fixi_a80__ideal__rb25__sp_band: submit attempt 1 (--submit-only, --wait-for-capacity 600)
+2026-12-26T13:23:45Z rb__s_fixi_a80__ideal__rb25__noise: collected job klt-sim-6bfc605e9754 (attach exit 0; pass|done|0|0.10.0)
+2026-12-26T13:24:18Z rb__s_fixi_a80__ideal__rb25__sp_band: job klt-sim-db7f8fd8edb2 submitted and launched (attempt 1)
+2026-12-26T13:24:18Z rb__s_fixi_a80__ideal__rb10__op: submit attempt 1 (--submit-only, --wait-for-capacity 600)
+2026-12-26T13:24:54Z rb__s_fixi_a80__ideal__rb25__sp_band: collected job klt-sim-db7f8fd8edb2 (attach exit 0; pass|done|0|0.10.0)
+2026-12-26T13:26:47Z rb__s_fixi_a80__ideal__rb50__noise: submit attempt 1 refused, exit 1:  + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -32 vCPU left (floor 2) \u2014 the spot quota is shared with ci-spot (batch-fleet.md \u00a7vCPU budget) (capacity wait budget of 600s exhausted after 6 launch attempt(s))",     "code": "batch_no_capacity"   } } 
+2026-12-26T13:26:54Z rb__s_fixi_a80__ideal__rb50__noise: cancelled job klt-sim-ff759c9ff4f1
+2026-12-26T13:27:46Z rb__s_fixi_a80__ideal__rb50__noise: submit attempt 2 (--submit-only, --wait-for-capacity 600)
+2026-12-26T13:30:47Z rb__s_fixi_a80__ideal__rb50__noise: job klt-sim-e4c8ab53273c submitted and launched (attempt 2)
+2026-12-26T13:30:47Z rb__s_fixi_a80__ideal__rb10__noise: submit attempt 1 (--submit-only, --wait-for-capacity 600)
+2026-12-26T13:31:23Z rb__s_fixi_a80__ideal__rb50__noise: collected job klt-sim-e4c8ab53273c (attach exit 0; pass|done|0|0.10.0)
+2026-12-26T13:31:51Z rb__s_fixi_a80__ideal__rb10__noise: job klt-sim-f09da3d82c88 submitted and launched (attempt 1)
+2026-12-26T13:31:51Z rb__s_fixi_a80__ideal__rb10__sp_band: submit attempt 1 (--submit-only, --wait-for-capacity 600)
+2026-12-26T13:32:26Z rb__s_fixi_a80__ideal__rb10__noise: collected job klt-sim-f09da3d82c88 (attach exit 0; pass|done|0|0.10.0)
+2026-12-26T13:33:36Z rb__s_fixi_a80__ideal__rb10__sp_band: job klt-sim-7670f56835c2 submitted and launched (attempt 1)
+2026-12-26T13:33:36Z rb__s_fixi_a80__ideal__rb05__op: submit attempt 1 (--submit-only, --wait-for-capacity 600)
+2026-12-26T13:34:12Z rb__s_fixi_a80__ideal__rb10__sp_band: collected job klt-sim-7670f56835c2 (attach exit 0; pass|done|0|0.10.0)
+2026-12-26T13:35:46Z rb__s_fixi_a80__ideal__rb10__op: job klt-sim-13ca9d6096c8 submitted and launched (attempt 1)
+2026-12-26T13:35:46Z rb__s_fixi_a80__ideal__rb05__noise: submit attempt 1 (--submit-only, --wait-for-capacity 600)
+2026-12-26T13:36:27Z rb__s_fixi_a80__ideal__rb10__op: collected job klt-sim-13ca9d6096c8 (attach exit 0; pass|done|0|0.10.0)
+2026-12-26T13:42:06Z rb__s_fixi_a80__ideal__rb05__op: job klt-sim-9911141a22bf submitted and launched (attempt 1)
+2026-12-26T13:42:06Z rb__s_fixi_a80__ideal__rb05__sp_band: submit attempt 1 (--submit-only, --wait-for-capacity 600)
+2026-12-26T13:43:13Z rb__s_fixi_a80__ideal__rb05__op: collected job klt-sim-9911141a22bf (attach exit 0; pass|done|0|0.10.0)
+2026-12-26T13:46:57Z rb__s_fixi_a80__ideal__rb05__noise: job klt-sim-4e5ab0d3a4f3 submitted and launched (attempt 1)
+2026-12-26T13:46:57Z rb__s_fixi_a80__lc_em__rb100__op: submit attempt 1 (--submit-only, --wait-for-capacity 600)
+2026-12-26T13:47:34Z rb__s_fixi_a80__ideal__rb05__noise: collected job klt-sim-4e5ab0d3a4f3 (attach exit 0; pass|done|0|0.10.0)
+2026-12-26T13:48:04Z rb__s_fixi_a80__lc_em__rb100__op: job klt-sim-108e9d1eba9b submitted and launched (attempt 1)
+2026-12-26T13:48:04Z rb__s_fixi_a80__lc_em__rb100__noise: submit attempt 1 (--submit-only, --wait-for-capacity 600)
+2026-12-26T13:48:40Z rb__s_fixi_a80__lc_em__rb100__op: collected job klt-sim-108e9d1eba9b (attach exit 0; pass|done|0|0.10.0)
+2026-12-26T13:52:36Z collect-driver-v2.sh stopped by hand at the end of the Builder step (pgrep left: 0)
+2026-12-26T13:52:36Z ledger at the stop: collected 18
+2026-12-26T13:53:28Z rb__s_fixi_a80__lc_em__rb100__noise: job klt-sim-62695f073d4c had run to done on the fleet after the driver was stopped; collected with --attach (nothing relaunched)
+2026-12-26T13:53:28Z rb__s_fixi_a80__ideal__rb05__sp_band: cancelled klt-sim-708c80deb2ae, accepted in the submit the stop interrupted and never launched
+2026-12-26T13:53:28Z ledger at the end: collected 19; rb05 sp_band (ideal) is the one array member not in hand
+2026-12-26T13:53:57Z the 19 *.attach.stdout.json files (byte-identical copies of the <stem>.report.json beside them, the driver's stdout capture of --attach) and the first driver's script (six lanes, 12:00 to 12:25 UTC, not kept) were removed from this directory before it was first committed; nothing else was changed

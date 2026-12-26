@@ -1053,20 +1053,24 @@ verdict rule is stated in its module docstring and pinned by
 
 ## Base-resistance bracket (issue #693)
 
-**Status: tooling, a live negative control, a passing live gate and an
-interrupted hot collection; the fleet record is not yet collected.**
+**Status: tooling, a live negative control, a passing live gate and two
+partial hot collections; the fleet record is not yet collected.**
 [#693](https://github.com/2AMLogic/sg13g2-lna/issues/693) asks for
 the bench-only proxy [DR-0005](../../spec/decision-records/0005-80-unit-emitter-array-not-adopted.md)
 names for its next lever: scale the `npn13G2` base-resistance parameters on
 the two RF devices and read how much hot-cell noise figure each step buys.
 Everything needed to collect and reduce that record is here and tested
-offline. On the fleet the three-request gate passed on 2026-12-25 and 22 of
-the 72 hot requests are in hand, all of the committed core `s_ctrl_a8`
-(see "Fleet run" below): they show the wrapper and its readback working on
-the fleet runner across whole steps, and the `s_ctrl_a8` scale-1.0 control
-holding. The array `s_fixi_a80` has no data, so the bracket's question is
-not answered, `records/` holds no rb record, and no complete-campaign
-claim may be drawn from the interrupted collection's reduction.
+offline. On the fleet the three-request gate passed on 2026-12-25, 22 of
+the 72 hot requests are in hand from the committed core `s_ctrl_a8`
+(2026-12-25) and 19 from the array `s_fixi_a80` (2026-12-26: its whole
+ideal-basis ladder; see "Fleet run" below): they show the wrapper and its
+readback working on the fleet runner and both scale-1.0 controls holding.
+On the array with ideal passives, taking 99 % of the RF pair's base
+resistance away leaves the worst hot cell 0.2413191 dB above the 1.5 dB row
+and no step passes all 15 hot cells. The `lc_em` ladder, the committed core
+in the 2026-12-26 record and the cold cells are unrun, `records/` holds no
+rb record, and no complete-campaign claim may be drawn from either
+collection's reduction.
 
 **What it is.** A bound on a lever. It is not evidence about any layout (no
 emitter layout is drawn, extracted or modelled), it applies to the pre-match
@@ -1418,3 +1422,139 @@ for the steps that pass at some hot cell, and `publish <id>`, as in
 "Commands" above. `hot` refuses an existing record id and the runner has no
 resume, so the hot set is submitted whole under a new record id; this
 directory is evidence, not a record.
+
+### Fleet run, 2026-12-26: the array's ideal-basis ladder; 19 of the 72 hot requests in hand
+
+Ran from a dispatch worker with the release client above (`klt 0.10.0`),
+`main` at `48b28747`, installed PDK `.fetched-version` 0.3.0. Nothing was run
+locally. The gate was not rerun: a one-cell probe of the gate's `op` request
+with the host's `klt 0.10.13.dev142+g6772c82548e1` (job `klt-sim-a7c64a386c92`,
+admitted between 12:28 and 12:33 UTC on an `m6i.4xlarge`, 32 s on the
+instance) reports `runner_klt_version 0.10.0` and `runner_compatibility:
+match`, so the verdict of 2026-12-25 still authorizes `hot` for a `klt 0.10.0`
+client, and every report below carries runner `0.10.0`.
+
+**The hot set was not submitted as one batch-set**
+(`corners/rb-20261226-120500-48b28747/`, 12:00 to 13:53 UTC). Two
+properties of the batch-set client matter on a fleet that refuses most
+launches: once an abandoned member still holds a `pending` job, every
+unstarted member is finished `not_launched` instead of being submitted
+(klayout-tools#5849; the 00:25 UTC attempt of 2026-12-26 ended that way after
+8 of 72), and the set has no resume. `collect-driver-v2.sh`, kept in that
+directory, therefore repeats the runner's `hot` steps unchanged (same
+preconditions and gate check, `gen --set rb-hot`, `verify-snapshot`,
+`client-version`, `collection.log`) and changes only how the requests reach
+the fleet:
+
+- the array `s_fixi_a80` goes first, on ideal passives, with steps `rb100`
+  (scale 1.0) and `rb01` (the near-zero limit) first: it is the sizing the
+  bracket was filed for, and the runner's glob order puts all 36 `s_ctrl_a8`
+  members ahead of it;
+- each member is one `klt sim --submit-only --wait-for-capacity 600` and
+  then `--attach` on the same job, so no client has to outlive a Builder
+  step, and a job that ran to `done` after the client stopped is collected,
+  never relaunched;
+- two lanes draw from one queue, because a record's own launch evaluations
+  count against each other (six at once were refused with "192 vCPU held by
+  6 other launch(es) with unconfirmed admission", their own included);
+- the request -> job id mapping is written to `ledger/<stem>` as each job
+  is accepted, and the driver resumes from the ledger: rerun it and it
+  attaches to the jobs already launched and submits the rest.
+
+The retained submit and cancel receipts and the collection log use
+`<bucket>` for the batch storage bucket. The driver applies this redaction
+when it writes new receipts and diagnostics. Job IDs and object paths are
+preserved for recovery.
+
+The kept script was revised in review after the run (receipt redaction,
+waiting for attaches, restart and result checks); the reports here were
+collected by the earlier version.
+
+It is evidence, not tooling: the runner and reducer are unchanged, and the
+reducer judges these reports exactly as it judges a batch-set's.
+
+| members | count | what happened |
+|---|---:|---|
+| report in hand | 19 | 17 of the 18 `s_fixi_a80` requests on the ideal basis (every step; `rb05` lacks `sp_band`) and 2 of its 18 on the `lc_em` basis (`rb100` `op` and `noise`); all on `m6i.4xlarge` Spot instances, runner `klt 0.10.0`, 15 of 15 cells `pass` each (jobs in `ledger/` and `collection.log`) |
+| accepted, never launched, then cancelled | 1 | `s_fixi_a80` ideal `rb05` `sp_band`: the submit the stop interrupted (`collection.log`); jobs of refused attempts were cancelled too (`*.cancel.*.json`) |
+| never submitted | 52 | the lanes had not reached them when the step ended |
+
+**The fleet admitted a trickle, then a stream.** `klt sim --list-jobs` on the
+dispatch worker, against `BATCH_MAX_VCPU=224`:
+
+| time (UTC) | instances | vCPU in use | vCPU reserved | reservations | oldest reservation |
+|---|---:|---:|---:|---:|---|
+| 11:49 | 6 | 96 | 192 | 6 | 33 h 43 min |
+| 12:10 | 4 | 64 | 320 | 10 | 2026-12-25 02:06 |
+| 13:06 | 3 | 48 | 224 | 7 | not read |
+| 13:44 | 3 | 48 | 192 | 6 | 2026-12-25 02:06 (35 h 38 min) |
+
+A launch needs its 32 vCPU to fit under what is left, and the last refusal
+of each 600 s budget read the same way (12:47 UTC, six launch attempts): `64
+vCPU already running + 160 vCPU in flight (launches admitted but not yet in
+the inventory, 2am#9936) + 64 vCPU of it under 2 durable request(s) of
+finished job(s) ... + 1 instance(s) of up to 32 vCPU exceeds
+BATCH_MAX_VCPU=224, and only 0 type(s) fit the -32 vCPU left (floor 2)`. The
+listings between 11:13 and 13:44 UTC show at least 21 launches of other sweeps fleet-wide (a listing shows only the instances still running), at most one every six minutes before 13:05. This record got four launches between
+12:00 and 13:07 UTC (the first of them lost; see below) and sixteen between
+13:07 and 13:53 UTC. The armed `request-` holds of ended jobs that keep the budget
+over-committed are
+tracked as [2AMLogic/2am#10366](https://github.com/2AMLogic/2am/issues/10366)
+(open, `loom:operator`).
+
+**Two driver faults of this step, both in `collection.log`.** A first driver
+(not kept) ran six submit lanes at once from 12:00 to 12:25 UTC; its one
+admitted launch (12:25:14 UTC, `rb100` `op`) was lost when it read the
+still-empty stdout file of that job's running `--attach` as a report and
+cancelled the job. `collect-driver-v2.sh`'s first run (12:35 to 12:53 UTC)
+stopped one lane on a comparison of the report's `0.10.0` with `klt
+--version`'s text `klt 0.10.0`; nothing was cancelled for it. Neither is a
+fleet or runner finding.
+
+`reduction/` is `run_rb_bracket.sh reduce` on the 19 reports:
+53 `missing_report` issues, `complete: false`, so **no
+complete-campaign claim may be drawn from it**. What the reports do
+establish:
+
+- **The readback holds for the array.** At `rb100` the RF pair loads the
+  card's `Nx = 10` values, 2.90195201 Ω / 9.21254607 Ω at `hbt_typ` and
+  3.25018625 Ω / 10.3180516 Ω at `hbt_wcs`, and at `rb01` one hundredth of
+  them, 0.0290195201 Ω / 0.0921254607 Ω and 0.0325018625 Ω / 0.103180516 Ω;
+  `rbp` stays 2.2 Ω, and `XQb` keeps 3.58719296 Ω / 11.3879142 Ω (`typ`) and
+  4.01765612 Ω / 12.7544639 Ω (`wcs`) at both steps, on 15 of 15 hot cells
+  (`-readback.csv`: `readback_ok` on all 105 rows of the seven cases whose `op` report is in hand).
+- **The `s_fixi_a80` scale-1.0 control holds** against record
+  `20261210-061700-7ce43348` under the stated rule (no band): 15 cells x 6
+  columns, within_tolerance 90, no difference. A wrapper at `rbmult = 1` is
+  the committed array on the fleet.
+- **The array's ideal-basis ladder** (hot cells, 125 °C, NF at T0 = 290 K,
+  pre-match core, worst value over the band and the cells):
+
+| step | `rbx`, `rbi` scale | NF290 hot range (dB) | NF290 vs `rb100` (dB) | hot cells under 1.5 dB | worst hot gap NF290 / NFmin@290 (dB) | `I_C1` vs `rb100` |
+|---|---|---|---|---:|---:|---|
+| `rb100` | 1.0 | 1.6331601 to 1.9115515 | 0.0000000 to 0.0000000 | 0 of 15 | 0.4115515 / 0.3702093 | +0.000 % to +0.000 % |
+| `rb50` | 0.5 | 1.5635217 to 1.8263780 | -0.0853261 to -0.0694604 | 0 of 15 | 0.3263780 / 0.2800903 | +0.006 % to +0.018 % |
+| `rb25` | 0.25 | 1.5282860 to 1.7831799 | -0.1286048 to -0.1046044 | 0 of 15 | 0.2831799 / 0.2330383 | +0.009 % to +0.027 % |
+| `rb10` | 0.1 | 1.5070088 to 1.7570607 | -0.1547736 to -0.1258247 | 0 of 15 | 0.2570607 / 0.2041021 | +0.011 % to +0.032 % |
+| `rb05` | 0.05 | 1.4998935 to 1.7483206 | -0.1635304 to -0.1329223 | 1 of 15 by NF290 (bcs/1.98 V) | 0.2483206 / not collected | +0.012 % to +0.034 % |
+| `rb01` | 0.01 | 1.4941930 to 1.7413191 | -0.1705483 to -0.1386077 | 1 of 15 | 0.2413191 / 0.1864744 | +0.012 % to +0.036 % |
+
+  At `rb05`, the missing `sp_band` report leaves all 15 cells incomplete
+  for the reducer's `nf_pass` count.
+
+  On the array with ideal passives the base resistance of the RF pair costs
+  0.139 to 0.171 dB of NF at 290 K at the hot cells (`rb01` against `rb100`), and
+  taking 99 % of it away leaves the worst hot cell 0.2413191 dB above the
+  1.5 dB row: only 1 of 15 hot cells (bcs/1.98 V, 1.4941930 dB) is under it at the near-zero limit, and the worst one (`wcs/1.62 V`) goes from 1.9115515 dB to 1.7413191 dB. `I_C1` moves by under 0.036 % across the ladder,
+  so none of this is a bias shift. That is the sizing the bracket was filed
+  for, on one of its two bases. On the `lc_em` basis the array has `rb100` `op` and `noise` only; the committed core in this record and the cold cells are unrun.
+
+**To finish:** from the repository root on a fleet worker with the `klt
+0.10.0` client, run `bash
+sim/lna-core-envelope/corners/rb-20261226-120500-48b28747/collect-driver-v2.sh`
+(it resumes from the ledger, and holds, not resubmits, a member whose earlier
+job it cannot account for) or, once the
+fleet admits launches again, `run_rb_bracket.sh hot` whole under a new
+record id; then `cold <id> <steps>` for the steps that pass at some hot
+cell, and `publish <id>`. Read the runner's `klt` from the first report
+before letting a long collection run.
