@@ -182,15 +182,12 @@ RUNSET_FILES = (runset_request_name, runset_reference_rel.name, runset_report_na
 
 
 def same_runset_path(recorded, requested):
-    """klt 0.10.10 records a runset inside a PDK install as
-    `$PDK_ROOT/<relative>`; the request names it by absolute path. Equal, or
-    that token form of the same file below some root."""
+    """The documented PDK_ROOT is the directory containing ihp-sg13g2."""
     if recorded == requested:
         return True
-    token = "$PDK_ROOT/"
-    return (isinstance(recorded, str) and recorded.startswith(token)
-            and len(recorded) > len(token)
-            and requested.endswith("/" + recorded[len(token):]))
+    _, kit, relative = requested.partition("/ihp-sg13g2/")
+    return (requested.startswith("/") and bool(kit and relative)
+            and recorded == "$PDK_ROOT" + kit + relative)
 
 
 runset_present = any((cd / n).exists() for n in RUNSET_FILES)

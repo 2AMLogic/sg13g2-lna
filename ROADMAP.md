@@ -83,8 +83,8 @@ The two work fronts are each waiting on something named under "Next",
    out of the inductor markers) and #703 (`Le` drawn at a diameter the
    PyCell can draw, 2 turns at 123.12 um for 1.00 nH, with `generate.py`
    refusing a clamp and the inductance report measuring the metal). The
-   runset compare now reads `match`. What remains is the signoff owner's
-   ruling on citing it, and klayout-tools#11149; #232 waits on item 4.
+   runset compare now reads `match` against a projected reference. Item 4
+   waits on klayout-tools#11087 and klayout-tools#11149. #232 waits on item 4.
 2. **The NF row, items 5 and 8.** Waits on an issue for the next lever; none
    is filed. The ruling on decision record 0005 is recorded (#678,
    2026-12-22). NF is the only row failing the machine grade, not the only
@@ -99,11 +99,12 @@ The two work fronts are each waiting on something named under "Next",
   port mode (klt 0.10.10, `run_mode: deep`; `layout/README.md` says why
   both) against `lna_core.lvs_runset_reference.spice`, a projection of
   `design/netlist/lna.spice` (the netlist as committed cannot be that
-  reference, klayout-tools#11087). Not cited. It waits on the signoff
-  owner: can a projection back item 4, and can this report's klt release and
-  run mode differ from the rest of the evidence? Citing it today would still
-  render `runset_unrecognised_device` (klayout-tools#11149: two parallel
-  `ptap1` cards of different length). Done when the report is cited in
+  reference, klayout-tools#11087). The [December 26 decision on #230](https://github.com/2AMLogic/sg13g2-lna/issues/230#issuecomment-8084225223)
+  keeps this report uncited. The grader also reports `runset_unrecognised_device`
+  for two parallel `ptap1` cards of different length (klayout-tools#11149).
+  Once both tool issues close, rerun the comparison against
+  `design/netlist/lna.spice` and settle the run mode and klt version for
+  that report. Done when the new report is cited in
   `signoff/manifest.json` and the re-rendered `signoff/t1-report.json` reads
   item 4 `met`. Item 11 flips in that same render and not before it: the
   `klt signoff` render (`signoff/README.md`, "Regenerate") updates it, with
@@ -165,8 +166,9 @@ The two work fronts are each waiting on something named under "Next",
   call.
 - **#230**'s blockers (#201, #228) closed on 2026-12-24; its route is
   committed, the layout fixes it exposed are made (#698, #703) and the
-  runset compare reads `match`; what is left is a ruling (see "Next").
-  **#232** stays behind #230.
+  runset compare reads `match` against the projection. **#230** now waits
+  on klayout-tools#11087 and klayout-tools#11149 before a fresh comparison
+  against `design/netlist/lna.spice` (see "Next"). **#232** stays behind #230.
 - **#227** (live `klt artifact verify`) is ruled as well. The operator
   assigned the live check to the first real campaign on a broker-equipped
   fleet worker (rulings of 2026-10-24 and 2026-10-29), tracked by

@@ -895,8 +895,9 @@ The request (`lvs_runset_request.json`) names the engine, the GDS and top,
 the reference and its top (`lna`, which klt renames to the layout's
 `lna_core` for the compare), the runset by absolute path, and one deck var,
 `run_mode: deep` (klt 0.10.10 records the runset path in the report as
-`$PDK_ROOT/…`, and the freshness gate accepts that spelling of the same
-file). `ignore_top_ports_mismatch` is not set, and a unit test keeps the
+`$PDK_ROOT/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs`, and the
+freshness gate checks the full path from the directory containing
+`ihp-sg13g2`). `ignore_top_ports_mismatch` is not set, and a unit test keeps the
 request's deck vars at exactly this one. `lvs_inputs.json` binds the
 report's bytes to the GDS, the reference, the request and the runset file
 (`deck_file`, `deck_sha256`). `klt lvs --check` re-hashes all three inputs
@@ -1028,12 +1029,14 @@ The HBT card states the emitter count as `nx=` (`le=900n we=70n m=1
 nx=8`), the parameter the extractor sets for a multi-emitter device; the
 PDK symbol's LVS format writes `m=@Nx` instead.
 
-Because the reference is a projection, the report is **committed evidence
-and not a citation**: item 4 still cites `lvs_full_report.json`, and the
-manifest is unchanged. Citing it needs the signoff owner to rule on whether
-a projection can back item 4 (whose text asks for the netlist from item 1),
-and on a report that differs from the other evidence in klt release and run
-mode. **A ruling alone would not flip the row.** Graded in a scratch copy
+The [December 26 decision on #230](https://github.com/2AMLogic/sg13g2-lna/issues/230#issuecomment-8084225223)
+keeps the projected comparison as **uncited evidence**. Item 4 still cites
+`lvs_full_report.json` and remains unmet. Once klayout-tools#11087 and
+klayout-tools#11149 close, rerun the comparison against the committed
+`design/netlist/lna.spice` and settle the run mode and klt version for
+that report.
+
+Graded in a scratch copy
 (2026-12-25, klt 0.9.2 and 0.10.10 alike), a manifest citing this report
 renders item 4 `unmet` / `runset_unrecognised_device`: the reference states
 the two `vss` `ptap1` strips as two cards, the runset's `simplify` merges
@@ -1182,10 +1185,9 @@ is the committed spec's.
 `signoff/manifest.json` cites `lvs_full_report.json` for **item 4**, pinned
 to the GDS hash above. It renders `unmet` / `check_failed`, which records
 that the evidence exists and fails. It is not a claim. The PDK-runset
-compare (#230, `lvs_runset_report.json`) is committed beside it and cited
-nowhere: it is the closer of the two — every device recognised, every net
-paired since #703 — but it is `mismatch` (the one-sided pins) and its
-reference is a projection, so it is evidence, not a signoff row. **Item 3 is cited
+compare (#230, `lvs_runset_report.json`) reads `match` with every device
+recognised and every net paired. It remains uncited because its reference
+is a projection. **Item 3 is cited
 since #229** (first withdrawn at klt 0.8.0, issue #235, while the cell was
 partial; re-cited on #228's full-block GDS): `drc_report.json` is `clean`,
 pinned to the same GDS hash and the deck content hash, and the row renders
