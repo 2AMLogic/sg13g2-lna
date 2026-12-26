@@ -12,6 +12,7 @@ lna_variant_campaign.py's, variant `matched`.
           unmodified netlist), `drawn_<analysis>` (every
           resistor x capacitor corner on the process axis) and `probe` (each drawn geometry alone,
           to read R and C back from the loaded models)
+  resume-check  validate the full-grid snapshots and recover archived reports
   reduce  validate the reports and write the CSVs and the record
 
 The record is complete or it is not written (nothing is published before
@@ -30,10 +31,13 @@ import argparse
 import csv
 import hashlib
 import importlib.util
+import io
 import json
 import math
 import os
+import re
 import sys
+import tempfile
 from collections import Counter
 from pathlib import Path
 
@@ -108,13 +112,17 @@ KEY_CELLS = [
 
 # --- generator ------------------------------------------------------------
 
+def device_letter(name: str) -> str:
+    return name[:1].lower()
+
+
 def rc_cards(netlist_text: str) -> dict:
     """name -> (node_a, node_b, value) for every R and C card."""
     cards = {}
     for line in netlist_text.splitlines():
         tok = line.split()
         # SPICE accepts an indented card: take the device letter from the token.
-        if not tok or tok[0][0] not in "RCrc":
+        if not tok or device_letter(tok[0]) not in ("r", "c"):
             continue
         if len(tok) != 5 or tok[4] != "m=1":
             raise SystemExit(f"drawn-passives: unsupported R/C card (expected '<name> a b value m=1'): {line!r}")
@@ -135,7 +143,7 @@ def check_partition(cards: dict, real: dict) -> None:
             problems.append(f"netlist card {name} is listed in {hits or 'none of ' + ', '.join(sections)}")
     for s in sections[:2]:
         for name in real.get(s, {}):
-            if name[:1] in ("R", "C") and name not in cards:
+            if device_letter(name) in ("r", "c") and name not in cards:
                 problems.append(f"{s} entry {name} has no netlist card")
     if problems:
         raise SystemExit("drawn-passives: netlist and realization.json disagree:\n  " + "\n  ".join(problems))
@@ -156,9 +164,9 @@ def device_cards(name: str, a: str, b: str, entry: dict, bn: str) -> list[str]:
     geom = " ".join(f"{k}={p[k]}" for k in ("w", "l", "b") if k in p)
     if set(p) - {"w", "l", "b"}:
         raise SystemExit(f"drawn-passives: {name}: unhandled device parameter(s) {sorted(set(p) - {'w', 'l', 'b'})}")
-    if name[0] in "Rr" and cell in ("rppd", "rhigh") and count == 1:
+    if device_letter(name) == "r" and cell in ("rppd", "rhigh") and count == 1:
         return [f"X{name} {a} {b} {bn} {cell} {geom}"]
-    if name[0] in "Cc" and cell == "cmim":
+    if device_letter(name) == "c" and cell == "cmim":
         top = entry.get("mim_top")
         if top not in (a, b):
             raise SystemExit(f"drawn-passives: {name}: mim_top {top!r} is not one of its nodes {a}, {b}")
@@ -230,6 +238,10 @@ def probe_devices(real: dict, cards: dict) -> list[tuple]:
     return [(n, real["in_scope"][n]) for n in cards if n in real["in_scope"]]
 
 
+def probe_column(name: str) -> str:
+    return f"{device_letter(name)}_{name.lower()}"
+
+
 def probe_inputs(real: dict) -> tuple[str, list[dict]]:
     cards = rc_cards(V.dut_subckt("design", None))
     lines = ["* sg13g2-lna drawn-passive model probe (issue #707): each drawn R/C alone\n"
@@ -242,21 +254,21 @@ def probe_inputs(real: dict) -> tuple[str, list[dict]]:
         # Same generator as the DUT; node b and the substrate are both ground.
         e = dict(entry, mim_top=node) if "mim_top" in entry else entry
         lines += [x + "\n" for x in device_cards(name, node, "0", e, "0")]
-        if name[0] == "R":
-            meas.append({"name": f"r_{name.lower()}", "expr": f"-1/real(i(v{name.lower()}))", "unit": "Ohm"})
+        if device_letter(name) == "r":
+            meas.append({"name": probe_column(name), "expr": f"-1/real(i(v{name.lower()}))", "unit": "Ohm"})
         else:
-            meas.append({"name": f"c_{name.lower()}",
+            meas.append({"name": probe_column(name),
                          "expr": f"-imag(i(v{name.lower()}))/(2*pi*{PROBE_F:g})", "unit": "F"})
     return "".join(lines), meas
 
 
-def probe_request(netlist_name: str, meas: list[dict], backend=None) -> dict:
+def probe_request(netlist_name: str, meas: list[dict], combos, temps, backend=None) -> dict:
     req = {
         "netlist": netlist_name,
         "models": {"pdk": "ihp-sg13g2"},
         "corners": {
-            "process": [{"name": combo_name(r, c), "sections": rc_sections(r, c)} for r, c in COMBOS],
-            "supply_v": {"vdd": [1.8]}, "temperature_c": list(V.TEMPS),
+            "process": [{"name": combo_name(r, c), "sections": rc_sections(r, c)} for r, c in combos],
+            "supply_v": {"vdd": [1.8]}, "temperature_c": temps,
         },
         "analysis": {"kind": "ac", "args": f"lin 1 {PROBE_F:g} {PROBE_F:g}"},
         "measurements": meas,
@@ -268,26 +280,29 @@ def probe_request(netlist_name: str, meas: list[dict], backend=None) -> dict:
     return req
 
 
-def cmd_gen(a):
-    out = Path(a.outdir)
-    out.mkdir(parents=True, exist_ok=True)
+def campaign_inputs(*, smoke=False, backend=None):
     real = json.loads(REALIZATION.read_text())
-    cells = [V.norm_key(*V.NOMINAL)] if a.smoke else GRADED
-    combos = [("typ", "typ")] if a.smoke else COMBOS
-
-    def put(stem, netlist_text, req):
-        (out / f"{stem}.spice").write_text(netlist_text)
-        (out / f"{stem}.request.json").write_text(json.dumps(req, indent=2) + "\n")
+    cells = [V.norm_key(*V.NOMINAL)] if smoke else GRADED
+    combos = [("typ", "typ")] if smoke else COMBOS
+    temps = [V.NOMINAL[1]] if smoke else list(V.TEMPS)
 
     for an in ANALYSES:
         stem = f"control_{an}"
-        put(stem, V.netlist("matched", an, ""), V.corner_request(
-            f"{stem}.spice", V.analysis_card(an), V.measurements(an), cells=cells, backend=a.backend))
+        yield stem, V.netlist("matched", an, ""), V.corner_request(
+            f"{stem}.spice", V.analysis_card(an), V.measurements(an), cells=cells, backend=backend)
         stem = f"drawn_{an}"
-        put(stem, drawn_netlist(an, real), drawn_request(f"{stem}.spice", an, combos, cells, a.backend))
+        yield stem, drawn_netlist(an, real), drawn_request(f"{stem}.spice", an, combos, cells, backend)
     text, meas = probe_inputs(real)
-    put("probe", text, probe_request("probe.spice", meas, a.backend))
-    print(f"gen: wrote {2 * len(ANALYSES) + 1} request/netlist pairs in {out}")
+    yield "probe", text, probe_request("probe.spice", meas, combos, temps, backend)
+
+
+def cmd_gen(a):
+    out = Path(a.outdir)
+    out.mkdir(parents=True, exist_ok=True)
+    for stem, deck, request in campaign_inputs(smoke=a.smoke, backend=a.backend):
+        (out / f"{stem}.spice").write_text(deck)
+        (out / f"{stem}.request.json").write_text(json.dumps(request, indent=2) + "\n")
+    print(f"gen: wrote {len(STEMS)} request/netlist pairs in {out}")
 
 
 # --- reducer --------------------------------------------------------------
@@ -432,6 +447,73 @@ def check_model_inputs(raw: dict, snapshots: Path) -> list[str]:
     return problems
 
 
+def read_artifact(path: Path) -> dict:
+    """Read optional recovery evidence. An interrupted write may be incomplete."""
+    try:
+        data = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def recover_reports(corners: Path, snapshots: Path) -> None:
+    missing = {stem for stem in STEMS
+               if not ((path := corners / f"{stem}.report.json").is_file() and path.stat().st_size)}
+    if not missing:
+        return
+
+    attempts = [corners / "set"]
+    retries = {int(m[1] or 1): path for path in corners.glob("resume*-set")
+               if (m := re.fullmatch(r"resume(\d*)-set", path.name))}
+    attempts.extend(retries[n] for n in sorted(retries))
+    for attempt in attempts:
+        manifest = read_artifact(attempt / "set-manifest.json")
+        member_dirs = {Path(entry["request"]).name: Path(entry["dir"]).name
+                       for entry in manifest.get("requests") or []
+                       if isinstance(entry, dict) and isinstance(entry.get("request"), str)
+                       and isinstance(entry.get("dir"), str)}
+        receipts = {p.parent.name: read_artifact(p).get("netlist_sha256")
+                    for p in sorted(attempt.glob("*/batch-receipt.json"))}
+        for stem in sorted(missing):
+            request_name = f"{stem}.request.json"
+            deck_hash = V.sha256(snapshots / f"{stem}.spice")
+            candidates = [member_dirs.get(request_name), stem, f"{stem}.request"]
+            candidates += [name for name, sha in receipts.items() if sha == deck_hash]
+            for name in dict.fromkeys(candidates):
+                if not name or name in (".", ".."):
+                    continue
+                src = attempt / name / "report.json"
+                report = read_artifact(src)
+                if report.get("corners") and not check_model_inputs({stem: report}, snapshots):
+                    V.copy_set_report(src, corners / f"{stem}.report.json")
+                    print(f"resume: recovered {stem} from {src}")
+                    missing.remove(stem)
+                    break
+        if not missing:
+            break
+
+
+def cmd_resume_check(a):
+    snapshots = Path(a.snapshots_dir)
+    expected = {f"{stem}.request.json" for stem in STEMS}
+    actual = {path.name for path in snapshots.glob("*.request.json")}
+    if actual != expected:
+        raise SystemExit("resume: expected the nine drawn-passive requests; "
+                         f"missing {sorted(expected - actual)}, unexpected {sorted(actual - expected)}")
+
+    for stem, deck, request in campaign_inputs():
+        request_path = snapshots / f"{stem}.request.json"
+        deck_path = snapshots / f"{stem}.spice"
+        actual_request = read_artifact(request_path)
+        if actual_request.get("backend") == "batch":
+            del actual_request["backend"]
+        if actual_request != request:
+            raise SystemExit(f"resume: {request_path} differs from the generated full-grid request")
+        if not deck_path.is_file() or deck_path.read_text() != deck:
+            raise SystemExit(f"resume: {deck_path} differs from the deck generated from the current sources")
+    recover_reports(Path(a.corners_dir), snapshots)
+
+
 def diagnostic_summary(report: dict) -> tuple[int, int, dict, list]:
     """(corners, corners with diagnostics, corner diagnostics by code, report-level codes)."""
     corners = report.get("corners") or []
@@ -535,7 +617,9 @@ def cmd_reduce(a):
     _, pmeas = probe_inputs(real)
     pnames = [m["name"] for m in pmeas]
     pkeys = [V.norm_key(combo_name(r, c), t, 1.8) for r, c in COMBOS for t in V.TEMPS]
-    probe, _ = read_report(cdir / "probe.report.json", pkeys, pnames, issues, raw)
+    probe, probe_unsolved = read_report(cdir / "probe.report.json", pkeys, pnames, issues, raw)
+    for key, why in sorted(probe_unsolved.items(), key=str):
+        issues.append(f"probe: unsolved cell {key}: {why}")
     if issues:
         print("\n".join(issues[:40]), file=sys.stderr)
         raise SystemExit(f"reduce: FAILED, {len(issues)} report issue(s); no record written")
@@ -558,8 +642,6 @@ def cmd_reduce(a):
         proc = (proc_name(key[0], *rc),) + key[1:]
         return ";".join(f"{an}={'pass' if (proc, an) in ok_by else 'unsolved'}" for an in ANALYSES)
 
-    out = Path(a.records_dir)
-    out.mkdir(parents=True, exist_ok=True)
     keycols = ["variant", "res_corner", "cap_corner", "corner_label", "temp_c", "vdd_v", "status"]
     rows = [("control_ideal_passives", "", "", k, v, "pass") for k, v in control.items()]
     rows += [("drawn_passives_derived", r, c, k, v, status((r, c), k))
@@ -570,21 +652,24 @@ def cmd_reduce(a):
             if not x.startswith(("delta_mag_f", "nf290_db_f"))
             and not (len(x) > 4 and x[-4] == "f" and x[-3:].isdigit()) and not x.endswith("_hz")]
 
-    def write(name, fields, data):
-        with open(out / f"{rid}-{name}.csv", "w", newline="") as f:
-            w = csv.writer(f, lineterminator="\n")
-            w.writerow(fields)
-            w.writerows(data)
+    outputs = {}
 
-    write("summary", keycols + cols,
+    def render_csv(name, fields, data):
+        stream = io.StringIO(newline="")
+        writer = csv.writer(stream, lineterminator="\n")
+        writer.writerow(fields)
+        writer.writerows(data)
+        outputs[f"{rid}-{name}.csv"] = stream.getvalue()
+
+    render_csv("summary", keycols + cols,
           [[v, r, c, k[0], k[1], k[2], st] + [vals.get(x, "") for x in cols] for v, r, c, k, vals, st in rows])
-    write("compare", keycols[1:] + [x for col, _, _ in FIGURES for x in (col, f"ideal_{col}", f"d_{col}")],
+    render_csv("compare", keycols[1:] + [x for col, _, _ in FIGURES for x in (col, f"ideal_{col}", f"d_{col}")],
           [[rc[0], rc[1], k[0], k[1], k[2], status(rc, k)]
            + [y for col, _, _ in FIGURES
               for y in ((drawn[rc][k][col], ideal[k][col], drawn[rc][k][col] - ideal[k][col]) if col in drawn[rc].get(k, {})
                         else ("", ideal[k][col], ""))]
            for rc in COMBOS for k in GRADED])
-    write("probe", ["res_corner", "cap_corner", "temp_c"] + pnames,
+    render_csv("probe", ["res_corner", "cap_corner", "temp_c"] + pnames,
           [[r, c, t] + [probe[V.norm_key(combo_name(r, c), t, 1.8)][n] for n in pnames]
            for r, c in COMBOS for t in V.TEMPS])
 
@@ -641,11 +726,12 @@ def cmd_reduce(a):
            "capacitors the converse), at -40, 27 and 125 C: **PASS**. At 27 C:", "",
            "| Device | drawn geometry | bcs | typ | wcs |", "|---|---|---|---|---|"]
     for name, entry in probe_devices(real, rc_cards(V.dut_subckt("design", None))):
-        col = f"{name[0].lower()}_{name.lower()}"
-        vals = [probe[V.norm_key(combo_name(x, "typ") if name[0] == "R" else combo_name("typ", x), 27, 1.8)][col]
+        col = probe_column(name)
+        is_r = device_letter(name) == "r"
+        vals = [probe[V.norm_key(combo_name(x, "typ") if is_r else combo_name("typ", x), 27, 1.8)][col]
                 for x in ("bcs", "typ", "wcs")]
         geom = " ".join(f"{k}={v}" for k, v in entry["params"].items())
-        unit, scale = ("Ohm", 1) if name[0] == "R" else ("pF", 1e12)
+        unit, scale = ("Ohm", 1) if is_r else ("pF", 1e12)
         md.append(f"| `{name}` | {entry['pcell']} {geom} x{entry.get('count', 1)} | "
                   + " | ".join(f"{_f('', x, scale)} {unit}" for x in vals) + " |")
     md += ["", f"Every combination and temperature is in `{rid}-probe.csv`."]
@@ -679,6 +765,9 @@ def cmd_reduce(a):
            "| Figure | cells | ideal range | drawn range | change range |", "|---|---|---|---|---|"]
     for col, label, s in FIGURES:
         ks = [k for k in GRADED if col in typ.get(k, {})]
+        if not ks:
+            md.append(f"| {label} | 0 | unavailable | unavailable | unavailable |")
+            continue
         i = [ideal[k][col] for k in ks]
         d = [typ[k][col] for k in ks]
         c = [typ[k][col] - ideal[k][col] for k in ks]
@@ -710,14 +799,17 @@ def cmd_reduce(a):
         pick = min if col in ("s21_db_min", "mu_min") else max
         have = [x for x in every if col in every[x]]
         have_typ = [k for k in typ if col in typ[k]]
-        where = pick(have, key=lambda x: every[x][col])
         n_all = len(misses(every, col, passes))
         n_all_text = f"**{n_all} MISS**" if n_all else "0"
-        scale, unit = LIMIT_SCALE.get(col, (1, ""))
+        worst_value = "unavailable"
+        if have:
+            where = pick(have, key=lambda x: every[x][col])
+            scale, unit = LIMIT_SCALE.get(col, (1, ""))
+            value = f"{_f(col, every[where][col], scale)} {unit}".strip()
+            (r, c), key = where
+            worst_value = f"{value} ({V.cell_text(key)}, {r}/{c})"
         md.append(f"| {text} | {len(misses(ideal, col, passes))} | {len(misses(typ, col, passes))} / {len(have_typ)} | "
-                  f"{n_all_text} / {len(have)} | {n_cells - len(have)} | "
-                  f"{(_f(col, every[where][col], scale) + ' ' + unit).strip()} "
-                  f"({V.cell_text(where[1])}, {where[0][0]}/{where[0][1]}) |")
+                  f"{n_all_text} / {len(have)} | {n_cells - len(have)} | {worst_value} |")
     md += ["", f"typ/typ: {n_typ_full} of {len(GRADED)} cells solved in every analysis; "
            f"{len({rc for rc, _ in unsolved})} of {len(COMBOS)} combinations have a cell missing a result."]
     already = [f"`{text}` ({len(misses(ideal, col, passes))} of 27)" for col, text, passes in LIMITS
@@ -747,7 +839,15 @@ def cmd_reduce(a):
            "  committed slice carries no such column (the 125 C slice ran no `op` request).",
            "", f"Files: `{rid}-summary.csv`, `{rid}-compare.csv`, `{rid}-probe.csv`;",
            f"`netlist-snapshots/{rid}/`, `corners/{rid}/`.", ""]
-    (out / f"{rid}.md").write_text("\n".join(md))
+    outputs[f"{rid}.md"] = "\n".join(md)
+    out = Path(a.records_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=out) as temp:
+        staging = Path(temp)
+        for name, contents in outputs.items():
+            (staging / name).write_text(contents)
+        for name in outputs:
+            (staging / name).replace(out / name)
     print(f"reduce: wrote {out / (rid + '.md')}")
     if n_unsolved:
         print(f"reduce: {n_unsolved} drawn cells have no result in at least one analysis (reported in the record)",
@@ -761,6 +861,10 @@ def main(argv=None):
     g.add_argument("--smoke", action="store_true", help="nominal cell, typ/typ only (plumbing check)")
     g.add_argument("--backend")
     g.set_defaults(fn=cmd_gen)
+    resume = sub.add_parser("resume-check")
+    resume.add_argument("--snapshots-dir", required=True)
+    resume.add_argument("--corners-dir", required=True)
+    resume.set_defaults(fn=cmd_resume_check)
     r = sub.add_parser("reduce")
     r.add_argument("--corners-dir", required=True)
     r.add_argument("--records-dir", required=True)

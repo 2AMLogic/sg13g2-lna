@@ -4,6 +4,7 @@ import fcntl
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 import threading
@@ -12,6 +13,7 @@ import unittest
 LNA = Path(__file__).resolve().parents[1]
 RUNNERS = {"run_lna_variant.sh": 7, "run_lna_iip3.sh": 2}
 STEMS = ("a.1", "b")
+DRAWN_ARCHIVE = LNA / "corners" / "20261225-192446-5e07824a"
 # Retired drive-level knobs of run_lna_iip3.sh (issue #432). Split on purpose:
 # the acceptance criterion is a repository-wide grep for these two names, and
 # this file must not match it.
@@ -53,6 +55,15 @@ if "IIP3_REPORTS" in os.environ:
     print(json.dumps(report))
     sys.exit(0)
 rc, output = json.loads(Path("replies.json").read_text())[key]
+if key == "set" and "DRAWN_SET_ARTIFACTS" in os.environ:
+    out = Path(args[args.index("-o") + 1])
+    requests = []
+    for request in args[2:args.index("-o")]:
+        member = out / Path(request).stem
+        member.mkdir(parents=True)
+        (member / "batch-receipt.json").write_text('{"job_id": "stub-job"}')
+        requests.append({"request": request, "dir": str(member)})
+    (out / "set-manifest.json").write_text(json.dumps({"requests": requests}))
 print(output)
 sys.exit(rc)
 '''
@@ -370,36 +381,25 @@ elif sys.argv[1] in ("summarize", "summarize-iip3"):
                       (root / "fixture.md").read_text())
 
     def test_drawn_resume_keeps_every_earlier_submissions_evidence(self):
-        """Issue #707: sim/ is append-only. --resume of the drawn-passive runner submits
-        only the members without a report and writes its envelope, log and failure
-        list under the next free resume<N>-* name, leaving earlier submissions'."""
-        earlier = ("resume-report.json", "resume-failures.txt", "resume.stderr.log", "resume2.stderr.log")
+        earlier = ("set/set-manifest.json", "set/drawn_noise/batch-receipt.json",
+                   "resume-report.json", "resume-failures.txt", "resume.stderr.log", "resume2-set/set-manifest.json")
 
         def campaign(root, bench):
-            snapshots = bench / "netlist-snapshots" / "fixture"
+            env = self.drawn_fixture(root, bench, reducer_rc=1)
             corners = bench / "corners" / "fixture"
-            snapshots.mkdir(parents=True)
-            corners.mkdir(parents=True)
-            for stem in ("x", "y"):
-                (snapshots / f"{stem}.request.json").write_text("{}")
-            (corners / "y.report.json").write_text(LOCAL)
             for name in earlier:
-                (corners / name).write_text(f"an earlier submission kept {name}\n")
-            (bench / "drawn_passives.py").symlink_to(LNA / "drawn_passives.py")
-            for sub, names in (("models", ("cornerRES.lib", "resistors_mod.lib", "cornerCAP.lib", "capacitors_mod.lib")),
-                               ("osdi", ("r3_cmc.osdi",))):
-                (root / sub).mkdir()
-                for name in names:
-                    (root / sub / name).write_text("")
-            return {"SG13G2_NGSPICE_MODELS": str(root / "models"), "OSDI_DIR": str(root / "osdi")}
+                artifact = corners / name
+                artifact.parent.mkdir(parents=True, exist_ok=True)
+                artifact.write_text(f"an earlier submission kept {name}\n")
+            return dict(env, DRAWN_SET_ARTIFACTS="1")
 
-        envelope = json.dumps({"requests": [{"request": "x.request.json", "report": "b.json", "exit_code": 4}]})
+        envelope = json.dumps({"requests": [{"request": "probe.request.json", "report": "b.json", "exit_code": 4}]})
         root, result, calls = self.run_fixture("run_lna_drawn_passives.sh", "batch", {"set": (0, envelope)},
                                                args=("--resume", "fixture"), before_run=campaign)
         bench = root / "sim" / LNA.name
         snapshots, corners = bench / "netlist-snapshots" / "fixture", bench / "corners" / "fixture"
-        self.assertEqual(calls, [["sim", "--batch-set", str(snapshots / "x.request.json"),
-                                  "-o", str(corners / "set"), "--max-in-flight", "1", "--capacity-retries", "3",
+        self.assertEqual(calls, [["sim", "--batch-set", str(snapshots / "probe.request.json"),
+                                  "-o", str(corners / "resume3-set"), "--max-in-flight", "1", "--capacity-retries", "3",
                                   "--wait-for-capacity", "600", "--format", "json"]],
                          result.stdout + result.stderr)
         self.assertEqual(result.returncode, 1, result.stderr)
@@ -407,22 +407,31 @@ elif sys.argv[1] in ("summarize", "summarize-iip3"):
         for name in earlier:
             self.assertEqual((corners / name).read_text(), f"an earlier submission kept {name}\n", name)
         self.assertEqual((corners / "resume3-report.json").read_text(), envelope + "\n")
-        self.assertEqual((corners / "resume3-failures.txt").read_text(), "x 4\n")
+        self.assertEqual((corners / "resume3-failures.txt").read_text(), "probe 4\n")
         self.assertEqual((corners / "resume3.stderr.log").read_text(), "")
-        self.assertEqual((corners / "x.report.json").read_text(), LOCAL)  # b.json, copied verbatim
-        self.assertFalse((root / "fixture.md").exists())  # the reducer refuses an incomplete campaign
+        self.assertTrue((corners / "resume3-set" / "set-manifest.json").is_file())
+        self.assertTrue((corners / "resume3-set" / "probe.request" / "batch-receipt.json").is_file())
+        self.assertEqual((corners / "probe.report.json").read_text(), LOCAL)
         self.assertFalse((snapshots / "provenance.md").exists())  # no job list from an incomplete set
 
-    def drawn_fixture(self, root, bench, reducer_rc=0):
-        """An existing campaign `fixture` with request x (no report) and y, and a stub reducer."""
+    def drawn_fixture(self, root, bench, reducer_rc=0, missing=("probe",)):
+        """Generate the real snapshots. Use canned reports and a stub reducer."""
         snapshots = bench / "netlist-snapshots" / "fixture"
         corners = bench / "corners" / "fixture"
-        snapshots.mkdir(parents=True)
         corners.mkdir(parents=True)
-        for stem in ("x", "y"):
-            (snapshots / f"{stem}.request.json").write_text("{}")
-        (corners / "y.report.json").write_text(REMOTE)
-        (bench / "drawn_passives.py").write_text(f"import sys\nsys.exit({reducer_rc} if sys.argv[1] == 'reduce' else 0)\n")
+        subprocess.run(["python3", "-I", str(LNA / "drawn_passives.py"), "gen", "--outdir", str(snapshots)],
+                       check=True, capture_output=True, text=True)
+        for req in snapshots.glob("*.request.json"):
+            stem = req.name.removesuffix(".request.json")
+            if stem not in missing:
+                (corners / f"{stem}.report.json").write_text(REMOTE)
+        for req in (root / "requests").glob("*.request.json"):
+            req.unlink()
+        (bench / "drawn_passives.py").write_text(f"""import runpy, sys
+if sys.argv[1] == 'reduce':
+    sys.exit({reducer_rc})
+runpy.run_path({str(LNA / "drawn_passives.py")!r}, run_name="__main__")
+""")
         for sub, names in (("models", ("cornerRES.lib", "resistors_mod.lib", "cornerCAP.lib", "capacitors_mod.lib")),
                            ("osdi", ("r3_cmc.osdi",))):
             (root / sub).mkdir()
@@ -431,7 +440,7 @@ elif sys.argv[1] in ("summarize", "summarize-iip3"):
         return {"SG13G2_NGSPICE_MODELS": str(root / "models"), "OSDI_DIR": str(root / "osdi")}
 
     def test_drawn_provenance_is_stored_only_with_a_written_record(self):
-        envelope = json.dumps({"requests": [{"request": "x.request.json", "report": "a.json", "exit_code": 0}]})
+        envelope = json.dumps({"requests": [{"request": "probe.request.json", "report": "a.json", "exit_code": 0}]})
         for reducer_rc in (1, 0):
             with self.subTest(reducer_rc=reducer_rc):
                 root, result, _ = self.run_fixture(
@@ -440,8 +449,81 @@ elif sys.argv[1] in ("summarize", "summarize-iip3"):
                 provenance = root / "sim" / LNA.name / "netlist-snapshots" / "fixture" / "provenance.md"
                 self.assertEqual(result.returncode, reducer_rc, result.stderr)
                 self.assertEqual(provenance.exists(), reducer_rc == 0)
-                if not reducer_rc:  # both members, the resumed one included
-                    self.assertEqual(provenance.read_text().count("job `job-a`"), 2)
+                if not reducer_rc:
+                    self.assertEqual(provenance.read_text().count("job `job-a`"), 9)
+                    self.assertIn("- `probe`: job `job-a`", provenance.read_text())
+
+    def test_drawn_resume_refuses_foreign_record_before_submission(self):
+        foreign = "20261114-025351-7a54cc2"
+
+        def campaign(root, bench):
+            env = self.drawn_fixture(root, bench)
+            (bench / "netlist-snapshots" / foreign).symlink_to(LNA / "netlist-snapshots" / foreign)
+            (bench / "corners" / foreign).mkdir()
+            return env
+
+        _, result, calls = self.run_fixture("run_lna_drawn_passives.sh", "batch", {},
+                                            args=("--resume", foreign), before_run=campaign)
+        self.assertEqual((result.returncode, calls), (1, []))
+        self.assertIn("expected the nine drawn-passive requests", result.stderr)
+
+    def test_drawn_resume_refuses_changed_inputs_before_submission(self):
+        for name, message in (("probe.request.json", "differs from the generated full-grid request"),
+                              ("drawn_noise.spice", "differs from the deck generated from the current sources")):
+            with self.subTest(name=name):
+                def campaign(root, bench):
+                    env = self.drawn_fixture(root, bench)
+                    (bench / "netlist-snapshots" / "fixture" / name).write_text("{}")
+                    return env
+
+                _, result, calls = self.run_fixture("run_lna_drawn_passives.sh", "batch", {},
+                                                    args=("--resume", "fixture"), before_run=campaign)
+                self.assertEqual((result.returncode, calls), (1, []))
+                self.assertIn(message, result.stderr)
+
+    def test_drawn_resume_recovers_member_report_before_submitting(self):
+        for attempt, dirname, lookup in (("set", "probe.request", "directory"),
+                                         ("resume3-set", "member-8", "manifest"),
+                                         ("resume2-set", "member-8", "receipt")):
+            with self.subTest(lookup=lookup):
+                def campaign(root, bench):
+                    env = self.drawn_fixture(root, bench, missing=("probe", "control_op"))
+                    set_dir = bench / "corners" / "fixture" / attempt
+                    member = set_dir / dirname
+                    member.mkdir(parents=True)
+                    shutil.copyfile(DRAWN_ARCHIVE / "probe.report.json", member / "report.json")
+                    if lookup == "manifest":
+                        (set_dir / "set-manifest.json").write_text(json.dumps({"requests": [{
+                            "request": "/previous/worktree/probe.request.json",
+                            "dir": f"/previous/worktree/{attempt}/{dirname}",
+                        }]}))
+                    if lookup == "receipt":
+                        shutil.copyfile(DRAWN_ARCHIVE / "set" / "probe" / "batch-receipt.json",
+                                        member / "batch-receipt.json")
+                    return env
+
+                envelope = json.dumps({"requests": [
+                    {"request": "control_op.request.json", "report": "a.json", "exit_code": 0}]})
+                root, result, calls = self.run_fixture("run_lna_drawn_passives.sh", "batch", {"set": (0, envelope)},
+                                                       args=("--resume", "fixture"), before_run=campaign)
+                bench = root / "sim" / LNA.name
+                corners = bench / "corners" / "fixture"
+                snapshots = bench / "netlist-snapshots" / "fixture"
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual(len(calls), 1)
+                self.assertEqual(calls[0][2:calls[0].index("-o")], [str(snapshots / "control_op.request.json")])
+                self.assertEqual((corners / "probe.report.json").read_bytes(),
+                                 (DRAWN_ARCHIVE / "probe.report.json").read_bytes())
+                self.assertIn("- `probe`: job `klt-sim-044951b851d5`", (snapshots / "provenance.md").read_text())
+
+    def test_drawn_resume_carries_aggregate_failure_through_reduction(self):
+        envelope = json.dumps({"requests": [{"request": "probe.request.json", "report": "a.json", "exit_code": 0}]})
+        root, result, _ = self.run_fixture("run_lna_drawn_passives.sh", "batch", {"set": (1, envelope)},
+                                           args=("--resume", "fixture"), before_run=self.drawn_fixture)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("failed requests: batch-set:1", result.stderr)
+        provenance = root / "sim" / LNA.name / "netlist-snapshots" / "fixture" / "provenance.md"
+        self.assertIn("- `probe`: job `job-a`", provenance.read_text())
 
     def test_drawn_resume_waits_for_the_record_lock(self):
         """A second resume must not look for missing members while another holds the record."""
@@ -452,7 +534,7 @@ elif sys.argv[1] in ("summarize", "summarize-iip3"):
             fcntl.flock(fd, fcntl.LOCK_EX)
 
             def first_resume_finishes():
-                (corners / "x.report.json").write_text(REMOTE)
+                (corners / "probe.report.json").write_text(REMOTE)
                 os.close(fd)
 
             timer = threading.Timer(3, first_resume_finishes)
@@ -465,7 +547,7 @@ elif sys.argv[1] in ("summarize", "summarize-iip3"):
         self.assertEqual((result.returncode, calls), (0, []), result.stderr)
 
     def test_drawn_full_grid_selects_batch_and_smoke_fails_loudly(self):
-        failed = json.dumps({"requests": [{"request": "b.request.json", "report": "b.json", "exit_code": 4}]})
+        failed = json.dumps({"requests": [{"request": "probe.request.json", "report": "b.json", "exit_code": 4}]})
         for smoke in ("", "1"):
             with self.subTest(smoke=smoke):
                 def campaign(root, bench, smoke=smoke):

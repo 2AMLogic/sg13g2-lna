@@ -9,6 +9,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent.parent
 _spec = importlib.util.spec_from_file_location("drawn_passives", HERE / "drawn_passives.py")
@@ -44,10 +45,23 @@ class Generator(unittest.TestCase):
             D.drawn_dut(DUT, real)
 
     def test_entry_without_netlist_card_fails(self):
-        for section, name in (("in_scope", "Cpin"), ("modeled_in_device", "Rlc")):
+        for section, name in (("in_scope", "Cpin"), ("modeled_in_device", "Rlc"), ("in_scope", "rnew")):
+            real = copy.deepcopy(REAL)
+            if name == "rnew":
+                real[section][name] = real[section]["Rbleed"]
             dut = "\n".join(l for l in DUT.splitlines() if not l.startswith(name + " "))
             with self.assertRaisesRegex(SystemExit, f"{section} entry {name} has no netlist card"):
-                D.drawn_dut(dut, REAL)
+                D.drawn_dut(dut, real)
+
+    def test_lowercase_resistor_drives_a_resistance_probe(self):
+        real = copy.deepcopy(REAL)
+        real["in_scope"]["rbleed"] = real["in_scope"].pop("Rbleed")
+        dut = DUT.replace("Rbleed ", "rbleed ")
+        self.assertIn("Xrbleed ", D.drawn_dut(dut, real))
+        with patch.object(D.V, "dut_subckt", return_value=dut):
+            _, measurements = D.probe_inputs(real)
+        self.assertIn({"name": "r_rbleed", "expr": "-1/real(i(vrbleed))", "unit": "Ohm"}, measurements)
+        self.assertNotIn("c_rbleed", {entry["name"] for entry in measurements})
 
     def test_requests_carry_passive_sections_and_resistor_osdi(self):
         req = D.drawn_request("x.spice", "op", D.COMBOS, D.GRADED)
@@ -58,6 +72,19 @@ class Generator(unittest.TestCase):
             libs = [s["section"].split("_")[0] for s in p["sections"]]
             self.assertEqual(libs, ["hbt", "mos", "res", "cap"])
         self.assertIn(D.R3_OSDI, req["options"]["osdi_preload"])
+
+    def test_smoke_selects_one_cell_in_every_request(self):
+        inputs = {stem: req for stem, _, req in D.campaign_inputs(smoke=True)}
+        self.assertEqual(set(inputs), set(D.STEMS))
+        for stem, req in inputs.items():
+            with self.subTest(stem=stem):
+                axes = req["corners"]
+                self.assertEqual(len(axes["process"]), 1)
+                self.assertEqual(axes["supply_v"], {"vdd": [1.8]})
+                self.assertEqual(axes["temperature_c"], [27])
+                self.assertFalse(req.get("exclude"))
+        self.assertEqual(inputs["probe"]["corners"]["process"],
+                         [{"name": "r-typ_c-typ", "sections": D.rc_sections("typ", "typ")}])
 
 
 class Reducer(unittest.TestCase):
@@ -267,18 +294,20 @@ class ReduceEndToEnd(unittest.TestCase):
 
     def abort(self, stem, proc, temp=27, vdd=1.8, codes=("nonconvergence", "singular_matrix", "timestep_too_small")):
         """Mark a corner the way klt reports an analysis ngspice aborted."""
-        corner = self.corner(stem, proc, temp, vdd)
+        self.abort_corner(self.corner(stem, proc, temp, vdd), codes)
+        self.write(stem)
+
+    @staticmethod
+    def abort_corner(corner, codes):
         corner["status"] = "error"
         corner["diagnostics"] = [{"severity": "error", "code": c} for c in codes + ("analysis_aborted",)]
         for m in corner["measurements"]:
             m["value"], m["status"] = None, "error"
-        self.write(stem)
-        return (proc, temp, vdd)
 
     def test_unsolved_drawn_cells_are_reported_not_counted(self):
-        a = self.abort("drawn_op", D.proc_name("wcs", "bcs", "typ"), 27, 1.62)
-        b = self.abort("drawn_sp_band", D.proc_name("wcs", "bcs", "typ"), 27, 1.62)
-        c = self.abort("drawn_noise", D.proc_name("typ", "typ", "typ"), -40, 1.8)
+        self.abort("drawn_op", D.proc_name("wcs", "bcs", "typ"), 27, 1.62)
+        self.abort("drawn_sp_band", D.proc_name("wcs", "bcs", "typ"), 27, 1.62)
+        self.abort("drawn_noise", D.proc_name("typ", "typ", "typ"), -40, 1.8)
         self.reduce()  # no exit: an unsolved drawn cell is a finding, not a failed reduction
         md = self.md()
         self.assertIn("**2 of the 243 drawn cells** have no result in at least one analysis.", md)
@@ -308,6 +337,32 @@ class ReduceEndToEnd(unittest.TestCase):
                        == ("typ", "-40.0", "1.8", "typ", "typ"))
         self.assertEqual((partial["nf290_db_worst"], partial["d_nf290_db_worst"]), ("", ""))
         self.assertTrue(partial["s22_db_worst"] and partial["ic1"] and partial["mu_min"])
+
+    def test_zero_measured_cells_render_unavailable_ranges_and_worst(self):
+        corners = self.reports["drawn_noise"]["corners"]
+        for corner in corners:
+            if corner["process"].endswith("_r-typ_c-typ"):
+                self.abort_corner(corner, ("nonconvergence",))
+        self.write("drawn_noise")
+        self.reduce()
+        self.assertIn("| NF 290 K, worst [dB] | 0 | unavailable | unavailable | unavailable |", self.md())
+        self.assertIn("| NF < 1.5 dB | 27 | 0 / 0 | **216 MISS** / 216 | 27 |", self.md())
+        for corner in corners:
+            self.abort_corner(corner, ("nonconvergence",))
+        self.write("drawn_noise")
+        self.reduce()
+        self.assertIn("| NF < 1.5 dB | 27 | 0 / 0 | 0 / 0 | 243 | unavailable |", self.md())
+        self.assertEqual(len(self.rows("compare")), 243)
+        self.assertTrue(all(row["nf290_db_worst"] == "" and row["s22_db_worst"] for row in self.rows("compare")))
+
+    def test_render_failure_keeps_existing_outputs(self):
+        self.reduce()
+        before = {path.name: path.read_bytes() for path in self.rec.iterdir()}
+        self.abort("drawn_noise", D.proc_name("typ", "typ", "typ"))
+        with patch.object(D, "_f", side_effect=ValueError("cannot format measurement")):
+            with self.assertRaisesRegex(ValueError, "cannot format measurement"):
+                self.reduce()
+        self.assertEqual({path.name: path.read_bytes() for path in self.rec.iterdir()}, before)
 
     def test_unsolved_control_cell_or_other_failure_writes_nothing(self):
         self.abort("control_op", "typ")

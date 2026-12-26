@@ -76,6 +76,7 @@ import os
 import re
 import shutil
 import sys
+import tempfile
 from collections import Counter
 from pathlib import Path
 
@@ -2029,6 +2030,15 @@ def apply_analyses(spec: str) -> None:
     ANALYSES_REQUIRED = [x for x in ANALYSES_ALL if x in want]
 
 
+def copy_set_report(source, destination):
+    """Promote a report without leaving a partial destination if interrupted."""
+    destination = Path(destination)
+    with tempfile.TemporaryDirectory(dir=destination.parent) as temp:
+        report = Path(temp) / destination.name
+        shutil.copyfile(source, report)
+        report.replace(destination)
+
+
 def collect_batch_set(runner, envelope, corners_out):
     """Collect one `klt sim --batch-set` run's member reports (issue #454).
 
@@ -2064,7 +2074,7 @@ def collect_batch_set(runner, envelope, corners_out):
         if stem:
             src = r.get("report")
             if src and os.path.isfile(src):
-                shutil.copyfile(src, os.path.join(corners_out, f"{stem}.report.json"))
+                copy_set_report(src, Path(corners_out) / f"{stem}.report.json")
             else:
                 print(f"{runner}: {stem}: no report to collect "
                       f"({'missing ' + src if src else 'member never produced one'})",

@@ -1409,11 +1409,12 @@ outline:
 - **Resistor corners.** At `res_bcs` the bias current reaches 4.69 mA and Pdc
   11.0 mW: 24 and 27 of 225 measured cells miss the two supply rows, which the
   ideal-passive circuit does not approach (at most 4.15 mA and 9.77 mW).
-- **Not moved.** Gain and the broadband rows (mu > 1, max |S11|, max |S22| <
-  1) miss at no measured cell; those margins are of order 1e-6 (mu min
-  1.0000003), the same numerical resolution as the ideal circuit's, so they
-  say nothing new. NF misses at every cell, as the ideal-passive reference
-  does until #58 (DR-0004).
+- **Gain and broadband stability.** Every measured cell meets the gain,
+  mu and broadband reflection limits. The smallest gain is 16.6912 dB,
+  1.6912 dB above its limit. The largest |S11| is 0.998997641, about 0.001
+  below unity. The mu and max |S22| margins are near numerical resolution
+  (minimum mu 1.0000003). NF misses at all 222 measured cells, as it does
+  in the ideal-passive reference (DR-0004).
 - **Unsolved.** 21 of the 243 drawn cells have no result in at least one
   analysis (18 in all four, 3 in `noise` only), on 5 graded cells at VDD <=
   1.80 V and T <= 27 C and in all nine passive combinations: the DC operating
@@ -1446,26 +1447,28 @@ the full grid selects the batch backend itself):
 sim/lna-characterization/run_lna_drawn_passives.sh
 ```
 
-When the fleet refuses to launch some members, resume submits only those and
-reduces; reduce rewrites the record from the committed reports. The reducer
-publishes nothing unless every gate holds, and refuses to run once
-`design/netlist/lna.spice` or `layout/lna_core/realization.json` differ from the
-ones the snapshot decks were generated from. A lock on the record's corners
-directory keeps two resumes from submitting the same member. Each resume
-writes its envelope, log and failure list under the next free `resume<N>-*`
-name beside the earlier submissions' (`set.*`, `resume.*`, `resume2.*`, ...):
-`sim/` is append-only, so a resumed campaign keeps every submission's refusals.
+Resume locks the campaign, verifies that its nine full-grid requests and
+decks match the current design and bench, and recovers completed reports from
+earlier set artifacts. It submits the remaining requests. Each attempt gets
+its own set directory for the manifest, member receipts and reports
+(`set/`, `resume-set/`, `resume2-set/`, …) alongside its envelope, log
+and failure list. If a submission exits nonzero, its status is carried
+through reduction to the runner's exit.
+
+Reduce rewrites the record from the stored reports. It requires the current
+design and realization to match the hashes in the snapshot decks. The
+reducer checks and renders all the outputs before publishing them. A figure
+with zero solved cells shows an unavailable range or worst value.
 
 ```bash
 sim/lna-characterization/run_lna_drawn_passives.sh --resume <record-id>
 sim/lna-characterization/run_lna_drawn_passives.sh --reduce <record-id>
 ```
 
-Replay (python3 stdlib; no PDK, no ngspice, no klt): the generator, the
-control rule, the probe check and the whole reducer on a synthetic campaign,
-including unsolved cells. `test_campaign_runners.py` runs the runner's
-`--resume` against a stub klt and checks that it submits only the members
-without a report and keeps every earlier submission's evidence.
+Replay needs only the Python 3 standard library. The tests exercise the
+generator, control rule, probe and reducer on a synthetic campaign with
+unsolved cells. `test_campaign_runners.py` uses a stub klt to check resume
+validation, report recovery, submission status and artifact preservation.
 
 ```bash
 python3 -I -m unittest discover -s sim/lna-characterization/tests -p test_drawn_passives.py

@@ -13,8 +13,8 @@
 # replaced by a local grid. One process at a time works on a record (a lock on
 # its corners directory, held to the end). --resume submits only
 # what a refused launch left without a report, never a member already run, and
-# writes its envelope, log and failure list under the next free resume<N>-*
-# name: sim/ is append-only, so no earlier submission's evidence is replaced.
+# keeps its own artifact directory, envelope, log and failure list under the
+# next free resume<N>-* name. Completed member reports are recovered first.
 #   LNA_DRAWN_SMOKE=1   nominal cell, typ/typ only (plumbing check, no record)
 #   LNA_DRAWN_CAPACITY_WAIT_S=<s>  batch capacity wait (default 600)
 #
@@ -45,6 +45,10 @@ if [[ "${1:-}" == "--resume" || "${1:-}" == "--reduce" ]]; then
   [[ $# -eq 2 && -n "$2" ]] || usage
   MODE="${1#--}"
   REDUCE_ID="$2"
+  [[ "${REDUCE_ID}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || {
+    echo "run_lna_drawn_passives.sh: invalid record id: ${REDUCE_ID}" >&2
+    exit 2
+  }
 elif [[ $# -gt 0 ]]; then
   usage
 fi
@@ -66,6 +70,7 @@ if [[ "${MODE}" != "run" || -z "${LNA_DRAWN_SMOKE:-}" ]]; then
   export KLT_SIM_BACKEND=batch
 fi
 EFFECTIVE_BACKEND="${KLT_SIM_BACKEND:-local}"
+# shellcheck disable=SC2034  # read by campaign_requests.sh
 CAPACITY_WAIT="${LNA_DRAWN_CAPACITY_WAIT_S:-600}"
 FAILED=()
 
@@ -88,7 +93,9 @@ if [[ "${MODE}" != "run" ]]; then
 fi
 
 if [[ "${MODE}" == "resume" ]]; then
-  # Only the members a refused launch left without a report go back to the fleet.
+  # The lock covers validation, recovery, submission and record publication.
+  python3 -I "${SCRIPT_DIR}/drawn_passives.py" resume-check \
+    --snapshots-dir "${SNAPSHOTS_OUT}" --corners-dir "${CORNERS_OUT}"
   MISSING=()
   for req in "${SNAPSHOTS_OUT}"/*.request.json; do
     stem="$(basename "${req}" .request.json)"
@@ -96,8 +103,7 @@ if [[ "${MODE}" == "resume" ]]; then
   done
   echo "run_lna_drawn_passives.sh: resuming record ${RECORD_ID} (${#MISSING[@]} request(s) without a report); klt ${KLT_VERSION}; backend ${EFFECTIVE_BACKEND}"
   if [[ ${#MISSING[@]} -gt 0 ]]; then
-    # sim/ is append-only: each resume keeps its own envelope, log and failure
-    # list (resume, resume2, ...), never over an earlier submission's.
+    # Reserve the next attempt name, including artifact-only interrupted runs.
     n=1
     while :; do
       EVIDENCE=resume
@@ -107,21 +113,8 @@ if [[ "${MODE}" == "resume" ]]; then
       fi
       n=$((n + 1))
     done
-    RESUME_REPORT="${CORNERS_OUT}/${EVIDENCE}-report.json"
     echo "run_lna_drawn_passives.sh: submission evidence ${CORNERS_OUT}/${EVIDENCE}-*"
-    klt sim --batch-set "${MISSING[@]}" -o "${CORNERS_OUT}/set" \
-      --max-in-flight "${#MISSING[@]}" --capacity-retries 3 \
-      --wait-for-capacity "${CAPACITY_WAIT}" --format json \
-      > "${RESUME_REPORT}" 2> "${CORNERS_OUT}/${EVIDENCE}.stderr.log" || true
-    python3 -I "${SCRIPT_DIR}/lna_variant_campaign.py" collect-set \
-      --runner run_lna_drawn_passives.sh --envelope "${RESUME_REPORT}" \
-      --corners-out "${CORNERS_OUT}" > "${CORNERS_OUT}/${EVIDENCE}-failures.txt" \
-      || { echo "run_lna_drawn_passives.sh: cannot read the set envelope ${RESUME_REPORT}" >&2; exit 1; }
-    while read -r stem rc; do
-      [[ -z "${stem}" ]] && continue
-      echo "run_lna_drawn_passives.sh: ${stem} exited ${rc} (see ${CORNERS_OUT}/${EVIDENCE}.stderr.log)" >&2
-      FAILED+=("${stem}:${rc}")
-    done < "${CORNERS_OUT}/${EVIDENCE}-failures.txt"
+    lna_run_batch_set "${CORNERS_OUT}/${EVIDENCE}-set" "${EVIDENCE}" "${#MISSING[@]}" 3 "${MISSING[@]}"
   fi
 elif [[ "${MODE}" == "run" ]]; then
   sim_record_paths
