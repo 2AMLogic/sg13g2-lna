@@ -1457,18 +1457,17 @@ the fleet:
 - two lanes draw from one queue, because a record's own launch evaluations
   count against each other (six at once were refused with "192 vCPU held by
   6 other launch(es) with unconfirmed admission", their own included);
-- the request -> job id mapping is written to `ledger/<stem>` as each job
-  is accepted, and the driver resumes from the ledger: rerun it and it
-  attaches to the jobs already launched and submits the rest.
+- the request -> job id mapping was written to `ledger/<stem>` as each job
+  was accepted.
 
 The retained submit and cancel receipts and the collection log use
-`<bucket>` for the batch storage bucket. The driver applies this redaction
-when it writes new receipts and diagnostics. Job IDs and object paths are
-preserved for recovery.
+`<bucket>` for the batch storage bucket. They were redacted in review, after
+the run.
 
-The kept script was revised in review after the run (receipt redaction,
-waiting for attaches, restart and result checks); the reports here were
-collected by the earlier version.
+**The script is retired and refuses to run.** It is kept as first committed
+with the reports, below a guard. Review found that rerunning it is not safe:
+an ambiguous submit can cancel a running job or launch a second one, a ledger
+entry is trusted without its report, and it does not redact receipts.
 
 It is evidence, not tooling: the runner and reducer are unchanged, and the
 reducer judges these reports exactly as it judges a batch-set's.
@@ -1549,12 +1548,10 @@ establish:
   so none of this is a bias shift. That is the sizing the bracket was filed
   for, on one of its two bases. On the `lc_em` basis the array has `rb100` `op` and `noise` only; the committed core in this record and the cold cells are unrun.
 
-**To finish:** from the repository root on a fleet worker with the `klt
-0.10.0` client, run `bash
-sim/lna-core-envelope/corners/rb-20261226-120500-48b28747/collect-driver-v2.sh`
-(it resumes from the ledger, and holds, not resubmits, a member whose earlier
-job it cannot account for) or, once the
-fleet admits launches again, `run_rb_bracket.sh hot` whole under a new
-record id; then `cold <id> <steps>` for the steps that pass at some hot
-cell, and `publish <id>`. Read the runner's `klt` from the first report
+**To finish:** once the fleet admits launches again, run
+`run_rb_bracket.sh hot` whole under a new record id (this submits all 72 hot
+requests, including the 19 in hand here); then `cold <id> <steps>` for the
+steps that pass at some hot cell, and `publish <id>`. The batch-set has no
+resume and can end `not_launched` on a fleet that refuses launches
+(klayout-tools#5849, above). Read the runner's `klt` from the first report
 before letting a long collection run.
