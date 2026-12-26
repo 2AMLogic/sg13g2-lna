@@ -263,5 +263,15 @@ class SubcktHeader(unittest.TestCase):
             lrs._subckt_header("R1 a b 1k\n", "cellx")
 
 
+class CommittedRequest(unittest.TestCase):
+    """The one deck var the committed runset request may set is the run mode:
+    switches that relax the compare (ignore_top_ports_mismatch among them) are
+    the signoff owner's call."""
+
+    def test_deck_vars_are_the_run_mode_only(self):
+        path = Path(__file__).resolve().parent.parent / "lna_core" / "lvs_runset_request.json"
+        self.assertEqual(json.loads(path.read_text()).get("deck_vars"), {"run_mode": "deep"})
+
+
 if __name__ == "__main__":
     unittest.main()

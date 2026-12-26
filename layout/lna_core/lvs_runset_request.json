@@ -9,5 +9,8 @@
     "netlist": "lna_core.lvs_runset_reference.spice",
     "top": "lna"
   },
-  "deck_file": "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs"
+  "deck_file": "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs",
+  "deck_vars": {
+    "run_mode": "deep"
+  }
 }

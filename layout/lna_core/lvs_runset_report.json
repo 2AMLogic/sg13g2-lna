@@ -1,15 +1,20 @@
 {
   "schema_version": 3,
   "engine": "klayout-runset",
-  "layout": "lna_core.gds",
+  "layout": {
+    "path": "layout/lna_core/lna_core.gds",
+    "scope": "repo"
+  },
   "reference": "lna_core.lvs_runset_reference.spice",
   "top": "lna_core",
   "reference_top": "lna",
-  "deck_file": "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs",
-  "deck_vars": {},
+  "deck_file": "$PDK_ROOT/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs",
+  "deck_vars": {
+    "run_mode": "deep"
+  },
   "options": {},
   "hints_applied": null,
-  "status": "mismatch",
+  "status": "match",
   "power_connectivity": {
     "status": "unchecked",
     "reason": "no subcircuit instance in the runset's extracted netlist declares a power/ground-named pin -- the extraction carries no instance-level power connectivity to check",
@@ -19,6 +24,8 @@
     "expected_nets": null,
     "unchecked_expected_pins": [],
     "excluded_pins": [],
+    "well_pin_method": null,
+    "substrate_pin_method": null,
     "findings": [],
     "finding_count": 0
   },
@@ -308,15 +315,15 @@
   },
   "device_census": {
     "layout": {
+      "ntap1": 2,
+      "cap_cmim": 8,
+      "rppd": 8,
+      "ptap1": 1,
+      "rhigh": 1,
       "sg13_hv_nmos": 2,
       "sg13_hv_pmos": 7,
-      "npn13G2": 6,
-      "rppd": 8,
-      "rhigh": 1,
-      "cap_cmim": 8,
       "inductor": 3,
-      "ntap1": 2,
-      "ptap1": 1
+      "npn13G2": 6
     },
     "reference": {
       "PTAP1": 1,
@@ -328,16 +335,30 @@
       "sg13_hv_pmos": 7,
       "RHIGH": 1,
       "sg13_hv_nmos": 2
-    }
+    },
+    "reference_source": {
+      "CAP_CMIM": 8,
+      "INDUCTOR": 3,
+      "NPN13G2": 6,
+      "NTAP1": 2,
+      "PTAP1": 2,
+      "RHIGH": 1,
+      "RPPD": 8,
+      "SG13_HV_NMOS": 2,
+      "SG13_HV_PMOS": 7
+    },
+    "reference_source_subcircuits": {}
+  },
+  "sg13g2_passive_pairing": {
+    "status": "all_devices_paired",
+    "findings": []
   },
   "mismatch_count": 17,
-  "error_count": 17,
+  "error_count": 0,
   "category_counts": {
     "pin.unmatched": 17
   },
-  "category_error_counts": {
-    "pin.unmatched": 17
-  },
+  "category_error_counts": {},
   "counts": {
     "nets": {
       "layout": 24,
@@ -355,6 +376,7 @@
       "matched": 4
     }
   },
+  "warnings": [],
   "device_classes": [
     "cap_cmim",
     "dantenna",
@@ -403,16 +425,23 @@
   "environment": {
     "engine": "klayout-runset",
     "engine_version": "0.30.12",
-    "klayout_binary": "/usr/bin/klayout",
+    "klayout_binary": "klayout",
     "netgen_binary": null,
     "layout_sha256": "79c449ee4817774270fb67c3d91f8ea11f174e87ce5c90596521de90475dd6b9",
     "reference_sha256": "fa0d152e83b928eaa83610309fa0e0288f13293f6dc5a4df912b065fb92590d1",
+    "reference_netlist_closure": [
+      {
+        "path": "layout/lna_core/lna_core.lvs_runset_reference.spice",
+        "scope": "repo",
+        "sha256": "fa0d152e83b928eaa83610309fa0e0288f13293f6dc5a4df912b065fb92590d1"
+      }
+    ],
     "extracted_netlist": null
   },
   "provenance": {
-    "klt_version": "0.9.2",
-    "klt_git_commit": "046ba74652fc096bd97071fc3237f7159dd40183",
-    "klt_reinstall_spec": "klayout-tools==0.9.2",
+    "klt_version": "0.10.10",
+    "klt_git_commit": "a798840becfaaf58afc60767ee10e6721539611d",
+    "klt_reinstall_spec": "klayout-tools==0.10.10",
     "klayout_version": "0.30.12",
     "pdk": null,
     "deck": {
@@ -424,77 +453,26 @@
       "content_hash": "sha256:79c449ee4817774270fb67c3d91f8ea11f174e87ce5c90596521de90475dd6b9",
       "role": "layout"
     },
+    "klayout_module_version": "0.30.12",
     "runset": {
-      "deck_file": "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs",
-      "deck_vars": {},
+      "deck_file": "$PDK_ROOT/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs",
+      "deck_vars": {
+        "run_mode": "deep"
+      },
       "content_hash": "sha256:e01bcb1ec5858e8069bade8f7fd7ec28c1026fc2fd0590e8f611d3398a5bbbd7",
       "klayout_application_version": "0.30.12",
       "exit_status": 0,
-      "engine_error_lines": []
+      "engine_error_lines": [],
+      "strict_top_port_mode": true,
+      "xref_log": [],
+      "comparison_mode": "foundry_runset"
     }
   },
   "mismatches": [
     {
       "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'LA,e1' of circuit 'lna_core' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "LA,e1",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'LA,xin' of circuit 'lna_core' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "LA,xin",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'LB,outn' of circuit 'lna_core' is not matched",
-      "side": "layout",
-      "net": {
-        "layout": "LB,outn",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'b1' of circuit 'lna_core' is not matched",
+      "severity": "warning",
+      "description": "pin 'b1' of circuit 'lna_core' is present only on the layout side, but the runset's own compare graded the pin pair matched (Match)",
       "side": "layout",
       "net": {
         "layout": "b1",
@@ -512,8 +490,8 @@
     },
     {
       "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'bref' of circuit 'lna_core' is not matched",
+      "severity": "warning",
+      "description": "pin 'bref' of circuit 'lna_core' is present only on the layout side, but the runset's own compare graded the pin pair matched (Match)",
       "side": "layout",
       "net": {
         "layout": "bref",
@@ -531,8 +509,8 @@
     },
     {
       "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'casc' of circuit 'lna_core' is not matched",
+      "severity": "warning",
+      "description": "pin 'casc' of circuit 'lna_core' is present only on the layout side, but the runset's own compare graded the pin pair matched (Match)",
       "side": "layout",
       "net": {
         "layout": "casc",
@@ -550,8 +528,8 @@
     },
     {
       "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'cb3' of circuit 'lna_core' is not matched",
+      "severity": "warning",
+      "description": "pin 'cb3' of circuit 'lna_core' is present only on the layout side, but the runset's own compare graded the pin pair matched (Match)",
       "side": "layout",
       "net": {
         "layout": "cb3",
@@ -569,8 +547,8 @@
     },
     {
       "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'dn' of circuit 'lna_core' is not matched",
+      "severity": "warning",
+      "description": "pin 'dn' of circuit 'lna_core' is present only on the layout side, but the runset's own compare graded the pin pair matched (Match)",
       "side": "layout",
       "net": {
         "layout": "dn",
@@ -588,8 +566,27 @@
     },
     {
       "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'es' of circuit 'lna_core' is not matched",
+      "severity": "warning",
+      "description": "pin 'e1' of circuit 'lna_core' is present only on the layout side, but the runset's own compare graded the pin pair matched (Match)",
+      "side": "layout",
+      "net": {
+        "layout": "e1",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "lna_core",
+        "reference": "LNA_CORE"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "pin.unmatched",
+      "severity": "warning",
+      "description": "pin 'es' of circuit 'lna_core' is present only on the layout side, but the runset's own compare graded the pin pair matched (Match)",
       "side": "layout",
       "net": {
         "layout": "es",
@@ -607,8 +604,8 @@
     },
     {
       "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'gsvo' of circuit 'lna_core' is not matched",
+      "severity": "warning",
+      "description": "pin 'gsvo' of circuit 'lna_core' is present only on the layout side, but the runset's own compare graded the pin pair matched (Match)",
       "side": "layout",
       "net": {
         "layout": "gsvo",
@@ -626,8 +623,8 @@
     },
     {
       "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'nca' of circuit 'lna_core' is not matched",
+      "severity": "warning",
+      "description": "pin 'nca' of circuit 'lna_core' is present only on the layout side, but the runset's own compare graded the pin pair matched (Match)",
       "side": "layout",
       "net": {
         "layout": "nca",
@@ -645,8 +642,8 @@
     },
     {
       "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'ncb' of circuit 'lna_core' is not matched",
+      "severity": "warning",
+      "description": "pin 'ncb' of circuit 'lna_core' is present only on the layout side, but the runset's own compare graded the pin pair matched (Match)",
       "side": "layout",
       "net": {
         "layout": "ncb",
@@ -664,8 +661,8 @@
     },
     {
       "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'nce' of circuit 'lna_core' is not matched",
+      "severity": "warning",
+      "description": "pin 'nce' of circuit 'lna_core' is present only on the layout side, but the runset's own compare graded the pin pair matched (Match)",
       "side": "layout",
       "net": {
         "layout": "nce",
@@ -683,8 +680,27 @@
     },
     {
       "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'vb2' of circuit 'lna_core' is not matched",
+      "severity": "warning",
+      "description": "pin 'outn' of circuit 'lna_core' is present only on the layout side, but the runset's own compare graded the pin pair matched (Match)",
+      "side": "layout",
+      "net": {
+        "layout": "outn",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "lna_core",
+        "reference": "LNA_CORE"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "pin.unmatched",
+      "severity": "warning",
+      "description": "pin 'vb2' of circuit 'lna_core' is present only on the layout side, but the runset's own compare graded the pin pair matched (Match)",
       "side": "layout",
       "net": {
         "layout": "vb2",
@@ -702,8 +718,8 @@
     },
     {
       "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'vbg' of circuit 'lna_core' is not matched",
+      "severity": "warning",
+      "description": "pin 'vbg' of circuit 'lna_core' is present only on the layout side, but the runset's own compare graded the pin pair matched (Match)",
       "side": "layout",
       "net": {
         "layout": "vbg",
@@ -721,8 +737,8 @@
     },
     {
       "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'vl' of circuit 'lna_core' is not matched",
+      "severity": "warning",
+      "description": "pin 'vl' of circuit 'lna_core' is present only on the layout side, but the runset's own compare graded the pin pair matched (Match)",
       "side": "layout",
       "net": {
         "layout": "vl",
@@ -740,8 +756,27 @@
     },
     {
       "category": "pin.unmatched",
-      "severity": "error",
-      "description": "pin 'xout' of circuit 'lna_core' is not matched",
+      "severity": "warning",
+      "description": "pin 'xin' of circuit 'lna_core' is present only on the layout side, but the runset's own compare graded the pin pair matched (Match)",
+      "side": "layout",
+      "net": {
+        "layout": "xin",
+        "reference": null
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "lna_core",
+        "reference": "LNA_CORE"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "pin.unmatched",
+      "severity": "warning",
+      "description": "pin 'xout' of circuit 'lna_core' is present only on the layout side, but the runset's own compare graded the pin pair matched (Match)",
       "side": "layout",
       "net": {
         "layout": "xout",
@@ -785,7 +820,7 @@
       "pin": true
     },
     {
-      "layout": "LA|e1",
+      "layout": "e1",
       "reference": "E1",
       "pin": true
     },
@@ -815,22 +850,22 @@
       "pin": true
     },
     {
-      "layout": "\\$97",
+      "layout": "\\$110",
       "reference": "NW_BIAS",
       "pin": false
     },
     {
-      "layout": "\\$22",
+      "layout": "\\$65",
       "reference": "NW_MIS",
       "pin": false
     },
     {
-      "layout": "LB|outn",
+      "layout": "outn",
       "reference": "OUTN",
       "pin": true
     },
     {
-      "layout": "LB|rfin",
+      "layout": "rfin",
       "reference": "RFIN",
       "pin": true
     },
@@ -855,7 +890,7 @@
       "pin": true
     },
     {
-      "layout": "LA|vdd",
+      "layout": "vdd",
       "reference": "VDD",
       "pin": true
     },
@@ -865,12 +900,12 @@
       "pin": true
     },
     {
-      "layout": "LB|vss",
+      "layout": "vss",
       "reference": "VSS",
       "pin": true
     },
     {
-      "layout": "LA|xin",
+      "layout": "xin",
       "reference": "XIN",
       "pin": true
     },
@@ -879,5 +914,6 @@
       "reference": "XOUT",
       "pin": true
     }
-  ]
+  ],
+  "mismatches_omitted": false
 }
