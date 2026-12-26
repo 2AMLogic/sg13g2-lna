@@ -31,6 +31,12 @@ class Generator(unittest.TestCase):
         kept = [l for l in DUT.splitlines() if l[:1] not in ("R", "C")]
         self.assertTrue(set(kept) <= set(text.splitlines()))
 
+    def test_indented_card_is_still_partition_checked(self):
+        dut = DUT.replace("\nRle ", "\n  Rextra rfin vss 10k m=1\nRle ")
+        self.assertNotEqual(dut, DUT)
+        with self.assertRaisesRegex(SystemExit, "Rextra is listed in none"):
+            D.drawn_dut(dut, REAL)
+
     def test_netlist_card_listed_nowhere_fails(self):
         real = copy.deepcopy(REAL)
         del real["in_scope"]["Rtail"]
@@ -93,7 +99,9 @@ class ReduceEndToEnd(unittest.TestCase):
         for d in (self.cdir, self.sdir, self.rec):
             d.mkdir(parents=True)
         for stem in D.STEMS:
-            (self.sdir / f"{stem}.spice").write_text(f"* deck {stem}\n")
+            sources = "".join(f"* {p.relative_to(D.REPO).as_posix()} sha256 {D.V.sha256(p)}\n"
+                              for p in (D.V.LIVE_NETLIST, D.REALIZATION))
+            (self.sdir / f"{stem}.spice").write_text(f"* deck {stem}\n{sources}")
         self.ref = D.load_reference()
         self.reports = {stem: self.build(stem) for stem in D.STEMS}
         self.nominal = D.V.norm_key("typ", 27, 1.80)
@@ -180,11 +188,11 @@ class ReduceEndToEnd(unittest.TestCase):
         self.assertIn("| `R3b` | rppd w=1u l=1.005u x1 | 900 Ohm | 1000 Ohm | 1100 Ohm |", md)
         for title, key in D.KEY_CELLS:
             self.assertIn(f"### {title}: {D.V.cell_text(key)}", md)
-        self.assertIn("| mu min 10M-30G | 1.00000037 .. 1.00000037 |", md)  # the margin over 1 stays visible
+        self.assertIn("| mu min 10M-30G | 27 | 1.00000037 .. 1.00000037 |", md)  # the margin over 1 stays visible
         # limit rows: a miss is counted as it stands, the negative-resistance check included
-        self.assertIn("| S22 < -10 dB | 0 | 0 | **1 MISS** | 0 | -9.5 (typ/27C/1.80V, wcs/wcs) |", md)
-        self.assertIn("| max abs(S22) < 1 | 0 | 0 | 0 | 0 | 0.999999631 (typ/-40C/1.62V, typ/typ) |", md)
-        self.assertIn("| I_C1 <= 4.5 mA | 0 | 0 | 0 | 0 | 4.16384 mA (bcs/-40C/1.98V, wcs/wcs) |", md)
+        self.assertIn("| S22 < -10 dB | 0 | 0 / 27 | **1 MISS** / 243 | 0 | -9.5 (typ/27C/1.80V, wcs/wcs) |", md)
+        self.assertIn("| max abs(S22) < 1 | 0 | 0 / 27 | 0 / 243 | 0 | 0.999999631 (typ/-40C/1.62V, typ/typ) |", md)
+        self.assertIn("| I_C1 <= 4.5 mA | 0 | 0 / 27 | 0 / 243 | 0 | 4.16384 mA (bcs/-40C/1.98V, wcs/wcs) |", md)
         self.assertIn("**0 of the 243 drawn cells**: every analysis returned every cell.", md)
         self.assertIn("The ideal-passive reference already misses cells of `NF < 1.5 dB` (27 of 27): those rows' drawn counts", md)
         self.assertIn("| `drawn_op` | 243 | 243 | 88 | {\"dc_homotopy_recovery\": 88} | model_bin_range_preflight |", md)
@@ -206,12 +214,31 @@ class ReduceEndToEnd(unittest.TestCase):
         self.assertEqual({(r["res_corner"], r["cap_corner"], r["temp_c"]) for r in probe},
                          {(r, c, str(t)) for r, c in D.COMBOS for t in D.V.TEMPS})
 
+    def refused(self, message):
+        """The reduction fails, says why on stderr and publishes nothing."""
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err), self.assertRaisesRegex(SystemExit, "no record written"):
+            self.reduce()
+        self.assertIn(message, err.getvalue())
+        self.assertEqual(list(self.rec.iterdir()), [])
+
+    def test_changed_design_source_is_refused(self):
+        deck = self.sdir / "drawn_op.spice"
+        deck.write_text(deck.read_text().replace(D.V.sha256(D.REALIZATION), "0" * 64))
+        self.refused("drawn_op.spice: not generated from the current layout/lna_core/realization.json")
+
+    def test_batch_report_without_worker_evidence_is_refused(self):
+        env = self.reports["drawn_op"]["environment"]
+        env["backend"] = {"resolved": "batch"}
+        env["remote"] = {}  # the client's own lists and closure are still there
+        self.write("drawn_op")
+        self.refused("drawn_op: corner-section libs loaded []")
+        self.assertIsNone(D.deck_sha256(self.reports["drawn_op"]))
+
     def test_control_outside_the_rule_fails_the_record(self):
         next(m for m in self.corner("control_noise", "typ")["measurements"] if m["name"] == "nf290_db_mid")["value"] += 1e-3
         self.write("control_noise")
-        with self.assertRaisesRegex(SystemExit, "control replay, model-input or probe check FAILED"):
-            self.reduce()
-        self.assertIn("**NOT REPRODUCED**: 27 cells", self.md())
+        self.refused("control differs from the committed reference")
 
     def test_unordered_probe_fails_the_record(self):
         for c in self.reports["probe"]["corners"]:
@@ -219,11 +246,7 @@ class ReduceEndToEnd(unittest.TestCase):
                 if m["name"].startswith("r_"):
                     m["value"] = 1.0
         self.write("probe")
-        with self.assertRaisesRegex(SystemExit, "FAILED"):
-            self.reduce()
-        md = self.md()
-        self.assertIn("at -40, 27 and 125 C: **FAIL**", md)
-        self.assertIn("own-axis corners not ordered bcs<typ<wcs", md)
+        self.refused("own-axis corners not ordered bcs<typ<wcs")
 
     def test_missing_drawn_cell_writes_nothing(self):
         report = self.reports["drawn_noise"]
@@ -238,13 +261,9 @@ class ReduceEndToEnd(unittest.TestCase):
         env["corner_section_libs"] = [x for x in env["corner_section_libs"] if x["name"] != "cornerCAP.lib"]
         env["netlist_closure"][0]["sha256"] = "f" * 64
         self.write("drawn_op")
-        with self.assertRaisesRegex(SystemExit, "FAILED"):
-            self.reduce()
-        md = self.md()
-        self.assertIn("deck): **FAIL**", md)
-        self.assertIn("- drawn_op: corner-section libs loaded ['cornerHBT.lib', 'cornerMOShv.lib', 'cornerRES.lib'], "
-                      "expected ['cornerCAP.lib', 'cornerHBT.lib', 'cornerMOShv.lib', 'cornerRES.lib']", md)
-        self.assertIn("- drawn_op: ran deck sha256 " + "f" * 64, md)
+        self.refused("drawn_op: corner-section libs loaded ['cornerHBT.lib', 'cornerMOShv.lib', 'cornerRES.lib'], "
+                     "expected ['cornerCAP.lib', 'cornerHBT.lib', 'cornerMOShv.lib', 'cornerRES.lib']")
+        self.refused("drawn_op: ran deck sha256 " + "f" * 64)
 
     def abort(self, stem, proc, temp=27, vdd=1.8, codes=("nonconvergence", "singular_matrix", "timestep_too_small")):
         """Mark a corner the way klt reports an analysis ngspice aborted."""
@@ -263,14 +282,14 @@ class ReduceEndToEnd(unittest.TestCase):
         self.reduce()  # no exit: an unsolved drawn cell is a finding, not a failed reduction
         md = self.md()
         self.assertIn("**2 of the 243 drawn cells** have no result in at least one analysis.", md)
-        self.assertIn("Such a cell is not a miss and is not counted as one", md)
+        self.assertIn("A figure from an aborted analysis is not a miss and is not counted as one", md)
         self.assertIn("| wcs/27C/1.62V | bcs/typ | op, sp_band |", md)
         self.assertIn("| typ/-40C/1.80V | typ/typ | noise |", md)
         self.assertIn("(VDD 1.62/1.8 V, -40/27 C, HBT+MOS typ/wcs) and on 2 of 9 resistor/capacitor combinations.", md)
-        self.assertIn("| S22 < -10 dB | 0 | 0 | **1 MISS** | 2 | -9.5 (typ/27C/1.80V, wcs/wcs) |", md)
-        self.assertIn("| NF < 1.5 dB | 27 | 26 | **241 MISS** | 2 | 4.37794 (wcs/125C/1.98V, typ/typ) |", md)
-        self.assertIn("typ/typ: 26 of 27 cells solved; 2 of 9 combinations have a cell without a result.", md)
-        self.assertIn("Change = drawn minus ideal at the same cell, over the solved cells (26 of 27).", md)
+        self.assertIn("| S22 < -10 dB | 0 | 0 / 27 | **1 MISS** / 242 | 1 | -9.5 (typ/27C/1.80V, wcs/wcs) |", md)
+        self.assertIn("| NF < 1.5 dB | 27 | 26 / 26 | **242 MISS** / 242 | 1 | 4.37794 (wcs/125C/1.98V, typ/typ) |", md)
+        self.assertIn("typ/typ: 26 of 27 cells solved in every analysis; 2 of 9 combinations have a cell missing a result.", md)
+        self.assertIn("(26 of 27 cells solved in every analysis).", md)
         self.assertIn("| `drawn_op` | 243 | 242 | 89 |", md)
         self.assertIn("| `drawn_sp_band` | 243 | 242 |", md)
         binding = md[md.index("### binding S22 and gain: wcs/125C/1.62V"):]
@@ -283,6 +302,12 @@ class ReduceEndToEnd(unittest.TestCase):
         self.assertEqual((row["status"], row["ic1"], row["d_ic1"]), ("op=unsolved;sp_band=unsolved;sp_stab=pass;noise=pass", "", ""))
         self.assertTrue(row["ideal_ic1"])  # the ideal column stands even where the drawn cell has no result
         self.assertEqual(len(self.rows("compare")), 243)
+        self.assertEqual(len(self.rows("summary")), 27 + 243)  # one row per cell, partial ones included
+        # an analysis that solved keeps its figures at a cell where another did not
+        partial = next(r for r in self.rows("compare") if (r["corner_label"], r["temp_c"], r["vdd_v"], r["res_corner"], r["cap_corner"])
+                       == ("typ", "-40.0", "1.8", "typ", "typ"))
+        self.assertEqual((partial["nf290_db_worst"], partial["d_nf290_db_worst"]), ("", ""))
+        self.assertTrue(partial["s22_db_worst"] and partial["ic1"] and partial["mu_min"])
 
     def test_unsolved_control_cell_or_other_failure_writes_nothing(self):
         self.abort("control_op", "typ")
@@ -323,10 +348,8 @@ class ReduceEndToEnd(unittest.TestCase):
         self.assertEqual(D.loaded_names(report, "libs"), libs)
         self.assertEqual(D.deck_sha256(report), D.V.sha256(self.sdir / "drawn_sp_stab.spice"))
         self.write("drawn_sp_stab")
-        with self.assertRaisesRegex(SystemExit, "FAILED"):
-            self.reduce()
-        self.assertIn("drawn_sp_stab: OSDI models preloaded ['mosvar.osdi', 'psp103.osdi', 'psp103_nqs.osdi'], "
-                      "expected ['mosvar.osdi', 'psp103.osdi', 'psp103_nqs.osdi', 'r3_cmc.osdi']", self.md())
+        self.refused("drawn_sp_stab: OSDI models preloaded ['mosvar.osdi', 'psp103.osdi', 'psp103_nqs.osdi'], "
+                     "expected ['mosvar.osdi', 'psp103.osdi', 'psp103_nqs.osdi', 'r3_cmc.osdi']")
 
 
 if __name__ == "__main__":

@@ -8,18 +8,20 @@
 #                       members that have no report (capacity refusals), then reduce
 #   sim/lna-characterization/run_lna_drawn_passives.sh --reduce <id>   reduce only
 #
-# Requests go to the Spot batch fleet when KLT_SIM_BACKEND=batch; a failed
-# submit is reported, never replaced by a local grid. --resume submits only
+# The full grid always goes to the Spot batch fleet, whatever KLT_SIM_BACKEND
+# says (the smoke follows it, default local); a failed submit is reported, never
+# replaced by a local grid. One process at a time works on a record (a lock on
+# its corners directory, held to the end). --resume submits only
 # what a refused launch left without a report, never a member already run, and
 # writes its envelope, log and failure list under the next free resume<N>-*
 # name: sim/ is append-only, so no earlier submission's evidence is replaced.
 #   LNA_DRAWN_SMOKE=1   nominal cell, typ/typ only (plumbing check, no record)
 #   LNA_DRAWN_CAPACITY_WAIT_S=<s>  batch capacity wait (default 600)
 #
-# Reduction is not masked by a failed request: the reports, logs and the record
-# are still written (the reducer refuses a record on any incomplete control or
-# report defect, and reports drawn cells ngspice could not solve as such), and
-# the script exits non-zero at the end. --reduce rewrites a committed
+# Reduction is not masked by a failed request: the reports and logs are kept and
+# the reducer runs; it writes the record only if every gate holds (reporting
+# drawn cells ngspice could not solve as such), and the script exits non-zero at
+# the end. The provenance is stored only with a written record. --reduce rewrites a committed
 # campaign's record from its reports with the provenance bullets the run
 # stored in netlist-snapshots/<id>/provenance.md, so it reproduces them.
 set -euo pipefail
@@ -59,9 +61,20 @@ KLT_VERSION="$(klt --version 2>&1 | head -1)"
 python3 -I "${SCRIPT_DIR}/lna_variant_campaign.py" check-client \
   --runner run_lna_drawn_passives.sh -- "${KLT_VERSION}" || exit 3
 
+# Only the single-cell smoke may run locally.
+if [[ "${MODE}" != "run" || -z "${LNA_DRAWN_SMOKE:-}" ]]; then
+  export KLT_SIM_BACKEND=batch
+fi
 EFFECTIVE_BACKEND="${KLT_SIM_BACKEND:-local}"
 CAPACITY_WAIT="${LNA_DRAWN_CAPACITY_WAIT_S:-600}"
 FAILED=()
+
+# Blocks until no other process holds this record; released when this one exits.
+lock_record() {
+  exec 9<"${CORNERS_OUT}"
+  python3 -I -c 'import fcntl; fcntl.flock(9, fcntl.LOCK_EX)'
+}
+
 if [[ "${MODE}" != "run" ]]; then
   # An existing campaign's three reserved locations.
   RECORD_ID="${REDUCE_ID}"
@@ -71,6 +84,7 @@ if [[ "${MODE}" != "run" ]]; then
   for d in "${SNAPSHOTS_OUT}" "${CORNERS_OUT}"; do
     [[ -d "${d}" ]] || { echo "run_lna_drawn_passives.sh: no campaign at ${d}" >&2; exit 4; }
   done
+  lock_record
 fi
 
 if [[ "${MODE}" == "resume" ]]; then
@@ -111,6 +125,8 @@ if [[ "${MODE}" == "resume" ]]; then
   fi
 elif [[ "${MODE}" == "run" ]]; then
   sim_record_paths
+  mkdir -p "${CORNERS_OUT}"
+  lock_record
   GEN_ARGS=(--outdir "${SNAPSHOTS_OUT}")
   [[ -n "${LNA_DRAWN_SMOKE:-}" ]] && GEN_ARGS+=(--smoke)
   python3 -I "${SCRIPT_DIR}/drawn_passives.py" gen "${GEN_ARGS[@]}"
@@ -120,15 +136,23 @@ elif [[ "${MODE}" == "run" ]]; then
   if [[ ${#FAILED[@]} -gt 0 ]]; then
     echo "run_lna_drawn_passives.sh: requests that exited non-zero: ${FAILED[*]} (reducing anyway; see the record)" >&2
   fi
-  [[ -n "${LNA_DRAWN_SMOKE:-}" ]] && { echo "run_lna_drawn_passives.sh: smoke done (no record)"; exit 0; }
+  if [[ -n "${LNA_DRAWN_SMOKE:-}" ]]; then
+    [[ ${#FAILED[@]} -gt 0 ]] && exit 1
+    echo "run_lna_drawn_passives.sh: smoke done (no record)"
+    exit 0
+  fi
 fi
 
-# The record's provenance is written once, by the run, and reused by --reduce.
+# The record's provenance is stored once, with the first record written from the
+# complete report set, and reused by --reduce. Until then it is a draft.
 # A report whose status is not `pass` is named: its cells that ngspice could
 # not solve are listed in the record. The client klt is read from the reports:
 # a resumed campaign is submitted by whichever client each submission ran.
 PROVENANCE_FILE="${SNAPSHOTS_OUT}/provenance.md"
+PROVENANCE_SOURCE="${PROVENANCE_FILE}"
 if [[ ! -s "${PROVENANCE_FILE}" ]]; then
+  PROVENANCE_SOURCE="$(mktemp)"
+  trap 'rm -f "${PROVENANCE_SOURCE}"' EXIT
   PROVENANCE_FACTS="$(python3 -I - "${CORNERS_OUT}" <<'PYEOF'
 import glob, json, sys
 not_pass, clients = [], set()
@@ -162,16 +186,19 @@ PYEOF
 - **Passive model inputs** (sha256): ${PASSIVE_HASHES}
 - **Runner**: client klt at submission ${CLIENTS:-\`${KLT_VERSION}\`} (each report's own \`client_klt_version\`); reduction on \`${KLT_VERSION}\`; backend \`${EFFECTIVE_BACKEND}\` (each job's own capacity wait is in its report). Jobs:
 $(lna_job_bullets "${CORNERS_OUT}")
-${NOT_PASS_BULLET}- **Timestamp**: $(date -u +%Y-%m-%dT%H:%M:%SZ), Loom Builder (agent), issue #707." > "${PROVENANCE_FILE}"
+${NOT_PASS_BULLET}- **Timestamp**: $(date -u +%Y-%m-%dT%H:%M:%SZ), Loom Builder (agent), issue #707." > "${PROVENANCE_SOURCE}"
 fi
 
 REDUCE_RC=0
 python3 -I "${SCRIPT_DIR}/drawn_passives.py" reduce --corners-dir "${CORNERS_OUT}" \
   --records-dir "${RECORDS_DIR}" --record-id "${RECORD_ID}" \
-  --provenance "$(cat "${PROVENANCE_FILE}")" || REDUCE_RC=$?
+  --provenance "$(cat "${PROVENANCE_SOURCE}")" || REDUCE_RC=$?
 if (( REDUCE_RC != 0 )); then
-  echo "run_lna_drawn_passives.sh: reduction FAILED (exit ${REDUCE_RC}); see ${RECORDS_DIR}/${RECORD_ID}.md" >&2
+  echo "run_lna_drawn_passives.sh: reduction FAILED (exit ${REDUCE_RC}); no record written (see above)" >&2
   exit 1
+fi
+if [[ "${PROVENANCE_SOURCE}" != "${PROVENANCE_FILE}" ]]; then
+  cat "${PROVENANCE_SOURCE}" > "${PROVENANCE_FILE}"
 fi
 if [[ ${#FAILED[@]} -gt 0 ]]; then
   echo "run_lna_drawn_passives.sh: failed requests: ${FAILED[*]}" >&2

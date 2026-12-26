@@ -14,12 +14,15 @@ lna_variant_campaign.py's, variant `matched`.
           to read R and C back from the loaded models)
   reduce  validate the reports and write the CSVs and the record
 
-The record is complete or it is not written: every report present, every
+The record is complete or it is not written (nothing is published before
+every gate holds): the live design sources matching the ones the snapshot
+decks were generated from, every report present, every
 cell accounted for, the control solved at all 27 cells and reproducing the
 committed ideal-passive slices, each report's own account of the models it
 loaded matching its request, and the probe confirming the corners reached
 the devices. A drawn cell whose analysis ngspice aborted is reported as
-unsolved -- listed, and neither a pass nor a miss -- never dropped.
+unsolved -- listed, never dropped. The figures of its analyses that did solve
+are kept and counted; a figure it lacks is neither a pass nor a miss.
 """
 from __future__ import annotations
 
@@ -109,9 +112,10 @@ def rc_cards(netlist_text: str) -> dict:
     """name -> (node_a, node_b, value) for every R and C card."""
     cards = {}
     for line in netlist_text.splitlines():
-        if line[:1] not in ("R", "C", "r", "c"):
-            continue
         tok = line.split()
+        # SPICE accepts an indented card: take the device letter from the token.
+        if not tok or tok[0][0] not in "RCrc":
+            continue
         if len(tok) != 5 or tok[4] != "m=1":
             raise SystemExit(f"drawn-passives: unsupported R/C card (expected '<name> a b value m=1'): {line!r}")
         if tok[0] in cards:
@@ -338,35 +342,38 @@ def split_combos(cells: dict) -> dict:
 
 
 def read_variant(cdir: Path, variant: str, keys, issues: list, raw: dict) -> tuple[dict, dict, set]:
-    """-> ({cell: merged values over the four analyses}, {cell: [(analysis,
-    codes)]} of the cells an analysis did not solve, {(cell, analysis)} solved).
-    A cell counts as solved only if all four analyses are valid there."""
-    merged, seen, failed, solved = {}, {}, {}, set()
+    """-> ({cell: values of the analyses that solved there}, {cell:
+    [(analysis, codes)]} of the cells an analysis did not solve,
+    {(cell, analysis)} solved). A cell with an entry in the second may still
+    carry the other analyses' figures in the first."""
+    merged, failed, solved = {}, {}, set()
     for an in ANALYSES:
         names = [m["name"] for m in V.measurements(an)]
         path = cdir / f"{variant}_{an}.report.json"
         valid, unsolved_cells = read_report(path, keys, names, issues, raw)
         for key, values in valid.items():
             merged.setdefault(key, {}).update(values)
-            seen[key] = seen.get(key, 0) + 1
             solved.add((key, an))
         for key, codes in unsolved_cells.items():
             failed.setdefault(key, []).append((an, codes))
-    complete = {k: v for k, v in merged.items() if seen.get(k) == len(ANALYSES)}
-    return complete, {k: v for k, v in failed.items() if k not in complete}, solved
+    return merged, failed, solved
 
 
-# The report's own account of what it loaded. A fleet report carries the
-# runner's (worker-verified) lists under environment.remote; a local run has
+# The report's own account of what it loaded. A batch report must carry the
+# runner's (worker-verified) lists under environment.remote: the client's copy
+# is what was asked for, not what ran, so it never stands in. A local run has
 # only the client's.
+
+def on_fleet(report: dict) -> bool:
+    env = report.get("environment") or {}
+    return "remote" in env or (env.get("backend") or {}).get("resolved") == "batch"
+
 
 def loaded_names(report: dict, field: str) -> set:
     env = report.get("environment") or {}
-    remote = env.get("remote") or {}
-    on_fleet = bool(remote.get("runner_corner_section_libs") or remote.get("runner_osdi_preload"))
-    if on_fleet:
-        lists = {"libs": [remote.get("runner_corner_section_libs")],
-                 "osdi": [remote.get("runner_osdi_preload")]}[field]
+    if on_fleet(report):
+        remote = env.get("remote") or {}
+        lists = [remote.get({"libs": "runner_corner_section_libs", "osdi": "runner_osdi_preload"}[field])]
     else:
         lists = {"libs": [env.get("corner_section_libs")],
                  "osdi": [env.get("osdi_preload"), env.get("osdi_preload_runner_resolved")]}[field]
@@ -380,11 +387,30 @@ def loaded_names(report: dict, field: str) -> set:
 
 
 def deck_sha256(report: dict):
-    """The deck hash the report carries: the runner's own when the fleet
-    reports one, else the client's netlist closure."""
+    """The deck hash the report carries: for a batch report the runner's own,
+    and only if the worker verified it; else the client's netlist closure."""
     env = report.get("environment") or {}
-    closure = (env.get("remote") or {}).get("runner_netlist_closure") or env.get("netlist_closure") or []
+    if on_fleet(report):
+        remote = env.get("remote") or {}
+        verified = remote.get("netlist_closure_verified_by") == "worker"
+        closure = remote.get("runner_netlist_closure") if verified else None
+    else:
+        closure = env.get("netlist_closure")
     return closure[0].get("sha256") if closure and isinstance(closure[0], dict) else None
+
+
+def check_sources(snapshots: Path) -> list[str]:
+    """The reducer reads geometry, substrate tie and source hashes from the live
+    files: they must be the ones the drawn decks were generated from."""
+    problems = []
+    for an in ANALYSES:
+        deck = snapshots / f"drawn_{an}.spice"
+        text = deck.read_text() if deck.exists() else ""
+        for path in (V.LIVE_NETLIST, REALIZATION):
+            rel = path.relative_to(REPO).as_posix()
+            if f"{rel} sha256 {V.sha256(path)}\n" not in text:
+                problems.append(f"{deck.name}: not generated from the current {rel}")
+    return problems
 
 
 def check_model_inputs(raw: dict, snapshots: Path) -> list[str]:
@@ -472,7 +498,7 @@ def check_probe(probe: dict, names: list[str]) -> list[str]:
 
 
 def misses(cells: dict, column: str, passes) -> list:
-    return [k for k, v in cells.items() if not passes(v[column])]
+    return [k for k, v in cells.items() if column in v and not passes(v[column])]
 
 
 # Figures whose margin over their limit sits near numerical resolution keep
@@ -491,8 +517,12 @@ LIMIT_SCALE = {"ic1": (1e3, "mA"), "pdc": (1e3, "mW")}
 def cmd_reduce(a):
     cdir = Path(a.corners_dir)
     rid = a.record_id
-    real = json.loads(REALIZATION.read_text())
     snapshots = Path(a.snapshots_dir) if a.snapshots_dir else cdir.parent.parent / "netlist-snapshots" / cdir.name
+    stale = check_sources(snapshots)
+    if stale:
+        print("\n".join(stale), file=sys.stderr)
+        raise SystemExit("reduce: FAILED, the design sources differ from the campaign's; no record written")
+    real = json.loads(REALIZATION.read_text())
     issues: list[str] = []
     raw: dict = {}
     control, control_unsolved, _ = read_variant(cdir, "control", GRADED, issues, raw)
@@ -517,6 +547,11 @@ def cmd_reduce(a):
     ideal = {k: {**control[k], **ref[k]} for k in GRADED}
     no_ref = sorted({col for col, _, _ in FIGURES for k in GRADED if col not in ref[k]})
     input_problems = check_model_inputs(raw, snapshots)
+    failures = [f"control differs from the committed reference: {V.cell_text(k)} {n}: committed {w!r}, control {g!r}"
+                for k, n, w, g in bad[:20]] + probe_problems + input_problems
+    if failures:
+        print("\n".join(failures), file=sys.stderr)
+        raise SystemExit("reduce: control replay, model-input or probe check FAILED; no record written")
 
     def status(rc, key):
         """Per-analysis state of one drawn cell, in the reference summaries' format."""
@@ -524,12 +559,14 @@ def cmd_reduce(a):
         return ";".join(f"{an}={'pass' if (proc, an) in ok_by else 'unsolved'}" for an in ANALYSES)
 
     out = Path(a.records_dir)
+    out.mkdir(parents=True, exist_ok=True)
     keycols = ["variant", "res_corner", "cap_corner", "corner_label", "temp_c", "vdd_v", "status"]
     rows = [("control_ideal_passives", "", "", k, v, "pass") for k, v in control.items()]
     rows += [("drawn_passives_derived", r, c, k, v, status((r, c), k))
              for (r, c), cells in drawn.items() for k, v in cells.items()]
-    rows += [("drawn_passives_derived", rc[0], rc[1], k, {}, status(rc, k)) for (rc, k) in sorted(unsolved, key=str)]
-    cols = [x for x in next(v for cells in drawn.values() for v in cells.values())
+    rows += [("drawn_passives_derived", rc[0], rc[1], k, {}, status(rc, k)) for (rc, k) in sorted(unsolved, key=str)
+             if k not in drawn[rc]]
+    cols = [x for x in next(iter(control.values()))
             if not x.startswith(("delta_mag_f", "nf290_db_f"))
             and not (len(x) > 4 and x[-4] == "f" and x[-3:].isdigit()) and not x.endswith("_hz")]
 
@@ -544,7 +581,7 @@ def cmd_reduce(a):
     write("compare", keycols[1:] + [x for col, _, _ in FIGURES for x in (col, f"ideal_{col}", f"d_{col}")],
           [[rc[0], rc[1], k[0], k[1], k[2], status(rc, k)]
            + [y for col, _, _ in FIGURES
-              for y in ((drawn[rc][k][col], ideal[k][col], drawn[rc][k][col] - ideal[k][col]) if k in drawn.get(rc, {})
+              for y in ((drawn[rc][k][col], ideal[k][col], drawn[rc][k][col] - ideal[k][col]) if col in drawn[rc].get(k, {})
                         else ("", ideal[k][col], ""))]
            for rc in COMBOS for k in GRADED])
     write("probe", ["res_corner", "cap_corner", "temp_c"] + pnames,
@@ -553,10 +590,13 @@ def cmd_reduce(a):
 
     def at(rc, key, col):
         """A drawn figure, or the reason it is not there."""
-        return _f(col, drawn[rc][key][col], dict((c, s) for c, _, s in FIGURES)[col]) if key in drawn.get(rc, {}) \
+        return _f(col, drawn[rc][key][col], dict((c, s) for c, _, s in FIGURES)[col]) if col in drawn[rc].get(key, {}) \
             else "not solved"
 
     every = {(rc, k): v for rc, cells in drawn.items() for k, v in cells.items()}
+    n_cells = len(COMBOS) * len(GRADED)
+    typ = drawn[("typ", "typ")]
+    n_typ_full = sum(1 for k in GRADED if (("typ", "typ"), k) not in unsolved)
     n_unsolved = len(unsolved)
 
     md = [f"# Record {rid} -- DERIVED VARIANT: drawn PDK resistors and MIM capacitors", ""]
@@ -580,18 +620,15 @@ def cmd_reduce(a):
     md += ["## Control: unmodified netlist in the same campaign", "",
            f"Rule: relative difference <= {CONTROL_REL_TOL:g} (absolute floor {CONTROL_ABS_TOL:g}), the strict replay",
            "rule of `sim/lna-core-envelope`, on every column shared with the reference summaries.", "",
-           f"**{'REPRODUCED' if not bad else 'NOT REPRODUCED'}**: {len(control)} cells, {n_cmp} values compared,",
+           f"**REPRODUCED**: {len(control)} cells, {n_cmp} values compared,",
            f"{len(bad)} outside the rule; largest relative difference {worst:.3g}.", ""]
-    for key, name, want, got in bad[:20]:
-        md.append(f"- {V.cell_text(key)} `{name}`: committed {want!r}, control {got!r}")
 
     md += ["", "## What each report loaded, and which deck it ran", "",
            "Read from the reports' own provenance: the corner-section libraries and preloaded OSDI models the",
            "runner resolved, and the deck hash it verified. Check (control: HBT and MOS sections and the MOS",
            "OSDI models only; drawn: also `cornerRES.lib`, `cornerCAP.lib` and `r3_cmc.osdi`; probe: those three",
-           f"alone; every deck hash equal to its `netlist-snapshots/{rid}/` deck): **{'PASS' if not input_problems else 'FAIL'}**.", "",
+           f"alone; every deck hash equal to its `netlist-snapshots/{rid}/` deck): **PASS**.", "",
            "| Report | corner-section libs | OSDI preloaded | deck sha256 |", "|---|---|---|---|"]
-    md += [f"- {p}" for p in input_problems]
     for stem in STEMS:
         if stem in raw:
             sha = deck_sha256(raw[stem]) or ""
@@ -601,9 +638,8 @@ def cmd_reduce(a):
     md += ["", "## The corners reached the devices", "",
            "Read from the loaded models (`probe` request: each drawn device alone, 0.1 V DC, AC at 1 MHz).",
            "Check (resistors order bcs < typ < wcs on the resistor axis and ignore the capacitor axis;",
-           f"capacitors the converse), at -40, 27 and 125 C: **{'PASS' if not probe_problems else 'FAIL'}**. At 27 C:", "",
+           "capacitors the converse), at -40, 27 and 125 C: **PASS**. At 27 C:", "",
            "| Device | drawn geometry | bcs | typ | wcs |", "|---|---|---|---|---|"]
-    md += [f"- {p}" for p in probe_problems]
     for name, entry in probe_devices(real, rc_cards(V.dut_subckt("design", None))):
         col = f"{name[0].lower()}_{name.lower()}"
         vals = [probe[V.norm_key(combo_name(x, "typ") if name[0] == "R" else combo_name("typ", x), 27, 1.8)][col]
@@ -614,13 +650,13 @@ def cmd_reduce(a):
                   + " | ".join(f"{_f('', x, scale)} {unit}" for x in vals) + " |")
     md += ["", f"Every combination and temperature is in `{rid}-probe.csv`."]
 
-    n_cells = len(COMBOS) * len(GRADED)
     md += ["", "## Cells ngspice did not solve", ""]
     if n_unsolved:
         md += [f"**{n_unsolved} of the {n_cells} drawn cells** have no result in at least one analysis.",
                "Each is reported as it stands: the analysis was aborted after the DC operating point failed",
                "every homotopy (`nonconvergence`, a `singular_matrix` in source stepping, `Transient op failed`).",
-               "Such a cell is not a miss and is not counted as one; that the drawn circuit has no operating",
+               "A figure from an aborted analysis is not a miss and is not counted as one; the figures of the",
+               "same cell's other analyses are kept and counted. That the drawn circuit has no operating",
                "point there is not established.", ""]
     else:
         md += [f"**0 of the {n_cells} drawn cells**: every analysis returned every cell.", ""]
@@ -637,17 +673,16 @@ def cmd_reduce(a):
         md += [f"| {V.cell_text(key)} | {rc[0]}/{rc[1]} | {', '.join(an for an, _ in why)} |"
                for (rc, key), why in sorted(unsolved.items(), key=order)]
         md.append("")
-    solved_typ = drawn[("typ", "typ")]
     md += ["## Device models alone: typical passives, 27 graded corners", "",
-           "Change = drawn minus ideal at the same cell, over the solved cells"
-           + (f" ({len(solved_typ)} of {len(GRADED)})." if len(solved_typ) < len(GRADED) else " (all 27)."), "",
-           "| Figure | ideal range | drawn range | change range |", "|---|---|---|---|"]
+           "Change = drawn minus ideal at the same cell, over the cells where that figure was solved "
+           f"({n_typ_full} of {len(GRADED)} cells solved in every analysis).", "",
+           "| Figure | cells | ideal range | drawn range | change range |", "|---|---|---|---|---|"]
     for col, label, s in FIGURES:
-        ks = [k for k in GRADED if k in solved_typ]
+        ks = [k for k in GRADED if col in typ.get(k, {})]
         i = [ideal[k][col] for k in ks]
-        d = [solved_typ[k][col] for k in ks]
-        c = [solved_typ[k][col] - ideal[k][col] for k in ks]
-        md.append(f"| {label} | {_f(col, min(i), s)} .. {_f(col, max(i), s)} | {_f(col, min(d), s)} .. {_f(col, max(d), s)} "
+        d = [typ[k][col] for k in ks]
+        c = [typ[k][col] - ideal[k][col] for k in ks]
+        md.append(f"| {label} | {len(ks)} | {_f(col, min(i), s)} .. {_f(col, max(i), s)} | {_f(col, min(d), s)} .. {_f(col, max(d), s)} "
                   f"| {min(c) * s:+.4g} .. {max(c) * s:+.4g} |")
 
     md += ["", "## Passive corners at the nominal and binding cells", "",
@@ -659,29 +694,32 @@ def cmd_reduce(a):
                "|---|---|" + "---|" * len(COMBOS)]
         for col, label, s in FIGURES:
             md.append(f"| {label} | {_f(col, ideal[key][col], s)} | " + " | ".join(
-                (f"{at(rc, key, col)} ({(drawn[rc][key][col] - ideal[key][col]) * s:+.3g})" if key in drawn.get(rc, {})
+                (f"{at(rc, key, col)} ({(drawn[rc][key][col] - ideal[key][col]) * s:+.3g})" if col in drawn[rc].get(key, {})
                  else at(rc, key, col))
                 for rc in COMBOS) + " |")
 
-    scale_note = " Counted over the solved cells; a cell without a result is neither a pass nor a miss."
     md += ["", "## Limits, over all 27 cells x 9 passive combinations", "",
-           "A miss is a cell outside the ratified row's limit, counted as it stands; nothing is relaxed." + scale_note, "",
-           "| Row | ideal: cells missing (of 27) | drawn typ/typ: missing (of 27) | drawn all: missing "
-           f"(of {len(every)}) | drawn: not solved (of {len(COMBOS) * len(GRADED)}) | worst drawn value (cell, R/C) |",
+           "A miss is a cell outside the ratified row's limit, counted as it stands; nothing is relaxed. Each row",
+           "is counted over the cells where its own figure was solved; a figure without a result is neither a",
+           "pass nor a miss.", "",
+           "| Row | ideal: cells missing (of 27) | drawn typ/typ: missing / measured | drawn all: missing / measured "
+           f"| drawn: not measured (of {n_cells}) | worst drawn value (cell, R/C) |",
            "|---|---|---|---|---|---|"]
     for col, text, passes in LIMITS:
         # "worst" is the value nearest or furthest beyond the limit.
         pick = min if col in ("s21_db_min", "mu_min") else max
-        where = pick(every, key=lambda x: every[x][col])
+        have = [x for x in every if col in every[x]]
+        have_typ = [k for k in typ if col in typ[k]]
+        where = pick(have, key=lambda x: every[x][col])
         n_all = len(misses(every, col, passes))
         n_all_text = f"**{n_all} MISS**" if n_all else "0"
-        n_typ = len(misses(solved_typ, col, passes))
         scale, unit = LIMIT_SCALE.get(col, (1, ""))
-        md.append(f"| {text} | {len(misses(ideal, col, passes))} | {n_typ if n_typ else 0} | {n_all_text} | {n_unsolved} | "
+        md.append(f"| {text} | {len(misses(ideal, col, passes))} | {len(misses(typ, col, passes))} / {len(have_typ)} | "
+                  f"{n_all_text} / {len(have)} | {n_cells - len(have)} | "
                   f"{(_f(col, every[where][col], scale) + ' ' + unit).strip()} "
                   f"({V.cell_text(where[1])}, {where[0][0]}/{where[0][1]}) |")
-    md += ["", f"typ/typ: {len(solved_typ)} of {len(GRADED)} cells solved; "
-           f"{sum(1 for rc in COMBOS if len(drawn[rc]) < len(GRADED))} of {len(COMBOS)} combinations have a cell without a result."]
+    md += ["", f"typ/typ: {n_typ_full} of {len(GRADED)} cells solved in every analysis; "
+           f"{len({rc for rc, _ in unsolved})} of {len(COMBOS)} combinations have a cell missing a result."]
     already = [f"`{text}` ({len(misses(ideal, col, passes))} of 27)" for col, text, passes in LIMITS
                if misses(ideal, col, passes)]
     if already:
@@ -714,8 +752,6 @@ def cmd_reduce(a):
     if n_unsolved:
         print(f"reduce: {n_unsolved} drawn cells have no result in at least one analysis (reported in the record)",
               file=sys.stderr)
-    if bad or probe_problems or input_problems:
-        raise SystemExit("reduce: control replay, model-input or probe check FAILED (see the record)")
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\\n")[0])

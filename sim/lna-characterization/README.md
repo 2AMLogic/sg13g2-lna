@@ -1370,8 +1370,9 @@ before any design decision on replacing the ideal passives.
 - Limit rows are counted as they stand over the solved cells, the Stability
   row's negative-resistance check (max |S11|, max |S22| < 1) included; a miss is
   reported as a miss and nothing is relaxed. A drawn cell whose analysis
-  ngspice aborted is neither: it is listed as unsolved, with the analyses that
-  returned nothing, and never dropped or counted.
+  ngspice aborted is listed as unsolved, with the analyses that returned
+  nothing, and never dropped; the figures of its other analyses are kept and
+  counted, and a figure it lacks is neither a pass nor a miss.
 - Limit: `cap_cmim` has no substrate terminal, so bottom-plate capacitance and
   wiring parasitics are absent (extraction, #232). Device mismatch, IIP3 and
   inductor geometry are not measured.
@@ -1389,7 +1390,10 @@ and reproduced the committed ideal-passive slices (1215 values, largest
 relative difference 0); each report loaded the corner-section libraries and
 OSDI models its request names and ran its snapshot deck; the probe ordered every
 drawn R and C bcs < typ < wcs on its own axis and unchanged by the other. The
-record's tables carry every cell; in outline, over the 222 solved drawn cells:
+record's tables carry every cell. A figure is counted wherever its own analysis
+solved: 222 of the 243 drawn cells solved in all four, and 3 more in all but
+`noise`, so S-parameter and supply figures cover 225 cells and NF 222. In
+outline:
 
 - **Device models alone (typ/typ, 26 of 27 cells solved).** Gain falls by 0.20
   to 0.35 dB and NF rises by at most 0.023 dB. S22 comes up from -15.64 ..
@@ -1397,24 +1401,24 @@ record's tables carry every cell; in outline, over the 222 solved drawn cells:
   falls from 5.57 .. 6.04 to 3.10 .. 3.40: `Rbleed`'s `rppd` parasitic
   capacitance (below). I_C1 moves by -0.05 .. +0.06 mA, Pdc by -0.13 ..
   +0.15 mW and S11 by at most 0.12 dB (worst -11.12 dB).
-- **Capacitor corners.** With a capacitor corner every solved cell misses the
-  S22 row: worst -6.43 dB at `cap_bcs` (-10 %) and -4.53 dB at `cap_wcs`
+- **Capacitor corners.** With a capacitor corner every cell with an S22 result
+  misses the S22 row (150 of 150; 159 of 225 over all combinations): worst -6.43 dB at `cap_bcs` (-10 %) and -4.53 dB at `cap_wcs`
   (+10 %). Gain falls by 0.85 to 2.03 dB there (worst 16.69 dB, above 15 dB)
   and in-band mu to 1.68. S11 misses at 8 of 25 solved cells, all of `wcs/bcs`
   (worst -9.65 dB).
 - **Resistor corners.** At `res_bcs` the bias current reaches 4.69 mA and Pdc
-  11.0 mW: 24 and 27 solved cells miss the two supply rows, which the
+  11.0 mW: 24 and 27 of 225 measured cells miss the two supply rows, which the
   ideal-passive circuit does not approach (at most 4.15 mA and 9.77 mW).
 - **Not moved.** Gain and the broadband rows (mu > 1, max |S11|, max |S22| <
-  1) miss at no solved cell; those margins are of order 1e-6 (mu min
+  1) miss at no measured cell; those margins are of order 1e-6 (mu min
   1.0000003), the same numerical resolution as the ideal circuit's, so they
   say nothing new. NF misses at every cell, as the ideal-passive reference
   does until #58 (DR-0004).
 - **Unsolved.** 21 of the 243 drawn cells have no result in at least one
   analysis (18 in all four, 3 in `noise` only), on 5 graded cells at VDD <=
   1.80 V and T <= 27 C and in all nine passive combinations: the DC operating
-  point failed every homotopy. They are listed in the record and counted as
-  neither a pass nor a miss.
+  point failed every homotopy. They are listed in the record. A figure from an
+  aborted analysis is neither a pass nor a miss.
 
 Two single-cell diagnostics were run locally (one nominal cell each,
 ngspice-47, `klt sim --backend local`; they are not part of the record):
@@ -1435,14 +1439,19 @@ ngspice-47, `klt sim --backend local`; they are not part of the record):
   find misses among them; this one does not claim either way.
 
 Cold start (klt >= 0.7.0 with batch-fleet access, `PDK_ROOT`/`PDK`, the OSDI
-models including `r3_cmc.osdi`; nine fleet jobs with `--wait-for-capacity 600`):
+models including `r3_cmc.osdi`; nine fleet jobs with `--wait-for-capacity 600`;
+the full grid selects the batch backend itself):
 
 ```bash
 sim/lna-characterization/run_lna_drawn_passives.sh
 ```
 
 When the fleet refuses to launch some members, resume submits only those and
-reduces; reduce rewrites the record from the committed reports. Each resume
+reduces; reduce rewrites the record from the committed reports. The reducer
+publishes nothing unless every gate holds, and refuses to run once
+`design/netlist/lna.spice` or `layout/lna_core/realization.json` differ from the
+ones the snapshot decks were generated from. A lock on the record's corners
+directory keeps two resumes from submitting the same member. Each resume
 writes its envelope, log and failure list under the next free `resume<N>-*`
 name beside the earlier submissions' (`set.*`, `resume.*`, `resume2.*`, ...):
 `sim/` is append-only, so a resumed campaign keeps every submission's refusals.
