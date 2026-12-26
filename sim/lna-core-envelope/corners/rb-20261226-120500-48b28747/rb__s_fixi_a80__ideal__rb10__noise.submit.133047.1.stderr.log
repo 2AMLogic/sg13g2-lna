@@ -1,0 +1,2 @@
+klt: batch job klt-sim-f09da3d82c88 submitting to s3://<bucket>/jobs/klt-sim-f09da3d82c88
+klt sim: warning: batch job bound 13620s (options.timeout_s 900s x 15 units + 120s; a conservative fully-serial upper bound, not a runtime estimate) exceeds the fleet's whole-job ceiling of 3600s (max_job_seconds from fleet_config); a job still running at the ceiling is killed and every unit is reported batch_job_timeout. Set request.remote.hosts to at least 5 to run one job per shard of at most 3 units, each within the ceiling

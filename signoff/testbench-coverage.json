@@ -474,7 +474,7 @@
           "kind": "run",
           "needs": [
             "KLT_SIM_BACKEND=batch (the runner refuses any other backend for the grid and never falls back to local)",
-            "a klt client equal to the fleet runner image's klt (0.10.0 on the fleet images of 2026-12-24 and 2026-12-25; verify-gate refuses a worker's later development build)",
+            "a klt client equal to the fleet runner image's klt (0.10.0 on the fleet images of 2026-12-24, 2026-12-25 and 2026-12-26; verify-gate refuses a worker's later development build)",
             "fleet capacity: the three gate submissions of 2026-12-24 were refused with batch_no_capacity (launch reservations held the shared vCPU budget); the gate of 2026-12-25 launched and passed",
             "PDK_ROOT/PDK",
             "OSDI models"
@@ -487,7 +487,7 @@
           "needs": [
             "KLT_SIM_BACKEND=batch (the runner refuses any other backend for the grid and never falls back to local)",
             "the same klt client as the passing rb gate",
-            "fleet capacity for 72 requests of 15 cells: 22 returned on 2026-12-25 before the collection was interrupted, and launches were refused again from about 08:01 UTC (2AMLogic/2am#10289)",
+            "fleet capacity for 72 requests of 15 cells: 22 returned on 2026-12-25 and 19 on 2026-12-26 (the array first; of the other 53 that day, 1 was accepted and cancelled and 52 were never submitted); launches were refused batch_no_capacity while armed request- holds of ended jobs counted against the budget (2AMLogic/2am#10366)",
             "PDK_ROOT/PDK",
             "OSDI models"
           ]
@@ -499,12 +499,13 @@
       "dut": "present",
       "family": "lna-core-envelope",
       "id": "core-envelope-rb-bracket-unrun",
-      "limitations": "History and tooling: the request generator, reducer and runner of the issue-693 base-resistance bracket, the live negative control that shows a misspelled scale, or a scale applied outside the RF pair, is rejected by the loaded-value readback, the three-cell gate that passed on the batch fleet on 2026-12-25, and 22 of the 72 hot requests of a collection that was interrupted: the readback holds on the fleet runner across whole steps and the s_ctrl_a8 scale-1.0 control holds under the ratified rule. No record: the array s_fixi_a80, most of the lc_em basis and the cold cells are unrun, and the interrupted collection's reduction is incomplete (50 missing reports), so the bracket does not yet state how much hot-cell noise figure base resistance costs for the case it was filed for. A bound on a lever only: no layout is drawn, extracted or modelled, it applies to the pre-match core, and it adopts nothing. Attests that the bench ships, that its negative control is live and that the committed core replays on the fleet, not that the bracket has produced its record.",
+      "limitations": "History and tooling: the request generator, reducer and runner of the issue-693 base-resistance bracket, the live negative control that shows a misspelled scale, or a scale applied outside the RF pair, is rejected by the loaded-value readback, the three-cell gate that passed on the batch fleet on 2026-12-25, 22 of the 72 hot requests of a collection that was interrupted and 19 of the 72 collected on 2026-12-26: the readback holds on the fleet runner across whole steps, both scale-1.0 controls hold under their stated rules, and on the array with ideal passives the base resistance of the RF pair costs 0.139 to 0.171 dB of hot-cell noise figure at 290 K while taking 99 % of it away leaves the worst hot cell 0.2413191 dB above the 1.5 dB row. No record: the rest of the lc_em basis, the committed core in the 2026-12-26 collection and the cold cells are unrun, and both reductions are incomplete (50 and 53 missing reports), so the bracket's statement for the record is not made. A bound on a lever only: no layout is drawn, extracted or modelled, it applies to the pre-match core, and it adopts nothing. Attests that the bench ships, that its negative control is live and that the committed core and array replay on the fleet, not that the bracket has produced its record.",
       "record_ids": [
         "rbneg-20261224-115907-62f97258",
         "rbgate-20261224-140008-92ee0374",
         "rbgate-20261225-060314-574b12a2",
-        "rb-20261225-061113-574b12a2"
+        "rb-20261225-061113-574b12a2",
+        "rb-20261226-120500-48b28747"
       ],
       "reducers": [
         "sim/lna-core-envelope/reduce_rb_bracket.py"
@@ -523,7 +524,7 @@
         "dut-netlist",
         "em-model"
       ],
-      "summary": "Base-resistance bracket (issue #693): the npn13G2 card's rbx and rbi scaled on the two RF devices of the pre-match core through a bench wrapper around the unedited PDK subckt, with the loaded values read back per cell. Ships the generator, reducer and fleet runner, their offline tests, the two single-cell negative-control decks run locally (both rejected by the readback), the three-cell gate that passed on the fleet on 2026-12-25, and the 22 hot requests of the interrupted collection rb-20261225-061113-574b12a2 (the committed core s_ctrl_a8: its ideal-basis ladder over six steps, the lc_em basis in part; no complete campaign claim). The array and the cold cells are not run and no record is published: the fleet stopped admitting launches (2AMLogic/2am#10289).",
+      "summary": "Base-resistance bracket (issue #693): the npn13G2 card's rbx and rbi scaled on the two RF devices of the pre-match core through a bench wrapper around the unedited PDK subckt, with the loaded values read back per cell. Ships the generator, reducer and fleet runner, their offline tests, the two single-cell negative-control decks run locally (both rejected by the readback), the three-cell gate that passed on the fleet on 2026-12-25, the 22 hot requests of the interrupted collection rb-20261225-061113-574b12a2 (the committed core s_ctrl_a8: its ideal-basis ladder over six steps, the lc_em basis in part) and 19 hot requests of rb-20261226-120500-48b28747 (the array s_fixi_a80: its ideal-basis ladder, sp_band missing at one step; two lc_em reports); no complete campaign claim. The cold cells are not run and no record is published: the fleet refused most launches until 13:07 UTC on 2026-12-26 (2AMLogic/2am#10366) and the Builder step ended.",
       "tool_pins": {
         "ngspice": "ngspice via klt sim (local, single cell, for the negative control; batch fleet for the grid)",
         "osdi_models": true,

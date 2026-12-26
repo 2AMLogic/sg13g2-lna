@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "status": "submitted",
+  "job_id": "klt-sim-d47b94452573",
+  "bucket": "<bucket>",
+  "region": "us-east-1",
+  "jobs_prefix": "jobs",
+  "job_uri": "s3://<bucket>/jobs/klt-sim-d47b94452573",
+  "launched_at": "2026-12-26T12:50:34Z",
+  "request_sha256": "cf6292f7ca4a5f62a2bbf97e9db5c2eb33347bb38d1554e8526d7c14ca99921b",
+  "unit_count": 15,
+  "job_ceiling": {
+    "basis": "conservative_serial_bound",
+    "unit_count": 15,
+    "job_unit_count": 15,
+    "per_unit_timeout_s": 900,
+    "overhead_s": 120.0,
+    "job_bound_s": 13620.0,
+    "max_job_seconds": 3600.0,
+    "max_job_seconds_source": "fleet_config",
+    "exceeds_ceiling": true,
+    "check": "warn",
+    "max_units_per_job": 3,
+    "recommended_hosts": 5,
+    "warning": "batch job bound 13620s (options.timeout_s 900s x 15 units + 120s; a conservative fully-serial upper bound, not a runtime estimate) exceeds the fleet's whole-job ceiling of 3600s (max_job_seconds from fleet_config); a job still running at the ceiling is killed and every unit is reported batch_job_timeout. Set request.remote.hosts to at least 5 to run one job per shard of at most 3 units, each within the ceiling",
+    "image_profile": "sim"
+  }
+}
