@@ -14,7 +14,9 @@
 #   2. klt lvs lvs_runset_request.json    lvs_runset_report.json
 #      after 2: layout/lvs_identity.py records the report in lvs_inputs.json,
 #      binding its bytes to the GDS, the reference, the request and the
-#      runset file (issue #130).
+#      runset file (issue #130). Both halves of step 2 -- the recorded run,
+#      the publication and the binding -- are layout/tools/report_publisher.sh
+#      (run_lvs), the path run_flow.sh's curated compares take (#719).
 #
 # Kept separate from run_flow.sh because its prerequisites differ (the
 # native DRC runner's reason, issue #185): the runset runs in the standalone
@@ -39,18 +41,14 @@ LAYOUT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CELL_DIR="${LAYOUT_DIR}/lna_core"
 KLT_RELEASE="0.10.10"
 KLAYOUT_PIN="0.30.12"
+# shellcheck disable=SC2034  # read by the sourced tools/report_publisher.sh
 read -r -a KLT_CMD <<< "${KLT:-uvx --isolated --from klayout-tools==${KLT_RELEASE} --with klayout==${KLAYOUT_PIN} klt}"
 REQUEST="lvs_runset_request.json"
 REPORT="lvs_runset_report.json"
 
-python3 -I "${LAYOUT_DIR}/lvs_runset_reference.py" "${CELL_DIR}"
+# shellcheck source-path=SCRIPTDIR
+# shellcheck source=tools/report_publisher.sh
+source "${LAYOUT_DIR}/tools/report_publisher.sh" run_lvs_runset
 
-rc=0
-(cd "${CELL_DIR}" && "${KLT_CMD[@]}" lvs "${REQUEST}" --format json) > "${CELL_DIR}/${REPORT}.tmp" || rc=$?
-if [[ ${rc} -ne 0 && ${rc} -ne 3 ]]; then
-  echo "run_lvs_runset: klt lvs failed (exit ${rc}); output left in ${REPORT}.tmp" >&2
-  exit "${rc}"
-fi
-mv "${CELL_DIR}/${REPORT}.tmp" "${CELL_DIR}/${REPORT}"
-echo "run_lvs_runset: klt lvs -> ${REPORT} (exit ${rc})"
-python3 -I "${LAYOUT_DIR}/lvs_identity.py" "${CELL_DIR}" "${REQUEST}" "${REPORT}"
+python3 -I "${LAYOUT_DIR}/lvs_runset_reference.py" "${CELL_DIR}"
+run_lvs "${REPORT}" "${REQUEST}"

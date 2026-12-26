@@ -3,8 +3,10 @@
 
     python3 -I layout/lvs_identity.py <cell_dir> <request.json> <report.json>
 
-Called by layout/run_flow.sh only after `klt lvs` ran successfully (exit 0 or
-the recorded mismatch exit 3) and the report was published. Binds the exact
+Called by the layout LVS runners only after `klt lvs` ran successfully (exit
+0 or the recorded mismatch exit 3) and the report was published: both
+layout/run_flow.sh and layout/run_lvs_runset.sh reach it through
+layout/tools/report_publisher.sh (run_lvs). Binds the exact
 bytes of the report to the GDS, the reference netlist and the request that
 the invocation used, in <cell_dir>/lvs_inputs.json (one entry per report).
 
