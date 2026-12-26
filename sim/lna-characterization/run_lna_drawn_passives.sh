@@ -10,7 +10,9 @@
 #
 # Requests go to the Spot batch fleet when KLT_SIM_BACKEND=batch; a failed
 # submit is reported, never replaced by a local grid. --resume submits only
-# what a refused launch left without a report, never a member already run.
+# what a refused launch left without a report, never a member already run, and
+# writes its envelope, log and failure list under the next free resume<N>-*
+# name: sim/ is append-only, so no earlier submission's evidence is replaced.
 #   LNA_DRAWN_SMOKE=1   nominal cell, typ/typ only (plumbing check, no record)
 #   LNA_DRAWN_CAPACITY_WAIT_S=<s>  batch capacity wait (default 600)
 #
@@ -80,20 +82,32 @@ if [[ "${MODE}" == "resume" ]]; then
   done
   echo "run_lna_drawn_passives.sh: resuming record ${RECORD_ID} (${#MISSING[@]} request(s) without a report); klt ${KLT_VERSION}; backend ${EFFECTIVE_BACKEND}"
   if [[ ${#MISSING[@]} -gt 0 ]]; then
-    RESUME_REPORT="${CORNERS_OUT}/resume-report.json"
+    # sim/ is append-only: each resume keeps its own envelope, log and failure
+    # list (resume, resume2, ...), never over an earlier submission's.
+    n=1
+    while :; do
+      EVIDENCE=resume
+      (( n > 1 )) && EVIDENCE="resume${n}"
+      if ! compgen -G "${CORNERS_OUT}/${EVIDENCE}-*" >/dev/null && [[ ! -e "${CORNERS_OUT}/${EVIDENCE}.stderr.log" ]]; then
+        break
+      fi
+      n=$((n + 1))
+    done
+    RESUME_REPORT="${CORNERS_OUT}/${EVIDENCE}-report.json"
+    echo "run_lna_drawn_passives.sh: submission evidence ${CORNERS_OUT}/${EVIDENCE}-*"
     klt sim --batch-set "${MISSING[@]}" -o "${CORNERS_OUT}/set" \
       --max-in-flight "${#MISSING[@]}" --capacity-retries 3 \
       --wait-for-capacity "${CAPACITY_WAIT}" --format json \
-      > "${RESUME_REPORT}" 2> "${CORNERS_OUT}/resume.stderr.log" || true
+      > "${RESUME_REPORT}" 2> "${CORNERS_OUT}/${EVIDENCE}.stderr.log" || true
     python3 -I "${SCRIPT_DIR}/lna_variant_campaign.py" collect-set \
       --runner run_lna_drawn_passives.sh --envelope "${RESUME_REPORT}" \
-      --corners-out "${CORNERS_OUT}" > "${CORNERS_OUT}/resume-failures.txt" \
+      --corners-out "${CORNERS_OUT}" > "${CORNERS_OUT}/${EVIDENCE}-failures.txt" \
       || { echo "run_lna_drawn_passives.sh: cannot read the set envelope ${RESUME_REPORT}" >&2; exit 1; }
     while read -r stem rc; do
       [[ -z "${stem}" ]] && continue
-      echo "run_lna_drawn_passives.sh: ${stem} exited ${rc} (see ${CORNERS_OUT}/resume.stderr.log)" >&2
+      echo "run_lna_drawn_passives.sh: ${stem} exited ${rc} (see ${CORNERS_OUT}/${EVIDENCE}.stderr.log)" >&2
       FAILED+=("${stem}:${rc}")
-    done < "${CORNERS_OUT}/resume-failures.txt"
+    done < "${CORNERS_OUT}/${EVIDENCE}-failures.txt"
   fi
 elif [[ "${MODE}" == "run" ]]; then
   sim_record_paths
@@ -111,23 +125,32 @@ fi
 
 # The record's provenance is written once, by the run, and reused by --reduce.
 # A report whose status is not `pass` is named: its cells that ngspice could
-# not solve are listed in the record.
+# not solve are listed in the record. The client klt is read from the reports:
+# a resumed campaign is submitted by whichever client each submission ran.
 PROVENANCE_FILE="${SNAPSHOTS_OUT}/provenance.md"
 if [[ ! -s "${PROVENANCE_FILE}" ]]; then
-  NOT_PASS="$(python3 -I - "${CORNERS_OUT}" <<'PYEOF'
+  PROVENANCE_FACTS="$(python3 -I - "${CORNERS_OUT}" <<'PYEOF'
 import glob, json, sys
-out = []
+not_pass, clients = [], set()
 for p in sorted(glob.glob(sys.argv[1] + "/*.report.json")):
     try:
         with open(p) as fh:
             d = json.load(fh)
     except (OSError, ValueError):
         continue
-    if isinstance(d, dict) and d.get("status") not in (None, "pass"):
-        out.append("%s: status %s" % (p.rsplit("/", 1)[-1][:-len(".report.json")], d.get("status")))
-print("; ".join(out))
+    if not isinstance(d, dict):
+        continue
+    if d.get("status") not in (None, "pass"):
+        not_pass.append("%s: status %s" % (p.rsplit("/", 1)[-1][:-len(".report.json")], d.get("status")))
+    remote = (d.get("environment") or {}).get("remote")
+    if isinstance(remote, dict) and remote.get("client_klt_version"):
+        clients.add(remote["client_klt_version"])
+print("; ".join(not_pass))
+print(", ".join("`%s`" % v for v in sorted(clients)))
 PYEOF
 )"
+  NOT_PASS="${PROVENANCE_FACTS%%$'\n'*}"
+  CLIENTS="${PROVENANCE_FACTS#*$'\n'}"
   PASSIVE_HASHES=""
   for f in "${PASSIVE_INPUTS[@]}"; do
     PASSIVE_HASHES+="\`$(basename "${f}")\` \`$(sha256sum "${f}" | cut -c1-64)\`; "
@@ -137,7 +160,7 @@ PYEOF
 "
   printf '%s\n' "- **PDK**: \`${PDK}\` release \`${SIM_PDK_RELEASE}\` (${SIM_PDK_ID_ROUTE}); HBT/MOS hashes in \`${RECORD_ID}.pdk-provenance.json\`.
 - **Passive model inputs** (sha256): ${PASSIVE_HASHES}
-- **Runner**: client \`${KLT_VERSION}\`; backend \`${EFFECTIVE_BACKEND}\` (each job's own capacity wait is in its report). Jobs:
+- **Runner**: client klt at submission ${CLIENTS:-\`${KLT_VERSION}\`} (each report's own \`client_klt_version\`); reduction on \`${KLT_VERSION}\`; backend \`${EFFECTIVE_BACKEND}\` (each job's own capacity wait is in its report). Jobs:
 $(lna_job_bullets "${CORNERS_OUT}")
 ${NOT_PASS_BULLET}- **Timestamp**: $(date -u +%Y-%m-%dT%H:%M:%SZ), Loom Builder (agent), issue #707." > "${PROVENANCE_FILE}"
 fi

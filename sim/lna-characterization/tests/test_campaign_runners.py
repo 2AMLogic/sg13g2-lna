@@ -64,8 +64,12 @@ def read_log(root, name):
 
 
 class CampaignRunners(unittest.TestCase):
-    def run_fixture(self, runner, backend, replies=None, version="klt 0.7.0", extra_env=None):
-        """Use canned klt replies, or replay committed reports through the real IIP3 campaign."""
+    def run_fixture(self, runner, backend, replies=None, version="klt 0.7.0", extra_env=None,
+                    args=(), before_run=None):
+        """Use canned klt replies, or replay committed reports through the real IIP3 campaign.
+
+        `before_run(root, bench)` sets up what only that runner reads (an existing
+        campaign to resume) and may return environment for it."""
         tmp = tempfile.TemporaryDirectory(prefix="campaign runner ")
         self.addCleanup(tmp.cleanup)
         root = Path(tmp.name)
@@ -117,13 +121,15 @@ elif sys.argv[1] in ("summarize", "summarize-iip3"):
             (root / "replies.json").write_text(json.dumps(replies))
         (root / "version.txt").write_text(version)
         (root / "klt_stub.py").write_text(KLT)
+        if before_run is not None:
+            env.update(before_run(root, bench) or {})
 
         env.update(extra_env or {})
         # Exercise the inherited batch backend and explicit serial override.
         env["KLT_SIM_BACKEND"] = "batch"
         if backend == "local":
             env["LNA_VARIANT_BACKEND" if "variant" in runner else "LNA_IIP3_BACKEND"] = "local"
-        result = subprocess.run(["bash", str(bench / runner)], cwd=root, env=env,
+        result = subprocess.run(["bash", str(bench / runner), *args], cwd=root, env=env,
                                 capture_output=True, text=True, timeout=30)
         return root, result, read_log(root, "calls.jsonl")
 
@@ -360,6 +366,49 @@ elif sys.argv[1] in ("summarize", "summarize-iip3"):
                       "  models does to gain, noise figure, S11, S22 and the mu stability margin at the\n"
                       "  45 PVT cells, versus the ideal baseline run through the identical harness.\n",
                       (root / "fixture.md").read_text())
+
+    def test_drawn_resume_keeps_every_earlier_submissions_evidence(self):
+        """Issue #707: sim/ is append-only. --resume of the drawn-passive runner submits
+        only the members without a report and writes its envelope, log and failure
+        list under the next free resume<N>-* name, leaving earlier submissions'."""
+        earlier = ("resume-report.json", "resume-failures.txt", "resume.stderr.log", "resume2.stderr.log")
+
+        def campaign(root, bench):
+            snapshots = bench / "netlist-snapshots" / "fixture"
+            corners = bench / "corners" / "fixture"
+            snapshots.mkdir(parents=True)
+            corners.mkdir(parents=True)
+            for stem in ("x", "y"):
+                (snapshots / f"{stem}.request.json").write_text("{}")
+            (corners / "y.report.json").write_text(LOCAL)
+            for name in earlier:
+                (corners / name).write_text(f"an earlier submission kept {name}\n")
+            (bench / "drawn_passives.py").symlink_to(LNA / "drawn_passives.py")
+            for sub, names in (("models", ("cornerRES.lib", "resistors_mod.lib", "cornerCAP.lib", "capacitors_mod.lib")),
+                               ("osdi", ("r3_cmc.osdi",))):
+                (root / sub).mkdir()
+                for name in names:
+                    (root / sub / name).write_text("")
+            return {"SG13G2_NGSPICE_MODELS": str(root / "models"), "OSDI_DIR": str(root / "osdi")}
+
+        envelope = json.dumps({"requests": [{"request": "x.request.json", "report": "b.json", "exit_code": 4}]})
+        root, result, calls = self.run_fixture("run_lna_drawn_passives.sh", "batch", {"set": (0, envelope)},
+                                               args=("--resume", "fixture"), before_run=campaign)
+        bench = root / "sim" / LNA.name
+        snapshots, corners = bench / "netlist-snapshots" / "fixture", bench / "corners" / "fixture"
+        self.assertEqual(calls, [["sim", "--batch-set", str(snapshots / "x.request.json"),
+                                  "-o", str(corners / "set"), "--max-in-flight", "1", "--capacity-retries", "3",
+                                  "--wait-for-capacity", "600", "--format", "json"]],
+                         result.stdout + result.stderr)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn(f"run_lna_drawn_passives.sh: submission evidence {corners}/resume3-*\n", result.stdout)
+        for name in earlier:
+            self.assertEqual((corners / name).read_text(), f"an earlier submission kept {name}\n", name)
+        self.assertEqual((corners / "resume3-report.json").read_text(), envelope + "\n")
+        self.assertEqual((corners / "resume3-failures.txt").read_text(), "x 4\n")
+        self.assertEqual((corners / "resume3.stderr.log").read_text(), "")
+        self.assertEqual((corners / "x.report.json").read_text(), LOCAL)  # b.json, copied verbatim
+        self.assertFalse((root / "fixture.md").exists())  # the reducer refuses an incomplete campaign
 
     def assert_record(self, root, runner, result, failed):
         self.assertEqual(result.returncode, int(bool(failed)), result.stderr)

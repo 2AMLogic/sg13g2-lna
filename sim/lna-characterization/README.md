@@ -1376,30 +1376,45 @@ before any design decision on replacing the ideal passives.
   wiring parasitics are absent (extraction, #232). Device mismatch, IIP3 and
   inductor geometry are not measured.
 
-**The first campaign is incomplete.** On 2026-12-25 the Spot batch fleet
-launched 5 of the nine requests of `20261225-192446-5e07824a` in three
-submissions and refused the other four each time (`batch_no_capacity`: launches
-admitted but never launched; `set.stderr.log`, `resume.stderr.log` and
-`resume2.stderr.log` under `corners/20261225-192446-5e07824a/` hold every
-refusal). The reducer writes no record for an
-incomplete campaign, so there is none, and no figure below is a result. What the
-`drawn_op`, `drawn_sp_band` and `drawn_noise` reports hold, at the 222 cells all
-three solved, is stated only to plan the next campaign by:
+**The campaign is complete: record `20261225-192446-5e07824a`.** The Spot batch
+fleet launched the nine requests over four submissions, five on 2026-12-25 and
+four on 2026-12-26 (`control_sp_band`, `drawn_sp_stab` and `probe` from the
+fourth set; `control_op` from a single-request submission after the set's
+member was again left pending). Every refusal (`batch_no_capacity`: launch
+reservations holding the shared vCPU budget) is kept under
+`corners/20261225-192446-5e07824a/` (`set.stderr.log`, `resume.stderr.log`,
+`resume2.stderr.log`, `resume3.stderr.log`, `single*-control_op.stderr.log`).
+The reducer's gates hold: the control solved all 27 cells in all four analyses
+and reproduced the committed ideal-passive slices (1215 values, largest
+relative difference 0); each report loaded the corner-section libraries and
+OSDI models its request names and ran its snapshot deck; the probe ordered every
+drawn R and C bcs < typ < wcs on its own axis and unchanged by the other. The
+record's tables carry every cell; in outline, over the 222 solved drawn cells:
 
-- With typ/typ passives the drawn devices alone cost 0.20 to 0.35 dB of gain and
-  move S22 from -14.97 dB at its worst to -9.85 dB (three solved cells miss the
-  S22 row); NF moves by at most 0.023 dB.
-- At the capacitor corners the output match goes: S22's worst is -6.43 dB at
-  `cap_bcs` (-10 %) and -4.53 dB at `cap_wcs` (+10 %), every solved cell of those
-  six combinations missing the row; gain falls by 0.85 to 2.03 dB there and
-  in-band mu to 1.68.
-- At `res_bcs` the bias current reaches 4.69 mA, above the 4.5 mA binding limit
-  the ideal-passive circuit never approaches (4.15 mA).
-- 18 cells in `op` and `sp_band` and 21 in `noise` returned nothing: the DC
-  operating point failed every homotopy, all at VDD <= 1.80 V and T <= 27 C.
-
-`run_lna_drawn_passives.sh --resume 20261225-192446-5e07824a` submits the requests that have no
-report and reduces, once the fleet has capacity.
+- **Device models alone (typ/typ, 26 of 27 cells solved).** Gain falls by 0.20
+  to 0.35 dB and NF rises by at most 0.023 dB. S22 comes up from -15.64 ..
+  -14.97 dB to -10.64 .. -9.85 dB (three cells miss the row) and in-band mu
+  falls from 5.57 .. 6.04 to 3.10 .. 3.40: `Rbleed`'s `rppd` parasitic
+  capacitance (below). I_C1 moves by -0.05 .. +0.06 mA, Pdc by -0.13 ..
+  +0.15 mW and S11 by at most 0.12 dB (worst -11.12 dB).
+- **Capacitor corners.** With a capacitor corner every solved cell misses the
+  S22 row: worst -6.43 dB at `cap_bcs` (-10 %) and -4.53 dB at `cap_wcs`
+  (+10 %). Gain falls by 0.85 to 2.03 dB there (worst 16.69 dB, above 15 dB)
+  and in-band mu to 1.68. S11 misses at 8 of 25 solved cells, all of `wcs/bcs`
+  (worst -9.65 dB).
+- **Resistor corners.** At `res_bcs` the bias current reaches 4.69 mA and Pdc
+  11.0 mW: 24 and 27 solved cells miss the two supply rows, which the
+  ideal-passive circuit does not approach (at most 4.15 mA and 9.77 mW).
+- **Not moved.** Gain and the broadband rows (mu > 1, max |S11|, max |S22| <
+  1) miss at no solved cell; those margins are of order 1e-6 (mu min
+  1.0000003), the same numerical resolution as the ideal circuit's, so they
+  say nothing new. NF misses at every cell, as the ideal-passive reference
+  does until #58 (DR-0004).
+- **Unsolved.** 21 of the 243 drawn cells have no result in at least one
+  analysis (18 in all four, 3 in `noise` only), on 5 graded cells at VDD <=
+  1.80 V and T <= 27 C and in all nine passive combinations: the DC operating
+  point failed every homotopy. They are listed in the record and counted as
+  neither a pass nor a miss.
 
 Two single-cell diagnostics were run locally (one nominal cell each,
 ngspice-47, `klt sim --backend local`; they are not part of the record):
@@ -1427,7 +1442,10 @@ sim/lna-characterization/run_lna_drawn_passives.sh
 ```
 
 When the fleet refuses to launch some members, resume submits only those and
-reduces; reduce rewrites the record from the committed reports:
+reduces; reduce rewrites the record from the committed reports. Each resume
+writes its envelope, log and failure list under the next free `resume<N>-*`
+name beside the earlier submissions' (`set.*`, `resume.*`, `resume2.*`, ...):
+`sim/` is append-only, so a resumed campaign keeps every submission's refusals.
 
 ```bash
 sim/lna-characterization/run_lna_drawn_passives.sh --resume <record-id>
@@ -1436,7 +1454,9 @@ sim/lna-characterization/run_lna_drawn_passives.sh --reduce <record-id>
 
 Replay (python3 stdlib; no PDK, no ngspice, no klt): the generator, the
 control rule, the probe check and the whole reducer on a synthetic campaign,
-including unsolved cells.
+including unsolved cells. `test_campaign_runners.py` runs the runner's
+`--resume` against a stub klt and checks that it submits only the members
+without a report and keeps every earlier submission's evidence.
 
 ```bash
 python3 -I -m unittest discover -s sim/lna-characterization/tests -p test_drawn_passives.py

@@ -636,6 +636,7 @@ def cmd_reduce(a):
                "| Cell (HBT+MOS, T, VDD) | resistor/capacitor corner | analyses without a result |", "|---|---|---|"]
         md += [f"| {V.cell_text(key)} | {rc[0]}/{rc[1]} | {', '.join(an for an, _ in why)} |"
                for (rc, key), why in sorted(unsolved.items(), key=order)]
+        md.append("")
     solved_typ = drawn[("typ", "typ")]
     md += ["## Device models alone: typical passives, 27 graded corners", "",
            "Change = drawn minus ideal at the same cell, over the solved cells"

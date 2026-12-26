@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "status": "error",
+  "request_count": 4,
+  "max_in_flight": 4,
+  "submitted": 4,
+  "refused": 2,
+  "refused_codes": [
+    "not_launched"
+  ],
+  "requests": [
+    {
+      "index": 0,
+      "request": "sim/lna-characterization/netlist-snapshots/20261225-192446-5e07824a/control_op.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [
+        "klt-sim-c9611b8d41d3",
+        "klt-sim-458fb4593b56",
+        "klt-sim-d4d3f87b1824",
+        "klt-sim-d8e0b11f60ce"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-d8e0b11f60ce was accepted but did not launch within 600s (still pending) -- check it with klt sim --job-status klt-sim-d8e0b11f60ce; cancel it with klt sim --cancel klt-sim-d8e0b11f60ce, then submit the request again -- a set's --capacity-retries does this itself only when the fleet's provisioner supports queued-only withdrawal (cancel-queued, klayout-tools#10053)",
+        "code": "not_launched"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-c9611b8d41d3",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-458fb4593b56",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-d4d3f87b1824",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-d8e0b11f60ce",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": "sim/lna-characterization/corners/20261225-192446-5e07824a/set/control_op/report.json",
+      "capacity_retries": 3
+    },
+    {
+      "index": 1,
+      "request": "sim/lna-characterization/netlist-snapshots/20261225-192446-5e07824a/control_sp_band.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-3c3a2d6b65ee",
+      "job_ids": [
+        "klt-sim-3c3a2d6b65ee"
+      ],
+      "report": "sim/lna-characterization/corners/20261225-192446-5e07824a/set/control_sp_band/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-2608c62ce347",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-3c3a2d6b65ee",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ],
+      "capacity_retries": 1
+    },
+    {
+      "index": 2,
+      "request": "sim/lna-characterization/netlist-snapshots/20261225-192446-5e07824a/drawn_sp_stab.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-0c340a8c79cd",
+      "job_ids": [
+        "klt-sim-0c340a8c79cd"
+      ],
+      "report": "sim/lna-characterization/corners/20261225-192446-5e07824a/set/drawn_sp_stab/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-4d9456026747",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-6afbc304c202",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-e1bdcd7fe394",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-0c340a8c79cd",
+          "last_state": "failed",
+          "interrupted_observations": 0
+        }
+      ],
+      "capacity_retries": 3
+    },
+    {
+      "index": 3,
+      "request": "sim/lna-characterization/netlist-snapshots/20261225-192446-5e07824a/probe.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-044951b851d5",
+      "job_ids": [
+        "klt-sim-044951b851d5"
+      ],
+      "report": "sim/lna-characterization/corners/20261225-192446-5e07824a/set/probe/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-4f206325988a",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-90b409e9ea6e",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-044951b851d5",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ],
+      "capacity_retries": 2
+    }
+  ]
+}

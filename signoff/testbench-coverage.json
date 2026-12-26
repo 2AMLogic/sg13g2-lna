@@ -1937,11 +1937,43 @@
           ]
         },
         {
+          "command": "sim/lna-characterization/run_lna_drawn_passives.sh --resume <record-id>",
+          "doc": "sim/lna-characterization/README.md",
+          "kind": "run",
+          "needs": [
+            "klt >= 0.7.0 (sim/pdk.json klt_variant_campaign)",
+            "a fleet runner image that supports it",
+            "PDK_ROOT/PDK",
+            "OSDI models including r3_cmc.osdi",
+            "fleet capacity: a resume submits only the requests still without a report"
+          ]
+        },
+        {
+          "command": "sim/lna-characterization/run_lna_drawn_passives.sh --reduce <record-id>",
+          "doc": "sim/lna-characterization/README.md",
+          "kind": "run",
+          "needs": [
+            "klt >= 0.7.0 (sim/pdk.json klt_variant_campaign)",
+            "PDK_ROOT/PDK",
+            "the campaign's committed netlist-snapshots/<record-id> and corners/<record-id>"
+          ]
+        },
+        {
           "command": "python3 -I -m unittest discover -s sim/lna-characterization/tests -p test_drawn_passives.py",
           "doc": "sim/lna-characterization/README.md",
           "kind": "replay",
           "needs": [
             "python3 stdlib",
+            "no PDK, no ngspice, no klt"
+          ]
+        },
+        {
+          "command": "python3 -I sim/lna-characterization/drawn_passives.py reduce --corners-dir sim/lna-characterization/corners/<record-id> --records-dir /tmp/drawn-replay --record-id <record-id>",
+          "doc": "sim/lna-characterization/README.md",
+          "kind": "replay",
+          "needs": [
+            "python3 stdlib",
+            "the campaign's committed corners/<record-id> and the reference records",
             "no PDK, no ngspice, no klt"
           ]
         }
@@ -1951,8 +1983,8 @@
       ],
       "dut": "present",
       "family": "lna-characterization",
-      "id": "lna-char-drawn-passives-campaign-blocked",
-      "limitations": "The bench ships; it has not produced a record. The committed reports of the incomplete campaign (control sp_stab and noise, 27 of 27 cells each; drawn op, sp_band and noise, 243 corners each, 18 to 21 of them unsolved by ngspice) and the fleet's refusals are kept as evidence of the attempt, not as a measurement of the drawn variant. A derived variant: nothing here is evidence for the committed netlist and no ratified row is graded. cap_cmim has no substrate terminal (no bottom-plate or wiring parasitics; extraction is #232); device mismatch, IIP3 and inductor geometry are not measured. In the op analysis the three capacitor corners of a resistor corner are bit-identical (a MIM capacitor carries no DC), which klt flags as process_leg_check.",
+      "id": "lna-char-drawn-passives-campaign-20261225-192446-5e07824a",
+      "limitations": "Coverage: 222 of 243 drawn cells solved in all four analyses; the other 21 (5 graded cells at VDD <= 1.80 V and T <= 27 C, in all nine passive combinations; 3 of them only in noise) have no result -- the DC operating point failed every homotopy at ngspice's default settings -- and are listed in the record as neither pass nor miss. A derived variant: nothing here is evidence for the committed netlist and no ratified row is graded. Bench results only: the limit rows are counted as they stand over the solved cells (S22 misses at 157 of 222, I_C1 at 24, Pdc at 27, S11 at 8; NF at every cell, as the ideal-passive reference already does); the broadband mu and max |S| margins are of order 1e-6, numerical resolution. cap_cmim has no substrate terminal (no bottom-plate or wiring parasitics; extraction is #232); device mismatch, IIP3, yield and inductor geometry are not measured. In the op analysis the three capacitor corners of a resistor corner are bit-identical (a MIM capacitor carries no DC), which klt flags as process_leg_check. Three klt clients submitted the campaign (0.10.11, 0.10.12 and 0.10.13 development builds); the fleet runner was klt 0.10.0 for every job.",
       "record_ids": [
         "20261225-192446-5e07824a"
       ],
@@ -1960,9 +1992,10 @@
         "sim/lna-characterization/drawn_passives.py"
       ],
       "replay_checks": [
-        "sim/lna-characterization/tests/test_drawn_passives.py"
+        "sim/lna-characterization/tests/test_drawn_passives.py",
+        "sim/lna-characterization/tests/test_campaign_runners.py"
       ],
-      "result_status": "none-blocked",
+      "result_status": "published",
       "runners": [
         "sim/lna-characterization/run_lna_drawn_passives.sh",
         "sim/lna-characterization/campaign_requests.sh"
@@ -1974,7 +2007,7 @@
         "dut-netlist",
         "passive-realization"
       ],
-      "summary": "Issue #707: generator, runner and reducer for the matched LNA with every drawn R and C replaced by its PDK device (rppd, rhigh, cap_cmim) at the drawn geometry, over the 27 graded corners and all nine resistor x capacitor corners, with the unmodified netlist as control and a probe of each device. The first campaign (20261225-192446-5e07824a, 2026-12-25) is incomplete: the Spot batch fleet launched 5 of its 9 requests and refused the rest (batch_no_capacity: launches admitted but never launched), so the reducer wrote no record and none of its reports is a result. run_lna_drawn_passives.sh --resume submits the requests that have no report and reduces.",
+      "summary": "Issue #707: a DERIVED variant of the matched LNA (design/netlist/lna.spice sha256 151aec66..., layout/lna_core/realization.json): every drawn R and C replaced by its PDK device (rppd, rhigh, cap_cmim) at the drawn geometry and unit count, inductors and their loss resistors unchanged. Variant matched's op, sp_band, sp_stab and noise benches over the 27 graded corners x all nine resistor x capacitor corners (res_typ/bcs/wcs x cap_typ/bcs/wcs, 243 cells), with the unmodified netlist as control and a probe of each drawn device, through klt sim on the Spot batch fleet (nine jobs, --wait-for-capacity 600, four submissions on 2026-12-25 and 2026-12-26; runner klt 0.10.0, ngspice-47). The control reproduced the committed ideal-passive slices (1215 values, largest relative difference 0); every report loaded the corner-section libraries and OSDI models its request names and ran its snapshot deck; the probe ordered each device bcs < typ < wcs on its own axis. Record 20261225-192446-5e07824a: 222 of 243 drawn cells solved. With typ/typ passives gain falls 0.20 to 0.35 dB and S22 rises from -14.97 dB at its worst to -9.85 dB; with a capacitor corner every solved cell misses S22 (worst -4.53 dB); at res_bcs I_C1 reaches 4.69 mA. Not evidence for the committed netlist; no ratified row is graded.",
       "tool_pins": {
         "ngspice": "ngspice via klt sim (fleet runner 47)",
         "osdi_models": true,

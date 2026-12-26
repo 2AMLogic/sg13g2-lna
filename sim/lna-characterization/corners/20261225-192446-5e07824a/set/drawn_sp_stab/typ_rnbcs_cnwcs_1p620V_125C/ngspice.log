@@ -1,0 +1,611 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * klt sim -- generated corner deck, do not edit
+
+Doing analysis at TEMP = 125.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+
+The temperature limiting function received NaN.
+Please check your power dissipation and improve your heat sink Rth!
+    This message will be shown only once.
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+
+No. of Data Rows : 140
+klt_expr_begin mu_min
+mu_min = 1.00000045e+00
+klt_expr_end
+klt_expr_begin n_mu_lt1
+n_mu_lt1 = 0.00000000e+00
+klt_expr_end
+klt_expr_begin f_mu_lt1_lo_hz
+f_mu_lt1_lo_hz = 1.00001000e+12
+klt_expr_end
+klt_expr_begin f_mu_lt1_hi_hz
+f_mu_lt1_hi_hz = 0.00000000e+00
+klt_expr_end
+klt_expr_begin k_min
+k_min = 1.39903275e+02
+klt_expr_end
+klt_expr_begin n_k_lt1
+n_k_lt1 = 0.00000000e+00
+klt_expr_end
+klt_expr_begin s11_mag_max
+s11_mag_max = 9.98990660e-01
+klt_expr_end
+klt_expr_begin s22_mag_max
+s22_mag_max = 9.99999552e-01
+klt_expr_end
+klt_expr_begin n_s22_gt1
+n_s22_gt1 = 0.00000000e+00
+klt_expr_end
+klt_expr_begin s11_mag_gt1_n
+s11_mag_gt1_n = 0.00000000e+00
+klt_expr_end
+klt_expr_begin n_pts
+n_pts = 1.40000000e+02
+klt_expr_end
+klt_expr_begin delta_mag_max
+delta_mag_max = 9.93074775e-01
+klt_expr_end
+klt_expr_begin delta_mag_min
+delta_mag_min = 6.35650718e-02
+klt_expr_end
+klt_expr_begin delta_mag_f000
+delta_mag_f000 = 8.02533616e-01
+klt_expr_end
+klt_expr_begin delta_mag_f001
+delta_mag_f001 = 7.98532564e-01
+klt_expr_end
+klt_expr_begin delta_mag_f002
+delta_mag_f002 = 7.94587723e-01
+klt_expr_end
+klt_expr_begin delta_mag_f003
+delta_mag_f003 = 7.90693888e-01
+klt_expr_end
+klt_expr_begin delta_mag_f004
+delta_mag_f004 = 7.86847649e-01
+klt_expr_end
+klt_expr_begin delta_mag_f005
+delta_mag_f005 = 7.83047452e-01
+klt_expr_end
+klt_expr_begin delta_mag_f006
+delta_mag_f006 = 7.79293590e-01
+klt_expr_end
+klt_expr_begin delta_mag_f007
+delta_mag_f007 = 7.75588118e-01
+klt_expr_end
+klt_expr_begin delta_mag_f008
+delta_mag_f008 = 7.71934720e-01
+klt_expr_end
+klt_expr_begin delta_mag_f009
+delta_mag_f009 = 7.68338520e-01
+klt_expr_end
+klt_expr_begin delta_mag_f010
+delta_mag_f010 = 7.64805854e-01
+klt_expr_end
+klt_expr_begin delta_mag_f011
+delta_mag_f011 = 7.61344004e-01
+klt_expr_end
+klt_expr_begin delta_mag_f012
+delta_mag_f012 = 7.57960918e-01
+klt_expr_end
+klt_expr_begin delta_mag_f013
+delta_mag_f013 = 7.54664904e-01
+klt_expr_end
+klt_expr_begin delta_mag_f014
+delta_mag_f014 = 7.51464331e-01
+klt_expr_end
+klt_expr_begin delta_mag_f015
+delta_mag_f015 = 7.48367337e-01
+klt_expr_end
+klt_expr_begin delta_mag_f016
+delta_mag_f016 = 7.45381546e-01
+klt_expr_end
+klt_expr_begin delta_mag_f017
+delta_mag_f017 = 7.42513829e-01
+klt_expr_end
+klt_expr_begin delta_mag_f018
+delta_mag_f018 = 7.39770093e-01
+klt_expr_end
+klt_expr_begin delta_mag_f019
+delta_mag_f019 = 7.37155116e-01
+klt_expr_end
+klt_expr_begin delta_mag_f020
+delta_mag_f020 = 7.34672437e-01
+klt_expr_end
+klt_expr_begin delta_mag_f021
+delta_mag_f021 = 7.32324292e-01
+klt_expr_end
+klt_expr_begin delta_mag_f022
+delta_mag_f022 = 7.30111602e-01
+klt_expr_end
+klt_expr_begin delta_mag_f023
+delta_mag_f023 = 7.28034004e-01
+klt_expr_end
+klt_expr_begin delta_mag_f024
+delta_mag_f024 = 7.26089920e-01
+klt_expr_end
+klt_expr_begin delta_mag_f025
+delta_mag_f025 = 7.24276664e-01
+klt_expr_end
+klt_expr_begin delta_mag_f026
+delta_mag_f026 = 7.22590559e-01
+klt_expr_end
+klt_expr_begin delta_mag_f027
+delta_mag_f027 = 7.21027083e-01
+klt_expr_end
+klt_expr_begin delta_mag_f028
+delta_mag_f028 = 7.19581008e-01
+klt_expr_end
+klt_expr_begin delta_mag_f029
+delta_mag_f029 = 7.18246546e-01
+klt_expr_end
+klt_expr_begin delta_mag_f030
+delta_mag_f030 = 7.17017489e-01
+klt_expr_end
+klt_expr_begin delta_mag_f031
+delta_mag_f031 = 7.15887336e-01
+klt_expr_end
+klt_expr_begin delta_mag_f032
+delta_mag_f032 = 7.14849411e-01
+klt_expr_end
+klt_expr_begin delta_mag_f033
+delta_mag_f033 = 7.13896959e-01
+klt_expr_end
+klt_expr_begin delta_mag_f034
+delta_mag_f034 = 7.13023232e-01
+klt_expr_end
+klt_expr_begin delta_mag_f035
+delta_mag_f035 = 7.12221559e-01
+klt_expr_end
+klt_expr_begin delta_mag_f036
+delta_mag_f036 = 7.11485398e-01
+klt_expr_end
+klt_expr_begin delta_mag_f037
+delta_mag_f037 = 7.10808374e-01
+klt_expr_end
+klt_expr_begin delta_mag_f038
+delta_mag_f038 = 7.10184303e-01
+klt_expr_end
+klt_expr_begin delta_mag_f039
+delta_mag_f039 = 7.09607209e-01
+klt_expr_end
+klt_expr_begin delta_mag_f040
+delta_mag_f040 = 7.09071322e-01
+klt_expr_end
+klt_expr_begin delta_mag_f041
+delta_mag_f041 = 7.08571076e-01
+klt_expr_end
+klt_expr_begin delta_mag_f042
+delta_mag_f042 = 7.08101093e-01
+klt_expr_end
+klt_expr_begin delta_mag_f043
+delta_mag_f043 = 7.07656159e-01
+klt_expr_end
+klt_expr_begin delta_mag_f044
+delta_mag_f044 = 7.07231203e-01
+klt_expr_end
+klt_expr_begin delta_mag_f045
+delta_mag_f045 = 7.06821259e-01
+klt_expr_end
+klt_expr_begin delta_mag_f046
+delta_mag_f046 = 7.06421430e-01
+klt_expr_end
+klt_expr_begin delta_mag_f047
+delta_mag_f047 = 7.06026848e-01
+klt_expr_end
+klt_expr_begin delta_mag_f048
+delta_mag_f048 = 7.05632625e-01
+klt_expr_end
+klt_expr_begin delta_mag_f049
+delta_mag_f049 = 7.05233801e-01
+klt_expr_end
+klt_expr_begin delta_mag_f050
+delta_mag_f050 = 7.04825291e-01
+klt_expr_end
+klt_expr_begin delta_mag_f051
+delta_mag_f051 = 7.04401824e-01
+klt_expr_end
+klt_expr_begin delta_mag_f052
+delta_mag_f052 = 7.03957878e-01
+klt_expr_end
+klt_expr_begin delta_mag_f053
+delta_mag_f053 = 7.03487613e-01
+klt_expr_end
+klt_expr_begin delta_mag_f054
+delta_mag_f054 = 7.02984796e-01
+klt_expr_end
+klt_expr_begin delta_mag_f055
+delta_mag_f055 = 7.02442724e-01
+klt_expr_end
+klt_expr_begin delta_mag_f056
+delta_mag_f056 = 7.01854126e-01
+klt_expr_end
+klt_expr_begin delta_mag_f057
+delta_mag_f057 = 7.01211075e-01
+klt_expr_end
+klt_expr_begin delta_mag_f058
+delta_mag_f058 = 7.00504868e-01
+klt_expr_end
+klt_expr_begin delta_mag_f059
+delta_mag_f059 = 6.99725905e-01
+klt_expr_end
+klt_expr_begin delta_mag_f060
+delta_mag_f060 = 6.98863550e-01
+klt_expr_end
+klt_expr_begin delta_mag_f061
+delta_mag_f061 = 6.97905968e-01
+klt_expr_end
+klt_expr_begin delta_mag_f062
+delta_mag_f062 = 6.96839952e-01
+klt_expr_end
+klt_expr_begin delta_mag_f063
+delta_mag_f063 = 6.95650712e-01
+klt_expr_end
+klt_expr_begin delta_mag_f064
+delta_mag_f064 = 6.94321647e-01
+klt_expr_end
+klt_expr_begin delta_mag_f065
+delta_mag_f065 = 6.92834071e-01
+klt_expr_end
+klt_expr_begin delta_mag_f066
+delta_mag_f066 = 6.91166906e-01
+klt_expr_end
+klt_expr_begin delta_mag_f067
+delta_mag_f067 = 6.89296319e-01
+klt_expr_end
+klt_expr_begin delta_mag_f068
+delta_mag_f068 = 6.87195307e-01
+klt_expr_end
+klt_expr_begin delta_mag_f069
+delta_mag_f069 = 6.84833198e-01
+klt_expr_end
+klt_expr_begin delta_mag_f070
+delta_mag_f070 = 6.82175079e-01
+klt_expr_end
+klt_expr_begin delta_mag_f071
+delta_mag_f071 = 6.79181103e-01
+klt_expr_end
+klt_expr_begin delta_mag_f072
+delta_mag_f072 = 6.75805674e-01
+klt_expr_end
+klt_expr_begin delta_mag_f073
+delta_mag_f073 = 6.71996467e-01
+klt_expr_end
+klt_expr_begin delta_mag_f074
+delta_mag_f074 = 6.67693244e-01
+klt_expr_end
+klt_expr_begin delta_mag_f075
+delta_mag_f075 = 6.62826418e-01
+klt_expr_end
+klt_expr_begin delta_mag_f076
+delta_mag_f076 = 6.57315306e-01
+klt_expr_end
+klt_expr_begin delta_mag_f077
+delta_mag_f077 = 6.51065970e-01
+klt_expr_end
+klt_expr_begin delta_mag_f078
+delta_mag_f078 = 6.43968561e-01
+klt_expr_end
+klt_expr_begin delta_mag_f079
+delta_mag_f079 = 6.35893992e-01
+klt_expr_end
+klt_expr_begin delta_mag_f080
+delta_mag_f080 = 6.26689780e-01
+klt_expr_end
+klt_expr_begin delta_mag_f081
+delta_mag_f081 = 6.16174766e-01
+klt_expr_end
+klt_expr_begin delta_mag_f082
+delta_mag_f082 = 6.04132377e-01
+klt_expr_end
+klt_expr_begin delta_mag_f083
+delta_mag_f083 = 5.90301862e-01
+klt_expr_end
+klt_expr_begin delta_mag_f084
+delta_mag_f084 = 5.74366728e-01
+klt_expr_end
+klt_expr_begin delta_mag_f085
+delta_mag_f085 = 5.55938952e-01
+klt_expr_end
+klt_expr_begin delta_mag_f086
+delta_mag_f086 = 5.34536509e-01
+klt_expr_end
+klt_expr_begin delta_mag_f087
+delta_mag_f087 = 5.09549085e-01
+klt_expr_end
+klt_expr_begin delta_mag_f088
+delta_mag_f088 = 4.80180623e-01
+klt_expr_end
+klt_expr_begin delta_mag_f089
+delta_mag_f089 = 4.45340898e-01
+klt_expr_end
+klt_expr_begin delta_mag_f090
+delta_mag_f090 = 4.03412991e-01
+klt_expr_end
+klt_expr_begin delta_mag_f091
+delta_mag_f091 = 3.51695521e-01
+klt_expr_end
+klt_expr_begin delta_mag_f092
+delta_mag_f092 = 2.85003465e-01
+klt_expr_end
+klt_expr_begin delta_mag_f093
+delta_mag_f093 = 1.92962112e-01
+klt_expr_end
+klt_expr_begin delta_mag_f094
+delta_mag_f094 = 6.52072425e-02
+klt_expr_end
+klt_expr_begin delta_mag_f095
+delta_mag_f095 = 6.35650718e-02
+klt_expr_end
+klt_expr_begin delta_mag_f096
+delta_mag_f096 = 1.36173440e-01
+klt_expr_end
+klt_expr_begin delta_mag_f097
+delta_mag_f097 = 1.90822274e-01
+klt_expr_end
+klt_expr_begin delta_mag_f098
+delta_mag_f098 = 2.60146861e-01
+klt_expr_end
+klt_expr_begin delta_mag_f099
+delta_mag_f099 = 3.43684140e-01
+klt_expr_end
+klt_expr_begin delta_mag_f100
+delta_mag_f100 = 4.32865670e-01
+klt_expr_end
+klt_expr_begin delta_mag_f101
+delta_mag_f101 = 5.20358305e-01
+klt_expr_end
+klt_expr_begin delta_mag_f102
+delta_mag_f102 = 6.01151376e-01
+klt_expr_end
+klt_expr_begin delta_mag_f103
+delta_mag_f103 = 6.72406353e-01
+klt_expr_end
+klt_expr_begin delta_mag_f104
+delta_mag_f104 = 7.33086034e-01
+klt_expr_end
+klt_expr_begin delta_mag_f105
+delta_mag_f105 = 7.83441856e-01
+klt_expr_end
+klt_expr_begin delta_mag_f106
+delta_mag_f106 = 8.24482467e-01
+klt_expr_end
+klt_expr_begin delta_mag_f107
+delta_mag_f107 = 8.57541947e-01
+klt_expr_end
+klt_expr_begin delta_mag_f108
+delta_mag_f108 = 8.83993584e-01
+klt_expr_end
+klt_expr_begin delta_mag_f109
+delta_mag_f109 = 9.05094316e-01
+klt_expr_end
+klt_expr_begin delta_mag_f110
+delta_mag_f110 = 9.21920752e-01
+klt_expr_end
+klt_expr_begin delta_mag_f111
+delta_mag_f111 = 9.35358857e-01
+klt_expr_end
+klt_expr_begin delta_mag_f112
+delta_mag_f112 = 9.46120073e-01
+klt_expr_end
+klt_expr_begin delta_mag_f113
+delta_mag_f113 = 9.54767400e-01
+klt_expr_end
+klt_expr_begin delta_mag_f114
+delta_mag_f114 = 9.61742759e-01
+klt_expr_end
+klt_expr_begin delta_mag_f115
+delta_mag_f115 = 9.67391748e-01
+klt_expr_end
+klt_expr_begin delta_mag_f116
+delta_mag_f116 = 9.71984441e-01
+klt_expr_end
+klt_expr_begin delta_mag_f117
+delta_mag_f117 = 9.75732196e-01
+klt_expr_end
+klt_expr_begin delta_mag_f118
+delta_mag_f118 = 9.78800887e-01
+klt_expr_end
+klt_expr_begin delta_mag_f119
+delta_mag_f119 = 9.81321207e-01
+klt_expr_end
+klt_expr_begin delta_mag_f120
+delta_mag_f120 = 9.83396603e-01
+klt_expr_end
+klt_expr_begin delta_mag_f121
+delta_mag_f121 = 9.85109381e-01
+klt_expr_end
+klt_expr_begin delta_mag_f122
+delta_mag_f122 = 9.86525377e-01
+klt_expr_end
+klt_expr_begin delta_mag_f123
+delta_mag_f123 = 9.87697554e-01
+klt_expr_end
+klt_expr_begin delta_mag_f124
+delta_mag_f124 = 9.88668757e-01
+klt_expr_end
+klt_expr_begin delta_mag_f125
+delta_mag_f125 = 9.89473841e-01
+klt_expr_end
+klt_expr_begin delta_mag_f126
+delta_mag_f126 = 9.90141309e-01
+klt_expr_end
+klt_expr_begin delta_mag_f127
+delta_mag_f127 = 9.90694585e-01
+klt_expr_end
+klt_expr_begin delta_mag_f128
+delta_mag_f128 = 9.91153007e-01
+klt_expr_end
+klt_expr_begin delta_mag_f129
+delta_mag_f129 = 9.91532602e-01
+klt_expr_end
+klt_expr_begin delta_mag_f130
+delta_mag_f130 = 9.91846694e-01
+klt_expr_end
+klt_expr_begin delta_mag_f131
+delta_mag_f131 = 9.92106390e-01
+klt_expr_end
+klt_expr_begin delta_mag_f132
+delta_mag_f132 = 9.92320967e-01
+klt_expr_end
+klt_expr_begin delta_mag_f133
+delta_mag_f133 = 9.92498178e-01
+klt_expr_end
+klt_expr_begin delta_mag_f134
+delta_mag_f134 = 9.92644513e-01
+klt_expr_end
+klt_expr_begin delta_mag_f135
+delta_mag_f135 = 9.92765400e-01
+klt_expr_end
+klt_expr_begin delta_mag_f136
+delta_mag_f136 = 9.92865377e-01
+klt_expr_end
+klt_expr_begin delta_mag_f137
+delta_mag_f137 = 9.92948241e-01
+klt_expr_end
+klt_expr_begin delta_mag_f138
+delta_mag_f138 = 9.93017158e-01
+klt_expr_end
+klt_expr_begin delta_mag_f139
+delta_mag_f139 = 9.93074775e-01
+klt_expr_end
+klt_expr_begin f000_hz
+f000_hz = 1.00000000e+07
+klt_expr_end
+klt_expr_begin mu_f000
+mu_f000 = 1.00000045e+00
+klt_expr_end
+klt_expr_begin k_f000
+k_f000 = 1.24240879e+06
+klt_expr_end
+klt_expr_begin s11_re_f000
+s11_re_f000 = 7.96228409e-01
+klt_expr_end
+klt_expr_begin s11_im_f000
+s11_im_f000 = -1.0040470e-01
+klt_expr_end
+klt_expr_begin s21_re_f000
+s21_re_f000 = 3.58180245e-04
+klt_expr_end
+klt_expr_begin s21_im_f000
+s21_im_f000 = -9.3708152e-04
+klt_expr_end
+klt_expr_begin s12_re_f000
+s12_re_f000 = 4.74323119e-11
+klt_expr_end
+klt_expr_begin s12_im_f000
+s12_im_f000 = -1.1888778e-10
+klt_expr_end
+klt_expr_begin s22_re_f000
+s22_re_f000 = 9.99996706e-01
+klt_expr_end
+klt_expr_begin s22_im_f000
+s22_im_f000 = -2.3858601e-03
+klt_expr_end
+klt_expr_begin f095_hz
+f095_hz = 2.37137371e+09
+klt_expr_end
+klt_expr_begin mu_f095
+mu_f095 = 3.54471741e+00
+klt_expr_end
+klt_expr_begin k_f095
+k_f095 = 9.43680764e+02
+klt_expr_end
+klt_expr_begin s11_re_f095
+s11_re_f095 = -1.3142085e-01
+klt_expr_end
+klt_expr_begin s11_im_f095
+s11_im_f095 = -1.8558447e-01
+klt_expr_end
+klt_expr_begin s21_re_f095
+s21_re_f095 = -5.5858135e+00
+klt_expr_end
+klt_expr_begin s21_im_f095
+s21_im_f095 = 6.65425090e+00
+klt_expr_end
+klt_expr_begin s12_re_f095
+s12_re_f095 = -5.1058490e-05
+klt_expr_end
+klt_expr_begin s12_im_f095
+s12_im_f095 = 1.51025006e-05
+klt_expr_end
+klt_expr_begin s22_re_f095
+s22_re_f095 = 1.92330857e-01
+klt_expr_end
+klt_expr_begin s22_im_f095
+s22_im_f095 = 2.05569301e-01
+klt_expr_end
+klt_expr_begin f096_hz
+f096_hz = 2.51188643e+09
+klt_expr_end
+klt_expr_begin mu_f096
+mu_f096 = 1.55984985e+00
+klt_expr_end
+klt_expr_begin k_f096
+k_f096 = 8.05581167e+02
+klt_expr_end
+klt_expr_begin s11_re_f096
+s11_re_f096 = -1.9187309e-01
+klt_expr_end
+klt_expr_begin s11_im_f096
+s11_im_f096 = -9.2721746e-02
+klt_expr_end
+klt_expr_begin s21_re_f096
+s21_re_f096 = -1.1029615e+00
+klt_expr_end
+klt_expr_begin s21_im_f096
+s21_im_f096 = 6.95145292e+00
+klt_expr_end
+klt_expr_begin s12_re_f096
+s12_re_f096 = -3.4763369e-05
+klt_expr_end
+klt_expr_begin s12_im_f096
+s12_im_f096 = 3.54087603e-05
+klt_expr_end
+klt_expr_begin s22_re_f096
+s22_re_f096 = 5.72900310e-01
+klt_expr_end
+klt_expr_begin s22_im_f096
+s22_im_f096 = 2.86721745e-01
+klt_expr_end
+klt_expr_begin f139_hz
+f139_hz = 2.98538262e+10
+klt_expr_end
+klt_expr_begin mu_f139
+mu_f139 = 1.00595120e+00
+klt_expr_end
+klt_expr_begin k_f139
+k_f139 = 1.40385661e+03
+klt_expr_end
+klt_expr_begin s11_re_f139
+s11_re_f139 = 9.92078499e-01
+klt_expr_end
+klt_expr_begin s11_im_f139
+s11_im_f139 = 1.17314065e-01
+klt_expr_end
+klt_expr_begin s21_re_f139
+s21_re_f139 = -7.8725533e-04
+klt_expr_end
+klt_expr_begin s21_im_f139
+s21_im_f139 = -1.1587440e-03
+klt_expr_end
+klt_expr_begin s12_re_f139
+s12_re_f139 = 2.42122490e-06
+klt_expr_end
+klt_expr_begin s12_im_f139
+s12_im_f139 = -5.5507491e-06
+klt_expr_end
+klt_expr_begin s22_re_f139
+s22_re_f139 = -6.4793481e-01
+klt_expr_end
+klt_expr_begin s22_im_f139
+s22_im_f139 = -7.5390439e-01
+klt_expr_end
+ngspice-47 done
