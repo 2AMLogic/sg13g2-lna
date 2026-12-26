@@ -795,12 +795,17 @@ _init_base_runset() {
   cp -a "$TMP/_base" "$d"
   cp "$SRC/layout/lvs_runset_reference.py" "$d/layout/"
   cp "$SRC/$C"/{lvs_runset_request.json,lvs_runset_report.json,lna_core.lvs_runset_reference.spice} "$d/$C/"
-  mkdir -p "$d/pdk"
-  printf '* stand-in for the PDK LVS runset\n' > "$d/pdk/sg13g2.lvs"
-  python3 -I - "$d/$C/lvs_runset_request.json" "$d/$C/lvs_runset_report.json" "$d/pdk/sg13g2.lvs" <<'PY'
+  # A versioned install has a second ihp-sg13g2 above the actual PDK root.
+  local pdk_root="$d/kits/ihp-sg13g2/versions/v0.3.0"
+  python3 -I - "$d/$C/lvs_runset_request.json" "$d/$C/lvs_runset_report.json" "$pdk_root" <<'PY'
 import hashlib, json, sys
-req_p, rep_p, deck = sys.argv[1:4]
+from pathlib import Path
+req_p, rep_p, pdk_root = sys.argv[1:4]
 req = json.load(open(req_p))
+deck = Path(pdk_root) / "ihp-sg13g2" / "libs.tech/klayout/tech/lvs/sg13g2.lvs"
+deck.parent.mkdir(parents=True)
+deck.write_text("* stand-in for the PDK LVS runset\n")
+deck = str(deck)
 req["deck_file"] = deck
 open(req_p, "w").write(json.dumps(req, indent=2) + "\n")
 rep = json.load(open(rep_p))
@@ -869,6 +874,29 @@ mkrs rs-notrunset; rsmut rs-notrunset lvs_runset_report.json 'd["engine"] = "kla
 python3 -I "$TMP/rs-notrunset/layout/lvs_identity.py" "$TMP/rs-notrunset/$C" lvs_runset_request.json lvs_runset_report.json >/dev/null
 run rs-notrunset 1 "a request naming a runset beside a curated-engine report"
 named rs-notrunset "not a klayout-runset report"
+# klt 0.10.10 spells a runset inside a PDK install as $PDK_ROOT/<relative>.
+rstoken() { # rstoken <name> <token path>: report records it, sidecar re-recorded
+  mkrs "$1"
+  rsmut "$1" lvs_runset_report.json "d['provenance']['runset']['deck_file'] = '$2'"
+  python3 -I "$TMP/$1/layout/lvs_identity.py" "$TMP/$1/$C" lvs_runset_request.json lvs_runset_report.json >/dev/null
+}
+rstoken rs-token '$PDK_ROOT/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs'
+run rs-token 0 "runset token relative to the versioned PDK root"
+rstoken rs-outer-root '$PDK_ROOT/ihp-sg13g2/versions/v0.3.0/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs'
+run rs-outer-root 1 "runset token relative to an ancestor of the versioned PDK root"
+named rs-outer-root "runset path"
+rstoken rs-basename '$PDK_ROOT/sg13g2.lvs'
+run rs-basename 1 "report naming only the runset basename under \$PDK_ROOT"
+named rs-basename "runset path"
+rstoken rs-subdir '$PDK_ROOT/libs.tech/klayout/tech/lvs/sg13g2.lvs'
+run rs-subdir 1 "report omitting the PDK directory under \$PDK_ROOT"
+named rs-subdir "runset path"
+rstoken rs-tokenother '$PDK_ROOT/other/sg13g2.lvs'
+run rs-tokenother 1 "report naming a different runset under \$PDK_ROOT"
+named rs-tokenother "runset path"
+rstoken rs-tokenbare '$PDK_ROOT/'
+run rs-tokenbare 1 "report naming a bare \$PDK_ROOT/"
+named rs-tokenbare "runset path"
 
 echo "$pass passed, $fail failed"
 [ "$fail" -eq 0 ]

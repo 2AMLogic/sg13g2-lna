@@ -23,7 +23,7 @@ The tracker is [#4](https://github.com/2AMLogic/sg13g2-lna/issues/4).
 | 1 Design sources | met | `signoff/attest/item1.envelope.json` |
 | 2 Layout | met | `layout/lna_core/item2.envelope.json`; full block, all 38 netlist instances partitioned (#228) |
 | 3 DRC clean | met | `layout/lna_core/drc_report.json`, curated `klt` deck with its coverage disclosure (#229); the native PDK deck reports `violations` on the same GDS, 4 findings, all for the block's MIM total (`layout/lna_core/native_drc_report.json`, #201; 94 before #703 drew `Le` on-grid) |
-| 4 LVS clean | unmet, check failed | `layout/lna_core/lvs_full_report.json` reads `mismatch`. The PDK-runset compare (#230) runs on the crew hosts and pairs all 38 devices, the six HBTs included, extracts the three spirals as drawn (#698) and, since #703 put the drawn diameters in the reference, pairs all 24 nets, but reads `mismatch` on one-sided pins the pinned klt 0.9.2 reports as errors |
+| 4 LVS clean | unmet, check failed | `layout/lna_core/lvs_full_report.json` reads `mismatch`. The PDK-runset compare (#230) reads `match` in strict port mode (klt 0.10.10, `run_mode: deep`, all 38 devices and 24 nets), against a projected reference; it is not cited |
 | 5 Corner verification | unmet, check failed | four `klt sim` envelopes on the matched DUT (#231), graded at the 27 typ/bcs/wcs corners: power, gain, S11, S22 and stability (`mu`, `negres`) grade met, the `nf` row fails at all 27. The grade is narrower than the ratified rows: see "The machine grade" below |
 | 6 Monte Carlo | unmet, no evidence | no `klt yield` envelope; the committed DC mismatch campaign `20261105-080636-5383b49` is an ngspice summary on the pre-match DUT (`signoff/README.md`); no open issue |
 | 7 Post-layout | unmet, no evidence | needs a `klt pex` report on an LVS-matched layout; #232 |
@@ -82,9 +82,9 @@ The two work fronts are each waiting on something named under "Next",
    the two layout fixes it exposed are made: #698 (the assembly's landings
    out of the inductor markers) and #703 (`Le` drawn at a diameter the
    PyCell can draw, 2 turns at 123.12 um for 1.00 nH, with `generate.py`
-   refusing a clamp and the inductance report measuring the metal). What
-   remains is the pin's grading of one-sided pins, and #232 waits on a
-   `match`.
+   refusing a clamp and the inductance report measuring the metal). The
+   runset compare now reads `match` against a projected reference. Item 4
+   waits on klayout-tools#11087 and klayout-tools#11149. #232 waits on item 4.
 2. **The NF row, items 5 and 8.** Waits on an issue for the next lever; none
    is filed. The ruling on decision record 0005 is recorded (#678,
    2026-12-22). NF is the only row failing the machine grade, not the only
@@ -94,28 +94,21 @@ The two work fronts are each waiting on something named under "Next",
 ## Next
 
 - **Item 4, LVS `match` with `npn13G2` recognized (#230).** The route is the
-  PDK's own runset through `klt lvs`, and it runs: `layout/run_lvs_runset.sh`
-  regenerates `layout/lna_core/lvs_runset_report.json`, which pairs all 38
-  extracted devices (HBTs and spirals included) against
-  `lna_core.lvs_runset_reference.spice`, a projection of `design/netlist/
-  lna.spice` in the runset's card dialect (the netlist as committed cannot be
-  that reference under klt 0.9.2, klayout-tools#11087). Since #703 the
-  reference carries the as-drawn diameters and every net pairs (24 of 24).
-  What still blocks `match`:
-  (1) klt 0.9.2 reports the runset's one-sided top-level pins
-  as errors (a warning on klt 0.10.10; the pin stays 0.9.2, #680);
-  (2) measured on a scratch reference: once the spirals pair, strict
-  port mode rejects three of the four block ports (`LA,vdd`, `LB,vss`,
-  `LB,rfin`: the `inductor2` PyCell's own texts), so `match` also needs the
-  runset's `ignore_top_ports_mismatch` switch or a layout that keeps those
-  texts off the port nets (the signoff owner's call). Done when the report
-  reads `match`, every supply is paired in `net_correspondence`, the report is
-  cited for item 4 in `signoff/manifest.json` (whether a projection can back
-  the row is the signoff owner's call), and the re-rendered
-  `signoff/t1-report.json` reads item 4 `met`. Item 11 flips in that same
-  render and not before it: `layout/run_flow.sh` only rewrites the LVS and
-  ERC evidence, and the separate `klt signoff` render (`signoff/README.md`,
-  "Regenerate") is what updates item 11 in the report, with no hand edit.
+  PDK's own runset through `klt lvs`: `layout/run_lvs_runset.sh` regenerates
+  `layout/lna_core/lvs_runset_report.json`, which reads `match` in strict
+  port mode (klt 0.10.10, `run_mode: deep`; `layout/README.md` says why
+  both) against `lna_core.lvs_runset_reference.spice`, a projection of
+  `design/netlist/lna.spice` (the netlist as committed cannot be that
+  reference, klayout-tools#11087). The [December 26 decision on #230](https://github.com/2AMLogic/sg13g2-lna/issues/230#issuecomment-8084225223)
+  keeps this report uncited. The grader also reports `runset_unrecognised_device`
+  for two parallel `ptap1` cards of different length (klayout-tools#11149).
+  Once both tool issues close, rerun the comparison against
+  `design/netlist/lna.spice` and settle the run mode and klt version for
+  that report. Done when the new report is cited in
+  `signoff/manifest.json` and the re-rendered `signoff/t1-report.json` reads
+  item 4 `met`. Item 11 flips in that same render and not before it: the
+  `klt signoff` render (`signoff/README.md`, "Regenerate") updates it, with
+  no hand edit.
 - **Item 7, `klt pex` delta report on the full block (#232).** After #230:
   extraction is trusted only on an LVS-matched layout. Done when the report is
   committed with `body_bias` stated and every delta row explained, it is
@@ -173,7 +166,9 @@ The two work fronts are each waiting on something named under "Next",
   call.
 - **#230**'s blockers (#201, #228) closed on 2026-12-24; its route is
   committed, the layout fixes it exposed are made (#698, #703) and the
-  runset compare pairs every net. **#232** stays behind #230.
+  runset compare reads `match` against the projection. **#230** now waits
+  on klayout-tools#11087 and klayout-tools#11149 before a fresh comparison
+  against `design/netlist/lna.spice` (see "Next"). **#232** stays behind #230.
 - **#227** (live `klt artifact verify`) is ruled as well. The operator
   assigned the live check to the first real campaign on a broker-equipped
   fleet worker (rulings of 2026-10-24 and 2026-10-29), tracked by

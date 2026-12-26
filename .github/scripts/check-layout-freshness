@@ -179,6 +179,17 @@ runset_reference_rel = realization_rel.with_name(f"{cell}.lvs_runset_reference.s
 runset_request_name = "lvs_runset_request.json"
 runset_report_name = "lvs_runset_report.json"
 RUNSET_FILES = (runset_request_name, runset_reference_rel.name, runset_report_name)
+
+
+def same_runset_path(recorded, requested):
+    """PDK_ROOT contains the innermost ihp-sg13g2 directory enclosing the deck."""
+    if recorded == requested:
+        return True
+    _, kit, relative = requested.rpartition("/ihp-sg13g2/")
+    return (requested.startswith("/") and bool(kit and relative)
+            and recorded == "$PDK_ROOT" + kit + relative)
+
+
 runset_present = any((cd / n).exists() for n in RUNSET_FILES)
 rz = netlist = None
 
@@ -445,7 +456,7 @@ if side is not None:
             elif e["deck_sha256"] != str(runset.get("content_hash", "")).removeprefix("sha256:"):
                 fail(rel, f"runset digest {e['deck_sha256'][:12]} != the report's own "
                      f"provenance.runset.content_hash {str(runset.get('content_hash'))[:19]}")
-            elif runset.get("deck_file") != deck:
+            elif not same_runset_path(runset.get("deck_file"), deck):
                 fail(rel, f"runset path {runset.get('deck_file')!r} in the report != {deck!r} named by {req_name}")
         cmp(f"reference netlist {e['reference']}", e["reference_sha256"], ref_p)
         cmp(f"GDS {e['gds']}", e["gds_sha256"], gds_p)

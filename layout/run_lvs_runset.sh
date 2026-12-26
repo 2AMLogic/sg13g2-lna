@@ -24,13 +24,20 @@
 # publishing a report.
 #
 # klt: the PyPI *release* named below, isolated through uvx, with klayout
-# pinned as run_flow.sh pins it. Exit 3 ("ran, found mismatch") is a
+# pinned as run_flow.sh pins it. This one report runs a newer release than the
+# other layout evidence (0.9.2), which scores the runset's one-sided top-level
+# pins as errors (klayout-tools#5664), so no runset compare can match under it.
+#
+# The request sets `deck_vars.run_mode: deep` and nothing else. Run flat (the
+# runset's default), the inductor2 PyCell's own LA/LB texts join the top-level
+# net names, so the runset's strict port check reads `LA,vdd` against `VDD`.
+# Strict port mode stays on; ignore_top_ports_mismatch is not set. Exit 3 ("ran, found mismatch") is a
 # recorded run, not a failure; any other non-zero exit is.
 set -euo pipefail
 
 LAYOUT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CELL_DIR="${LAYOUT_DIR}/lna_core"
-KLT_RELEASE="0.9.2"
+KLT_RELEASE="0.10.10"
 KLAYOUT_PIN="0.30.12"
 read -r -a KLT_CMD <<< "${KLT:-uvx --isolated --from klayout-tools==${KLT_RELEASE} --with klayout==${KLAYOUT_PIN} klt}"
 REQUEST="lvs_runset_request.json"
