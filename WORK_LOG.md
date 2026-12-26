@@ -7,8 +7,21 @@
 
 ## Entries
 
+### 2026-12-26
+
+- **PR #721**: layout: one report publisher for both LVS runners (#719)
+- **PR #717**: sim: rb-bracket hot collection of 2026-12-26, the array's ideal-basis ladder, 19 of 72 (Part of #693)
+- **PR #718**: chore(loom): resync installed Loom to v0.20.187
+- **PR #716**: sim: measure the matched LNA with its drawn PDK resistors and MIM capacitors (#707)
+- **PR #709**: layout: PDK-runset LVS reads match in strict port mode (#230)
+- **PR #712**: chore(loom): resync installed Loom to v0.20.186
+- **Issue #719** (closed): Reuse the layout report publisher for PDK-runset LVS
+- **Issue #707** (closed): Measure the matched LNA with its drawn PDK resistors and MIM capacitors, including their process corners
+
 ### 2026-12-25
 
+- **PR #711**: sim: rb-bracket fleet gate passed; hot collection interrupted at 22 of 72 (Part of #693)
+- **PR #710**: chore(loom): resync installed Loom to v0.20.184
 - **PR #706**: layout: draw Le at a diameter the inductor2 PyCell can draw, and measure the spirals from the metal (#703)
 - **Issue #703** (closed): Le and Lc are drawn at the inductor2 PyCell's minimum diameter, not the d realization.json records (Le: 141.975 um drawn, 30.13 um on paper; 4.23 nH vs 1.00 nH)
 
