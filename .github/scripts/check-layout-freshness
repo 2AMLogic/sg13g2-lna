@@ -182,10 +182,10 @@ RUNSET_FILES = (runset_request_name, runset_reference_rel.name, runset_report_na
 
 
 def same_runset_path(recorded, requested):
-    """The documented PDK_ROOT is the directory containing ihp-sg13g2."""
+    """PDK_ROOT contains the innermost ihp-sg13g2 directory enclosing the deck."""
     if recorded == requested:
         return True
-    _, kit, relative = requested.partition("/ihp-sg13g2/")
+    _, kit, relative = requested.rpartition("/ihp-sg13g2/")
     return (requested.startswith("/") and bool(kit and relative)
             and recorded == "$PDK_ROOT" + kit + relative)
 

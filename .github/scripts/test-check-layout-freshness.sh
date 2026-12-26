@@ -795,7 +795,9 @@ _init_base_runset() {
   cp -a "$TMP/_base" "$d"
   cp "$SRC/layout/lvs_runset_reference.py" "$d/layout/"
   cp "$SRC/$C"/{lvs_runset_request.json,lvs_runset_report.json,lna_core.lvs_runset_reference.spice} "$d/$C/"
-  python3 -I - "$d/$C/lvs_runset_request.json" "$d/$C/lvs_runset_report.json" "$d/pdk" <<'PY'
+  # A versioned install has a second ihp-sg13g2 above the actual PDK root.
+  local pdk_root="$d/kits/ihp-sg13g2/versions/v0.3.0"
+  python3 -I - "$d/$C/lvs_runset_request.json" "$d/$C/lvs_runset_report.json" "$pdk_root" <<'PY'
 import hashlib, json, sys
 from pathlib import Path
 req_p, rep_p, pdk_root = sys.argv[1:4]
@@ -871,6 +873,7 @@ named rs-rephash "runset digest"
 mkrs rs-notrunset; rsmut rs-notrunset lvs_runset_report.json 'd["engine"] = "klayout"'
 python3 -I "$TMP/rs-notrunset/layout/lvs_identity.py" "$TMP/rs-notrunset/$C" lvs_runset_request.json lvs_runset_report.json >/dev/null
 run rs-notrunset 1 "a request naming a runset beside a curated-engine report"
+named rs-notrunset "not a klayout-runset report"
 # klt 0.10.10 spells a runset inside a PDK install as $PDK_ROOT/<relative>.
 rstoken() { # rstoken <name> <token path>: report records it, sidecar re-recorded
   mkrs "$1"
@@ -878,7 +881,10 @@ rstoken() { # rstoken <name> <token path>: report records it, sidecar re-recorde
   python3 -I "$TMP/$1/layout/lvs_identity.py" "$TMP/$1/$C" lvs_runset_request.json lvs_runset_report.json >/dev/null
 }
 rstoken rs-token '$PDK_ROOT/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs'
-run rs-token 0 "report naming the request's runset as \$PDK_ROOT/<relative>"
+run rs-token 0 "runset token relative to the versioned PDK root"
+rstoken rs-outer-root '$PDK_ROOT/ihp-sg13g2/versions/v0.3.0/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs'
+run rs-outer-root 1 "runset token relative to an ancestor of the versioned PDK root"
+named rs-outer-root "runset path"
 rstoken rs-basename '$PDK_ROOT/sg13g2.lvs'
 run rs-basename 1 "report naming only the runset basename under \$PDK_ROOT"
 named rs-basename "runset path"
@@ -891,7 +897,6 @@ named rs-tokenother "runset path"
 rstoken rs-tokenbare '$PDK_ROOT/'
 run rs-tokenbare 1 "report naming a bare \$PDK_ROOT/"
 named rs-tokenbare "runset path"
-named rs-notrunset "not a klayout-runset report"
 
 echo "$pass passed, $fail failed"
 [ "$fail" -eq 0 ]
