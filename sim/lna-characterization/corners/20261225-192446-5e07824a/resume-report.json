@@ -1,0 +1,208 @@
+{
+  "schema_version": 1,
+  "status": "error",
+  "request_count": 6,
+  "max_in_flight": 6,
+  "submitted": 6,
+  "refused": 5,
+  "refused_codes": [
+    "batch_no_capacity",
+    "not_launched"
+  ],
+  "requests": [
+    {
+      "index": 0,
+      "request": "./control_noise.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-57adcc83a07d",
+      "job_ids": [
+        "klt-sim-57adcc83a07d"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-707/sim/lna-characterization/corners/20261225-192446-5e07824a/set/control_noise/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-ce2e75e8072f",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-57620ad20a7b",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-57adcc83a07d",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ],
+      "capacity_retries": 2
+    },
+    {
+      "index": 1,
+      "request": "./control_op.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": "klt-sim-b84beefb05c3",
+      "job_ids": [
+        "klt-sim-b84beefb05c3"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch backend failed: batch-fleet-provision.sh launch failed (exit 75): error: 112 vCPU already running + 192 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 32 vCPU of it under 1 durable request(s) of finished job(s) \u2014 diagnostic only, still counted (2am#10251) + 160 vCPU held by 5 other waiting launch(es), not counted here (2am#10172) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -80 vCPU left (floor 2) \u2014 the spot quota is shared with ci-spot (batch-fleet.md \u00a7vCPU budget) (image profile sim: shared vCPU budget exceeded) (capacity wait budget of 480s exhausted after 5 launch attempt(s))",
+        "code": "batch_no_capacity",
+        "image_profile": "sim",
+        "limit": "shared_vcpu_budget",
+        "pool_error_counts": {}
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-8a1cb86a46a6",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-2aca5a3a8ef7",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-b84beefb05c3",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "capacity_retries": 2
+    },
+    {
+      "index": 2,
+      "request": "./control_sp_band.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [
+        "klt-sim-dc3306dd3dbf",
+        "klt-sim-eb8aa738b161",
+        "klt-sim-382b325bc8ac",
+        "klt-sim-9d510546bbf5"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-9d510546bbf5 was accepted but did not launch within 480s (still pending) -- check it with klt sim --job-status klt-sim-9d510546bbf5; cancel it with klt sim --cancel klt-sim-9d510546bbf5, then submit the request again -- a set's --capacity-retries does this itself only when the fleet's provisioner supports queued-only withdrawal (cancel-queued, klayout-tools#10053)",
+        "code": "not_launched"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-dc3306dd3dbf",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-eb8aa738b161",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-382b325bc8ac",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-9d510546bbf5",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-707/sim/lna-characterization/corners/20261225-192446-5e07824a/set/control_sp_band/report.json",
+      "capacity_retries": 3
+    },
+    {
+      "index": 3,
+      "request": "./drawn_noise.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-30ffb78e5597",
+      "job_ids": [
+        "klt-sim-30ffb78e5597"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-707/sim/lna-characterization/corners/20261225-192446-5e07824a/set/drawn_noise/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-30ffb78e5597",
+          "last_state": "failed",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "request": "./drawn_sp_stab.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": "klt-sim-a8fa2160313a",
+      "job_ids": [
+        "klt-sim-a8fa2160313a"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch backend failed: batch-fleet-provision.sh launch failed (exit 75): error: 96 vCPU already running + 480 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 32 vCPU of it under 1 durable request(s) of finished job(s) \u2014 diagnostic only, still counted (2am#10251) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -352 vCPU left (floor 2) \u2014 the spot quota is shared with ci-spot (batch-fleet.md \u00a7vCPU budget) (image profile sim: shared vCPU budget exceeded) (capacity wait budget of 480s exhausted after 5 launch attempt(s))",
+        "code": "batch_no_capacity",
+        "image_profile": "sim",
+        "limit": "shared_vcpu_budget",
+        "pool_error_counts": {}
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-a8fa2160313a",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "request": "./probe.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [
+        "klt-sim-b4f0c6fe46c4",
+        "klt-sim-feec76c4d5e0",
+        "klt-sim-a17d6ffb71ec",
+        "klt-sim-b37f06e2f747"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-b37f06e2f747 was accepted but did not launch within 480s (still pending) -- check it with klt sim --job-status klt-sim-b37f06e2f747; cancel it with klt sim --cancel klt-sim-b37f06e2f747, then submit the request again -- a set's --capacity-retries does this itself only when the fleet's provisioner supports queued-only withdrawal (cancel-queued, klayout-tools#10053)",
+        "code": "not_launched"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-b4f0c6fe46c4",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-feec76c4d5e0",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-a17d6ffb71ec",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-b37f06e2f747",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-707/sim/lna-characterization/corners/20261225-192446-5e07824a/set/probe/report.json",
+      "capacity_retries": 3
+    }
+  ]
+}

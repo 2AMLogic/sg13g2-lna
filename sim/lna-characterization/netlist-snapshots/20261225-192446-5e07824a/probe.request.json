@@ -1,0 +1,239 @@
+{
+  "netlist": "probe.spice",
+  "models": {
+    "pdk": "ihp-sg13g2"
+  },
+  "corners": {
+    "process": [
+      {
+        "name": "r-typ_c-typ",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_typ"
+          }
+        ]
+      },
+      {
+        "name": "r-typ_c-bcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_bcs"
+          }
+        ]
+      },
+      {
+        "name": "r-typ_c-wcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_wcs"
+          }
+        ]
+      },
+      {
+        "name": "r-bcs_c-typ",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_typ"
+          }
+        ]
+      },
+      {
+        "name": "r-bcs_c-bcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_bcs"
+          }
+        ]
+      },
+      {
+        "name": "r-bcs_c-wcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_wcs"
+          }
+        ]
+      },
+      {
+        "name": "r-wcs_c-typ",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_typ"
+          }
+        ]
+      },
+      {
+        "name": "r-wcs_c-bcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_bcs"
+          }
+        ]
+      },
+      {
+        "name": "r-wcs_c-wcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_wcs"
+          }
+        ]
+      }
+    ],
+    "supply_v": {
+      "vdd": [
+        1.8
+      ]
+    },
+    "temperature_c": [
+      -40,
+      27,
+      125
+    ]
+  },
+  "analysis": {
+    "kind": "ac",
+    "args": "lin 1 1e+06 1e+06"
+  },
+  "measurements": [
+    {
+      "name": "c_cin",
+      "expr": "-imag(i(vcin))/(2*pi*1e+06)",
+      "unit": "F"
+    },
+    {
+      "name": "c_cout",
+      "expr": "-imag(i(vcout))/(2*pi*1e+06)",
+      "unit": "F"
+    },
+    {
+      "name": "c_cpin",
+      "expr": "-imag(i(vcpin))/(2*pi*1e+06)",
+      "unit": "F"
+    },
+    {
+      "name": "c_cpout",
+      "expr": "-imag(i(vcpout))/(2*pi*1e+06)",
+      "unit": "F"
+    },
+    {
+      "name": "c_csout",
+      "expr": "-imag(i(vcsout))/(2*pi*1e+06)",
+      "unit": "F"
+    },
+    {
+      "name": "r_rbleed",
+      "expr": "-1/real(i(vrbleed))",
+      "unit": "Ohm"
+    },
+    {
+      "name": "c_cbyp2",
+      "expr": "-imag(i(vcbyp2))/(2*pi*1e+06)",
+      "unit": "F"
+    },
+    {
+      "name": "c_cvdd",
+      "expr": "-imag(i(vcvdd))/(2*pi*1e+06)",
+      "unit": "F"
+    },
+    {
+      "name": "r_r2a",
+      "expr": "-1/real(i(vr2a))",
+      "unit": "Ohm"
+    },
+    {
+      "name": "r_r2b",
+      "expr": "-1/real(i(vr2b))",
+      "unit": "Ohm"
+    },
+    {
+      "name": "r_rp",
+      "expr": "-1/real(i(vrp))",
+      "unit": "Ohm"
+    },
+    {
+      "name": "r_rseed",
+      "expr": "-1/real(i(vrseed))",
+      "unit": "Ohm"
+    },
+    {
+      "name": "r_rsum",
+      "expr": "-1/real(i(vrsum))",
+      "unit": "Ohm"
+    },
+    {
+      "name": "r_rtail",
+      "expr": "-1/real(i(vrtail))",
+      "unit": "Ohm"
+    },
+    {
+      "name": "r_rl",
+      "expr": "-1/real(i(vrl))",
+      "unit": "Ohm"
+    },
+    {
+      "name": "r_r3b",
+      "expr": "-1/real(i(vr3b))",
+      "unit": "Ohm"
+    },
+    {
+      "name": "c_cbref",
+      "expr": "-imag(i(vcbref))/(2*pi*1e+06)",
+      "unit": "F"
+    }
+  ],
+  "options": {
+    "timeout_s": 900,
+    "keep_artifacts": true,
+    "osdi_preload": [
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi"
+    ],
+    "stage_model_inputs": true,
+    "ngspice_init": [
+      "set numdgt=8"
+    ]
+  }
+}

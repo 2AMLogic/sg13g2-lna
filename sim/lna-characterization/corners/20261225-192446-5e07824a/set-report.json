@@ -1,0 +1,355 @@
+{
+  "schema_version": 1,
+  "status": "error",
+  "request_count": 9,
+  "max_in_flight": 7,
+  "submitted": 9,
+  "refused": 8,
+  "refused_codes": [
+    "batch_no_capacity",
+    "not_launched"
+  ],
+  "requests": [
+    {
+      "index": 0,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-707/sim/lna-characterization/netlist-snapshots/20261225-192446-5e07824a/control_noise.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [
+        "klt-sim-6c01a10a4b79",
+        "klt-sim-40f41bbf70b8",
+        "klt-sim-0107db983d1f",
+        "klt-sim-fec89259fbc5"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-fec89259fbc5 was accepted but did not launch within 600s (still pending) -- check it with klt sim --job-status klt-sim-fec89259fbc5; cancel it with klt sim --cancel klt-sim-fec89259fbc5, then submit the request again -- a set's --capacity-retries does this itself only when the fleet's provisioner supports queued-only withdrawal (cancel-queued, klayout-tools#10053)",
+        "code": "not_launched"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-6c01a10a4b79",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-40f41bbf70b8",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-0107db983d1f",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-fec89259fbc5",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-707/sim/lna-characterization/corners/20261225-192446-5e07824a/set/control_noise/report.json",
+      "capacity_retries": 3
+    },
+    {
+      "index": 1,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-707/sim/lna-characterization/netlist-snapshots/20261225-192446-5e07824a/control_op.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [
+        "klt-sim-cff16b4ddf0a",
+        "klt-sim-51d568fb200a",
+        "klt-sim-78b03ae1ce1a",
+        "klt-sim-7cc770b0266f"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-7cc770b0266f was accepted but did not launch within 600s (still pending) -- check it with klt sim --job-status klt-sim-7cc770b0266f; cancel it with klt sim --cancel klt-sim-7cc770b0266f, then submit the request again -- a set's --capacity-retries does this itself only when the fleet's provisioner supports queued-only withdrawal (cancel-queued, klayout-tools#10053)",
+        "code": "not_launched"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-cff16b4ddf0a",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-51d568fb200a",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-78b03ae1ce1a",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-7cc770b0266f",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-707/sim/lna-characterization/corners/20261225-192446-5e07824a/set/control_op/report.json",
+      "capacity_retries": 3
+    },
+    {
+      "index": 2,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-707/sim/lna-characterization/netlist-snapshots/20261225-192446-5e07824a/control_sp_band.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [
+        "klt-sim-ab0675663571",
+        "klt-sim-bd3255d6c2db",
+        "klt-sim-63a712a741a1",
+        "klt-sim-2f864fec3f05"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-2f864fec3f05 was accepted but did not launch within 600s (still pending) -- check it with klt sim --job-status klt-sim-2f864fec3f05; cancel it with klt sim --cancel klt-sim-2f864fec3f05, then submit the request again -- a set's --capacity-retries does this itself only when the fleet's provisioner supports queued-only withdrawal (cancel-queued, klayout-tools#10053)",
+        "code": "not_launched"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-ab0675663571",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-bd3255d6c2db",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-63a712a741a1",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-2f864fec3f05",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-707/sim/lna-characterization/corners/20261225-192446-5e07824a/set/control_sp_band/report.json",
+      "capacity_retries": 3
+    },
+    {
+      "index": 3,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-707/sim/lna-characterization/netlist-snapshots/20261225-192446-5e07824a/control_sp_stab.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-127fa1259801",
+      "job_ids": [
+        "klt-sim-127fa1259801"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-707/sim/lna-characterization/corners/20261225-192446-5e07824a/set/control_sp_stab/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-14fa363237e7",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-490afe02f478",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-1ea6d0d20a11",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-127fa1259801",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ],
+      "capacity_retries": 3
+    },
+    {
+      "index": 4,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-707/sim/lna-characterization/netlist-snapshots/20261225-192446-5e07824a/drawn_noise.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [
+        "klt-sim-b0aaf9a68470",
+        "klt-sim-675c0429ea3e",
+        "klt-sim-e301275d082c",
+        "klt-sim-8327703dca6d"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-8327703dca6d was accepted but did not launch within 600s (still pending) -- check it with klt sim --job-status klt-sim-8327703dca6d; cancel it with klt sim --cancel klt-sim-8327703dca6d, then submit the request again -- a set's --capacity-retries does this itself only when the fleet's provisioner supports queued-only withdrawal (cancel-queued, klayout-tools#10053)",
+        "code": "not_launched"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-b0aaf9a68470",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-675c0429ea3e",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-e301275d082c",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-8327703dca6d",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-707/sim/lna-characterization/corners/20261225-192446-5e07824a/set/drawn_noise/report.json",
+      "capacity_retries": 3
+    },
+    {
+      "index": 5,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-707/sim/lna-characterization/netlist-snapshots/20261225-192446-5e07824a/drawn_op.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-a376b519233d",
+      "job_ids": [
+        "klt-sim-a376b519233d"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-707/sim/lna-characterization/corners/20261225-192446-5e07824a/set/drawn_op/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-9a316ea0c009",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-8968c2a9d16f",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-a376b519233d",
+          "last_state": "failed",
+          "interrupted_observations": 0
+        }
+      ],
+      "capacity_retries": 2
+    },
+    {
+      "index": 6,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-707/sim/lna-characterization/netlist-snapshots/20261225-192446-5e07824a/drawn_sp_band.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-3f54a5b96d52",
+      "job_ids": [
+        "klt-sim-3f54a5b96d52"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-707/sim/lna-characterization/corners/20261225-192446-5e07824a/set/drawn_sp_band/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-d37defda3d6c",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-6260c95f689e",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-3f54a5b96d52",
+          "last_state": "failed",
+          "interrupted_observations": 0
+        }
+      ],
+      "capacity_retries": 2
+    },
+    {
+      "index": 7,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-707/sim/lna-characterization/netlist-snapshots/20261225-192446-5e07824a/drawn_sp_stab.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": "klt-sim-6c78dbdbf5bd",
+      "job_ids": [
+        "klt-sim-6c78dbdbf5bd"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch backend failed: batch-fleet-provision.sh launch failed (exit 75): error: 112 vCPU already running + 288 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 32 vCPU of it under 1 durable request(s) of finished job(s) \u2014 diagnostic only, still counted (2am#10251) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -176 vCPU left (floor 2) \u2014 the spot quota is shared with ci-spot (batch-fleet.md \u00a7vCPU budget) (image profile sim: shared vCPU budget exceeded) (capacity wait budget of 600s exhausted after 6 launch attempt(s))",
+        "code": "batch_no_capacity",
+        "image_profile": "sim",
+        "limit": "shared_vcpu_budget",
+        "pool_error_counts": {}
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-53235150074f",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-00fb826e51aa",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-6c78dbdbf5bd",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "capacity_retries": 2
+    },
+    {
+      "index": 8,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-707/sim/lna-characterization/netlist-snapshots/20261225-192446-5e07824a/probe.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [
+        "klt-sim-2313bd9e4559",
+        "klt-sim-f40378cd4a0e",
+        "klt-sim-91649656acf9",
+        "klt-sim-a42d634789d7"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-a42d634789d7 was accepted but did not launch within 600s (still pending) -- check it with klt sim --job-status klt-sim-a42d634789d7; cancel it with klt sim --cancel klt-sim-a42d634789d7, then submit the request again -- a set's --capacity-retries does this itself only when the fleet's provisioner supports queued-only withdrawal (cancel-queued, klayout-tools#10053)",
+        "code": "not_launched"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-2313bd9e4559",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-f40378cd4a0e",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-91649656acf9",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-a42d634789d7",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-707/sim/lna-characterization/corners/20261225-192446-5e07824a/set/probe/report.json",
+      "capacity_retries": 3
+    }
+  ]
+}

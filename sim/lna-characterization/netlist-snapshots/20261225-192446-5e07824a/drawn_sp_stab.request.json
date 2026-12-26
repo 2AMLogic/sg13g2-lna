@@ -1,0 +1,1403 @@
+{
+  "netlist": "drawn_sp_stab.spice",
+  "models": {
+    "pdk": "ihp-sg13g2"
+  },
+  "corners": {
+    "process": [
+      {
+        "name": "typ_r-typ_c-typ",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_tt"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_typ"
+          }
+        ]
+      },
+      {
+        "name": "bcs_r-typ_c-typ",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_ff"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_typ"
+          }
+        ]
+      },
+      {
+        "name": "wcs_r-typ_c-typ",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_ss"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_typ"
+          }
+        ]
+      },
+      {
+        "name": "typ_r-typ_c-bcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_tt"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_bcs"
+          }
+        ]
+      },
+      {
+        "name": "bcs_r-typ_c-bcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_ff"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_bcs"
+          }
+        ]
+      },
+      {
+        "name": "wcs_r-typ_c-bcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_ss"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_bcs"
+          }
+        ]
+      },
+      {
+        "name": "typ_r-typ_c-wcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_tt"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_wcs"
+          }
+        ]
+      },
+      {
+        "name": "bcs_r-typ_c-wcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_ff"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_wcs"
+          }
+        ]
+      },
+      {
+        "name": "wcs_r-typ_c-wcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_ss"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_wcs"
+          }
+        ]
+      },
+      {
+        "name": "typ_r-bcs_c-typ",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_tt"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_typ"
+          }
+        ]
+      },
+      {
+        "name": "bcs_r-bcs_c-typ",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_ff"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_typ"
+          }
+        ]
+      },
+      {
+        "name": "wcs_r-bcs_c-typ",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_ss"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_typ"
+          }
+        ]
+      },
+      {
+        "name": "typ_r-bcs_c-bcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_tt"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_bcs"
+          }
+        ]
+      },
+      {
+        "name": "bcs_r-bcs_c-bcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_ff"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_bcs"
+          }
+        ]
+      },
+      {
+        "name": "wcs_r-bcs_c-bcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_ss"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_bcs"
+          }
+        ]
+      },
+      {
+        "name": "typ_r-bcs_c-wcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_tt"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_wcs"
+          }
+        ]
+      },
+      {
+        "name": "bcs_r-bcs_c-wcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_ff"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_wcs"
+          }
+        ]
+      },
+      {
+        "name": "wcs_r-bcs_c-wcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_ss"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_wcs"
+          }
+        ]
+      },
+      {
+        "name": "typ_r-wcs_c-typ",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_tt"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_typ"
+          }
+        ]
+      },
+      {
+        "name": "bcs_r-wcs_c-typ",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_ff"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_typ"
+          }
+        ]
+      },
+      {
+        "name": "wcs_r-wcs_c-typ",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_ss"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_typ"
+          }
+        ]
+      },
+      {
+        "name": "typ_r-wcs_c-bcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_tt"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_bcs"
+          }
+        ]
+      },
+      {
+        "name": "bcs_r-wcs_c-bcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_ff"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_bcs"
+          }
+        ]
+      },
+      {
+        "name": "wcs_r-wcs_c-bcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_ss"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_bcs"
+          }
+        ]
+      },
+      {
+        "name": "typ_r-wcs_c-wcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_tt"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_wcs"
+          }
+        ]
+      },
+      {
+        "name": "bcs_r-wcs_c-wcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_ff"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_wcs"
+          }
+        ]
+      },
+      {
+        "name": "wcs_r-wcs_c-wcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_ss"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_wcs"
+          }
+        ]
+      }
+    ],
+    "supply_v": {
+      "vdd": [
+        1.62,
+        1.8,
+        1.98
+      ]
+    },
+    "temperature_c": [
+      -40,
+      27,
+      125
+    ]
+  },
+  "analysis": {
+    "kind": "sp",
+    "args": "dec 40 1e+07 3e+10"
+  },
+  "measurements": [
+    {
+      "name": "mu_min",
+      "expr": "vecmin(((1 - mag(s_1_1)^2)/(mag(s_2_2 - conj(s_1_1)*(s_1_1*s_2_2 - s_1_2*s_2_1)) + mag(s_1_2*s_2_1))))"
+    },
+    {
+      "name": "n_mu_lt1",
+      "expr": "mean(((1 - mag(s_1_1)^2)/(mag(s_2_2 - conj(s_1_1)*(s_1_1*s_2_2 - s_1_2*s_2_1)) + mag(s_1_2*s_2_1))) lt 1)*length(frequency)"
+    },
+    {
+      "name": "f_mu_lt1_lo_hz",
+      "expr": "vecmin(mag(frequency) + 1e12*(((1 - mag(s_1_1)^2)/(mag(s_2_2 - conj(s_1_1)*(s_1_1*s_2_2 - s_1_2*s_2_1)) + mag(s_1_2*s_2_1))) ge 1))",
+      "unit": "Hz"
+    },
+    {
+      "name": "f_mu_lt1_hi_hz",
+      "expr": "vecmax(mag(frequency)*(((1 - mag(s_1_1)^2)/(mag(s_2_2 - conj(s_1_1)*(s_1_1*s_2_2 - s_1_2*s_2_1)) + mag(s_1_2*s_2_1))) lt 1))",
+      "unit": "Hz"
+    },
+    {
+      "name": "k_min",
+      "expr": "vecmin(((1 - mag(s_1_1)^2 - mag(s_2_2)^2 + mag((s_1_1*s_2_2 - s_1_2*s_2_1))^2)/(2*mag(s_1_2*s_2_1))))"
+    },
+    {
+      "name": "n_k_lt1",
+      "expr": "mean(((1 - mag(s_1_1)^2 - mag(s_2_2)^2 + mag((s_1_1*s_2_2 - s_1_2*s_2_1))^2)/(2*mag(s_1_2*s_2_1))) lt 1)*length(frequency)"
+    },
+    {
+      "name": "s11_mag_max",
+      "expr": "vecmax(mag(s_1_1))"
+    },
+    {
+      "name": "s22_mag_max",
+      "expr": "vecmax(mag(s_2_2))"
+    },
+    {
+      "name": "n_s22_gt1",
+      "expr": "mean(mag(s_2_2) gt 1.000001)*length(frequency)"
+    },
+    {
+      "name": "s11_mag_gt1_n",
+      "expr": "mean(mag(s_1_1) gt 1.000001)*length(frequency)"
+    },
+    {
+      "name": "n_pts",
+      "expr": "length(frequency)"
+    },
+    {
+      "name": "delta_mag_max",
+      "expr": "vecmax(mag((s_1_1*s_2_2 - s_1_2*s_2_1)))"
+    },
+    {
+      "name": "delta_mag_min",
+      "expr": "vecmin(mag((s_1_1*s_2_2 - s_1_2*s_2_1)))"
+    },
+    {
+      "name": "delta_mag_f000",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[0]"
+    },
+    {
+      "name": "delta_mag_f001",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[1]"
+    },
+    {
+      "name": "delta_mag_f002",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[2]"
+    },
+    {
+      "name": "delta_mag_f003",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[3]"
+    },
+    {
+      "name": "delta_mag_f004",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[4]"
+    },
+    {
+      "name": "delta_mag_f005",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[5]"
+    },
+    {
+      "name": "delta_mag_f006",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[6]"
+    },
+    {
+      "name": "delta_mag_f007",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[7]"
+    },
+    {
+      "name": "delta_mag_f008",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[8]"
+    },
+    {
+      "name": "delta_mag_f009",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[9]"
+    },
+    {
+      "name": "delta_mag_f010",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[10]"
+    },
+    {
+      "name": "delta_mag_f011",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[11]"
+    },
+    {
+      "name": "delta_mag_f012",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[12]"
+    },
+    {
+      "name": "delta_mag_f013",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[13]"
+    },
+    {
+      "name": "delta_mag_f014",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[14]"
+    },
+    {
+      "name": "delta_mag_f015",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[15]"
+    },
+    {
+      "name": "delta_mag_f016",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[16]"
+    },
+    {
+      "name": "delta_mag_f017",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[17]"
+    },
+    {
+      "name": "delta_mag_f018",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[18]"
+    },
+    {
+      "name": "delta_mag_f019",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[19]"
+    },
+    {
+      "name": "delta_mag_f020",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[20]"
+    },
+    {
+      "name": "delta_mag_f021",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[21]"
+    },
+    {
+      "name": "delta_mag_f022",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[22]"
+    },
+    {
+      "name": "delta_mag_f023",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[23]"
+    },
+    {
+      "name": "delta_mag_f024",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[24]"
+    },
+    {
+      "name": "delta_mag_f025",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[25]"
+    },
+    {
+      "name": "delta_mag_f026",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[26]"
+    },
+    {
+      "name": "delta_mag_f027",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[27]"
+    },
+    {
+      "name": "delta_mag_f028",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[28]"
+    },
+    {
+      "name": "delta_mag_f029",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[29]"
+    },
+    {
+      "name": "delta_mag_f030",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[30]"
+    },
+    {
+      "name": "delta_mag_f031",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[31]"
+    },
+    {
+      "name": "delta_mag_f032",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[32]"
+    },
+    {
+      "name": "delta_mag_f033",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[33]"
+    },
+    {
+      "name": "delta_mag_f034",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[34]"
+    },
+    {
+      "name": "delta_mag_f035",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[35]"
+    },
+    {
+      "name": "delta_mag_f036",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[36]"
+    },
+    {
+      "name": "delta_mag_f037",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[37]"
+    },
+    {
+      "name": "delta_mag_f038",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[38]"
+    },
+    {
+      "name": "delta_mag_f039",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[39]"
+    },
+    {
+      "name": "delta_mag_f040",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[40]"
+    },
+    {
+      "name": "delta_mag_f041",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[41]"
+    },
+    {
+      "name": "delta_mag_f042",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[42]"
+    },
+    {
+      "name": "delta_mag_f043",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[43]"
+    },
+    {
+      "name": "delta_mag_f044",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[44]"
+    },
+    {
+      "name": "delta_mag_f045",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[45]"
+    },
+    {
+      "name": "delta_mag_f046",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[46]"
+    },
+    {
+      "name": "delta_mag_f047",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[47]"
+    },
+    {
+      "name": "delta_mag_f048",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[48]"
+    },
+    {
+      "name": "delta_mag_f049",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[49]"
+    },
+    {
+      "name": "delta_mag_f050",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[50]"
+    },
+    {
+      "name": "delta_mag_f051",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[51]"
+    },
+    {
+      "name": "delta_mag_f052",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[52]"
+    },
+    {
+      "name": "delta_mag_f053",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[53]"
+    },
+    {
+      "name": "delta_mag_f054",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[54]"
+    },
+    {
+      "name": "delta_mag_f055",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[55]"
+    },
+    {
+      "name": "delta_mag_f056",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[56]"
+    },
+    {
+      "name": "delta_mag_f057",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[57]"
+    },
+    {
+      "name": "delta_mag_f058",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[58]"
+    },
+    {
+      "name": "delta_mag_f059",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[59]"
+    },
+    {
+      "name": "delta_mag_f060",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[60]"
+    },
+    {
+      "name": "delta_mag_f061",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[61]"
+    },
+    {
+      "name": "delta_mag_f062",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[62]"
+    },
+    {
+      "name": "delta_mag_f063",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[63]"
+    },
+    {
+      "name": "delta_mag_f064",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[64]"
+    },
+    {
+      "name": "delta_mag_f065",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[65]"
+    },
+    {
+      "name": "delta_mag_f066",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[66]"
+    },
+    {
+      "name": "delta_mag_f067",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[67]"
+    },
+    {
+      "name": "delta_mag_f068",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[68]"
+    },
+    {
+      "name": "delta_mag_f069",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[69]"
+    },
+    {
+      "name": "delta_mag_f070",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[70]"
+    },
+    {
+      "name": "delta_mag_f071",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[71]"
+    },
+    {
+      "name": "delta_mag_f072",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[72]"
+    },
+    {
+      "name": "delta_mag_f073",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[73]"
+    },
+    {
+      "name": "delta_mag_f074",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[74]"
+    },
+    {
+      "name": "delta_mag_f075",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[75]"
+    },
+    {
+      "name": "delta_mag_f076",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[76]"
+    },
+    {
+      "name": "delta_mag_f077",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[77]"
+    },
+    {
+      "name": "delta_mag_f078",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[78]"
+    },
+    {
+      "name": "delta_mag_f079",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[79]"
+    },
+    {
+      "name": "delta_mag_f080",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[80]"
+    },
+    {
+      "name": "delta_mag_f081",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[81]"
+    },
+    {
+      "name": "delta_mag_f082",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[82]"
+    },
+    {
+      "name": "delta_mag_f083",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[83]"
+    },
+    {
+      "name": "delta_mag_f084",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[84]"
+    },
+    {
+      "name": "delta_mag_f085",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[85]"
+    },
+    {
+      "name": "delta_mag_f086",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[86]"
+    },
+    {
+      "name": "delta_mag_f087",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[87]"
+    },
+    {
+      "name": "delta_mag_f088",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[88]"
+    },
+    {
+      "name": "delta_mag_f089",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[89]"
+    },
+    {
+      "name": "delta_mag_f090",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[90]"
+    },
+    {
+      "name": "delta_mag_f091",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[91]"
+    },
+    {
+      "name": "delta_mag_f092",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[92]"
+    },
+    {
+      "name": "delta_mag_f093",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[93]"
+    },
+    {
+      "name": "delta_mag_f094",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[94]"
+    },
+    {
+      "name": "delta_mag_f095",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[95]"
+    },
+    {
+      "name": "delta_mag_f096",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[96]"
+    },
+    {
+      "name": "delta_mag_f097",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[97]"
+    },
+    {
+      "name": "delta_mag_f098",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[98]"
+    },
+    {
+      "name": "delta_mag_f099",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[99]"
+    },
+    {
+      "name": "delta_mag_f100",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[100]"
+    },
+    {
+      "name": "delta_mag_f101",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[101]"
+    },
+    {
+      "name": "delta_mag_f102",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[102]"
+    },
+    {
+      "name": "delta_mag_f103",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[103]"
+    },
+    {
+      "name": "delta_mag_f104",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[104]"
+    },
+    {
+      "name": "delta_mag_f105",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[105]"
+    },
+    {
+      "name": "delta_mag_f106",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[106]"
+    },
+    {
+      "name": "delta_mag_f107",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[107]"
+    },
+    {
+      "name": "delta_mag_f108",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[108]"
+    },
+    {
+      "name": "delta_mag_f109",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[109]"
+    },
+    {
+      "name": "delta_mag_f110",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[110]"
+    },
+    {
+      "name": "delta_mag_f111",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[111]"
+    },
+    {
+      "name": "delta_mag_f112",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[112]"
+    },
+    {
+      "name": "delta_mag_f113",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[113]"
+    },
+    {
+      "name": "delta_mag_f114",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[114]"
+    },
+    {
+      "name": "delta_mag_f115",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[115]"
+    },
+    {
+      "name": "delta_mag_f116",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[116]"
+    },
+    {
+      "name": "delta_mag_f117",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[117]"
+    },
+    {
+      "name": "delta_mag_f118",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[118]"
+    },
+    {
+      "name": "delta_mag_f119",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[119]"
+    },
+    {
+      "name": "delta_mag_f120",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[120]"
+    },
+    {
+      "name": "delta_mag_f121",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[121]"
+    },
+    {
+      "name": "delta_mag_f122",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[122]"
+    },
+    {
+      "name": "delta_mag_f123",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[123]"
+    },
+    {
+      "name": "delta_mag_f124",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[124]"
+    },
+    {
+      "name": "delta_mag_f125",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[125]"
+    },
+    {
+      "name": "delta_mag_f126",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[126]"
+    },
+    {
+      "name": "delta_mag_f127",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[127]"
+    },
+    {
+      "name": "delta_mag_f128",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[128]"
+    },
+    {
+      "name": "delta_mag_f129",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[129]"
+    },
+    {
+      "name": "delta_mag_f130",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[130]"
+    },
+    {
+      "name": "delta_mag_f131",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[131]"
+    },
+    {
+      "name": "delta_mag_f132",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[132]"
+    },
+    {
+      "name": "delta_mag_f133",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[133]"
+    },
+    {
+      "name": "delta_mag_f134",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[134]"
+    },
+    {
+      "name": "delta_mag_f135",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[135]"
+    },
+    {
+      "name": "delta_mag_f136",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[136]"
+    },
+    {
+      "name": "delta_mag_f137",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[137]"
+    },
+    {
+      "name": "delta_mag_f138",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[138]"
+    },
+    {
+      "name": "delta_mag_f139",
+      "expr": "mag((s_1_1*s_2_2 - s_1_2*s_2_1))[139]"
+    },
+    {
+      "name": "f000_hz",
+      "expr": "real(frequency[0])",
+      "unit": "Hz"
+    },
+    {
+      "name": "mu_f000",
+      "expr": "((1 - mag(s_1_1)^2)/(mag(s_2_2 - conj(s_1_1)*(s_1_1*s_2_2 - s_1_2*s_2_1)) + mag(s_1_2*s_2_1)))[0]"
+    },
+    {
+      "name": "k_f000",
+      "expr": "((1 - mag(s_1_1)^2 - mag(s_2_2)^2 + mag((s_1_1*s_2_2 - s_1_2*s_2_1))^2)/(2*mag(s_1_2*s_2_1)))[0]"
+    },
+    {
+      "name": "s11_re_f000",
+      "expr": "real(s_1_1)[0]"
+    },
+    {
+      "name": "s11_im_f000",
+      "expr": "imag(s_1_1)[0]"
+    },
+    {
+      "name": "s21_re_f000",
+      "expr": "real(s_2_1)[0]"
+    },
+    {
+      "name": "s21_im_f000",
+      "expr": "imag(s_2_1)[0]"
+    },
+    {
+      "name": "s12_re_f000",
+      "expr": "real(s_1_2)[0]"
+    },
+    {
+      "name": "s12_im_f000",
+      "expr": "imag(s_1_2)[0]"
+    },
+    {
+      "name": "s22_re_f000",
+      "expr": "real(s_2_2)[0]"
+    },
+    {
+      "name": "s22_im_f000",
+      "expr": "imag(s_2_2)[0]"
+    },
+    {
+      "name": "f095_hz",
+      "expr": "real(frequency[95])",
+      "unit": "Hz"
+    },
+    {
+      "name": "mu_f095",
+      "expr": "((1 - mag(s_1_1)^2)/(mag(s_2_2 - conj(s_1_1)*(s_1_1*s_2_2 - s_1_2*s_2_1)) + mag(s_1_2*s_2_1)))[95]"
+    },
+    {
+      "name": "k_f095",
+      "expr": "((1 - mag(s_1_1)^2 - mag(s_2_2)^2 + mag((s_1_1*s_2_2 - s_1_2*s_2_1))^2)/(2*mag(s_1_2*s_2_1)))[95]"
+    },
+    {
+      "name": "s11_re_f095",
+      "expr": "real(s_1_1)[95]"
+    },
+    {
+      "name": "s11_im_f095",
+      "expr": "imag(s_1_1)[95]"
+    },
+    {
+      "name": "s21_re_f095",
+      "expr": "real(s_2_1)[95]"
+    },
+    {
+      "name": "s21_im_f095",
+      "expr": "imag(s_2_1)[95]"
+    },
+    {
+      "name": "s12_re_f095",
+      "expr": "real(s_1_2)[95]"
+    },
+    {
+      "name": "s12_im_f095",
+      "expr": "imag(s_1_2)[95]"
+    },
+    {
+      "name": "s22_re_f095",
+      "expr": "real(s_2_2)[95]"
+    },
+    {
+      "name": "s22_im_f095",
+      "expr": "imag(s_2_2)[95]"
+    },
+    {
+      "name": "f096_hz",
+      "expr": "real(frequency[96])",
+      "unit": "Hz"
+    },
+    {
+      "name": "mu_f096",
+      "expr": "((1 - mag(s_1_1)^2)/(mag(s_2_2 - conj(s_1_1)*(s_1_1*s_2_2 - s_1_2*s_2_1)) + mag(s_1_2*s_2_1)))[96]"
+    },
+    {
+      "name": "k_f096",
+      "expr": "((1 - mag(s_1_1)^2 - mag(s_2_2)^2 + mag((s_1_1*s_2_2 - s_1_2*s_2_1))^2)/(2*mag(s_1_2*s_2_1)))[96]"
+    },
+    {
+      "name": "s11_re_f096",
+      "expr": "real(s_1_1)[96]"
+    },
+    {
+      "name": "s11_im_f096",
+      "expr": "imag(s_1_1)[96]"
+    },
+    {
+      "name": "s21_re_f096",
+      "expr": "real(s_2_1)[96]"
+    },
+    {
+      "name": "s21_im_f096",
+      "expr": "imag(s_2_1)[96]"
+    },
+    {
+      "name": "s12_re_f096",
+      "expr": "real(s_1_2)[96]"
+    },
+    {
+      "name": "s12_im_f096",
+      "expr": "imag(s_1_2)[96]"
+    },
+    {
+      "name": "s22_re_f096",
+      "expr": "real(s_2_2)[96]"
+    },
+    {
+      "name": "s22_im_f096",
+      "expr": "imag(s_2_2)[96]"
+    },
+    {
+      "name": "f139_hz",
+      "expr": "real(frequency[139])",
+      "unit": "Hz"
+    },
+    {
+      "name": "mu_f139",
+      "expr": "((1 - mag(s_1_1)^2)/(mag(s_2_2 - conj(s_1_1)*(s_1_1*s_2_2 - s_1_2*s_2_1)) + mag(s_1_2*s_2_1)))[139]"
+    },
+    {
+      "name": "k_f139",
+      "expr": "((1 - mag(s_1_1)^2 - mag(s_2_2)^2 + mag((s_1_1*s_2_2 - s_1_2*s_2_1))^2)/(2*mag(s_1_2*s_2_1)))[139]"
+    },
+    {
+      "name": "s11_re_f139",
+      "expr": "real(s_1_1)[139]"
+    },
+    {
+      "name": "s11_im_f139",
+      "expr": "imag(s_1_1)[139]"
+    },
+    {
+      "name": "s21_re_f139",
+      "expr": "real(s_2_1)[139]"
+    },
+    {
+      "name": "s21_im_f139",
+      "expr": "imag(s_2_1)[139]"
+    },
+    {
+      "name": "s12_re_f139",
+      "expr": "real(s_1_2)[139]"
+    },
+    {
+      "name": "s12_im_f139",
+      "expr": "imag(s_1_2)[139]"
+    },
+    {
+      "name": "s22_re_f139",
+      "expr": "real(s_2_2)[139]"
+    },
+    {
+      "name": "s22_im_f139",
+      "expr": "imag(s_2_2)[139]"
+    }
+  ],
+  "options": {
+    "timeout_s": 300,
+    "keep_artifacts": true,
+    "osdi_preload": [
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi"
+    ],
+    "stage_model_inputs": true,
+    "ngspice_init": [
+      "set numdgt=8"
+    ]
+  }
+}

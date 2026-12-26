@@ -1,0 +1,267 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * klt sim -- generated corner deck, do not edit
+
+Doing analysis at TEMP = -40.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+OSDI(debug) n.xb.xr2b.nr1: WARNING: V(i1,c) voltage is greater than specified by vmax
+OSDI(debug) n.xb.xr2a.nr1: WARNING: V(i2,c) voltage is greater than specified by vmax
+OSDI(debug) n.xb.xr2b.nr1: WARNING: V(i1,c) voltage is greater than specified by vmax
+OSDI(debug) n.xb.xr2a.nr1: WARNING: V(i2,c) voltage is greater than specified by vmax
+
+
+The temperature limiting function received NaN.
+Please check your power dissipation and improve your heat sink Rth!
+    This message will be shown only once.
+
+Note: Starting dynamic gmin stepping
+OSDI(debug) n.xb.xr3b.nr1: WARNING: V(i1,c) voltage is greater than specified by vmax
+OSDI(debug) n.xb.xr3b.nr1: WARNING: V(i2,c) voltage is greater than specified by vmax
+OSDI(debug) n.xb.xr2b.nr1: WARNING: V(i1,c) voltage is greater than specified by vmax
+OSDI(debug) n.xb.xr2a.nr1: WARNING: V(i2,c) voltage is greater than specified by vmax
+Warning: Dynamic gmin stepping failed
+Note: Starting true gmin stepping
+OSDI(debug) n.xb.xr3b.nr1: WARNING: V(i2,c) voltage is greater than specified by vmax
+OSDI(debug) n.xb.xr3b.nr1: WARNING: V(i2,c) voltage is greater than specified by vmax
+OSDI(debug) n.xb.xr2b.nr1: WARNING: V(i1,c) voltage is greater than specified by vmax
+OSDI(debug) n.xb.xr2a.nr1: WARNING: V(i2,c) voltage is greater than specified by vmax
+Warning: True gmin stepping failed
+Note: Starting source stepping
+Warning: singular matrix:  check node n.xb.xmnp1.nsg13_hv_nmos#BS
+
+Warning: source stepping failed
+Note: Transient op started
+Error: Transient op failed, timestep too small
+
+
+Error: The operating point could not be simulated successfully.
+    Any of the following steps may fail.!
+
+
+Error: NOISE operating point failed -
+
+Last Node Voltages
+------------------
+
+Node                                   Last Voltage        Previous Iter
+----                                   ------------        -------------
+vdd                                            1.62                 1.62
+vin                                               0                    0
+nfin                                            nan                  nan
+nfout                                           nan                  nan
+xb.outn                                         nan                  nan
+xb.vb2                                          nan                  nan
+xb.casc                                         nan                  nan
+xb.xq2.s1                                      -nan                 -nan
+xb.xq2.t                                        nan                  nan
+xb.b1                                           nan                  nan
+xb.e1                                           nan                  nan
+xb.xq1.s1                                      -nan                 -nan
+xb.xq1.t                                        nan                  nan
+xb.lc_x                                         nan                  nan
+xb.xcin_0.1                                     nan                  nan
+xb.xin                                          nan                  nan
+xb.xcin_1.1                                     nan                  nan
+xb.xcin_2.1                                     nan                  nan
+xb.xcin_3.1                                     nan                  nan
+xb.xcin_4.1                                     nan                  nan
+xb.xcin_5.1                                     nan                  nan
+xb.xcin_6.1                                     nan                  nan
+xb.xcin_7.1                                     nan                  nan
+xb.xcin_8.1                                     nan                  nan
+xb.xcin_9.1                                     nan                  nan
+xb.xcin_10.1                                    nan                  nan
+xb.xcin_11.1                                    nan                  nan
+xb.xcin_12.1                                    nan                  nan
+xb.xcin_13.1                                    nan                  nan
+xb.xcin_14.1                                    nan                  nan
+xb.xcin_15.1                                    nan                  nan
+xb.xcout_0.1                                    nan                  nan
+xb.xout                                         nan                  nan
+xb.xcout_1.1                                    nan                  nan
+xb.xcout_2.1                                    nan                  nan
+xb.xcout_3.1                                    nan                  nan
+xb.xcout_4.1                                    nan                  nan
+xb.xcout_5.1                                    nan                  nan
+xb.xcout_6.1                                    nan                  nan
+xb.xcout_7.1                                    nan                  nan
+xb.xcout_8.1                                    nan                  nan
+xb.xcout_9.1                                    nan                  nan
+xb.xcout_10.1                                   nan                  nan
+xb.xcout_11.1                                   nan                  nan
+xb.xcout_12.1                                   nan                  nan
+xb.xcout_13.1                                   nan                  nan
+xb.xcout_14.1                                   nan                  nan
+xb.xcout_15.1                                   nan                  nan
+xb.lb_x                                         nan                  nan
+xb.xcpin_0.1                                    nan                  nan
+xb.xcpout_0.1                                   nan                  nan
+xb.xcsout_0.1                                   nan                  nan
+xb.xrbleed.dt                                   nan                  nan
+xb.xcbyp2_0.1                                   nan                  nan
+xb.xcbyp2_1.1                                   nan                  nan
+xb.xcbyp2_2.1                                   nan                  nan
+xb.xcbyp2_3.1                                   nan                  nan
+xb.xcbyp2_4.1                                   nan                  nan
+xb.xcbyp2_5.1                                   nan                  nan
+xb.xcbyp2_6.1                                   nan                  nan
+xb.xcbyp2_7.1                                   nan                  nan
+xb.xcbyp2_8.1                                   nan                  nan
+xb.xcbyp2_9.1                                   nan                  nan
+xb.xcbyp2_10.1                                  nan                  nan
+xb.xcbyp2_11.1                                  nan                  nan
+xb.xcbyp2_12.1                                  nan                  nan
+xb.xcbyp2_13.1                                  nan                  nan
+xb.xcbyp2_14.1                                  nan                  nan
+xb.xcbyp2_15.1                                  nan                  nan
+xb.xcvdd_0.1                                   -nan                 -nan
+xb.xcvdd_1.1                                   -nan                 -nan
+xb.xcvdd_2.1                                   -nan                 -nan
+xb.xcvdd_3.1                                   -nan                 -nan
+xb.xcvdd_4.1                                   -nan                 -nan
+xb.xcvdd_5.1                                   -nan                 -nan
+xb.xcvdd_6.1                                   -nan                 -nan
+xb.xcvdd_7.1                                   -nan                 -nan
+xb.xcvdd_8.1                                   -nan                 -nan
+xb.xcvdd_9.1                                   -nan                 -nan
+xb.xcvdd_10.1                                  -nan                 -nan
+xb.xcvdd_11.1                                  -nan                 -nan
+xb.xcvdd_12.1                                  -nan                 -nan
+xb.xcvdd_13.1                                  -nan                 -nan
+xb.xcvdd_14.1                                  -nan                 -nan
+xb.xcvdd_15.1                                  -nan                 -nan
+xb.xr2a.dt                                      nan                  nan
+xb.xr2b.dt                                      nan                  nan
+xb.nc_b                                         nan                  nan
+xb.nc_a                                         nan                  nan
+xb.nc_e                                         nan                  nan
+xb.xqb.s1                                       nan                  nan
+xb.xqb.t                                       -nan                 -nan
+xb.xrp.dt                                       nan                  nan
+xb.xqa.s1                                      -nan                 -nan
+xb.xqa.t                                        nan                  nan
+xb.xrseed.dt                                    nan                  nan
+xb.vbg                                          nan                  nan
+xb.cb3                                          nan                  nan
+xb.xrsum.dt                                     nan                  nan
+xb.xqc.s1                                      -nan                 -nan
+xb.xqc.t                                        nan                  nan
+xb.gsvo                                         nan                  nan
+xb.es                                           nan                  nan
+xb.dn                                           nan                  nan
+xb.vl                                           nan                  nan
+xb.xrtail.dt                                    nan                  nan
+xb.xrl.dt                                       nan                  nan
+xb.bref                                         nan                  nan
+xb.xr3b.dt                                      nan                  nan
+xb.xq3.s1                                      -nan                 -nan
+xb.xq3.t                                        nan                  nan
+xb.xcbref_0.1                                   nan                  nan
+xb.xcbref_1.1                                   nan                  nan
+xb.xcbref_2.1                                   nan                  nan
+xb.xcbref_3.1                                   nan                  nan
+xb.xcbref_4.1                                   nan                  nan
+xb.xcbref_5.1                                   nan                  nan
+xb.xcbref_6.1                                   nan                  nan
+xb.xcbref_7.1                                   nan                  nan
+xb.xcbref_8.1                                   nan                  nan
+xb.xcbref_9.1                                   nan                  nan
+xb.xcbref_10.1                                  nan                  nan
+xb.xcbref_11.1                                  nan                  nan
+xb.xcbref_12.1                                  nan                  nan
+xb.xcbref_13.1                                  nan                  nan
+xb.xcbref_14.1                                  nan                  nan
+xb.xcbref_15.1                                  nan                  nan
+l.xb.lb#branch                                  nan                  nan
+l.xb.lc#branch                                  nan                  nan
+l.xb.le#branch                                  nan                  nan
+vin#branch                                      nan                  nan
+vdd#branch                                      nan                  nan
+
+doAnalyses: NOISE:  Timestep too small; frequency = 0: trouble with xb.xq2:npn13g2_nx_vbic-instance q.xb.xq2.qnpn13g2
+
+
+noise simulation(s) aborted
+Warning from checkvalid: vector noise1.inoise_spectrum is not available or has zero length.
+Error: RHS "noise1.inoise_spectrum" invalid
+Warning from checkvalid: vector noise1.onoise_spectrum is not available or has zero length.
+Error: RHS "noise1.onoise_spectrum" invalid
+klt_expr_begin nf290_db_lo
+Warning from checkvalid: vector noise1.inoise_spectrum is not available or has zero length.
+Error: RHS "(10*log10(1 + (noise1.inoise_spectrum^2)/(4*1.380649e-23*290*50)))[0]" invalid
+Warning from checkvalid: vector nf290_db_lo is not available or has zero length.
+klt_expr_end
+klt_expr_begin nf290_db_mid
+Warning from checkvalid: vector noise1.inoise_spectrum is not available or has zero length.
+Error: RHS "(10*log10(1 + (noise1.inoise_spectrum^2)/(4*1.380649e-23*290*50)))[5]" invalid
+Warning from checkvalid: vector nf290_db_mid is not available or has zero length.
+klt_expr_end
+klt_expr_begin nf290_db_hi
+Warning from checkvalid: vector noise1.inoise_spectrum is not available or has zero length.
+Error: RHS "(10*log10(1 + (noise1.inoise_spectrum^2)/(4*1.380649e-23*290*50)))[10]" invalid
+Warning from checkvalid: vector nf290_db_hi is not available or has zero length.
+klt_expr_end
+klt_expr_begin nf290_db_worst
+Warning from checkvalid: vector noise1.inoise_spectrum is not available or has zero length.
+Error: RHS "vecmax(10*log10(1 + (noise1.inoise_spectrum^2)/(4*1.380649e-23*290*50)))" invalid
+Warning from checkvalid: vector nf290_db_worst is not available or has zero length.
+klt_expr_end
+klt_expr_begin nf290_db_f00
+Warning from checkvalid: vector noise1.inoise_spectrum is not available or has zero length.
+Error: RHS "(10*log10(1 + (noise1.inoise_spectrum^2)/(4*1.380649e-23*290*50)))[0]" invalid
+Warning from checkvalid: vector nf290_db_f00 is not available or has zero length.
+klt_expr_end
+klt_expr_begin nf290_db_f01
+Warning from checkvalid: vector noise1.inoise_spectrum is not available or has zero length.
+Error: RHS "(10*log10(1 + (noise1.inoise_spectrum^2)/(4*1.380649e-23*290*50)))[1]" invalid
+Warning from checkvalid: vector nf290_db_f01 is not available or has zero length.
+klt_expr_end
+klt_expr_begin nf290_db_f02
+Warning from checkvalid: vector noise1.inoise_spectrum is not available or has zero length.
+Error: RHS "(10*log10(1 + (noise1.inoise_spectrum^2)/(4*1.380649e-23*290*50)))[2]" invalid
+Warning from checkvalid: vector nf290_db_f02 is not available or has zero length.
+klt_expr_end
+klt_expr_begin nf290_db_f03
+Warning from checkvalid: vector noise1.inoise_spectrum is not available or has zero length.
+Error: RHS "(10*log10(1 + (noise1.inoise_spectrum^2)/(4*1.380649e-23*290*50)))[3]" invalid
+Warning from checkvalid: vector nf290_db_f03 is not available or has zero length.
+klt_expr_end
+klt_expr_begin nf290_db_f04
+Warning from checkvalid: vector noise1.inoise_spectrum is not available or has zero length.
+Error: RHS "(10*log10(1 + (noise1.inoise_spectrum^2)/(4*1.380649e-23*290*50)))[4]" invalid
+Warning from checkvalid: vector nf290_db_f04 is not available or has zero length.
+klt_expr_end
+klt_expr_begin nf290_db_f05
+Warning from checkvalid: vector noise1.inoise_spectrum is not available or has zero length.
+Error: RHS "(10*log10(1 + (noise1.inoise_spectrum^2)/(4*1.380649e-23*290*50)))[5]" invalid
+Warning from checkvalid: vector nf290_db_f05 is not available or has zero length.
+klt_expr_end
+klt_expr_begin nf290_db_f06
+Warning from checkvalid: vector noise1.inoise_spectrum is not available or has zero length.
+Error: RHS "(10*log10(1 + (noise1.inoise_spectrum^2)/(4*1.380649e-23*290*50)))[6]" invalid
+Warning from checkvalid: vector nf290_db_f06 is not available or has zero length.
+klt_expr_end
+klt_expr_begin nf290_db_f07
+Warning from checkvalid: vector noise1.inoise_spectrum is not available or has zero length.
+Error: RHS "(10*log10(1 + (noise1.inoise_spectrum^2)/(4*1.380649e-23*290*50)))[7]" invalid
+Warning from checkvalid: vector nf290_db_f07 is not available or has zero length.
+klt_expr_end
+klt_expr_begin nf290_db_f08
+Warning from checkvalid: vector noise1.inoise_spectrum is not available or has zero length.
+Error: RHS "(10*log10(1 + (noise1.inoise_spectrum^2)/(4*1.380649e-23*290*50)))[8]" invalid
+Warning from checkvalid: vector nf290_db_f08 is not available or has zero length.
+klt_expr_end
+klt_expr_begin nf290_db_f09
+Warning from checkvalid: vector noise1.inoise_spectrum is not available or has zero length.
+Error: RHS "(10*log10(1 + (noise1.inoise_spectrum^2)/(4*1.380649e-23*290*50)))[9]" invalid
+Warning from checkvalid: vector nf290_db_f09 is not available or has zero length.
+klt_expr_end
+klt_expr_begin nf290_db_f10
+Warning from checkvalid: vector noise1.inoise_spectrum is not available or has zero length.
+Error: RHS "(10*log10(1 + (noise1.inoise_spectrum^2)/(4*1.380649e-23*290*50)))[10]" invalid
+Warning from checkvalid: vector nf290_db_f10 is not available or has zero length.
+klt_expr_end
+ngspice-47 done
