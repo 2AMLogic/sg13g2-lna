@@ -19,7 +19,11 @@ Covers the three things the assembly could get silently wrong:
   inside a marker;
 * the inductor diameter (issue #703): a ``d`` below the minimum the
   ``inductor2`` PyCell draws is refused before anything is drawn, and every
-  committed inductor is drawable.
+  committed inductor is drawable;
+* the cmim bank grid (issue #724): the five 16-unit banks share one
+  placement, Metal5 sheet and row-strap implementation, Cbref's own feed
+  sits between the sheet and the straps as the committed GDS records it,
+  and a partial grid is refused before anything is drawn.
 """
 
 from __future__ import annotations
@@ -349,6 +353,122 @@ class PhysicalRealization(unittest.TestCase):
         self.assertEqual(wells, pmos)
         nmos = {i for i, s in self.rz["in_scope"].items() if s.get("pcell") == "nmosHV"}
         self.assertTrue(nmos)  # bulks on the substrate net by rule, no well row
+
+
+#: The 100 pF banks' unit (Cbref, Cin, Cout, Cbyp2 and Cvdd in
+#: realization.json): 16 parallel 64.5 x 64.5 um cmim.
+_CP100 = {"w": "64.5u", "l": "64.5u"}
+
+
+class _LogCanvas(generate.Canvas):
+    """A Canvas that also logs every draw call in order across layers: the
+    GDS carries shapes in insertion order, so the order is part of the
+    committed bytes."""
+
+    def __init__(self):
+        super().__init__(_Pya, "top")
+        self.log = []
+
+    def box(self, ld, *box):
+        self.log.append(("box", ld))
+        super().box(ld, *box)
+
+    def label(self, ld, text, x, y):
+        self.log.append(("label", ld, text))
+        super().label(ld, text, x, y)
+
+    def pcell(self, name, params, x, y, rot=0, **tie):
+        self.log.append(("pcell", name, x, y))
+        return super().pcell(name, params, x, y, rot, **tie)
+
+
+class SharedCapGrid(unittest.TestCase):
+    """Issue #724: Cbref, Cin, Cout, Cbyp2 and Cvdd are one 16-unit cmim
+    geometry. ``cap_grid`` places the PyCells and draws the merged Metal5
+    sheet, ``cap_row_straps`` straps the top plates, and nothing else places
+    a cmim bank. The feed, the first-column strap and the landings are the
+    caller's, drawn between the two in the order the committed GDS records:
+    grid, sheet, feed, row straps."""
+
+    def _shapes(self, cv, ld):
+        return [tuple(b) for b in cv.top.shapes(cv.layer(ld))]
+
+    def test_grid_places_the_units_then_the_sheet(self):
+        cv = _LogCanvas()
+        grid = generate.cap_grid(cv, _CP100, 16, -140.0, -14.0)
+        units = [c[2:] for c in cv.log if c[0] == "pcell"]
+        self.assertEqual(units, [(-140.0, -78.5), (-73.5, -78.5), (-7.0, -78.5), (59.5, -78.5),
+                                 (-140.0, -145.0), (-73.5, -145.0), (-7.0, -145.0), (59.5, -145.0),
+                                 (-140.0, -211.5), (-73.5, -211.5), (-7.0, -211.5), (59.5, -211.5),
+                                 (-140.0, -278.0), (-73.5, -278.0), (-7.0, -278.0), (59.5, -278.0)])
+        self.assertEqual(cv.log[-1], ("box", generate.METAL5))
+        # one sheet enclosing the 4x4 grid by 0.6 um on every side (dbu)
+        self.assertEqual(self._shapes(cv, generate.METAL5), [(-140600, -278600, 124600, -13400)])
+        self.assertEqual(grid["centers"][0], (-107.75, -46.25))
+        self.assertEqual(grid["centers"][-1], (91.75, -245.75))
+        self.assertEqual((grid["ncol"], grid["x0"], grid["y0"], grid["ytop"]), (4, -140.0, -278.0, -14.0))
+
+    def test_a_partial_last_row_is_refused_before_anything_is_drawn(self):
+        cv = _LogCanvas()
+        with self.assertRaises(SystemExit) as cm:
+            generate.cap_grid(cv, _CP100, 15, -140.0, -14.0)
+        self.assertIn("full ncol grid", str(cm.exception))
+        self.assertEqual((cv.log, cv.ly.placed), ([], ["top"]))
+
+    def test_row_straps_join_each_row_to_the_first_column(self):
+        cv = _LogCanvas()
+        grid = generate.cap_grid(cv, _CP100, 16, -140.0, -14.0)
+        cv.log.clear()
+        generate.cap_row_straps(cv, grid)
+        # first to last plate centre of each row, 4 um wide (dbu)
+        self.assertEqual(self._shapes(cv, generate.TOPMETAL1), [
+            (-107750, -48250, 91750, -44250),
+            (-107750, -114750, 91750, -110750),
+            (-107750, -181250, 91750, -177250),
+            (-107750, -247750, 91750, -243750),
+        ])
+        self.assertEqual(cv.log, [("box", generate.TOPMETAL1)] * 4)
+
+    def test_cap_bank_feeds_the_shared_grid_from_the_west_and_straps_it(self):
+        M5, M1, M1T, TM1, TM1T = (generate.METAL5, generate.METAL1, generate.METAL1_TEXT,
+                                  generate.TOPMETAL1, generate.TOPMETAL1_TEXT)
+        cv = _LogCanvas()
+        pins = generate.cap_bank(cv, _CP100, 16, 160.0, -14.0, "b1", "xin")
+        after_units = cv.log[16:]
+        self.assertEqual(after_units, [
+            ("box", M5),                                 # the sheet
+            ("box", M5),                                 # west stub
+            ("pcell", "via_stack", 156.0, -146.0),       # Metal1 -> Metal5 on it
+            ("box", M1),                                 # the west pad
+            ("label", M1T, "xin"),
+            ("box", TM1), ("box", TM1), ("box", TM1), ("box", TM1),  # row straps
+            ("box", TM1),                                # first column
+            ("label", TM1T, "b1"),
+        ])
+        self.assertEqual(pins, {"bot": (156.0, -146.0), "bot_assembly": (151.0, -146.0),
+                                "top_strap": (192.25, -46.25)})
+
+    def test_a_wired_bank_adds_the_north_landing_after_its_label(self):
+        TM1 = generate.TOPMETAL1
+        cv = _LogCanvas()
+        pins = generate.cap_bank(cv, _CP100, 16, 160.0, -14.0, "b1", "xin", wire=True)
+        self.assertEqual(cv.log[-3:], [("label", generate.TOPMETAL1_TEXT, "b1"),
+                                       ("box", TM1), ("pcell", "via_stack", 192.25, -4.0)])
+        self.assertEqual(pins["top"], (192.25, -4.0))
+
+    def test_cbref_is_the_shared_grid_with_its_own_feed_between_sheet_and_straps(self):
+        src = inspect.getsource(generate.draw)
+        feed = 'via_stack(cv, -50.0, -8.0, "Metal5"'
+        self.assertLess(src.index("cap_grid("), src.index(feed))
+        self.assertLess(src.index(feed), src.index("cap_row_straps(cv, grid)"))
+        self.assertLess(src.index("cap_row_straps(cv, grid)"), src.index('cv.label(TOPMETAL1_TEXT, "bref"'))
+
+    def test_nothing_else_places_a_cmim_bank(self):
+        placers = sorted(name for name, fn in vars(generate).items()
+                         if inspect.isfunction(fn) and 'cv.pcell("cmim"' in inspect.getsource(fn))
+        self.assertEqual(placers, ["cap_grid", "small_cap"])
+        for fn in (generate.cap_bank, generate.draw):
+            self.assertEqual(inspect.getsource(fn).count("cap_row_straps(cv, "), 1)
 
 
 class InductorTerminals(unittest.TestCase):
