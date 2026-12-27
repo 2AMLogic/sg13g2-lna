@@ -898,5 +898,80 @@ rstoken rs-tokenbare '$PDK_ROOT/'
 run rs-tokenbare 1 "report naming a bare \$PDK_ROOT/"
 named rs-tokenbare "runset path"
 
+# --- issue #230: the PDK-runset compare against the committed netlist
+# (generated request + report, bound by layout/lvs_identity.py), layered on
+# the runset evidence above. The request is a generated file, so a stale one
+# (regeneration differs) fails like a stale reference; one-sided, mutated,
+# unpinned-to-GDS, or a sidecar runset binding that disagrees -> FAIL.
+_init_base_committed() {
+  local d="$TMP/_base_committed"
+  rm -rf "$d"
+  cp -a "$TMP/_base_runset" "$d"
+  cp "$SRC/layout/lvs_committed_request.py" "$d/layout/"
+  cp "$SRC/$C"/{lvs_committed_request.json,lvs_committed_report.json} "$d/$C/"
+  local deck="$d/kits/ihp-sg13g2/versions/v0.3.0/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs"
+  python3 -I - "$d/$C/lvs_committed_request.json" "$d/$C/lvs_committed_report.json" "$deck" <<'PY'
+import hashlib, json, sys
+req_p, rep_p, deck = sys.argv[1:4]
+digest = "sha256:" + hashlib.sha256(open(deck, "rb").read()).hexdigest()
+req = json.load(open(req_p)); req["deck_file"] = deck
+open(req_p, "w").write(json.dumps(req, indent=2) + "\n")
+rep = json.load(open(rep_p))
+rep["provenance"]["runset"]["content_hash"] = digest
+rep["provenance"]["runset"]["deck_file"] = deck
+rep["provenance"]["deck"]["content_hash"] = digest
+open(rep_p, "w").write(json.dumps(rep, indent=2) + "\n")
+PY
+  python3 -I "$d/layout/lvs_committed_request.py" "$d/$C" --deck-file "$deck" >/dev/null
+  python3 -I "$d/layout/lvs_identity.py" "$d/$C" lvs_committed_request.json lvs_committed_report.json >/dev/null
+}
+_init_base_committed
+mkcm() { # mkcm <name>: consistent committed-netlist evidence on a fresh copy
+  rm -rf "${TMP:?}/$1"
+  cp -a "$TMP/_base_committed" "$TMP/$1"
+}
+mkcm cm-ok; run cm-ok 0 "consistent committed-netlist runset evidence"
+mkcm cm-onlyreq; rm "$TMP/cm-onlyreq/$C/lvs_committed_report.json"
+run cm-onlyreq 1 "committed-netlist request without its report"
+named cm-onlyreq "one-sided"
+mkcm cm-onlyrep; rm "$TMP/cm-onlyrep/$C/lvs_committed_request.json"
+run cm-onlyrep 1 "committed-netlist report without its request"
+named cm-onlyrep "one-sided"
+mkcm cm-reqstale
+rsmut cm-reqstale lvs_committed_request.json 'd["deck_vars"]["run_mode"] = "flat"'
+run cm-reqstale 1 "committed-netlist request that regeneration does not reproduce"
+named cm-reqstale "lvs_committed_request.json.*stale"
+mkcm cm-binding; rsmut cm-binding lvs_committed_request.json 'd["reference"]["ideal_passives"][".TOP"]["Rle"] = {"drop": "short"}'
+run cm-binding 1 "committed-netlist request with a binding realization.json does not derive"
+named cm-binding "stale"
+mkcm cm-rep; echo " " >> "$TMP/cm-rep/$C/lvs_committed_report.json"
+run cm-rep 1 "mutated committed-netlist report bytes"
+named cm-rep "lvs_committed_report.json\].*report lvs_committed_report.json"
+mkcm cm-noentry
+rsmut cm-noentry lvs_inputs.json 'del d["reports"]["lvs_committed_report.json"]'
+run cm-noentry 1 "committed-netlist evidence without its sidecar entry"
+named cm-noentry "lvs_committed_report.json\].*missing or malformed entry"
+mkcm cm-deckhash; rsmut cm-deckhash lvs_inputs.json 'd["reports"]["lvs_committed_report.json"]["deck_sha256"] = "0" * 64'
+run cm-deckhash 1 "sidecar runset digest disagrees with the committed-netlist report"
+named cm-deckhash "runset digest"
+mkcm cm-nodeck; rsmut cm-nodeck lvs_inputs.json 'd["reports"]["lvs_committed_report.json"].pop("deck_sha256")'
+run cm-nodeck 1 "committed-netlist sidecar entry without a runset digest"
+named cm-nodeck "runset binding missing"
+mkcm cm-notrunset; rsmut cm-notrunset lvs_committed_report.json 'd["engine"] = "klayout"'
+python3 -I "$TMP/cm-notrunset/layout/lvs_identity.py" "$TMP/cm-notrunset/$C" lvs_committed_request.json lvs_committed_report.json >/dev/null
+run cm-notrunset 1 "a committed-netlist request naming a runset beside a curated-engine report"
+named cm-notrunset "not a klayout-runset report"
+mkcm cm-gds; rsmut cm-gds lvs_committed_report.json 'd["provenance"]["input"]["content_hash"] = "sha256:" + "1" * 64'
+python3 -I "$TMP/cm-gds/layout/lvs_identity.py" "$TMP/cm-gds/$C" lvs_committed_request.json lvs_committed_report.json >/dev/null
+run cm-gds 1 "committed-netlist report not pinned to the committed GDS"
+named cm-gds "committed GDS"
+mkcm cm-nodeckarg; rsmut cm-nodeckarg lvs_committed_request.json 'd.pop("deck_file")'
+run cm-nodeckarg 1 "committed-netlist request naming no runset"
+named cm-nodeckarg "deck_file missing"
+# The runset trio without the committed pair still passes.
+mkcm cm-absent; rm "$TMP/cm-absent/$C"/{lvs_committed_request.json,lvs_committed_report.json}
+rsmut cm-absent lvs_inputs.json 'del d["reports"]["lvs_committed_report.json"]'
+run cm-absent 0 "runset evidence without the committed-netlist compare passes"
+
 echo "$pass passed, $fail failed"
 [ "$fail" -eq 0 ]

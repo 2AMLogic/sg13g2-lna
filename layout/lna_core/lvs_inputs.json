@@ -1,5 +1,16 @@
 {
   "reports": {
+    "lvs_committed_report.json": {
+      "deck_file": "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs",
+      "deck_sha256": "e01bcb1ec5858e8069bade8f7fd7ec28c1026fc2fd0590e8f611d3398a5bbbd7",
+      "gds": "layout/lna_core/lna_core.gds",
+      "gds_sha256": "79c449ee4817774270fb67c3d91f8ea11f174e87ce5c90596521de90475dd6b9",
+      "reference": "design/netlist/lna.spice",
+      "reference_sha256": "151aec66ade8f05257795721527b580014edda14793bdafb2a0816d1a212ec64",
+      "report_sha256": "13ce8a6c72b13735d65915853896a1c213f460f9b625483ba9f6cf48fea39c93",
+      "request": "lvs_committed_request.json",
+      "request_sha256": "734c7890f8ba80b71b30459e2c1400c9e0b0c192a9d0bc475dbb06945df55144"
+    },
     "lvs_full_report.json": {
       "gds": "layout/lna_core/lna_core.gds",
       "gds_sha256": "79c449ee4817774270fb67c3d91f8ea11f174e87ce5c90596521de90475dd6b9",

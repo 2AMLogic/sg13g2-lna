@@ -6,10 +6,14 @@
 # Checks for layout/<cell> (default lna_core):
 #   1. sha256(<cell>.gds) == gds_sha256 in <cell>.provenance.json
 #   2. layout/lvs_reference.py regenerated from the current netlist
-#      byte-equals the committed <cell>.lvs_reference.spice
+#      byte-equals the committed <cell>.lvs_reference.spice; the runset
+#      dialect reference (layout/lvs_runset_reference.py) and, when the tree
+#      carries them, the PDK-runset request against the committed netlist
+#      (layout/lvs_committed_request.py, issue #230) regenerate the same way
 #   3. provenance.input of drc_report.json, lvs_full_report.json,
 #      extract_report.json, lvs_report.json (scoped LVS) and erc_report.json
-#      has role == "layout" and content_hash == sha256:<committed GDS sha256>
+#      -- and of each PDK-runset LVS report the tree carries -- has
+#      role == "layout" and content_hash == sha256:<committed GDS sha256>
 #   4. lvs_inputs.json (issue #130) binds each LVS report's exact bytes to the
 #      GDS, reference netlist and request bytes of the invocation that made
 #      it; any changed relationship is reported by name
@@ -178,7 +182,23 @@ runset_script_rel = Path("layout/lvs_runset_reference.py")
 runset_reference_rel = realization_rel.with_name(f"{cell}.lvs_runset_reference.spice")
 runset_request_name = "lvs_runset_request.json"
 runset_report_name = "lvs_runset_report.json"
-RUNSET_FILES = (runset_request_name, runset_reference_rel.name, runset_report_name)
+# The committed-netlist compare (issue #230): its request is the generated
+# file (layout/lvs_committed_request.py derives every binding from
+# realization.json; the committed netlist itself is the reference), so the
+# request is regenerated and compared, where the projection regenerates the
+# reference. The generator imports both lvs_reference.py and
+# lvs_runset_reference.py beside it.
+committed_script_rel = Path("layout/lvs_committed_request.py")
+committed_request_name = "lvs_committed_request.json"
+committed_report_name = "lvs_committed_report.json"
+#: (request, report, files that make the evidence one-sided if any is
+#: missing) per PDK-runset compare.
+RUNSET_COMPARES = (
+    (runset_request_name, runset_report_name,
+     (runset_request_name, runset_reference_rel.name, runset_report_name)),
+    (committed_request_name, committed_report_name,
+     (committed_request_name, committed_report_name)),
+)
 
 
 def same_runset_path(recorded, requested):
@@ -190,14 +210,16 @@ def same_runset_path(recorded, requested):
             and recorded == "$PDK_ROOT" + kit + relative)
 
 
-runset_present = any((cd / n).exists() for n in RUNSET_FILES)
+runset_present = any((cd / n).exists() for n in RUNSET_COMPARES[0][2])
+committed_present = any((cd / n).exists() for n in RUNSET_COMPARES[1][2])
 rz = netlist = None
 
 
-def check_reference_regen(script, reference, sources_extra):
+def check_reference_regen(script, reference, sources_extra, argv_extra=()):
     """Regenerate ``reference`` with ``script`` in a temp repo-shaped copy of
     realization.json, the netlist it names and ``sources_extra``, and compare
-    byte for byte with the committed file."""
+    byte for byte with the committed file. ``argv_extra`` follows the cell
+    directory on the generator's command line."""
     result = (None, None)
     try:
         realization = confined_path(root, realization_rel)
@@ -243,7 +265,7 @@ def check_reference_regen(script, reference, sources_extra):
                 with dest.open("xb") as staged:
                     staged.write(raw_bytes(sources[rel]))
             r = subprocess.run(
-                [sys.executable, "-I", str(dests[script]), str(out.parent)],
+                [sys.executable, "-I", str(dests[script]), str(out.parent), *argv_extra],
                 capture_output=True, text=True)
             if r.returncode != 0:
                 fail(reference, "regeneration failed against current netlist: "
@@ -262,6 +284,17 @@ if runset_present:
     check_reference_regen(
         runset_script_rel, runset_reference_rel,
         (script_rel, realization_rel.with_name(f"{cell}.provenance.json")))
+if committed_present:
+    # The runset file is a host PDK install the generator takes as an
+    # argument, so the gate replays the path the committed request names.
+    committed_req = load_obj(cd / committed_request_name)
+    deck_arg = committed_req.get("deck_file") if committed_req else None
+    if not isinstance(deck_arg, str) or not deck_arg:
+        fail(f"layout/{cell}/{committed_request_name}", "deck_file missing; cannot regenerate")
+    else:
+        check_reference_regen(
+            committed_script_rel, realization_rel.with_name(committed_request_name),
+            (script_rel, runset_script_rel), ["--deck-file", deck_arg])
 
 # 3. report envelopes pinned to the committed GDS
 # (extraction / scoped LVS are pinned to the GDS only; they are not signoff
@@ -269,12 +302,15 @@ if runset_present:
 reports = {}
 for name in ("drc_report.json", "lvs_full_report.json",
              "extract_report.json", "lvs_report.json",
-             "erc_report.json", runset_report_name):
+             "erc_report.json", runset_report_name, committed_report_name):
     rel = f"layout/{cell}/{name}"
-    rep = load_obj(cd / name, missing_msg="missing") if name != runset_report_name \
-        else (load_obj(cd / name) if runset_present else None)
-    if name == runset_report_name and not runset_present:
-        continue
+    optional = {runset_report_name: runset_present, committed_report_name: committed_present}
+    if name in optional:
+        if not optional[name]:
+            continue
+        rep = load_obj(cd / name)
+    else:
+        rep = load_obj(cd / name, missing_msg="missing")
     reports[name] = rep
     if rep is None:
         continue
@@ -388,17 +424,20 @@ if side is not None:
             or not isinstance(reps, dict):
         fail(side_rel, "malformed (bad schema or reports)")
         reps = None
-    # The runset pair (issue #230) is bound like the other two whenever the
-    # tree carries the runset evidence; a sidecar entry for it alone does not
-    # make the evidence present, but then the files it names are missing.
+    # Each PDK-runset compare (issue #230) is bound like the other two
+    # whenever the tree carries its evidence; a sidecar entry for it alone
+    # does not make the evidence present, but then the files it names are
+    # missing.
     pairs = [("lvs_report.json", "lvs_request.json"),
              ("lvs_full_report.json", "lvs_full_request.json")]
-    if runset_present or (isinstance(reps, dict) and runset_report_name in reps):
-        for n in RUNSET_FILES:
-            if not (cd / n).is_file():
-                fail(f"layout/{cell}/{n}", "missing: the runset LVS evidence is one-sided; "
-                     "rerun layout/run_lvs_runset.sh")
-        pairs.append((runset_report_name, runset_request_name))
+    present = {runset_request_name: runset_present, committed_request_name: committed_present}
+    for req_name, rep_name, files in RUNSET_COMPARES:
+        if present[req_name] or (isinstance(reps, dict) and rep_name in reps):
+            for n in files:
+                if not (cd / n).is_file():
+                    fail(f"layout/{cell}/{n}", "missing: the runset LVS evidence is one-sided; "
+                         "rerun layout/run_lvs_runset.sh or layout/run_lvs_committed.sh")
+            pairs.append((rep_name, req_name))
     for rep_name, req_name in pairs:
         if reps is None:
             break
@@ -444,7 +483,7 @@ if side is not None:
         # The runset file is a host PDK install, so it is not re-hashed here.
         deck = spec.get("deck_file") if isinstance(spec, dict) else None
         if deck is not None or "deck_sha256" in e:
-            run_rep = reports.get(runset_report_name) or {}
+            run_rep = reports.get(rep_name) or {}
             prov_obj = run_rep.get("provenance") if isinstance(run_rep, dict) else None
             runset = prov_obj.get("runset") if isinstance(prov_obj, dict) else None
             if not isinstance(deck, str) or not isinstance(e.get("deck_file"), str) \
@@ -452,7 +491,7 @@ if side is not None:
                     or e["deck_file"] != deck:
                 fail(rel, "runset binding missing or malformed (deck_file / deck_sha256)")
             elif run_rep.get("engine") != "klayout-runset" or not isinstance(runset, dict):
-                fail(runset_report_name, "is not a klayout-runset report with provenance.runset")
+                fail(rep_name, "is not a klayout-runset report with provenance.runset")
             elif e["deck_sha256"] != str(runset.get("content_hash", "")).removeprefix("sha256:"):
                 fail(rel, f"runset digest {e['deck_sha256'][:12]} != the report's own "
                      f"provenance.runset.content_hash {str(runset.get('content_hash'))[:19]}")
