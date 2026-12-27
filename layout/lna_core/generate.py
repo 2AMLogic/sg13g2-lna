@@ -246,19 +246,30 @@ def via_stack(cv: Canvas, x, y, top: str, cols=1, rows=1, tcols=1, trows=1, b: s
     return cv.pcell("via_stack", params, x, y)
 
 
-def cap_bank(cv: Canvas, cp: dict, count: int, x0: float, ytop: float, top_net: str, bot_net: str, ncol: int = 4, wire: bool = False):
-    """A ``count``-unit cmim bank (same arithmetic as Cbref): merged Metal5
-    bottom sheet (net ``bot_net``, brought to Metal1 by a via stack on a west
-    stub, labelled there) and TopMetal1 top-plate straps (net ``top_net``,
-    labelled on TopMetal1). Returns the assembly terminals: ``bot`` (the
-    Metal1 west-stub pad) and ``top_strap`` (west end of the first row
-    strap, on TopMetal1); with ``wire=True`` (issue #346) also ``top``, the
-    Metal2 pin north of the bank."""
+#: What every cmim bank's plate geometry shares (``cap_grid``, issue #724):
+#: the gap between neighbouring units (the pitch is the unit's side plus
+#: it), the merged Metal5 bottom sheet's enclosure of the grid (the MIM
+#: bottom-plate enclosure) and the TopMetal1 strap width joining the top
+#: plates.
+CAP_GAP = 2.0
+CAP_SHEET_ENCLOSURE = 0.6
+CAP_STRAP = 4.0
+
+
+def cap_grid(cv: Canvas, cp: dict, count: int, x0: float, ytop: float, ncol: int = 4) -> dict:
+    """The plate geometry every cmim bank shares -- Cbref in the core, Cin /
+    Cout in the matching network, Cbyp2 / Cvdd in the bias island (issue
+    #724): the ``count`` cmim PyCells on a full ``ncol``-column grid (pitch:
+    the unit's side + ``CAP_GAP``; the first row's top edge at ``ytop``),
+    then one merged Metal5 bottom sheet around them, ``CAP_SHEET_ENCLOSURE``
+    out. Returns ``centers`` (plate centres, row by row), ``ncol`` and the
+    sheet's extent ``x0`` / ``y0`` / ``ytop``: what the caller feeds the
+    plates from and straps them with (``cap_row_straps``)."""
     side = float(cp["w"].rstrip("u"))
     nrow = count // ncol
     if ncol * nrow != count:
         raise SystemExit("generate: cap bank assumes a full ncol grid")
-    pitch = side + 2.0
+    pitch = side + CAP_GAP
     centers = []
     for j in range(nrow):
         for i in range(ncol):
@@ -267,8 +278,30 @@ def cap_bank(cv: Canvas, cp: dict, count: int, x0: float, ytop: float, top_net: 
             centers.append((x + side / 2, y + side / 2))
     x1 = x0 + pitch * (ncol - 1) + side
     y0 = ytop - side - pitch * (nrow - 1)
-    cv.box(METAL5, x0 - 0.6, y0 - 0.6, x1 + 0.6, ytop + 0.6)
-    ymid = (y0 + ytop) / 2
+    cv.box(METAL5, x0 - CAP_SHEET_ENCLOSURE, y0 - CAP_SHEET_ENCLOSURE, x1 + CAP_SHEET_ENCLOSURE, ytop + CAP_SHEET_ENCLOSURE)
+    return {"centers": centers, "ncol": ncol, "x0": x0, "y0": y0, "ytop": ytop}
+
+
+def cap_row_straps(cv: Canvas, grid: dict) -> None:
+    """The TopMetal1 straps, ``CAP_STRAP`` wide, that join each grid row's
+    top plates to the first column."""
+    centers, ncol = grid["centers"], grid["ncol"]
+    for j in range(len(centers) // ncol):
+        row = centers[j * ncol:(j + 1) * ncol]
+        cv.box(TOPMETAL1, row[0][0], row[0][1] - CAP_STRAP / 2, row[-1][0], row[0][1] + CAP_STRAP / 2)
+
+
+def cap_bank(cv: Canvas, cp: dict, count: int, x0: float, ytop: float, top_net: str, bot_net: str, ncol: int = 4, wire: bool = False):
+    """A ``count``-unit cmim bank on ``cap_grid``: its merged Metal5 bottom
+    sheet is net ``bot_net``, brought to Metal1 by a via stack on a west
+    stub and labelled there; its top plates are strapped on TopMetal1 (net
+    ``top_net``, labelled on TopMetal1). Returns the assembly terminals:
+    ``bot`` (the Metal1 west-stub pad) and ``top_strap`` (west end of the
+    first row strap, on TopMetal1); with ``wire=True`` (issue #346) also
+    ``top``, the Metal2 pin north of the bank."""
+    grid = cap_grid(cv, cp, count, x0, ytop, ncol)
+    centers = grid["centers"]
+    ymid = (grid["y0"] + grid["ytop"]) / 2
     cv.box(METAL5, x0 - 6.0, ymid - 1.5, x0 - 0.5, ymid + 1.5)
     via_stack(cv, x0 - 4.0, ymid, "Metal5", cols=2, rows=2)
     # west pad extended further west: the #228 assembly lands its via stack
@@ -276,12 +309,9 @@ def cap_bank(cv: Canvas, cp: dict, count: int, x0: float, ytop: float, top_net: 
     # Metal1->Metal5 via column and of the bank's TopMetal1 top plates.
     cv.box(METAL1, x0 - 11.0, ymid - 0.5, x0 - 3.6, ymid + 0.5)
     cv.label(METAL1_TEXT, bot_net, x0 - 4.0, ymid)
-    strap = 4.0
-    for j in range(nrow):
-        yc = centers[j * ncol][1]
-        cv.box(TOPMETAL1, centers[j * ncol][0], yc - strap / 2, centers[j * ncol + ncol - 1][0], yc + strap / 2)
+    cap_row_straps(cv, grid)
     xc0 = centers[0][0]
-    cv.box(TOPMETAL1, xc0 - strap / 2, centers[-ncol][1], xc0 + strap / 2, centers[0][1])
+    cv.box(TOPMETAL1, xc0 - CAP_STRAP / 2, centers[-ncol][1], xc0 + CAP_STRAP / 2, centers[0][1])
     cv.label(TOPMETAL1_TEXT, top_net, xc0, centers[0][1])
     pins = {"bot": (x0 - 4.0, ymid), "bot_assembly": (x0 - 9.0, ymid), "top_strap": (centers[0][0], centers[0][1])}
     if not wire:
@@ -289,8 +319,8 @@ def cap_bank(cv: Canvas, cp: dict, count: int, x0: float, ytop: float, top_net: 
     # wire=True (issue #346): bring both plates out as Metal2 pins. Top: the
     # first-column strap runs north of the Metal5 sheet to a TopMetal1 -> Metal2
     # via stack (as Cbref does); bottom: the Metal1..Metal5 stack on the west stub.
-    ytap = ytop + 10.0
-    cv.box(TOPMETAL1, xc0 - strap / 2, centers[0][1], xc0 + strap / 2, ytap)
+    ytap = grid["ytop"] + 10.0
+    cv.box(TOPMETAL1, xc0 - CAP_STRAP / 2, centers[0][1], xc0 + CAP_STRAP / 2, ytap)
     via_stack(cv, xc0, ytap, "TopMetal1", cols=2, rows=2, tcols=2, trows=2)
     pins["top"] = (xc0, ytap)
     return pins
@@ -958,36 +988,16 @@ def draw(pya, nx: int, realization: dict) -> Canvas:
     cv.label(METAL1_TEXT, "vdd", mx + 2.0, my + 17.2)
 
     # ------------------------------------------------------------------ Cbref
-    cp = dict(rz["Cbref"]["params"])
-    side = float(cp["w"].rstrip("u"))
-    count = int(rz["Cbref"]["count"])
-    ncol = 4
-    nrow = count // ncol
-    if ncol * nrow != count:
-        raise SystemExit("generate: Cbref bank assumes a 4-column grid")
-    cpitch = side + 2.0
-    bx0, by_top = -140.0, -14.0
-    centers = []
-    for j in range(nrow):
-        for i in range(ncol):
-            x = bx0 + cpitch * i
-            y = by_top - side - cpitch * j
-            cv.pcell("cmim", cp, x, y)
-            centers.append((x + side / 2, y + side / 2))
-    bx1 = bx0 + cpitch * (ncol - 1) + side
-    by_bot = by_top - side - cpitch * (nrow - 1)
-    # Bottom plates: one merged Metal5 sheet (>= 0.6 um MIM enclosure), tied
-    # to the vss rail through a Metal1->Metal5 via stack.
-    cv.box(METAL5, bx0 - 0.6, by_bot - 0.6, bx1 + 0.6, by_top + 0.6)
+    # The units, the Metal5 sheet and the row straps are every bank's
+    # (cap_grid / cap_row_straps). Cbref's own, between them and after: the
+    # bottom plate fed from the vss rail north of the sheet (no west stub),
+    # and the top plate's first-column strap up to a via stack, on to Q3.
+    grid = cap_grid(cv, dict(rz["Cbref"]["params"]), int(rz["Cbref"]["count"]), -140.0, -14.0)
     via_stack(cv, -50.0, -8.0, "Metal5", cols=2, rows=2)
-    cv.box(METAL5, -50.5, by_top + 0.6, -49.5, -7.6)
-    # Top plates: TopMetal1 straps along each row and down the first column.
-    strap = 4.0
-    for j in range(nrow):
-        yc = centers[j * ncol][1]
-        cv.box(TOPMETAL1, centers[j * ncol][0], yc - strap / 2, centers[j * ncol + ncol - 1][0], yc + strap / 2)
-    xc0 = centers[0][0]
-    cv.box(TOPMETAL1, xc0 - strap / 2, centers[-ncol][1], xc0 + strap / 2, -4.0)
+    cv.box(METAL5, -50.5, grid["ytop"] + CAP_SHEET_ENCLOSURE, -49.5, -7.6)
+    cap_row_straps(cv, grid)
+    xc0 = grid["centers"][0][0]
+    cv.box(TOPMETAL1, xc0 - CAP_STRAP / 2, grid["centers"][-grid["ncol"]][1], xc0 + CAP_STRAP / 2, -4.0)
     via_stack(cv, xc0, -4.0, "TopMetal1", cols=2, rows=2, tcols=2, trows=2)
     cv.label(TOPMETAL1_TEXT, "bref", xc0, -20.0)
     cv.cap_top("Cbref", "bref")
