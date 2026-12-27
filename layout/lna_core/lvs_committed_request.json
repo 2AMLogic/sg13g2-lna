@@ -1,0 +1,150 @@
+{
+  "schema": "klt.lvs.request/1",
+  "engine": "klayout-runset",
+  "layout": {
+    "file": "lna_core.gds",
+    "top": "lna_core"
+  },
+  "reference": {
+    "netlist": "../../design/netlist/lna.spice",
+    "top": "lna",
+    "form": "subckt-call",
+    "ideal_passives": {
+      ".TOP": {
+        "Le": {
+          "model": "inductor",
+          "substrate": "vss",
+          "w": "8.22u",
+          "s": "3.74u",
+          "d": "123.12u",
+          "nr_r": "2"
+        },
+        "Rle": {
+          "drop": "open"
+        },
+        "Lc": {
+          "model": "inductor",
+          "substrate": "vss",
+          "w": "6.1u",
+          "s": "3.29u",
+          "d": "110.11u",
+          "nr_r": "5"
+        },
+        "Rlc": {
+          "drop": "short"
+        },
+        "Cin": {
+          "model": "cap_cmim",
+          "w": "64.5u",
+          "l": "64.5u"
+        },
+        "Cout": {
+          "model": "cap_cmim",
+          "w": "64.5u",
+          "l": "64.5u"
+        },
+        "Lb": {
+          "model": "inductor",
+          "substrate": "vss",
+          "w": "8.22u",
+          "s": "3.74u",
+          "d": "151.95u",
+          "nr_r": "4"
+        },
+        "Rlb": {
+          "drop": "short"
+        },
+        "Cpin": {
+          "model": "cap_cmim",
+          "w": "20.375u",
+          "l": "20.375u"
+        },
+        "Cpout": {
+          "model": "cap_cmim",
+          "w": "18.28u",
+          "l": "18.28u"
+        },
+        "Csout": {
+          "model": "cap_cmim",
+          "w": "15.145u",
+          "l": "15.145u"
+        },
+        "Rbleed": {
+          "model": "rppd",
+          "substrate": "vss",
+          "w": "1u",
+          "l": "386.650u"
+        },
+        "Cbyp2": {
+          "model": "cap_cmim",
+          "w": "64.5u",
+          "l": "64.5u"
+        },
+        "Cvdd": {
+          "model": "cap_cmim",
+          "w": "64.5u",
+          "l": "64.5u"
+        },
+        "R2a": {
+          "model": "rppd",
+          "substrate": "vss",
+          "w": "1u",
+          "l": "3.6u"
+        },
+        "R2b": {
+          "model": "rppd",
+          "substrate": "vss",
+          "w": "1u",
+          "l": "42.29u"
+        },
+        "Rp": {
+          "model": "rppd",
+          "substrate": "vss",
+          "w": "1u",
+          "l": "12.885u"
+        },
+        "Rseed": {
+          "model": "rhigh",
+          "substrate": "vss",
+          "w": "0.5u",
+          "l": "99.975u",
+          "ps": "0.18u",
+          "b": "33"
+        },
+        "Rsum": {
+          "model": "rppd",
+          "substrate": "vss",
+          "w": "1u",
+          "l": "70.925u"
+        },
+        "Rtail": {
+          "model": "rppd",
+          "substrate": "vss",
+          "w": "1u",
+          "l": "36.605u"
+        },
+        "Rl": {
+          "model": "rppd",
+          "substrate": "vss",
+          "w": "1u",
+          "l": "100.33u"
+        },
+        "R3b": {
+          "model": "rppd",
+          "substrate": "vss",
+          "w": "1u",
+          "l": "1.005u"
+        },
+        "Cbref": {
+          "model": "cap_cmim",
+          "w": "64.5u",
+          "l": "64.5u"
+        }
+      }
+    }
+  },
+  "deck_file": "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs",
+  "deck_vars": {
+    "run_mode": "deep"
+  }
+}

@@ -2907,6 +2907,7 @@
   ],
   "excluded_bench_like_paths": {
     "layout/run_flow.sh": "layout DRC/LVS/extraction flow (T1 items 3/4), not a measurement testbench",
+    "layout/run_lvs_committed.sh": "layout LVS flow through the PDK's own KLayout runset against the committed design netlist (issue #230; T1 item 4 layout compare, the committed-netlist sibling of run_lvs_runset.sh), not a measurement testbench; it produces no circuit/RF evidence",
     "layout/run_lvs_runset.sh": "layout LVS flow through the PDK's own KLayout runset (issue #230; T1 item 4 layout compare, the runset sibling of run_flow.sh's curated-deck compares), not a measurement testbench; it produces no circuit/RF evidence",
     "layout/run_native_drc.py": "native SG13G2 KLayout DRC runner over the committed partial GDS (issue #185; T1 item 3 layout check, independent of the curated run_flow.sh deck), not a measurement testbench; it produces no circuit/RF evidence"
   },
@@ -2976,7 +2977,7 @@
     }
   },
   "files": {
-    "README.md": "sha256:005d59d3acc16caaaa34bcb5b6703959cd4282e15dbb0f6b92f6eded8d63cb89",
+    "README.md": "sha256:4a837c26f63b708f9ad8f15d4ba0fa527626f8d3bb0dea4376caa89517b7c7db",
     "design/netlist/lna.spice": "sha256:151aec66ade8f05257795721527b580014edda14793bdafb2a0816d1a212ec64",
     "layout/lna_core/realization.json": "sha256:ff0257147fc4a72f985d7f9ab00f8d3c16e0a2d34ef484c427aa3cc7370ac97d",
     "measurements/README.md": "sha256:e6b5cbee2067b1126570089f27a050ace8de608f6bab0a95c67380e89f993954",
