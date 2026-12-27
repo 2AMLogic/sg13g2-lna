@@ -7,6 +7,11 @@
 
 ## Entries
 
+### 2026-12-27
+
+- **PR #725**: layout: runset LVS against the committed netlist reads mismatch; four findings named (#230)
+- **PR #723**: chore(loom): resync installed Loom to v0.20.193
+
 ### 2026-12-26
 
 - **PR #721**: layout: one report publisher for both LVS runners (#719)
