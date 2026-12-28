@@ -29,7 +29,7 @@
       "every listed input, shared input and record file is hashed (sha256); corner and snapshot trees get a git-blob digest",
       "the PDK pin and the grader pin are read from sim/pdk.json and the workflow",
       "the committed inventory equals the recomputed one byte for byte",
-      "the envelope binds the same inventory hash"
+      "the envelope pins the coverage index by hash and names the inventory as its records file (no digest over the whole inventory is committed, so edits to different covered files merge)"
     ],
     "open_gaps": [],
     "reviewer_checks": [
@@ -2977,7 +2977,7 @@
     }
   },
   "files": {
-    "README.md": "sha256:4a837c26f63b708f9ad8f15d4ba0fa527626f8d3bb0dea4376caa89517b7c7db",
+    "README.md": "sha256:f1af20cbe2a4ba918e66058c788e1a613aa06ac9c550a77b8217b73f62c394a5",
     "design/netlist/lna.spice": "sha256:151aec66ade8f05257795721527b580014edda14793bdafb2a0816d1a212ec64",
     "layout/lna_core/realization.json": "sha256:ff0257147fc4a72f985d7f9ab00f8d3c16e0a2d34ef484c427aa3cc7370ac97d",
     "measurements/README.md": "sha256:e6b5cbee2067b1126570089f27a050ace8de608f6bab0a95c67380e89f993954",
@@ -3266,7 +3266,7 @@
     "grader": {
       "source": ".github/workflows/signoff.yml",
       "tool": "klayout-tools",
-      "version": "0.9.2"
+      "version": "0.10.14"
     },
     "pdk": {
       "file": "sim/pdk.json",

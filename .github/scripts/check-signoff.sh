@@ -76,7 +76,7 @@ RECORD="signoff/t1-report.json"
 README_REL="signoff/README.md"
 
 command -v klt >/dev/null 2>&1 || \
-  fail "klt not on PATH — install the pinned release (see signoff/README.md): python3 -m pip install klayout-tools==0.9.2"
+  fail "klt not on PATH — install the pinned release (see signoff/README.md): python3 -m pip install klayout-tools==0.10.14"
 
 cd "$ROOT" || fail "cannot cd to $ROOT"
 [ -f "$MANIFEST" ] || fail "missing $MANIFEST"

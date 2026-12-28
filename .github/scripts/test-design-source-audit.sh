@@ -15,8 +15,9 @@
 # `write` cases (regeneration gate, stub check-netlist-regen):
 #   9. gate exits non-zero -> refuses to write (exit 3); gate exits 0 -> writes
 #      files that then pass `check`
-# klt cases (expected release derived from layout/run_flow.sh KLT_RELEASE;
-# SKIP locally when that release is not on PATH — absent or wrong-version
+# klt cases (expected release derived from the signoff pin's home, the first
+# klayout-tools== install in .github/workflows/signoff.yml; SKIP locally when
+# that release is not on PATH — absent or wrong-version
 # alike — while under CI/GITHUB_ACTIONS an absent klt FAILs as well, not
 # just a wrong-version one: the design-source-audit job pip-installs the
 # pin immediately before this suite, so any mismatch there is skew;
@@ -42,9 +43,14 @@ mk() {
   cp "$ROOT/.github/scripts/check-netlist-regen" "$d/.github/scripts/"
   cp "$ROOT"/signoff/manifest.json "$ROOT"/signoff/design-evidence-tiers.md "$d/signoff/"
   cp "$ROOT"/signoff/design-source/*.json "$d/signoff/design-source/"
-  mkdir -p "$d/signoff/attest"; cp "$ROOT"/signoff/attest/*.json "$d/signoff/attest/"
+  mkdir -p "$d/signoff/attest"; cp "$ROOT"/signoff/attest/*.json "$ROOT"/signoff/attest/*.records "$d/signoff/attest/"
   git init -q "$d"   # scope:"repo" input paths resolve against the nearest .git
 }
+# stage <root>: track every file the fixture copied. The klt grader reads a
+# record-format envelope's records file from the index and requires each
+# covered member to be tracked (issue #310); the design-source-audit tool
+# itself reads the working tree and does not need it.
+stage() { git -C "$1" add -A; }
 expect() { # <label> <want-rc> <root> [args...]
   label="$1"; want="$2"; r="$3"; shift 3
   python3 -I "$TOOL" "$@" --root "$r" >/dev/null 2>"$TMP/err"; got=$?
@@ -128,22 +134,25 @@ expect "write succeeds when the gate passes" 0 "$TMP/wok" write
 repin "$TMP/wok"
 expect "written audit passes check once cited" 0 "$TMP/wok" check
 
-# klt: the pinned grader itself. The expected release is derived from
-# layout/run_flow.sh's KLT_RELEASE — the source .github/scripts/check-klt-pin.sh
-# already treats as authoritative, and the pin the CI job actually installs —
-# so a bump needs no edit here (issue #294). An unreadable derivation fails
-# the suite rather than skipping (fail closed).
-klt_expected="$(sed -n 's/^KLT_RELEASE="\([0-9][0-9.]*\)"$/\1/p' "$ROOT/layout/run_flow.sh")"
+# klt: the pinned grader itself. The expected release is derived from the
+# signoff pin's home — the first klayout-tools== install in
+# .github/workflows/signoff.yml, the same source run-local-checks.sh reads,
+# and the pin the design-source-audit CI job actually installs immediately
+# before this suite — so a bump needs no edit here (issue #294). Since issue
+# #310 that is not layout/run_flow.sh's KLT_RELEASE: the signoff and layout
+# pins may differ, and this suite grades, it does not mint. An unreadable
+# derivation fails the suite rather than skipping (fail closed).
+klt_expected="$(grep -o 'klayout-tools==[0-9][0-9.]*' "$ROOT/.github/workflows/signoff.yml" | head -n 1 | sed 's/^klayout-tools==//')"
 klt_found="$(command -v klt >/dev/null 2>&1 && klt --version 2>/dev/null | head -n 1 || true)"
 if [ -z "$klt_expected" ]; then
-  echo "FAIL: klt cases: cannot derive the expected release from layout/run_flow.sh (no KLT_RELEASE=\"<digits>\")"; fail=$((fail+1))
+  echo "FAIL: klt cases: cannot derive the expected release from .github/workflows/signoff.yml (no klayout-tools==<digits> install)"; fail=$((fail+1))
 elif [ "$klt_found" = "klt $klt_expected" ]; then
   item1() { (cd "$1" && klt signoff --manifest signoff/manifest.json --tiers-doc signoff/design-evidence-tiers.md --format json 2>/dev/null) \
     | python3 -I -c 'import json,sys; r=json.load(sys.stdin); i=[x for x in r["items"] if x["id"]==1][0]; print(i["status"], bool((i.get("citation") or {}).get("artifact_binding")))'; }
-  mk kok
+  mk kok; stage "$TMP/kok"
   if [ "$(item1 "$TMP/kok")" = "met True" ]; then echo "PASS: klt grades item 1 met with artifact_binding"; pass=$((pass+1))
   else echo "FAIL: klt did not grade item 1 met: $(item1 "$TMP/kok")"; fail=$((fail+1)); fi
-  mk kmut; printf ' ' >> "$TMP/kmut/signoff/attest/item1.json"
+  mk kmut; printf ' ' >> "$TMP/kmut/signoff/attest/item1.json"; stage "$TMP/kmut"
   case "$(item1 "$TMP/kmut")" in met*) echo "FAIL: mutated inventory still renders item 1 met"; fail=$((fail+1)) ;;
     *) echo "PASS: mutated inventory cannot render item 1 met"; pass=$((pass+1)) ;; esac
 elif [ -z "$klt_found" ] && { [ -n "${CI:-}" ] || [ -n "${GITHUB_ACTIONS:-}" ]; }; then

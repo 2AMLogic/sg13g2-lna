@@ -1,10 +1,11 @@
 {
-  "kind": "generic",
+  "kind": "repo-inventory-binding",
   "provenance": {
     "input": {
-      "content_hash": "sha256:1d75e7d8da1d503a0c639ad4d03f8a3ac5a11b4da1ee3f7b4eaf501cfbcaaf9f",
-      "path": "signoff/repo-hygiene/inventory.json"
-    }
+      "content_hash": "sha256:147e6d3bc351fb2bbc697a6c3a783d637e1b61c95a0e75039221c3eb0d5c2108",
+      "path": ".github/scripts/check-repo-hygiene.py"
+    },
+    "records": "signoff/repo-hygiene/inventory.json"
   },
   "schema_version": 1,
   "source": "signoff/repo-hygiene/inventory.json via .github/scripts/check-repo-hygiene.py",

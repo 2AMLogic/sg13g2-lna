@@ -3,10 +3,10 @@
 
 T1 item 10 ("Repo hygiene") asks for a README stating what the block is, its
 spec table, and how to reproduce every result; a license; and CI that at
-minimum keeps the harness and evidence formats valid. The pinned klt (0.9.2)
-accepts item 10 as an artifact-anchored generic envelope bound to an audited
-artifact. That artifact is `signoff/repo-hygiene/inventory.json`, derived here
-from the tracked tree.
+minimum keeps the harness and evidence formats valid. `klt` accepts item 10 as
+an artifact-anchored generic envelope bound to an audited artifact. That
+artifact is `signoff/repo-hygiene/inventory.json`, derived here from the
+tracked tree.
 
 Modes
 -----
@@ -15,6 +15,12 @@ Modes
                   envelope. Needs only python3 (stdlib) and `git ls-files`; no klt, PDK or network.
 --write           Regenerate the inventory. The envelope for item 10 is
                   emitted only when the audit is complete. An incomplete audit writes nothing and exits 1.
+
+Record format (issue #310): the inventory holds one entry per covered file and
+the envelope pins this script -- the hand-maintained declaration of what the
+audit covers -- naming the inventory as its records file. Nothing commits a
+digest over the whole inventory, so two PRs that each change a different
+covered file merge without touching the envelope. See signoff_common.py.
 
 What is checked mechanically is listed in MECHANICAL_CHECKS and is copied into
 the inventory. What is NOT checked (that a declared command exits 0, that the
@@ -47,6 +53,10 @@ run_item_check, read_bytes, sha256_bytes, tracked = (
 ITEM = 10
 INVENTORY = "signoff/repo-hygiene/inventory.json"
 ENVELOPE = "signoff/repo-hygiene/envelope.json"
+# The hand-maintained declaration the envelope pins (issue #310): the tables
+# and check lists below live in this script, so the script is the audit's
+# declaration, and the inventory is its per-file records.
+DECLARATION = ".github/scripts/check-repo-hygiene.py"
 WORKFLOW = ".github/workflows/signoff.yml"
 README = "README.md"
 SPEC = "spec/target-spec.md"
@@ -108,7 +118,7 @@ MECHANICAL_CHECKS = [
     "LICENSE is non-empty",
     "every declared command's script is tracked and present, and is hashed",
     "every declared command appears verbatim as a `run:` command (a single-line `run:` or a block-scalar body line) in its named CI job",
-    "the committed inventory equals the recomputed one; the envelope binds its hash",
+    "the committed inventory equals the recomputed one; the envelope pins this audit's hash and names the inventory as its records file (no digest over the whole inventory is committed, so edits to different covered files merge)",
 ]
 
 NOT_CHECKED = [
@@ -233,12 +243,19 @@ def build(root, audit):
     }
 
 
-def envelope_for(inv_hash):
+def envelope_for(decl_hash):
+    """The item-10 binding envelope (CI-only, see signoff_common.py) for an audit whose declaration hashes to
+    `decl_hash` (record format, issue #310): a judgment that pins the audit
+    script and names the inventory as its records file. It carries no
+    digest of the inventory, which git merges entry by entry."""
     return {
-        "kind": "generic",
-        "provenance": {"input": {"content_hash": inv_hash, "path": INVENTORY}},
+        "kind": "repo-inventory-binding",
+        "provenance": {
+            "input": {"content_hash": decl_hash, "path": DECLARATION},
+            "records": INVENTORY,
+        },
         "schema_version": 1,
-        "source": "%s via .github/scripts/check-repo-hygiene.py" % INVENTORY,
+        "source": "%s via %s" % (INVENTORY, DECLARATION),
         "status": "pass",
         "summary": ("Audited repo-hygiene inventory: README (block, spec-table pointer, reproduction "
                     "index), license and CI workflow are tracked and hashed, and the declared harness "
@@ -254,12 +271,12 @@ def main(argv):
     # late finding into a None return, so it needs no verdict gate of its own.
     return run_item_check(
         argv, item=ITEM, inventory=INVENTORY, envelope=ENVELOPE,
-        build=build, envelope_for=envelope_for,
+        declaration=DECLARATION, build=build, envelope_for=envelope_for,
         sections=("files", "command_scripts"),
         audit_label="repo-hygiene",
-        ok_line=lambda inv, committed: (
-            "OK: repo-hygiene inventory is fresh and bound to item %d (%s)"
-            % (ITEM, sha256_bytes(committed))),
+        ok_line=lambda inv, declaration, decl_hash: (
+            "OK: repo-hygiene inventory is fresh and bound to item %d (%s pins %s %s)"
+            % (ITEM, ENVELOPE, declaration, decl_hash)),
         description=__doc__.split("\n")[0])
 
 

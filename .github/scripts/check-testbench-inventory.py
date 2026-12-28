@@ -17,6 +17,12 @@ Modes
 --write           Regenerate the inventory. The envelope for item 9 is
                   emitted only when the audit is complete. An incomplete audit writes nothing and exits 1.
 
+Record format (issue #310): the inventory holds one entry per covered file and
+the envelope pins the coverage index -- the hand-maintained declaration of what
+the audit covers -- naming the inventory as its records file. Nothing commits a
+digest over the whole inventory, so two PRs that each change a different
+covered file merge without touching the envelope. See signoff_common.py.
+
 What is checked mechanically is listed in MECHANICAL_CHECKS below and is
 copied into the inventory. What is NOT checked (that a documented command
 actually runs, that the stated classification is right, that the index is not
@@ -55,6 +61,9 @@ ITEM = 9
 INDEX = "signoff/testbench-coverage.json"
 INVENTORY = "signoff/testbench-inventory.json"
 ENVELOPE = "signoff/testbench-inventory.envelope.json"
+# The hand-maintained declaration the envelope pins (issue #310): the coverage
+# index declares what the audit covers; the inventory is its per-file records.
+DECLARATION = INDEX
 WORKFLOW = ".github/workflows/signoff.yml"
 PDK_JSON = "sim/pdk.json"
 
@@ -97,7 +106,7 @@ MECHANICAL_CHECKS = [
     "every listed input, shared input and record file is hashed (sha256); corner and snapshot trees get a git-blob digest",
     "the PDK pin and the grader pin are read from sim/pdk.json and the workflow",
     "the committed inventory equals the recomputed one byte for byte",
-    "the envelope binds the same inventory hash",
+    "the envelope pins the coverage index by hash and names the inventory as its records file (no digest over the whole inventory is committed, so edits to different covered files merge)",
 ]
 
 
@@ -637,10 +646,14 @@ def build(root, audit):
     }
 
 
-def envelope_for(inv_hash):
+def envelope_for(decl_hash):
+    """The item-9 binding envelope (CI-only, see signoff_common.py) for an audit whose coverage index hashes to
+    `decl_hash` (record format, issue #310): a judgment that pins the index
+    and names the inventory as its records file. It carries no digest of the
+    inventory, which git merges entry by entry."""
     return {
         "schema_version": 1,
-        "kind": "generic",
+        "kind": "repo-inventory-binding",
         "status": "pass",
         "t1_item": ITEM,
         "summary": (
@@ -650,7 +663,10 @@ def envelope_for(inv_hash):
             "not RF compliance, not overall T1."
         ),
         "source": "signoff/testbench-inventory.json via .github/scripts/check-testbench-inventory.py",
-        "provenance": {"input": {"path": INVENTORY, "content_hash": inv_hash}},
+        "provenance": {
+            "input": {"path": DECLARATION, "content_hash": decl_hash},
+            "records": INVENTORY,
+        },
     }
 
 
@@ -675,11 +691,12 @@ def main(argv):
     # is run_item_check in signoff_common.py; this item adds the verdict gate.
     return run_item_check(
         argv, item=ITEM, inventory=INVENTORY, envelope=ENVELOPE,
-        build=build, envelope_for=envelope_for, sections=("files",),
+        declaration=DECLARATION, build=build, envelope_for=envelope_for,
+        sections=("files",),
         audit_label="testbench inventory",
-        ok_line=lambda inv, committed: (
-            "OK: testbench inventory is fresh (%d claims, %d hashed files) and bound by its envelope"
-            % (len(inv["claims"]), len(inv["files"]))),
+        ok_line=lambda inv, declaration, decl_hash: (
+            "OK: testbench inventory is fresh (%d claims, %d hashed files) and its envelope pins %s"
+            % (len(inv["claims"]), len(inv["files"]), declaration)),
         stale_context=" and %s" % INDEX,
         gate=incomplete_verdict_gate,
         description=__doc__.split("\n")[0])

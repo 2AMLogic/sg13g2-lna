@@ -2,7 +2,7 @@
   "schema_version": 1,
   "kind": "t1-attestation-inventory",
   "t1_item": 9,
-  "description": "Testbench templates of the signoff/testbench-inventory.json claims. cold_start is the PDK-free documented replay of the core-envelope derivation; the ngspice runs themselves need ngspice and the PDK and are not re-run here.",
+  "description": "Testbench templates of the signoff/testbench-inventory.json claims. cold_start is the PDK-free documented replay of the core-envelope derivation; the ngspice runs themselves need ngspice and the PDK and are not re-run here. Attested in record format (issue #310): klt signoff --attest 9 --inventory signoff/attest/item9.json --records signoff/attest/item9.records -o signoff/attest/item9.envelope.json, with signoff/attest/item9.records git-added before the render.",
   "testbenches": [
     "sim/biasref-topology/testbench/tb_core_minigrid.spice.tmpl",
     "sim/biasref-topology/testbench/tb_core_startup.spice.tmpl",
@@ -40,7 +40,7 @@
       "revision": "v0.3.0"
     },
     "tools": {
-      "klt": "0.9.2",
+      "klt": "0.10.14",
       "ngspice": "46",
       "xschem": "3.4.7"
     }
