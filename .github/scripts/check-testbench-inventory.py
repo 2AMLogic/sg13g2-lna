@@ -647,13 +647,13 @@ def build(root, audit):
 
 
 def envelope_for(decl_hash):
-    """The item-9 envelope for an audit whose coverage index hashes to
+    """The item-9 binding envelope (CI-only, see signoff_common.py) for an audit whose coverage index hashes to
     `decl_hash` (record format, issue #310): a judgment that pins the index
     and names the inventory as its records file. It carries no digest of the
     inventory, which git merges entry by entry."""
     return {
         "schema_version": 1,
-        "kind": "generic",
+        "kind": "repo-inventory-binding",
         "status": "pass",
         "t1_item": ITEM,
         "summary": (

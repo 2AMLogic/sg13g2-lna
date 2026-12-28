@@ -244,12 +244,12 @@ def build(root, audit):
 
 
 def envelope_for(decl_hash):
-    """The item-10 envelope for an audit whose declaration hashes to
+    """The item-10 binding envelope (CI-only, see signoff_common.py) for an audit whose declaration hashes to
     `decl_hash` (record format, issue #310): a judgment that pins the audit
     script and names the inventory as its records file. It carries no
     digest of the inventory, which git merges entry by entry."""
     return {
-        "kind": "generic",
+        "kind": "repo-inventory-binding",
         "provenance": {
             "input": {"content_hash": decl_hash, "path": DECLARATION},
             "records": INVENTORY,

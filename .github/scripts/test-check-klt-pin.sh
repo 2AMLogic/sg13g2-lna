@@ -42,6 +42,9 @@
 #  22. signoff pin moved without re-attesting item 9 (item9.json
 #      tools.klt left behind)                                    -> FAILS
 #  23. layout pin moved everywhere it is read, evidence included -> passes
+#  24. partial regeneration: klt_version.json re-minted but one report still
+#      records the old release (each governed report)            -> FAILS
+#  25. a governed report missing                                 -> FAILS
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 CHECKER="$HERE/check-klt-pin.sh"
@@ -51,6 +54,7 @@ pass=0; fail=0
 S=0.10.14
 L=0.9.2
 KLAY=0.30.12
+REPORTS="drc_report extract_report lvs_report lvs_full_report erc_report native_drc_report"
 
 mkroot() { # mkroot <name> [klt-in-runner] [klayout-in-runner] [klayout-in-flow]
   d="$TMP/$1"; klt_r="${2:-$L}"; klay_r="${3:-$KLAY}"; klay_f="${4:-$KLAY}"
@@ -68,6 +72,9 @@ mkroot() { # mkroot <name> [klt-in-runner] [klayout-in-runner] [klayout-in-flow]
   # the committed layout evidence records the release that minted it
   printf '{\n  "version": "%s",\n  "reinstall_spec": "klayout-tools==%s"\n}\n' "$L" "$L" \
     > "$d/layout/lna_core/klt_version.json"
+  for r in $REPORTS; do
+    printf '{"provenance": {"klt_version": "%s"}}\n' "$L" > "$d/layout/lna_core/$r.json"
+  done
   printf 'python3 -m pip install "klayout-tools==%s"\n' "$S" > "$d/.github/scripts/check-signoff.sh"
   # two installs, like the real workflow's attest and signoff jobs
   printf 'run: python3 -m pip install "klayout-tools==%s"\nrun: python3 -m pip install "klayout-tools==%s"\n' "$S" "$S" \
@@ -247,8 +254,21 @@ sed -i "s/^KLT_RELEASE=\"$L\"$/KLT_RELEASE=\"0.10.14\"/" "$TMP/layout_bumped/lay
 sed -i "s/^KLT_RELEASE = \"$L\"/KLT_RELEASE = \"0.10.14\"/" "$TMP/layout_bumped/layout/run_native_drc.py"
 sed -i "s/klayout-tools==$L/klayout-tools==0.10.14/" "$TMP/layout_bumped/layout/run_native_drc.py" \
   "$TMP/layout_bumped/layout/README.md" "$TMP/layout_bumped/README.md" "$TMP/layout_bumped/layout/lna_core/klt_version.json"
+for r in $REPORTS; do sed -i "s/\"$L\"/\"0.10.14\"/" "$TMP/layout_bumped/layout/lna_core/$r.json"; done
 run "layout pin moved at every site with re-minted evidence passes" 0 layout_bumped \
   "ok: klt pins are consistent (signoff $S, layout 0.10.14)"
+
+# a partial regeneration: everything moved, one report left at the old release
+for r in $REPORTS; do
+  rm -rf "$TMP/partial"; cp -r "$TMP/layout_bumped" "$TMP/partial"
+  sed -i "s/\"0.10.14\"/\"$L\"/" "$TMP/partial/layout/lna_core/$r.json"
+  run "partial layout regeneration: $r.json still from the old release" 1 partial \
+    "layout/lna_core/$r.json was produced by klt '$L', layout/run_flow.sh KLT_RELEASE is 0.10.14"
+done
+
+mkroot no_report; rm "$TMP/no_report/layout/lna_core/drc_report.json"
+run "a governed layout report that is missing fails" 1 no_report \
+  "layout/lna_core/drc_report.json was produced by klt 'unreadable'"
 
 echo "$pass passed, $fail failed"
 [ "$fail" -eq 0 ]

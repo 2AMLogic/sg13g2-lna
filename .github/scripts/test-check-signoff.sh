@@ -48,6 +48,8 @@
 #  24. empty --base (malformed event payload) -> FAILS, diagnostic
 #  25. non-object JSON inputs to check-signoff-scope.py -> FAILS cleanly
 #      with signoff-scope diagnostic (no Python traceback)
+#  26. the CI-only inventory binding envelopes cited as items 9/10, their
+#      inventories missing               -> both rows unmet, never met
 
 set -u
 
@@ -599,6 +601,41 @@ run_scope_bad "scope guard: array realization.json fails cleanly" "$t"; rm -rf "
 
 t="$(fresh_tree)"; printf '[]\n' > "$t/layout/lna_core/lna_core.provenance.json"
 run_scope_bad "scope guard: array provenance.json fails cleanly" "$t"; rm -rf "$t"
+
+# 26. The repo-local binding envelopes (items 9 and 10) name their inventory in
+#     a field the grader never reads, so they must be ineligible as evidence:
+#     cite them with every declaration present and no inventory, and neither
+#     row may grade met.
+t="$(fresh_tree)"
+mkdir -p "$t/.github/scripts" "$t/signoff/repo-hygiene"
+cp "$ROOT/.github/scripts/check-repo-hygiene.py" "$t/.github/scripts/"
+rm -f "$t/signoff/testbench-inventory.json" "$t/signoff/repo-hygiene/inventory.json"
+python3 -I - "$t" <<'PY'
+import json, os, sys
+
+os.chdir(sys.argv[1])
+with open("signoff/manifest.json") as f:
+    manifest = json.load(f)
+for item, path in (("9", "signoff/testbench-inventory.envelope.json"),
+                   ("10", "signoff/repo-hygiene/envelope.json")):
+    with open(path) as f:
+        pin = json.load(f)["provenance"]["input"]["content_hash"]
+    manifest["evidence"][item] = {"file": path, "content_hash": pin}
+with open("signoff/manifest.json", "w") as f:
+    json.dump(manifest, f)
+PY
+git -C "$t" add -A
+if (cd "$t" && klt signoff --manifest signoff/manifest.json \
+      --tiers-doc signoff/design-evidence-tiers.md --format json 2>/dev/null) |
+   python3 -I -c 'import json, sys
+rows = {i["id"]: (i["status"], i.get("reason")) for i in json.load(sys.stdin)["items"]}
+want = ("unmet", "unrecognized_envelope")
+sys.exit(0 if rows[9] == want and rows[10] == want else 1)'; then
+  echo "PASS: binding envelopes with missing inventories earn no met row"; pass=$((pass + 1))
+else
+  echo "FAIL: a binding envelope with a missing inventory was not refused" >&2; fail=$((fail + 1))
+fi
+rm -rf "$t"
 
 echo "self-test: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

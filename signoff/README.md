@@ -243,7 +243,8 @@ down as follows:
   names the xschem and PDK that just ran.
 
 - **Item 10 cites an artifact-anchored generic envelope** (issue #217):
-  `signoff/repo-hygiene/envelope.json` (`kind: generic`, `t1_item: 10`)
+  `signoff/repo-hygiene/envelope.json` (`kind: repo-inventory-binding`,
+  `t1_item: 10`; CI-only, see "Mergeable evidence records")
   pins `.github/scripts/check-repo-hygiene.py` — the audit's declaration,
   whose tables say what is inventoried — by content hash and names
   `signoff/repo-hygiene/inventory.json` as its records file (record
@@ -478,7 +479,7 @@ testbench inventory (the manifest cites the `--attest` envelope since issue
 |---|---|
 | `testbench-coverage.json` | The explicit **coverage index**, maintained by hand. It classifies every `sim/` family and maps each published measurement claim to its record ids, bench templates or generators, runner, reducer or derivation, replay checks, documents, documented cold-start commands and tool/PDK pins. It is the declaration the envelope pins (issue #310). |
 | `testbench-inventory.json` | The **audited artifact**, generated from the index and the tracked tree: every listed input hashed (sha256), record trees digested, pins read from `sim/pdk.json` and the workflow, and the audit verdict. One entry per covered file, sorted by path: it is the records file the envelope names, and what the checker compares byte for byte. |
-| `testbench-inventory.envelope.json` | The generic envelope: `kind: generic`, `status: pass`, `t1_item: 9`, `provenance.input` = coverage index path and hash, `provenance.records` = the inventory path. It commits no digest over the inventory (issue #310). Emitted only when the audit is complete. |
+| `testbench-inventory.envelope.json` | The CI binding envelope: `kind: repo-inventory-binding` (not citable as T1 evidence), `status: pass`, `t1_item: 9`, `provenance.input` = coverage index path and hash, `provenance.records` = the inventory path. It commits no digest over the inventory (issue #310). Emitted only when the audit is complete. |
 | `../.github/scripts/check-testbench-inventory.py` | Generator (`--write`) and read-only checker (default). Stdlib python plus `git ls-files`. |
 | `../.github/scripts/test-check-testbench-inventory.sh` | Temporary-fixture self-test; it must reject each defect class below. |
 
@@ -627,6 +628,13 @@ checkers still recompute each inventory and compare it byte for byte, and
 `klt signoff --manifest` still re-hashes every records line. The only
 thing removed is the aggregate a merge could not reconcile.
 
+The last two pairs are **CI-only** bindings, not T1 evidence. The grader
+never reads the `provenance.records` they name, so as `kind: generic` they
+graded `met` / `input_verified: true` even with the inventory missing. Their
+kind is `repo-inventory-binding`, which klt refuses as
+`unrecognized_envelope`; cite the `attest/` envelopes. Their checkers in CI
+are what verify the inventories.
+
 **What merges without regenerating.** Two branches that each edit a
 different covered file and regenerate on their own branch: plain
 `git merge` takes each file's line from the branch that changed it, and
@@ -667,6 +675,15 @@ uvx --from "klayout-tools==0.10.14" klt signoff --manifest signoff/manifest.json
 uvx --from "klayout-tools==0.10.14" klt signoff --manifest signoff/manifest.json \
   --tiers-doc signoff/design-evidence-tiers.md --format json > signoff/t1-report.json
 ```
+
+**A conflicted `manifest.json`.** When both sides moved one item's
+inventory, the item's `content_hash` pin in `signoff/manifest.json`
+conflicts, and `--repin` cannot read a file holding conflict markers
+(`is not valid JSON`). Before the commands above, resolve that hunk to valid
+JSON: keep either side's `content_hash` line as a temporary value, remove the
+markers, and keep both sides' other manifest edits. `--repin` then replaces
+the temporary value with the merged hash. `t1-report.json` needs no hand
+edit; the final render overwrites it.
 
 Resolving by keeping one side's line instead is caught: the checker
 reports the stale entry, `--attest --check` reports `drifted`, and the

@@ -34,6 +34,13 @@ the inventory itself is checked the way it always was, byte for byte against
 the recomputation. The split mirrors `klt signoff --attest --records`
 (klayout-tools#5945), whose judgment envelope pins the inventory and whose
 records file holds the per-file lines.
+
+These two envelopes are CI-only artifacts, never T1 evidence. The grader
+does not read `provenance.records`, so under `kind: generic` it reported a row
+`met` / `input_verified: true` with the inventory missing altogether. Their
+kind is therefore the repo-local `repo-inventory-binding`, which klt refuses
+(`unmet` / `unrecognized_envelope`) if a manifest ever cites one; the manifest
+cites the `klt signoff --attest` envelopes instead.
 """
 
 import argparse

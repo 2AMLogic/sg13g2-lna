@@ -34,9 +34,9 @@
       "sha256": "sha256:ad391977e549ee49057d1c163ac7ae4f121b8f83646d33019afc2cbf8cdbe5f7"
     },
     ".github/scripts/check-repo-hygiene.py": {
-      "bytes": 14162,
+      "bytes": 14218,
       "role": "script of a declared CI command",
-      "sha256": "sha256:6fe0cc31dc1ed1d9528d6b8ecc20e0f7106043698fba3185d7873ab6dbd305a2"
+      "sha256": "sha256:147e6d3bc351fb2bbc697a6c3a783d637e1b61c95a0e75039221c3eb0d5c2108"
     },
     ".github/scripts/check-signoff.sh": {
       "bytes": 11517,
@@ -49,9 +49,9 @@
       "sha256": "sha256:02754a5332cbcb1f087fbf1e59ff15f2626cf1478431dd93ea49724511637bc3"
     },
     ".github/scripts/check-testbench-inventory.py": {
-      "bytes": 30731,
+      "bytes": 30787,
       "role": "script of a declared CI command",
-      "sha256": "sha256:91b02ab215881cf916d541e82a9179d8335e80ec00e0b66b3b1bd5253af879fe"
+      "sha256": "sha256:f9ca518857bf1e8ac9944d51dfe039041c584f85f63f143d94d196e3640030e3"
     },
     ".github/scripts/shell-lint.sh": {
       "bytes": 1793,
@@ -74,9 +74,9 @@
       "sha256": "sha256:5a60df306f80e26f6957b2980f9f6dcdf9cca1362fa0a253a2c791248c83e57d"
     },
     ".github/scripts/test-check-klt-pin.sh": {
-      "bytes": 15420,
+      "bytes": 16596,
       "role": "script of a declared CI command",
-      "sha256": "sha256:70fa2607ffd48009c362953c58d0a12490bb8c57e6ab2d87ed8778ccb785bb05"
+      "sha256": "sha256:0ef74d9f74a020d8d8cfe12b64b804636adb6de70bfb566b4cfa8b6b5012e355"
     },
     ".github/scripts/test-check-layout-freshness.sh": {
       "bytes": 49987,
@@ -109,9 +109,9 @@
       "sha256": "sha256:3db78e44a076f09dccc158d8946b2f229e0d9d8bd7d9ef927e28c57beda0a234"
     },
     ".github/scripts/test-check-signoff.sh": {
-      "bytes": 27240,
+      "bytes": 28993,
       "role": "script of a declared CI command",
-      "sha256": "sha256:dbc09bd0300efc458bf2d4b7b2adec0d9aba8f16183bf6405241b8264df6b09d"
+      "sha256": "sha256:3b8dcf5bee22b8a403dc7e408fe9f51b2c4b765c868eb2a5748405d1ba4314ab"
     },
     ".github/scripts/test-check-sim-append-only.sh": {
       "bytes": 4539,
@@ -298,9 +298,9 @@
   ],
   "files": {
     ".github/scripts/check-repo-hygiene.py": {
-      "bytes": 14162,
+      "bytes": 14218,
       "role": "this audit",
-      "sha256": "sha256:6fe0cc31dc1ed1d9528d6b8ecc20e0f7106043698fba3185d7873ab6dbd305a2"
+      "sha256": "sha256:147e6d3bc351fb2bbc697a6c3a783d637e1b61c95a0e75039221c3eb0d5c2108"
     },
     ".github/scripts/inductance_lowfreq.py": {
       "bytes": 1895,
@@ -313,9 +313,9 @@
       "sha256": "sha256:d05cf1a7444a54ef0d0d0b2f6cd8c7eb77c192df025cd816a5ff8d04da7c281c"
     },
     ".github/scripts/signoff_common.py": {
-      "bytes": 12512,
+      "bytes": 12949,
       "role": "shared helpers this audit and the item-9 audit load",
-      "sha256": "sha256:3ce5168698f9ebe36ef1ea768a70cbcd0c25b7090bc640a2eff1804e95c63bba"
+      "sha256": "sha256:21e95d7e3a62a84c2f89337633f1ab62956c2e1cca776ad50a76ab9cbc60d5b9"
     },
     ".github/scripts/test-check-repo-hygiene.sh": {
       "bytes": 13713,

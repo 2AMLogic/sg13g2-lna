@@ -19,7 +19,8 @@
 # evaluation left it. So instead of one equality each pin is tied to the
 # evidence that depends on it:
 #   - the layout pin must be the release the committed layout evidence
-#     records in layout/lna_core/klt_version.json (written by run_flow.sh);
+#     records in layout/lna_core/klt_version.json (written by run_flow.sh) and
+#     in the provenance.klt_version of every report that pin governs;
 #   - the signoff pin must be the one the item-9 attestation inventory
 #     declares (signoff/attest/item9.json pins.tools.klt), which
 #     `klt signoff --attest 9` itself enforces against the running build.
@@ -71,6 +72,20 @@ minted="$(pins_of layout/lna_core/klt_version.json | sed 's/^klayout-tools==//')
   echo "FAIL: layout/lna_core/klt_version.json records '${minted:-nothing}', layout/run_flow.sh KLT_RELEASE is $layout: the committed layout evidence was not minted by the pinned release (re-run layout/run_flow.sh, issue #100)" >&2
   rc=1
 }
+
+# klt_version.json is written before any report, so a regeneration that
+# stopped part-way leaves it ahead of the reports: each report the layout pin
+# governs must record that release as its own producer. (The runset and
+# committed-reference LVS reports have their own pins in their own runners.)
+for r in drc_report extract_report lvs_report lvs_full_report erc_report native_drc_report; do
+  f="layout/lna_core/$r.json"
+  got="$(python3 -I -c 'import json, sys
+print(json.load(open(sys.argv[1]))["provenance"]["klt_version"])' "$f" 2>/dev/null)"
+  [ "$got" = "$layout" ] || {
+    echo "FAIL: $f was produced by klt '${got:-unreadable}', layout/run_flow.sh KLT_RELEASE is $layout (re-run layout/run_flow.sh; native_drc_report.json comes from layout/run_native_drc.py)" >&2
+    rc=1
+  }
+done
 
 # --- the signoff pin: home, then the sites that restate it (issues #320, #341)
 signoff="$(grep -o 'klayout-tools==[0-9][0-9.]*' .github/workflows/signoff.yml 2>/dev/null | head -n 1 | sed 's/^klayout-tools==//')"
