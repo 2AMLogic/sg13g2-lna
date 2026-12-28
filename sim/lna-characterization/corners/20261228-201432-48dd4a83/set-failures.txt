@@ -1,0 +1,15 @@
+drawn_rppd-w1p0-op 4
+drawn_rppd-w1p0-sp_band 4
+drawn_rppd-w1p0-sp_stab 4
+drawn_rppd-w1p0-noise 4
+drawn_rppd-w0p5-op 4
+drawn_rppd-w0p5-sp_band 4
+drawn_rppd-w0p5-sp_stab 4
+drawn_rppd-w0p5-noise 4
+drawn_rhigh-w1p0-op 4
+drawn_rhigh-w1p0-sp_band 4
+drawn_rhigh-w1p0-sp_stab 4
+drawn_rhigh-w1p0-noise 4
+drawn_rhigh-w0p5-op 4
+drawn_rhigh-w0p5-sp_band 4
+drawn_rhigh-w0p5-sp_stab 4

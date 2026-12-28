@@ -1,0 +1,192 @@
+{
+  "schema_version": 1,
+  "requests": [
+    {
+      "index": 0,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-732/sim/lna-characterization/netlist-snapshots/20261228-201432-48dd4a83/drawn_rppd-w1p0-op.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-732/sim/lna-characterization/corners/20261228-201432-48dd4a83/set/drawn_rppd-w1p0-op",
+      "status": "error",
+      "job_id": "klt-sim-18f6ea646d3f",
+      "job_ids": [
+        "klt-sim-18f6ea646d3f"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 1,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-732/sim/lna-characterization/netlist-snapshots/20261228-201432-48dd4a83/drawn_rppd-w1p0-sp_band.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-732/sim/lna-characterization/corners/20261228-201432-48dd4a83/set/drawn_rppd-w1p0-sp_band",
+      "status": "error",
+      "job_id": "klt-sim-97dd7065e3ce",
+      "job_ids": [
+        "klt-sim-97dd7065e3ce"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 2,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-732/sim/lna-characterization/netlist-snapshots/20261228-201432-48dd4a83/drawn_rppd-w1p0-sp_stab.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-732/sim/lna-characterization/corners/20261228-201432-48dd4a83/set/drawn_rppd-w1p0-sp_stab",
+      "status": "error",
+      "job_id": "klt-sim-c4a2a65db4d3",
+      "job_ids": [
+        "klt-sim-c4a2a65db4d3"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 3,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-732/sim/lna-characterization/netlist-snapshots/20261228-201432-48dd4a83/drawn_rppd-w1p0-noise.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-732/sim/lna-characterization/corners/20261228-201432-48dd4a83/set/drawn_rppd-w1p0-noise",
+      "status": "error",
+      "job_id": "klt-sim-c3b08dc5d3ff",
+      "job_ids": [
+        "klt-sim-c3b08dc5d3ff"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 4,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-732/sim/lna-characterization/netlist-snapshots/20261228-201432-48dd4a83/drawn_rppd-w0p5-op.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-732/sim/lna-characterization/corners/20261228-201432-48dd4a83/set/drawn_rppd-w0p5-op",
+      "status": "error",
+      "job_id": "klt-sim-129921b1cbff",
+      "job_ids": [
+        "klt-sim-129921b1cbff"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 5,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-732/sim/lna-characterization/netlist-snapshots/20261228-201432-48dd4a83/drawn_rppd-w0p5-sp_band.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-732/sim/lna-characterization/corners/20261228-201432-48dd4a83/set/drawn_rppd-w0p5-sp_band",
+      "status": "error",
+      "job_id": "klt-sim-0958a9a3ec14",
+      "job_ids": [
+        "klt-sim-0958a9a3ec14"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 6,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-732/sim/lna-characterization/netlist-snapshots/20261228-201432-48dd4a83/drawn_rppd-w0p5-sp_stab.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-732/sim/lna-characterization/corners/20261228-201432-48dd4a83/set/drawn_rppd-w0p5-sp_stab",
+      "status": "error",
+      "job_id": "klt-sim-6dcf20d8a99a",
+      "job_ids": [
+        "klt-sim-6dcf20d8a99a"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 7,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-732/sim/lna-characterization/netlist-snapshots/20261228-201432-48dd4a83/drawn_rppd-w0p5-noise.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-732/sim/lna-characterization/corners/20261228-201432-48dd4a83/set/drawn_rppd-w0p5-noise",
+      "status": "error",
+      "job_id": "klt-sim-fb4fec33ee88",
+      "job_ids": [
+        "klt-sim-fb4fec33ee88"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 8,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-732/sim/lna-characterization/netlist-snapshots/20261228-201432-48dd4a83/drawn_rhigh-w1p0-op.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-732/sim/lna-characterization/corners/20261228-201432-48dd4a83/set/drawn_rhigh-w1p0-op",
+      "status": "error",
+      "job_id": "klt-sim-8f731f815b96",
+      "job_ids": [
+        "klt-sim-8f731f815b96"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 9,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-732/sim/lna-characterization/netlist-snapshots/20261228-201432-48dd4a83/drawn_rhigh-w1p0-sp_band.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-732/sim/lna-characterization/corners/20261228-201432-48dd4a83/set/drawn_rhigh-w1p0-sp_band",
+      "status": "error",
+      "job_id": "klt-sim-4f832f3bf314",
+      "job_ids": [
+        "klt-sim-4f832f3bf314"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 10,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-732/sim/lna-characterization/netlist-snapshots/20261228-201432-48dd4a83/drawn_rhigh-w1p0-sp_stab.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-732/sim/lna-characterization/corners/20261228-201432-48dd4a83/set/drawn_rhigh-w1p0-sp_stab",
+      "status": "error",
+      "job_id": "klt-sim-7c0d806cd616",
+      "job_ids": [
+        "klt-sim-7c0d806cd616"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 11,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-732/sim/lna-characterization/netlist-snapshots/20261228-201432-48dd4a83/drawn_rhigh-w1p0-noise.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-732/sim/lna-characterization/corners/20261228-201432-48dd4a83/set/drawn_rhigh-w1p0-noise",
+      "status": "error",
+      "job_id": "klt-sim-bdd30947670c",
+      "job_ids": [
+        "klt-sim-bdd30947670c"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 12,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-732/sim/lna-characterization/netlist-snapshots/20261228-201432-48dd4a83/drawn_rhigh-w0p5-op.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-732/sim/lna-characterization/corners/20261228-201432-48dd4a83/set/drawn_rhigh-w0p5-op",
+      "status": "error",
+      "job_id": "klt-sim-d40f20f88796",
+      "job_ids": [
+        "klt-sim-d40f20f88796"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 13,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-732/sim/lna-characterization/netlist-snapshots/20261228-201432-48dd4a83/drawn_rhigh-w0p5-sp_band.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-732/sim/lna-characterization/corners/20261228-201432-48dd4a83/set/drawn_rhigh-w0p5-sp_band",
+      "status": "error",
+      "job_id": "klt-sim-2660186e05e9",
+      "job_ids": [
+        "klt-sim-2660186e05e9"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 14,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-732/sim/lna-characterization/netlist-snapshots/20261228-201432-48dd4a83/drawn_rhigh-w0p5-sp_stab.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-732/sim/lna-characterization/corners/20261228-201432-48dd4a83/set/drawn_rhigh-w0p5-sp_stab",
+      "status": "error",
+      "job_id": "klt-sim-540ded4700af",
+      "job_ids": [
+        "klt-sim-540ded4700af"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 15,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-732/sim/lna-characterization/netlist-snapshots/20261228-201432-48dd4a83/drawn_rhigh-w0p5-noise.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-732/sim/lna-characterization/corners/20261228-201432-48dd4a83/set/drawn_rhigh-w0p5-noise",
+      "status": "pass",
+      "job_id": "klt-sim-47bfc2b39955",
+      "job_ids": [
+        "klt-sim-47bfc2b39955"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 16,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-732/sim/lna-characterization/netlist-snapshots/20261228-201432-48dd4a83/probe.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-732/sim/lna-characterization/corners/20261228-201432-48dd4a83/set/probe",
+      "status": "pass",
+      "job_id": "klt-sim-0d58b79290db",
+      "job_ids": [
+        "klt-sim-0d58b79290db"
+      ],
+      "attempts": 1
+    }
+  ]
+}

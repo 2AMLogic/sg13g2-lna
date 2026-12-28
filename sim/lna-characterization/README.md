@@ -1492,6 +1492,45 @@ The last command rewrites the record's CSVs and markdown into `/tmp/drawn-replay
 from the committed reports (without the runner's provenance bullets, which only
 `run_lna_drawn_passives.sh --reduce` supplies).
 
+
+## `Rbleed` drawing comparison (issue #732)
+
+`drawn_bleed.py` + `run_lna_drawn_bleed.sh` take the drawn-passive variant of
+issue #707 at typical passives and change only the `Rbleed` drawing. The present
+drawing (`rppd` w=1u) is the control; the others are `rppd` w=0.5u and `rhigh`
+w=1u and w=0.5u (the PDK minimum width is 0.5u), each with its length set to a
+100 kOhm PyCell readout. Record
+[`20261228-201432-48dd4a83`](records/20261228-201432-48dd4a83.md) holds the
+geometry, model capacitance, area, resistance over corners and every figure at
+the 27 graded corners. The control reproduces the typ/typ values of record
+`20261225-192446-5e07824a` (962 values, largest relative difference 0).
+
+| Drawing | C, one end [fF] | area [um2] | worst S22 [dB] | S22 misses |
+|---|---|---|---|---|
+| `rppd` w=1u (present) | 27.13 | 543.0 | -9.85 | 3 of 26 |
+| `rppd` w=0.5u | 9.27 | 176.0 | -12.78 | 0 of 26 |
+| `rhigh` w=1u | 5.01 | 100.4 | -13.70 | 0 of 26 |
+| `rhigh` w=0.5u | 1.65 | 31.4 | -14.51 | 0 of 26 |
+
+The record recommends `rhigh` w=0.5u l=33.715u. Its resistance moves far more
+over resistor corners and temperature (65 .. 159 kOhm) than an `rppd` drawing
+(88 .. 111 kOhm at w=0.5u), and the circuit was not run at those corners.
+wcs/27 C/1.62 V remains unsolved (#733). The layout and `realization.json` are
+not changed here.
+
+```bash
+sim/lna-characterization/run_lna_drawn_bleed.sh                    # fleet run + record
+sim/lna-characterization/run_lna_drawn_bleed.sh --resume <record-id>
+sim/lna-characterization/run_lna_drawn_bleed.sh --reduce <record-id>
+```
+
+The PDK-free replay, from the committed corner reports and netlist snapshots:
+
+```bash
+python3 -I -m unittest discover -s sim/lna-characterization/tests -p test_drawn_bleed.py
+python3 -I sim/lna-characterization/drawn_bleed.py reduce --corners-dir sim/lna-characterization/corners/<record-id> --snapshots-dir sim/lna-characterization/netlist-snapshots/<record-id> --records-dir /tmp/drawn-replay --record-id <record-id>
+```
+
 ## What these numbers do and do not license
 
 **Do**: treat the three complete `present-dut` slices — `20261106-054735-64b37ae`

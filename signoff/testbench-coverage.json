@@ -2014,6 +2014,102 @@
         "other": "klt >= 0.10.0 (sim/pdk.json klt_drawn_passives); r3_cmc.osdi built by sim/tools/build-osdi.sh",
         "pdk": "sim/pdk.json (IHP-Open-PDK v0.3.0, variant ihp-sg13g2)"
       }
+    },
+    {
+      "bench_generators": [
+        "sim/lna-characterization/drawn_bleed.py",
+        "sim/lna-characterization/drawn_passives.py"
+      ],
+      "classification": "variant-exploration",
+      "cold_start": [
+        {
+          "command": "sim/lna-characterization/run_lna_drawn_bleed.sh",
+          "doc": "sim/lna-characterization/README.md",
+          "kind": "run",
+          "needs": [
+            "klt >= 0.10.0 (sim/pdk.json klt_drawn_passives)",
+            "a fleet runner image that supports it",
+            "PDK_ROOT/PDK",
+            "OSDI models including r3_cmc.osdi"
+          ]
+        },
+        {
+          "command": "sim/lna-characterization/run_lna_drawn_bleed.sh --resume <record-id>",
+          "doc": "sim/lna-characterization/README.md",
+          "kind": "run",
+          "needs": [
+            "klt >= 0.10.0 (sim/pdk.json klt_drawn_passives)",
+            "a fleet runner image that supports it",
+            "PDK_ROOT/PDK",
+            "OSDI models including r3_cmc.osdi",
+            "fleet capacity: a resume submits only the requests still without a report"
+          ]
+        },
+        {
+          "command": "sim/lna-characterization/run_lna_drawn_bleed.sh --reduce <record-id>",
+          "doc": "sim/lna-characterization/README.md",
+          "kind": "run",
+          "needs": [
+            "klt >= 0.10.0 (sim/pdk.json klt_drawn_passives)",
+            "the campaign's committed netlist-snapshots/<record-id> and corners/<record-id>"
+          ]
+        },
+        {
+          "command": "python3 -I -m unittest discover -s sim/lna-characterization/tests -p test_drawn_bleed.py",
+          "doc": "sim/lna-characterization/README.md",
+          "kind": "replay",
+          "needs": [
+            "python3 stdlib",
+            "no PDK, no ngspice, no klt"
+          ]
+        },
+        {
+          "command": "python3 -I sim/lna-characterization/drawn_bleed.py reduce --corners-dir sim/lna-characterization/corners/<record-id> --snapshots-dir sim/lna-characterization/netlist-snapshots/<record-id> --records-dir /tmp/drawn-replay --record-id <record-id>",
+          "doc": "sim/lna-characterization/README.md",
+          "kind": "replay",
+          "needs": [
+            "python3 stdlib",
+            "the campaign's committed corners/<record-id>, netlist-snapshots/<record-id> and the reference records",
+            "no PDK, no ngspice, no klt"
+          ]
+        }
+      ],
+      "docs": [
+        "sim/lna-characterization/README.md"
+      ],
+      "dut": "present",
+      "family": "lna-characterization",
+      "id": "lna-char-drawn-bleed-campaign-20261228-201432-48dd4a83",
+      "limitations": "Derived variants: nothing here is evidence for the committed netlist and no ratified row is graded. wcs/27 C/1.62 V is unsolved for every drawing (noise alone solves there for rhigh w=0.5u). Circuit at typical passive corners only; the resistor spread is measured on the resistor alone (rhigh w=0.5u: 65 to 159 kOhm). NF misses at every measured cell, as the ideal-passive reference already does. No DRC on the new drawings; wiring parasitics, mismatch, IIP3 and yield not measured.",
+      "record_ids": [
+        "20261228-201432-48dd4a83"
+      ],
+      "reducers": [
+        "sim/lna-characterization/drawn_bleed.py",
+        "sim/lna-characterization/drawn_passives.py"
+      ],
+      "replay_checks": [
+        "sim/lna-characterization/tests/test_drawn_bleed.py"
+      ],
+      "result_status": "published",
+      "runners": [
+        "sim/lna-characterization/run_lna_drawn_bleed.sh",
+        "sim/lna-characterization/campaign_requests.sh"
+      ],
+      "shared": [
+        "runner-common",
+        "pdk-pin",
+        "osdi-build",
+        "dut-netlist",
+        "passive-realization"
+      ],
+      "summary": "Issue #732: four drawings of the 100 kOhm Rbleed (rppd w=1u as control, rppd w=0.5u, rhigh w=1u and 0.5u) in the drawn-passive variant of the matched LNA at typical passives, over the 27 graded corners, with op, sp_band, sp_stab and noise benches and a resistor-only probe over res_typ/bcs/wcs x -40/27/125 C, through klt sim on the Spot batch fleet (17 jobs, --wait-for-capacity 600; runner klt 0.10.0). The control reproduced the typ/typ drawn values of record 20261225-192446-5e07824a (962 values, largest relative difference 0). Record 20261228-201432-48dd4a83: worst S22 -9.85 dB (control, 3 of 26 cells miss), -12.78, -13.70 and -14.51 dB (no misses at the solved cells); rhigh w=0.5u is recommended. No layout or design change.",
+      "tool_pins": {
+        "ngspice": "ngspice via klt sim (fleet runner 47)",
+        "osdi_models": true,
+        "other": "klt >= 0.10.0 (sim/pdk.json klt_drawn_passives); r3_cmc.osdi built by sim/tools/build-osdi.sh",
+        "pdk": "sim/pdk.json (IHP-Open-PDK v0.3.0, variant ihp-sg13g2)"
+      }
     }
   ],
   "excluded_bench_like_paths": {
