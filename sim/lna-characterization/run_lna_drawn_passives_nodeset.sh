@@ -8,7 +8,7 @@
 #                        only the requests of <id> that have no report, then reduce
 #   sim/lna-characterization/run_lna_drawn_passives_nodeset.sh --reduce <id>  reduce only
 #
-# All five requests go to the Spot batch fleet (capacity wait
+# All fourteen requests go to the Spot batch fleet (capacity wait
 # LNA_DRAWN_CAPACITY_WAIT_S, default 600 s); there is no local fallback.
 set -euo pipefail
 
@@ -84,6 +84,13 @@ if [[ "${MODE}" != "reduce" ]]; then
   [[ -f "${SNAPSHOTS_OUT}/retry_noise.request.json" ]] ||
     python3 -I "${NODESET_PY}" gen-retry --outdir "${SNAPSHOTS_OUT}" --corners-dir "${CORNERS_OUT}"
   submit retry retry_op retry_sp_band retry_sp_stab retry_noise
+  # Follow-up: the comparison cells at tight solver tolerance from both starts.
+  [[ -f "${SNAPSHOTS_OUT}/unseeded_nodes.request.json" ]] ||
+    python3 -I "${NODESET_PY}" gen-polish-nodes --outdir "${SNAPSHOTS_OUT}"
+  submit nodes unseeded_nodes
+  [[ -f "${SNAPSHOTS_OUT}/tight_ideal_noise.request.json" ]] ||
+    python3 -I "${NODESET_PY}" gen-polish --outdir "${SNAPSHOTS_OUT}" --corners-dir "${CORNERS_OUT}"
+  submit tight tight_unseeded_{op,sp_band,sp_stab,noise} tight_ideal_{op,sp_band,sp_stab,noise}
 fi
 
 python3 -I "${NODESET_PY}" reduce --record-id "${RECORD_ID}" --corners-dir "${CORNERS_OUT}" \
