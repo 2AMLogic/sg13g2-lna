@@ -1,0 +1,22 @@
+- **PDK**: `ihp-sg13g2` release `0.3.0` (tarball-marker); submission-host HBT/MOS hashes in `20261228-201432-48dd4a83.pdk-provenance.json`.
+- **Passive model inputs** (sha256): `cornerRES.lib` `2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e`; `resistors_mod.lib` `c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f`; `cornerCAP.lib` `4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56`; `capacitors_mod.lib` `94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e`; `r3_cmc.osdi` `4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350`;
+- **Runner**: client klt `0.10.15.dev615+ga14b44f11295` (reported by the clients); reduction on `klt 0.10.15.dev615+ga14b44f11295`; backend `batch`. Jobs:
+  - `drawn_rhigh-w0p5-noise`: job `klt-sim-47bfc2b39955`, c7i.4xlarge, runner klt `0.10.0`, state `done`, status `pass`, 27 corners
+  - `drawn_rhigh-w0p5-op`: job `klt-sim-d40f20f88796`, c6i.4xlarge, runner klt `0.10.0`, state `failed`, status `error`, 27 corners
+  - `drawn_rhigh-w0p5-sp_band`: job `klt-sim-2660186e05e9`, c7i.4xlarge, runner klt `0.10.0`, state `failed`, status `error`, 27 corners
+  - `drawn_rhigh-w0p5-sp_stab`: job `klt-sim-540ded4700af`, c6i.4xlarge, runner klt `0.10.0`, state `failed`, status `error`, 27 corners
+  - `drawn_rhigh-w1p0-noise`: job `klt-sim-bdd30947670c`, c6i.4xlarge, runner klt `0.10.0`, state `failed`, status `error`, 27 corners
+  - `drawn_rhigh-w1p0-op`: job `klt-sim-8f731f815b96`, c6i.4xlarge, runner klt `0.10.0`, state `failed`, status `error`, 27 corners
+  - `drawn_rhigh-w1p0-sp_band`: job `klt-sim-4f832f3bf314`, c7i.4xlarge, runner klt `0.10.0`, state `failed`, status `error`, 27 corners
+  - `drawn_rhigh-w1p0-sp_stab`: job `klt-sim-7c0d806cd616`, c6i.4xlarge, runner klt `0.10.0`, state `failed`, status `error`, 27 corners
+  - `drawn_rppd-w0p5-noise`: job `klt-sim-fb4fec33ee88`, c7i.4xlarge, runner klt `0.10.0`, state `failed`, status `error`, 27 corners
+  - `drawn_rppd-w0p5-op`: job `klt-sim-129921b1cbff`, c7i.4xlarge, runner klt `0.10.0`, state `failed`, status `error`, 27 corners
+  - `drawn_rppd-w0p5-sp_band`: job `klt-sim-0958a9a3ec14`, c6i.4xlarge, runner klt `0.10.0`, state `failed`, status `error`, 27 corners
+  - `drawn_rppd-w0p5-sp_stab`: job `klt-sim-6dcf20d8a99a`, c7i.4xlarge, runner klt `0.10.0`, state `failed`, status `error`, 27 corners
+  - `drawn_rppd-w1p0-noise`: job `klt-sim-c3b08dc5d3ff`, c6i.4xlarge, runner klt `0.10.0`, state `failed`, status `error`, 27 corners
+  - `drawn_rppd-w1p0-op`: job `klt-sim-18f6ea646d3f`, c7i.4xlarge, runner klt `0.10.0`, state `failed`, status `error`, 27 corners
+  - `drawn_rppd-w1p0-sp_band`: job `klt-sim-97dd7065e3ce`, c7i.4xlarge, runner klt `0.10.0`, state `failed`, status `error`, 27 corners
+  - `drawn_rppd-w1p0-sp_stab`: job `klt-sim-c4a2a65db4d3`, c7i.4xlarge, runner klt `0.10.0`, state `failed`, status `error`, 27 corners
+  - `probe`: job `klt-sim-0d58b79290db`, c7i.4xlarge, runner klt `0.10.0`, state `done`, status `pass`, 9 corners
+- **Reports whose status is not `pass`**: drawn_rhigh-w0p5-op: status error; drawn_rhigh-w0p5-sp_band: status error; drawn_rhigh-w0p5-sp_stab: status error; drawn_rhigh-w1p0-noise: status error; drawn_rhigh-w1p0-op: status error; drawn_rhigh-w1p0-sp_band: status error; drawn_rhigh-w1p0-sp_stab: status error; drawn_rppd-w0p5-noise: status error; drawn_rppd-w0p5-op: status error; drawn_rppd-w0p5-sp_band: status error; drawn_rppd-w0p5-sp_stab: status error; drawn_rppd-w1p0-noise: status error; drawn_rppd-w1p0-op: status error; drawn_rppd-w1p0-sp_band: status error; drawn_rppd-w1p0-sp_stab: status error (cells ngspice could not solve; listed in the record).
+- **Timestamp**: 2026-12-28T20:33:48Z, Loom Builder (agent), issue #732.

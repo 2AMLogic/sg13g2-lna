@@ -281,9 +281,10 @@ def cmd_reduce(a):
            f"**REPRODUCED**: {len(ref)} cells, {n_cmp} values compared, {len(bad)} outside the rule; largest relative",
            f"difference {worst:.3g}.", ""]
 
-    md += [f"## Figures over the 27 graded corners, typical passives", "",
+    md += ["## Figures over the 27 graded corners, typical passives", "",
            "Range over the cells where each figure was solved. The ideal column is the committed ideal-passive",
-           "netlist (records " + ", ".join(f"`{x}`" for x in D.REFERENCE_IDS) + "), for scale; `-` where not carried.", "",
+           "netlist (records " + ", ".join(f"`{x}`" for x in D.REFERENCE_IDS) + "), for scale; `-` where not carried",
+           "(the 125 C slice has no `op` request, so its `I_C1` and `Pdc` are not in the ideal range).", "",
            "| Figure | ideal | " + " | ".join(f"`{d}`" for d in DRAWINGS) + " |",
            "|---|---|" + "---|" * len(DRAWINGS)]
     for col, label, scale in FIGURES:
@@ -334,7 +335,15 @@ def cmd_reduce(a):
         md += [f"**`{best}`: `{pcell}` w={w} l={l}.** Worst S22 {worst_s22[best]:.6g} dB against "
                f"{worst_s22[CONTROL]:.6g} dB for the control",
                f"(limit -10 dB). Eligible drawings and their worst S22: "
-               + ", ".join(f"`{d}` {worst_s22[d]:.6g} dB" for d in ok) + "."]
+               + ", ".join(f"`{d}` {worst_s22[d]:.6g} dB" for d in ok) + ".",
+               "", "The rule ranks S22 only. What it does not weigh is the spread of the resistance itself (model,",
+               "resistor corners and temperatures, from the table above):", ""]
+        for d in ok:
+            i = list(DRAWINGS).index(d)
+            r = [probe[V.norm_key(D.combo_name(c, "typ"), t, 1.8)][f"r_{i}"] / 1e3 for c in RES for t in V.TEMPS]
+            md.append(f"- `{d}`: {min(r):.1f} .. {max(r):.1f} kOhm.")
+        md += ["", "The circuit was simulated at the typical resistor corner only, so the effect of that spread on the",
+               "output match is not measured."]
     else:
         md += ["**None restores the margin** under that rule. Worst S22: "
                + ", ".join(f"`{d}` {worst_s22[d]:.6g} dB" for d in DRAWINGS) + "."]

@@ -1,0 +1,61 @@
+* klt sim -- generated corner deck, do not edit
+.lib /var/tmp/eda-job-klt-sim-0d58b79290db/inputs/cornerRES.lib res_typ
+.lib /var/tmp/eda-job-klt-sim-0d58b79290db/inputs/cornerCAP.lib cap_typ
+.include /home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-732/sim/lna-characterization/netlist-snapshots/20261228-201432-48dd4a83/probe.spice
+.temp 125
+.control
+pre_osdi /opt/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi
+save all
+alter vdd=1.8
+ac lin 1 1e+06 1e+06
+echo klt_expr_begin r_0
+let r_0 = -1/real(i(vp0))
+print r_0
+echo klt_expr_end
+echo klt_expr_begin c_end_0
+let c_end_0 = -imag(i(vp0))/(2*pi*1e+06)
+print c_end_0
+echo klt_expr_end
+echo klt_expr_begin c_total_0
+let c_total_0 = -imag(i(vt0))/(2*pi*1e+06)
+print c_total_0
+echo klt_expr_end
+echo klt_expr_begin r_1
+let r_1 = -1/real(i(vp1))
+print r_1
+echo klt_expr_end
+echo klt_expr_begin c_end_1
+let c_end_1 = -imag(i(vp1))/(2*pi*1e+06)
+print c_end_1
+echo klt_expr_end
+echo klt_expr_begin c_total_1
+let c_total_1 = -imag(i(vt1))/(2*pi*1e+06)
+print c_total_1
+echo klt_expr_end
+echo klt_expr_begin r_2
+let r_2 = -1/real(i(vp2))
+print r_2
+echo klt_expr_end
+echo klt_expr_begin c_end_2
+let c_end_2 = -imag(i(vp2))/(2*pi*1e+06)
+print c_end_2
+echo klt_expr_end
+echo klt_expr_begin c_total_2
+let c_total_2 = -imag(i(vt2))/(2*pi*1e+06)
+print c_total_2
+echo klt_expr_end
+echo klt_expr_begin r_3
+let r_3 = -1/real(i(vp3))
+print r_3
+echo klt_expr_end
+echo klt_expr_begin c_end_3
+let c_end_3 = -imag(i(vp3))/(2*pi*1e+06)
+print c_end_3
+echo klt_expr_end
+echo klt_expr_begin c_total_3
+let c_total_3 = -imag(i(vt3))/(2*pi*1e+06)
+print c_total_3
+echo klt_expr_end
+quit
+.endc
+.end

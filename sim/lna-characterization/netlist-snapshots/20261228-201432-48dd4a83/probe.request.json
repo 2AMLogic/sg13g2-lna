@@ -1,0 +1,136 @@
+{
+  "netlist": "probe.spice",
+  "models": {
+    "pdk": "ihp-sg13g2"
+  },
+  "corners": {
+    "process": [
+      {
+        "name": "r-typ_c-typ",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_typ"
+          }
+        ]
+      },
+      {
+        "name": "r-bcs_c-typ",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_typ"
+          }
+        ]
+      },
+      {
+        "name": "r-wcs_c-typ",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_typ"
+          }
+        ]
+      }
+    ],
+    "supply_v": {
+      "vdd": [
+        1.8
+      ]
+    },
+    "temperature_c": [
+      -40,
+      27,
+      125
+    ]
+  },
+  "analysis": {
+    "kind": "ac",
+    "args": "lin 1 1e+06 1e+06"
+  },
+  "measurements": [
+    {
+      "name": "r_0",
+      "expr": "-1/real(i(vp0))",
+      "unit": "Ohm"
+    },
+    {
+      "name": "c_end_0",
+      "expr": "-imag(i(vp0))/(2*pi*1e+06)",
+      "unit": "F"
+    },
+    {
+      "name": "c_total_0",
+      "expr": "-imag(i(vt0))/(2*pi*1e+06)",
+      "unit": "F"
+    },
+    {
+      "name": "r_1",
+      "expr": "-1/real(i(vp1))",
+      "unit": "Ohm"
+    },
+    {
+      "name": "c_end_1",
+      "expr": "-imag(i(vp1))/(2*pi*1e+06)",
+      "unit": "F"
+    },
+    {
+      "name": "c_total_1",
+      "expr": "-imag(i(vt1))/(2*pi*1e+06)",
+      "unit": "F"
+    },
+    {
+      "name": "r_2",
+      "expr": "-1/real(i(vp2))",
+      "unit": "Ohm"
+    },
+    {
+      "name": "c_end_2",
+      "expr": "-imag(i(vp2))/(2*pi*1e+06)",
+      "unit": "F"
+    },
+    {
+      "name": "c_total_2",
+      "expr": "-imag(i(vt2))/(2*pi*1e+06)",
+      "unit": "F"
+    },
+    {
+      "name": "r_3",
+      "expr": "-1/real(i(vp3))",
+      "unit": "Ohm"
+    },
+    {
+      "name": "c_end_3",
+      "expr": "-imag(i(vp3))/(2*pi*1e+06)",
+      "unit": "F"
+    },
+    {
+      "name": "c_total_3",
+      "expr": "-imag(i(vt3))/(2*pi*1e+06)",
+      "unit": "F"
+    }
+  ],
+  "options": {
+    "timeout_s": 900,
+    "keep_artifacts": true,
+    "osdi_preload": [
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi"
+    ],
+    "stage_model_inputs": true,
+    "ngspice_init": [
+      "set numdgt=8"
+    ]
+  }
+}

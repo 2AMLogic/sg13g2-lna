@@ -36,7 +36,7 @@ python3 -I "${SCRIPT_DIR}/lna_variant_campaign.py" check-client --campaign klt_d
 
 export KLT_SIM_BACKEND=batch
 # shellcheck disable=SC2034  # read by campaign_requests.sh
-EFFECTIVE_BACKEND=batch
+EFFECTIVE_BACKEND="batch"
 # shellcheck disable=SC2034
 CAPACITY_WAIT="${LNA_DRAWN_CAPACITY_WAIT_S:-600}"
 FAILED=()
@@ -70,7 +70,7 @@ if [[ "${MODE}" != "reduce" ]]; then
   done <<< "${missing}"
   if [[ ${#REQUESTS[@]} -gt 0 ]]; then
     n=1
-    EVIDENCE=set
+    EVIDENCE="set"
     while [[ -e "${CORNERS_OUT}/${EVIDENCE}.stderr.log" ]]; do
       n=$((n + 1))
       EVIDENCE="set${n}"
