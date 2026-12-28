@@ -1523,6 +1523,14 @@ sim/lna-characterization/run_lna_drawn_bleed.sh                    # fleet run +
 sim/lna-characterization/run_lna_drawn_bleed.sh --resume <record-id>
 sim/lna-characterization/run_lna_drawn_bleed.sh --reduce <record-id>
 ```
+
+The PDK-free replay, from the committed corner reports and netlist snapshots:
+
+```bash
+python3 -I -m unittest discover -s sim/lna-characterization/tests -p test_drawn_bleed.py
+python3 -I sim/lna-characterization/drawn_bleed.py reduce --corners-dir sim/lna-characterization/corners/<record-id> --snapshots-dir sim/lna-characterization/netlist-snapshots/<record-id> --records-dir /tmp/drawn-replay --record-id <record-id>
+```
+
 ## What these numbers do and do not license
 
 **Do**: treat the three complete `present-dut` slices — `20261106-054735-64b37ae`

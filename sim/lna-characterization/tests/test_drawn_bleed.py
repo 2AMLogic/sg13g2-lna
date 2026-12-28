@@ -1,6 +1,10 @@
 """Generator checks for the Rbleed drawing comparison (drawn_bleed.py, issue #732)."""
 import importlib.util
 import json
+import shlex
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -55,6 +59,21 @@ class DrawnBleed(unittest.TestCase):
     def test_control_reference_has_the_solved_typ_cells(self):
         ref = {k: v for k, v in B.reference_typ(HERE / "records").items() if v}
         self.assertEqual(len(ref), 26)
+
+    def test_indexed_replay_command_reproduces_the_record(self):
+        root, rid = HERE.parent.parent, "20261228-201432-48dd4a83"
+        index = json.loads((root / "signoff" / "testbench-coverage.json").read_text())
+        claim, = [c for c in index["claims"] if c.get("record_ids") == [rid]]
+        cmd, = [s["command"] for s in claim["cold_start"]
+                if s["kind"] == "replay" and " reduce " in s["command"]]
+        with tempfile.TemporaryDirectory() as tmp:
+            argv = shlex.split(cmd.replace("<record-id>", rid).replace("/tmp/drawn-replay", tmp))
+            argv[0] = sys.executable
+            run = subprocess.run(argv, cwd=root, capture_output=True, text=True)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            for suffix in (".md", "-summary.csv", "-probe.csv"):
+                self.assertEqual((Path(tmp) / f"{rid}{suffix}").read_text(),
+                                 (HERE / "records" / f"{rid}{suffix}").read_text(), suffix)
 
 
 if __name__ == "__main__":
