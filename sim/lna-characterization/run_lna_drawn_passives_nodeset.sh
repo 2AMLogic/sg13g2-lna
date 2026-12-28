@@ -38,7 +38,9 @@ python3 -I "${SCRIPT_DIR}/lna_variant_campaign.py" check-client --campaign klt_d
   --runner run_lna_drawn_passives_nodeset.sh -- "${KLT_VERSION}" || exit 3
 
 export KLT_SIM_BACKEND=batch
+# shellcheck disable=SC2034  # read by campaign_requests.sh
 CAPACITY_WAIT="${LNA_DRAWN_CAPACITY_WAIT_S:-600}"
+# shellcheck disable=SC2034  # appended to by campaign_requests.sh
 FAILED=()
 
 if [[ "${MODE}" != "reduce" ]]; then
