@@ -56,7 +56,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from lvs_reference import check_partition, parse_netlist_text  # noqa: E402
+from lvs_reference import _params, check_partition, parse_netlist_text  # noqa: E402
 
 REPO = HERE.parent
 
@@ -75,15 +75,6 @@ TAP_PREFIX = {"ptap1": "PTAP", "ntap1": "NTAP"}
 #: The npn13G2 PyCell's emitter: the constants its xschem symbol's LVS
 #: format writes (``le=900e-9 we=70.0n``); Nx is the emitter count.
 NPN_LE, NPN_WE = "900n", "70n"
-
-
-def _params(tokens: list[str]) -> dict[str, str]:
-    out = {}
-    for t in tokens:
-        if "=" in t:
-            k, v = t.split("=", 1)
-            out[k.lower()] = v
-    return out
 
 
 def _die(msg: str) -> None:

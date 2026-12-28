@@ -23,6 +23,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import lvs_reference  # noqa: E402
 import lvs_runset_reference as lrs  # noqa: E402
 
 NETLIST = """\
@@ -261,6 +262,14 @@ class SubcktHeader(unittest.TestCase):
     def test_no_ports_at_all(self):
         with self.assertRaises(SystemExit):
             lrs._subckt_header("R1 a b 1k\n", "cellx")
+
+
+class SharedParams(unittest.TestCase):
+    """Card parameters are decoded by the one parser lvs_reference.py
+    validates with (issue #728); a local copy could read a card differently."""
+
+    def test_is_the_shared_parser(self):
+        self.assertIs(lrs._params, lvs_reference._params)
 
 
 class CommittedRequest(unittest.TestCase):
