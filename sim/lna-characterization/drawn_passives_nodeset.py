@@ -420,7 +420,7 @@ def cmd_reduce(a):
             for row in compare(baseline[key], retry.get(key, {})):
                 eq_rows.append((cell, an) + row)
     mismatches = [r for r in eq_rows if not r[6]]
-    worst = max(r[5] for r in eq_rows)
+    worst = max((r[5] for r in mismatches), default=0.0)
 
     # Follow-up: the same cells at tight solver tolerance from both starts.
     volts, node_figs = read_nodes(cdir / f"{NODES_STEM}.report.json", issues, raw)
@@ -463,7 +463,8 @@ def cmd_reduce(a):
             for row in compare(tight[("unseeded", key)], tight[("ideal", key)]):
                 tight_rows.append((cell, an) + row)
     tight_bad = [r for r in tight_rows if not r[6]]
-    tight_worst = max(r[5] for r in tight_rows)
+    # Largest relative difference of a value above the absolute floor.
+    tight_worst = max((r[5] for r in tight_rows if abs(r[3] - r[4]) > D.CONTROL_ABS_TOL), default=0.0)
 
     # What the default-tolerance differences mean for the limit rows.
     spread, flips = {}, []
@@ -541,15 +542,18 @@ def cmd_reduce(a):
            f"Rule, fixed before the retry: relative difference <= {D.CONTROL_REL_TOL:g} (absolute floor "
            f"{D.CONTROL_ABS_TOL:g}). {len(EQUIVALENCE)} drawn cells x 4 analyses,",
            f"**{len(eq_rows)} values compared, {len(mismatches)} outside the rule**; largest relative difference "
-           f"{worst:.3g}. Rows: `{rid}-equivalence.csv`.", "",
+           f"outside it {worst:.3g}. Every value: `{rid}-equivalence.csv`.", "",
            "| Cell (HBT+MOS, T, VDD) | R/C corner |", "|---|---|"]
     md += [f"| {label((rc, cell_key(*k)))} |" for rc, k in EQUIVALENCE]
     if mismatches:
-        md += ["", "**At the baseline's solver settings the equivalence check does NOT pass.** The mismatches are",
-               "kept below and in the CSV; their cause is tested in the next section.", "",
-               "| Cell | R/C | analysis | measurement | unseeded | seeded | relative |", "|---|---|---|---|---|---|---|"]
-        md += [f"| {label(c)} | {an} | {n} | {x!r} | {y!r} | {rel:.3g} |"
-               for c, an, n, x, y, rel, ok in mismatches]
+        md += ["", "**At the baseline's solver settings the equivalence check does NOT pass.** The cause is tested",
+               "in the next section.", "",
+               "| Cell | R/C | analysis | values outside the rule | largest relative difference (measurement) |",
+               "|---|---|---|---|---|"]
+        for c, an in dict.fromkeys((r[0], r[1]) for r in mismatches):
+            group = [r for r in mismatches if (r[0], r[1]) == (c, an)]
+            top = max(group, key=lambda r: r[5])
+            md.append(f"| {label(c)} | {an} | {len(group)} | {top[5]:.3g} (`{top[2]}`) |")
 
     bounds = {"s21_db_min": 15, "nf290_db_worst": 1.5, "s11_db_worst": -10, "s22_db_worst": -10, "mu_min": 1,
               "s11_mag_max": 1, "s22_mag_max": 1, "ic1": 4.5e-3, "pdc": 10e-3}
@@ -558,7 +562,7 @@ def cmd_reduce(a):
            "deck change), twice: started from the unseeded solution's own node voltages (`unseeded_nodes`,",
            "which reproduces the baseline's unseeded op figures) and from the ideal-circuit hint.", "",
            f"**{len(tight_rows)} values compared under the same rule, {len(tight_bad)} outside it**; largest "
-           f"relative difference {tight_worst:.3g}. Rows: `{rid}-polish.csv`.", ""]
+           f"relative difference above the absolute floor {tight_worst:.3g}. Every value: `{rid}-polish.csv`.", ""]
     if tight_bad:
         md += ["**The follow-up does not close the check.** Outside the rule:", "",
                "| Cell | R/C | analysis | measurement | from unseeded | from ideal |", "|---|---|---|---|---|---|"]
@@ -568,7 +572,7 @@ def cmd_reduce(a):
                "stopping error at ngspice's default `reltol` (which the baseline and the retry both use), not a",
                "different solution. This does not make the default-tolerance values agree to 1e-6."]
     md += ["", "Largest seeded-minus-unseeded difference per limit figure at default settings, and the number of",
-           "cells (all 243) closer to their limit than that:", "",
+           "cells (all 243) closer to their limit than that (units: dB, A, W, unitless):", "",
            "| Row | largest difference | cells within it of the limit |", "|---|---|---|"]
     for col, text, _ in D.LIMITS:
         near = sum(1 for v in cells.values() if col in v and abs(v[col] - bounds[col]) <= spread[col])

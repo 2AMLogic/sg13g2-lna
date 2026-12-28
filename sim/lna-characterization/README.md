@@ -1438,6 +1438,7 @@ ngspice-47, `klt sim --backend local`; they are not part of the record):
   `.nodeset` values taken from the ideal control's operating point converges
   in 2 s without homotopy. A later campaign that can solve those cells may
   find misses among them; this one does not claim either way.
+  (Issue #733 did that retry; see below.)
 
 Cold start (klt >= 0.10.0 with batch-fleet access, `PDK_ROOT`/`PDK`, the OSDI
 models including `r3_cmc.osdi`; nine fleet jobs with `--wait-for-capacity 600`;
@@ -1492,6 +1493,34 @@ The last command rewrites the record's CSVs and markdown into `/tmp/drawn-replay
 from the committed reports (without the runner's provenance bullets, which only
 `run_lna_drawn_passives.sh --reduce` supplies).
 
+### Retry of the unsolved cells with starting voltages (issue #733)
+
+Record `20261228-204443-283902a2` retries the 75 (cell, analysis) pairs on 21
+cells that record `20261225-192446-5e07824a` has no result for. The decks are
+byte-identical to that campaign's; the only addition is `options.nodeset`, a
+`.nodeset` starting guess per corner taken from the ideal-passive operating
+point at the same HBT/MOS corner, temperature and VDD
+(`drawn_passives_nodeset.py`). The earlier record is unchanged.
+
+- All 75 pairs solve. Over the 243 drawn cells: gain, mu and both broadband
+  reflection rows pass everywhere; NF misses at all 243 (as the ideal circuit
+  does, DR-0004); S11 misses 9, S22 174, I_C1 24, Pdc 27.
+- **Seeded against unseeded at default solver settings does not meet the
+  1e-6 rule** (415 of 2106 values on 9 cells differ, at most 2.3e-4
+  relative; no limit verdict changes). Solved again at `reltol=1e-7` from
+  both starts, all 2106 agree within the rule: the differences are ngspice's
+  stopping error, not another operating point. Read the drawn figures as
+  carrying that uncertainty, in this record and in the earlier one.
+
+```bash
+sim/lna-characterization/run_lna_drawn_passives_nodeset.sh                 # fleet run + reduce
+sim/lna-characterization/run_lna_drawn_passives_nodeset.sh --resume <id>  # submit what has no report
+sim/lna-characterization/run_lna_drawn_passives_nodeset.sh --reduce <id>  # reduce from stored reports
+python3 -I -m unittest discover -s sim/lna-characterization/tests -p test_drawn_passives_nodeset.py
+```
+
+A run takes fourteen fleet jobs. It blocks until they finish, so run it where a
+foreground timeout cannot kill the client.
 
 ## `Rbleed` drawing comparison (issue #732)
 
@@ -1515,7 +1544,7 @@ the 27 graded corners. The control reproduces the typ/typ values of record
 The record recommends `rhigh` w=0.5u l=33.715u. Its resistance moves far more
 over resistor corners and temperature (65 .. 159 kOhm) than an `rppd` drawing
 (88 .. 111 kOhm at w=0.5u), and the circuit was not run at those corners.
-wcs/27 C/1.62 V remains unsolved (#733). The layout and `realization.json` are
+wcs/27 C/1.62 V is unsolved in that record (#733). The layout and `realization.json` are
 not changed here.
 
 ```bash

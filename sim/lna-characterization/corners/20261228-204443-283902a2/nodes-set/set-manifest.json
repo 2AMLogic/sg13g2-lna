@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "requests": [
+    {
+      "index": 0,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-733/sim/lna-characterization/netlist-snapshots/20261228-204443-283902a2/unseeded_nodes.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-733/sim/lna-characterization/corners/20261228-204443-283902a2/nodes-set/unseeded_nodes",
+      "status": "pass",
+      "job_id": "klt-sim-cf0c8c988717",
+      "job_ids": [
+        "klt-sim-cf0c8c988717"
+      ],
+      "attempts": 1
+    }
+  ]
+}

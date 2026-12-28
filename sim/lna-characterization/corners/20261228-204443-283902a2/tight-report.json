@@ -1,0 +1,189 @@
+{
+  "schema_version": 1,
+  "status": "error",
+  "request_count": 8,
+  "max_in_flight": 8,
+  "submitted": 8,
+  "refused": 8,
+  "refused_codes": [
+    "set_interrupted"
+  ],
+  "requests": [
+    {
+      "index": 0,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-733/sim/lna-characterization/netlist-snapshots/20261228-204443-283902a2/tight_unseeded_op.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-885df4f0c47d",
+      "job_ids": [
+        "klt-sim-885df4f0c47d"
+      ],
+      "report": null,
+      "error": {
+        "message": "client terminated by SIGTERM before the member finished",
+        "code": "set_interrupted"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-885df4f0c47d",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-733/sim/lna-characterization/netlist-snapshots/20261228-204443-283902a2/tight_unseeded_sp_band.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-a059df5b35be",
+      "job_ids": [
+        "klt-sim-a059df5b35be"
+      ],
+      "report": null,
+      "error": {
+        "message": "client terminated by SIGTERM before the member finished",
+        "code": "set_interrupted"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-a059df5b35be",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-733/sim/lna-characterization/netlist-snapshots/20261228-204443-283902a2/tight_unseeded_sp_stab.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-be58fe010865",
+      "job_ids": [
+        "klt-sim-be58fe010865"
+      ],
+      "report": null,
+      "error": {
+        "message": "client terminated by SIGTERM before the member finished",
+        "code": "set_interrupted"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-be58fe010865",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-733/sim/lna-characterization/netlist-snapshots/20261228-204443-283902a2/tight_unseeded_noise.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-d51f7345b355",
+      "job_ids": [
+        "klt-sim-d51f7345b355"
+      ],
+      "report": null,
+      "error": {
+        "message": "client terminated by SIGTERM before the member finished",
+        "code": "set_interrupted"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-d51f7345b355",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-733/sim/lna-characterization/netlist-snapshots/20261228-204443-283902a2/tight_ideal_op.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-4d9c18560f86",
+      "job_ids": [
+        "klt-sim-4d9c18560f86"
+      ],
+      "report": null,
+      "error": {
+        "message": "client terminated by SIGTERM before the member finished",
+        "code": "set_interrupted"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-4d9c18560f86",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-733/sim/lna-characterization/netlist-snapshots/20261228-204443-283902a2/tight_ideal_sp_band.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-17e4176b9286",
+      "job_ids": [
+        "klt-sim-17e4176b9286"
+      ],
+      "report": null,
+      "error": {
+        "message": "client terminated by SIGTERM before the member finished",
+        "code": "set_interrupted"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-17e4176b9286",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-733/sim/lna-characterization/netlist-snapshots/20261228-204443-283902a2/tight_ideal_sp_stab.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-cb2e66742c88",
+      "job_ids": [
+        "klt-sim-cb2e66742c88"
+      ],
+      "report": null,
+      "error": {
+        "message": "client terminated by SIGTERM before the member finished",
+        "code": "set_interrupted"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-cb2e66742c88",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-733/sim/lna-characterization/netlist-snapshots/20261228-204443-283902a2/tight_ideal_noise.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-bbb80b6457fe",
+      "job_ids": [
+        "klt-sim-bbb80b6457fe"
+      ],
+      "report": null,
+      "error": {
+        "message": "client terminated by SIGTERM before the member finished",
+        "code": "set_interrupted"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-bbb80b6457fe",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ]
+    }
+  ]
+}

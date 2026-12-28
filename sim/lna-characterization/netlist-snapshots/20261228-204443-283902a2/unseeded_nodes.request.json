@@ -1,0 +1,877 @@
+{
+  "netlist": "unseeded_nodes.spice",
+  "models": {
+    "pdk": "ihp-sg13g2"
+  },
+  "corners": {
+    "process": [
+      {
+        "name": "bcs_r-typ_c-typ",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_ff"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_typ"
+          }
+        ]
+      },
+      {
+        "name": "typ_r-typ_c-bcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_tt"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_bcs"
+          }
+        ]
+      },
+      {
+        "name": "wcs_r-typ_c-wcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_ss"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_wcs"
+          }
+        ]
+      },
+      {
+        "name": "typ_r-bcs_c-typ",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_tt"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_typ"
+          }
+        ]
+      },
+      {
+        "name": "wcs_r-bcs_c-bcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_ss"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_bcs"
+          }
+        ]
+      },
+      {
+        "name": "wcs_r-bcs_c-wcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_ss"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_wcs"
+          }
+        ]
+      },
+      {
+        "name": "typ_r-wcs_c-typ",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_tt"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_typ"
+          }
+        ]
+      },
+      {
+        "name": "bcs_r-wcs_c-bcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_ff"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_bcs"
+          }
+        ]
+      },
+      {
+        "name": "wcs_r-wcs_c-wcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerHBT.lib",
+            "section": "hbt_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_ss"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+            "section": "cap_wcs"
+          }
+        ]
+      }
+    ],
+    "supply_v": {
+      "vdd": [
+        1.62,
+        1.8,
+        1.98
+      ]
+    },
+    "temperature_c": [
+      -40,
+      27,
+      125
+    ]
+  },
+  "analysis": {
+    "kind": "op",
+    "args": ""
+  },
+  "measurements": [
+    {
+      "name": "ic1",
+      "expr": "@q.xa.xq1.qnpn13g2[ic]",
+      "unit": "A"
+    },
+    {
+      "name": "ic2",
+      "expr": "@q.xa.xq2.qnpn13g2[ic]",
+      "unit": "A"
+    },
+    {
+      "name": "ib1",
+      "expr": "@q.xa.xq1.qnpn13g2[ib]",
+      "unit": "A"
+    },
+    {
+      "name": "ve1",
+      "expr": "v(xa.e1)",
+      "unit": "V"
+    },
+    {
+      "name": "vbe1",
+      "expr": "v(xa.b1) - v(xa.e1)",
+      "unit": "V"
+    },
+    {
+      "name": "vce1",
+      "expr": "v(xa.casc) - v(xa.e1)",
+      "unit": "V"
+    },
+    {
+      "name": "vce2",
+      "expr": "v(xa.outn) - v(xa.casc)",
+      "unit": "V"
+    },
+    {
+      "name": "idd",
+      "expr": "-i(vdd)",
+      "unit": "A"
+    },
+    {
+      "name": "pdc",
+      "expr": "v(vdd)*(-i(vdd))",
+      "unit": "W"
+    },
+    {
+      "name": "nv_outn",
+      "expr": "v(xa.outn)",
+      "unit": "V"
+    },
+    {
+      "name": "nv_vb2",
+      "expr": "v(xa.vb2)",
+      "unit": "V"
+    },
+    {
+      "name": "nv_casc",
+      "expr": "v(xa.casc)",
+      "unit": "V"
+    },
+    {
+      "name": "nv_b1",
+      "expr": "v(xa.b1)",
+      "unit": "V"
+    },
+    {
+      "name": "nv_e1",
+      "expr": "v(xa.e1)",
+      "unit": "V"
+    },
+    {
+      "name": "nv_lc_x",
+      "expr": "v(xa.lc_x)",
+      "unit": "V"
+    },
+    {
+      "name": "nv_xin",
+      "expr": "v(xa.xin)",
+      "unit": "V"
+    },
+    {
+      "name": "nv_xout",
+      "expr": "v(xa.xout)",
+      "unit": "V"
+    },
+    {
+      "name": "nv_lb_x",
+      "expr": "v(xa.lb_x)",
+      "unit": "V"
+    },
+    {
+      "name": "nv_nc_b",
+      "expr": "v(xa.nc_b)",
+      "unit": "V"
+    },
+    {
+      "name": "nv_nc_a",
+      "expr": "v(xa.nc_a)",
+      "unit": "V"
+    },
+    {
+      "name": "nv_nc_e",
+      "expr": "v(xa.nc_e)",
+      "unit": "V"
+    },
+    {
+      "name": "nv_vbg",
+      "expr": "v(xa.vbg)",
+      "unit": "V"
+    },
+    {
+      "name": "nv_cb3",
+      "expr": "v(xa.cb3)",
+      "unit": "V"
+    },
+    {
+      "name": "nv_gsvo",
+      "expr": "v(xa.gsvo)",
+      "unit": "V"
+    },
+    {
+      "name": "nv_es",
+      "expr": "v(xa.es)",
+      "unit": "V"
+    },
+    {
+      "name": "nv_dn",
+      "expr": "v(xa.dn)",
+      "unit": "V"
+    },
+    {
+      "name": "nv_vl",
+      "expr": "v(xa.vl)",
+      "unit": "V"
+    },
+    {
+      "name": "nv_bref",
+      "expr": "v(xa.bref)",
+      "unit": "V"
+    }
+  ],
+  "options": {
+    "timeout_s": 300,
+    "keep_artifacts": true,
+    "osdi_preload": [
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi"
+    ],
+    "stage_model_inputs": true,
+    "ngspice_init": [
+      "set numdgt=8"
+    ]
+  },
+  "exclude": [
+    {
+      "process": "bcs_r-typ_c-typ",
+      "temperature_c": -40,
+      "supply_v": {
+        "vdd": 1.8
+      }
+    },
+    {
+      "process": "bcs_r-typ_c-typ",
+      "temperature_c": -40,
+      "supply_v": {
+        "vdd": 1.98
+      }
+    },
+    {
+      "process": "bcs_r-typ_c-typ",
+      "temperature_c": 27,
+      "supply_v": {
+        "vdd": 1.62
+      }
+    },
+    {
+      "process": "bcs_r-typ_c-typ",
+      "temperature_c": 27,
+      "supply_v": {
+        "vdd": 1.8
+      }
+    },
+    {
+      "process": "bcs_r-typ_c-typ",
+      "temperature_c": 27,
+      "supply_v": {
+        "vdd": 1.98
+      }
+    },
+    {
+      "process": "bcs_r-typ_c-typ",
+      "temperature_c": 125,
+      "supply_v": {
+        "vdd": 1.62
+      }
+    },
+    {
+      "process": "bcs_r-typ_c-typ",
+      "temperature_c": 125,
+      "supply_v": {
+        "vdd": 1.8
+      }
+    },
+    {
+      "process": "bcs_r-typ_c-typ",
+      "temperature_c": 125,
+      "supply_v": {
+        "vdd": 1.98
+      }
+    },
+    {
+      "process": "typ_r-typ_c-bcs",
+      "temperature_c": -40,
+      "supply_v": {
+        "vdd": 1.62
+      }
+    },
+    {
+      "process": "typ_r-typ_c-bcs",
+      "temperature_c": -40,
+      "supply_v": {
+        "vdd": 1.8
+      }
+    },
+    {
+      "process": "typ_r-typ_c-bcs",
+      "temperature_c": -40,
+      "supply_v": {
+        "vdd": 1.98
+      }
+    },
+    {
+      "process": "typ_r-typ_c-bcs",
+      "temperature_c": 27,
+      "supply_v": {
+        "vdd": 1.62
+      }
+    },
+    {
+      "process": "typ_r-typ_c-bcs",
+      "temperature_c": 27,
+      "supply_v": {
+        "vdd": 1.98
+      }
+    },
+    {
+      "process": "typ_r-typ_c-bcs",
+      "temperature_c": 125,
+      "supply_v": {
+        "vdd": 1.62
+      }
+    },
+    {
+      "process": "typ_r-typ_c-bcs",
+      "temperature_c": 125,
+      "supply_v": {
+        "vdd": 1.8
+      }
+    },
+    {
+      "process": "typ_r-typ_c-bcs",
+      "temperature_c": 125,
+      "supply_v": {
+        "vdd": 1.98
+      }
+    },
+    {
+      "process": "wcs_r-typ_c-wcs",
+      "temperature_c": -40,
+      "supply_v": {
+        "vdd": 1.8
+      }
+    },
+    {
+      "process": "wcs_r-typ_c-wcs",
+      "temperature_c": -40,
+      "supply_v": {
+        "vdd": 1.98
+      }
+    },
+    {
+      "process": "wcs_r-typ_c-wcs",
+      "temperature_c": 27,
+      "supply_v": {
+        "vdd": 1.62
+      }
+    },
+    {
+      "process": "wcs_r-typ_c-wcs",
+      "temperature_c": 27,
+      "supply_v": {
+        "vdd": 1.8
+      }
+    },
+    {
+      "process": "wcs_r-typ_c-wcs",
+      "temperature_c": 27,
+      "supply_v": {
+        "vdd": 1.98
+      }
+    },
+    {
+      "process": "wcs_r-typ_c-wcs",
+      "temperature_c": 125,
+      "supply_v": {
+        "vdd": 1.62
+      }
+    },
+    {
+      "process": "wcs_r-typ_c-wcs",
+      "temperature_c": 125,
+      "supply_v": {
+        "vdd": 1.8
+      }
+    },
+    {
+      "process": "wcs_r-typ_c-wcs",
+      "temperature_c": 125,
+      "supply_v": {
+        "vdd": 1.98
+      }
+    },
+    {
+      "process": "typ_r-bcs_c-typ",
+      "temperature_c": -40,
+      "supply_v": {
+        "vdd": 1.8
+      }
+    },
+    {
+      "process": "typ_r-bcs_c-typ",
+      "temperature_c": -40,
+      "supply_v": {
+        "vdd": 1.98
+      }
+    },
+    {
+      "process": "typ_r-bcs_c-typ",
+      "temperature_c": 27,
+      "supply_v": {
+        "vdd": 1.62
+      }
+    },
+    {
+      "process": "typ_r-bcs_c-typ",
+      "temperature_c": 27,
+      "supply_v": {
+        "vdd": 1.8
+      }
+    },
+    {
+      "process": "typ_r-bcs_c-typ",
+      "temperature_c": 27,
+      "supply_v": {
+        "vdd": 1.98
+      }
+    },
+    {
+      "process": "typ_r-bcs_c-typ",
+      "temperature_c": 125,
+      "supply_v": {
+        "vdd": 1.62
+      }
+    },
+    {
+      "process": "typ_r-bcs_c-typ",
+      "temperature_c": 125,
+      "supply_v": {
+        "vdd": 1.8
+      }
+    },
+    {
+      "process": "typ_r-bcs_c-typ",
+      "temperature_c": 125,
+      "supply_v": {
+        "vdd": 1.98
+      }
+    },
+    {
+      "process": "wcs_r-bcs_c-bcs",
+      "temperature_c": -40,
+      "supply_v": {
+        "vdd": 1.62
+      }
+    },
+    {
+      "process": "wcs_r-bcs_c-bcs",
+      "temperature_c": -40,
+      "supply_v": {
+        "vdd": 1.8
+      }
+    },
+    {
+      "process": "wcs_r-bcs_c-bcs",
+      "temperature_c": -40,
+      "supply_v": {
+        "vdd": 1.98
+      }
+    },
+    {
+      "process": "wcs_r-bcs_c-bcs",
+      "temperature_c": 27,
+      "supply_v": {
+        "vdd": 1.62
+      }
+    },
+    {
+      "process": "wcs_r-bcs_c-bcs",
+      "temperature_c": 27,
+      "supply_v": {
+        "vdd": 1.8
+      }
+    },
+    {
+      "process": "wcs_r-bcs_c-bcs",
+      "temperature_c": 27,
+      "supply_v": {
+        "vdd": 1.98
+      }
+    },
+    {
+      "process": "wcs_r-bcs_c-bcs",
+      "temperature_c": 125,
+      "supply_v": {
+        "vdd": 1.8
+      }
+    },
+    {
+      "process": "wcs_r-bcs_c-bcs",
+      "temperature_c": 125,
+      "supply_v": {
+        "vdd": 1.98
+      }
+    },
+    {
+      "process": "wcs_r-bcs_c-wcs",
+      "temperature_c": -40,
+      "supply_v": {
+        "vdd": 1.62
+      }
+    },
+    {
+      "process": "wcs_r-bcs_c-wcs",
+      "temperature_c": -40,
+      "supply_v": {
+        "vdd": 1.8
+      }
+    },
+    {
+      "process": "wcs_r-bcs_c-wcs",
+      "temperature_c": -40,
+      "supply_v": {
+        "vdd": 1.98
+      }
+    },
+    {
+      "process": "wcs_r-bcs_c-wcs",
+      "temperature_c": 27,
+      "supply_v": {
+        "vdd": 1.62
+      }
+    },
+    {
+      "process": "wcs_r-bcs_c-wcs",
+      "temperature_c": 27,
+      "supply_v": {
+        "vdd": 1.98
+      }
+    },
+    {
+      "process": "wcs_r-bcs_c-wcs",
+      "temperature_c": 125,
+      "supply_v": {
+        "vdd": 1.62
+      }
+    },
+    {
+      "process": "wcs_r-bcs_c-wcs",
+      "temperature_c": 125,
+      "supply_v": {
+        "vdd": 1.8
+      }
+    },
+    {
+      "process": "wcs_r-bcs_c-wcs",
+      "temperature_c": 125,
+      "supply_v": {
+        "vdd": 1.98
+      }
+    },
+    {
+      "process": "typ_r-wcs_c-typ",
+      "temperature_c": -40,
+      "supply_v": {
+        "vdd": 1.62
+      }
+    },
+    {
+      "process": "typ_r-wcs_c-typ",
+      "temperature_c": -40,
+      "supply_v": {
+        "vdd": 1.8
+      }
+    },
+    {
+      "process": "typ_r-wcs_c-typ",
+      "temperature_c": -40,
+      "supply_v": {
+        "vdd": 1.98
+      }
+    },
+    {
+      "process": "typ_r-wcs_c-typ",
+      "temperature_c": 27,
+      "supply_v": {
+        "vdd": 1.8
+      }
+    },
+    {
+      "process": "typ_r-wcs_c-typ",
+      "temperature_c": 27,
+      "supply_v": {
+        "vdd": 1.98
+      }
+    },
+    {
+      "process": "typ_r-wcs_c-typ",
+      "temperature_c": 125,
+      "supply_v": {
+        "vdd": 1.62
+      }
+    },
+    {
+      "process": "typ_r-wcs_c-typ",
+      "temperature_c": 125,
+      "supply_v": {
+        "vdd": 1.8
+      }
+    },
+    {
+      "process": "typ_r-wcs_c-typ",
+      "temperature_c": 125,
+      "supply_v": {
+        "vdd": 1.98
+      }
+    },
+    {
+      "process": "bcs_r-wcs_c-bcs",
+      "temperature_c": -40,
+      "supply_v": {
+        "vdd": 1.62
+      }
+    },
+    {
+      "process": "bcs_r-wcs_c-bcs",
+      "temperature_c": -40,
+      "supply_v": {
+        "vdd": 1.8
+      }
+    },
+    {
+      "process": "bcs_r-wcs_c-bcs",
+      "temperature_c": -40,
+      "supply_v": {
+        "vdd": 1.98
+      }
+    },
+    {
+      "process": "bcs_r-wcs_c-bcs",
+      "temperature_c": 27,
+      "supply_v": {
+        "vdd": 1.62
+      }
+    },
+    {
+      "process": "bcs_r-wcs_c-bcs",
+      "temperature_c": 27,
+      "supply_v": {
+        "vdd": 1.8
+      }
+    },
+    {
+      "process": "bcs_r-wcs_c-bcs",
+      "temperature_c": 27,
+      "supply_v": {
+        "vdd": 1.98
+      }
+    },
+    {
+      "process": "bcs_r-wcs_c-bcs",
+      "temperature_c": 125,
+      "supply_v": {
+        "vdd": 1.62
+      }
+    },
+    {
+      "process": "bcs_r-wcs_c-bcs",
+      "temperature_c": 125,
+      "supply_v": {
+        "vdd": 1.8
+      }
+    },
+    {
+      "process": "wcs_r-wcs_c-wcs",
+      "temperature_c": -40,
+      "supply_v": {
+        "vdd": 1.62
+      }
+    },
+    {
+      "process": "wcs_r-wcs_c-wcs",
+      "temperature_c": -40,
+      "supply_v": {
+        "vdd": 1.98
+      }
+    },
+    {
+      "process": "wcs_r-wcs_c-wcs",
+      "temperature_c": 27,
+      "supply_v": {
+        "vdd": 1.62
+      }
+    },
+    {
+      "process": "wcs_r-wcs_c-wcs",
+      "temperature_c": 27,
+      "supply_v": {
+        "vdd": 1.8
+      }
+    },
+    {
+      "process": "wcs_r-wcs_c-wcs",
+      "temperature_c": 27,
+      "supply_v": {
+        "vdd": 1.98
+      }
+    },
+    {
+      "process": "wcs_r-wcs_c-wcs",
+      "temperature_c": 125,
+      "supply_v": {
+        "vdd": 1.62
+      }
+    },
+    {
+      "process": "wcs_r-wcs_c-wcs",
+      "temperature_c": 125,
+      "supply_v": {
+        "vdd": 1.8
+      }
+    },
+    {
+      "process": "wcs_r-wcs_c-wcs",
+      "temperature_c": 125,
+      "supply_v": {
+        "vdd": 1.98
+      }
+    }
+  ]
+}

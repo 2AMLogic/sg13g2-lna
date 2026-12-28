@@ -1,0 +1,39 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * klt sim -- generated corner deck, do not edit
+
+Doing analysis at TEMP = -40.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+No. of Data Rows : 1
+klt_expr_begin ic1
+ic1 = 4.40547549e-03
+klt_expr_end
+klt_expr_begin ic2
+ic2 = 4.39960116e-03
+klt_expr_end
+klt_expr_begin ib1
+ib1 = 5.76474074e-06
+klt_expr_end
+klt_expr_begin ve1
+ve1 = -3.4694470e-18
+klt_expr_end
+klt_expr_begin vbe1
+vbe1 = 9.12930090e-01
+klt_expr_end
+klt_expr_begin vce1
+vce1 = 7.32357222e-01
+klt_expr_end
+klt_expr_begin vce2
+vce2 = 1.03389356e+00
+klt_expr_end
+klt_expr_begin idd
+idd = 5.26353061e-03
+klt_expr_end
+klt_expr_begin pdc
+pdc = 9.47435509e-03
+klt_expr_end
+ngspice-47 done
