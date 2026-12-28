@@ -450,7 +450,7 @@ for n in 1 9 10; do
     --inventory signoff/attest/item$n.json \
     --records signoff/attest/item$n.records -o signoff/attest/item$n.envelope.json
 done
-git add signoff/attest/*.records   # the grader reads a records file from the index
+git add signoff/attest/*.records   # a records file must be tracked (untracked: records_unreadable)
 # if an inventory changed, update its evidence."N".content_hash in manifest.json, then
 uvx --from "klayout-tools==0.10.14" klt signoff --manifest signoff/manifest.json \
   --tiers-doc signoff/design-evidence-tiers.md --format json > signoff/t1-report.json
@@ -670,10 +670,13 @@ uvx --from "klayout-tools==0.10.14" klt signoff --manifest signoff/manifest.json
 
 Resolving by keeping one side's line instead is caught: the checker
 reports the stale entry, `--attest --check` reports `drifted`, and the
-grader renders the item `unmet`/`stale_evidence`. A records file must be
-in the git index before the render: the grader reads it from the index
-while `--check` reads the working tree, so an unstaged one passes
-`--check` and grades `unverifiable_provenance` (`records_unreadable`).
+grader renders the item `unmet`/`stale_evidence`. The grader requires
+every bound artifact — the records file and each covered member — to be
+tracked (present in the git index) and reads its bytes from the working
+tree. A records file on disk but not in the index therefore passes
+`--check` and grades `unverifiable_provenance` (`records_unreadable`) in
+the render (klayout-tools#11578), which is why the regeneration command
+stages a records file the first time it is written.
 
 **Two klt pins.** The signoff pin (`klayout-tools==0.10.14`, in
 `signoff.yml`, `check-signoff.sh` and this file) is the release that

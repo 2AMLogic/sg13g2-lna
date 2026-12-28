@@ -110,12 +110,12 @@ fresh_tree() {
   # `present` checks. Its per-file pins are in the file `provenance.input.records`
   # names and its membership in `attestation.covered`, so those are copied too.
   # The grader then requires two things of the scratch tree's git index: the
-  # records file is read from the index (while `--check` reads the working
-  # tree, klayout-tools#11578), and every covered member must be tracked --
-  # with any file staged, an untracked member is `unverifiable`/`untracked`.
-  # An empty index used to be tolerated, a partly filled one is not, so
-  # fresh_tree stages everything it copies (below). Members are re-hashed
-  # from the working tree, which is what the tampering cases exercise.
+  # records file and every covered member must be tracked -- an untracked
+  # records file is `unverifiable`/`records_unreadable`, an untracked member
+  # `unverifiable`/`untracked`. An empty index used to be tolerated, a partly
+  # filled one is not, so fresh_tree stages everything it copies (below).
+  # Bytes are read from the working tree, which is what the tampering cases
+  # exercise.
   # Missing sources are skipped rather than fatal: a tampering fixture may
   # legitimately have removed one, and the case asserts the checker's verdict,
   # not this helper's.
