@@ -1,0 +1,9 @@
+{"inventory":"signoff/attest/item1.json"}
+
+{"path":"design/lna.sch","role":"source","sha256":"67e9dab242883e39234b1d5c1be9125778d08b7f0addd85a16a06f94b44db560"}
+
+{"path":"design/lna.sym","role":"source","sha256":"b022bb2b6b9a127788f6acb13bb08dd29cbb262423da8c785961e3c6daad0b5f"}
+
+{"path":"design/netlist/lna.spice","role":"derived","sha256":"151aec66ade8f05257795721527b580014edda14793bdafb2a0816d1a212ec64"}
+
+{"path":"design/xschemrc","role":"source","sha256":"8d7df6fcc99d833c372066ae8e83816b434edf912b817a58ad09fca3d5cbfad0"}

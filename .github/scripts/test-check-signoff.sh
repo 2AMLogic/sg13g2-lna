@@ -106,6 +106,16 @@ fresh_tree() {
   #     and the 0.9+ multi-path {paths: [...], content_hash} form;
   #   * `attestation.checks[].path` -- the inventoried files the attestation
   #     hashed (item 9's testbenches, item 10's hygiene files).
+  # Record format (issue #310): a `generic-records` envelope carries no
+  # `present` checks. Its per-file pins are in the file `provenance.input.records`
+  # names and its membership in `attestation.covered`, so those are copied too.
+  # The grader then requires two things of the scratch tree's git index: the
+  # records file is read from the index (while `--check` reads the working
+  # tree, klayout-tools#11578), and every covered member must be tracked --
+  # with any file staged, an untracked member is `unverifiable`/`untracked`.
+  # An empty index used to be tolerated, a partly filled one is not, so
+  # fresh_tree stages everything it copies (below). Members are re-hashed
+  # from the working tree, which is what the tampering cases exercise.
   # Missing sources are skipped rather than fatal: a tampering fixture may
   # legitimately have removed one, and the case asserts the checker's verdict,
   # not this helper's.
@@ -143,7 +153,8 @@ def copy_envelope_inputs(rel):
             env = json.load(f)
     except (OSError, ValueError):
         return
-    inp = (env.get("provenance") or {}).get("input")
+    prov = env.get("provenance") or {}
+    inp = prov.get("input")
     for e in inp if isinstance(inp, list) else [inp]:
         if not isinstance(e, dict):
             continue
@@ -151,14 +162,29 @@ def copy_envelope_inputs(rel):
         for sub in e.get("paths") or []:                # 0.9+ multi-path
             if isinstance(sub, dict):
                 copy_rel(rel_of(sub.get("path")))
+        copy_rel(rel_of(e.get("records")))              # klt record format
+    copy_rel(rel_of(prov.get("records")))               # repo-side record format
     # A `klt erc` envelope names its spec document (item 11's grader re-reads
     # it for the declared supplies/ties), so a pristine copy carries it too.
     if isinstance(env.get("spec"), str):
         copy_rel(env["spec"])
+    # A `klt sim` envelope names its netlist (`netlist.path`, and the closure
+    # under `environment.netlist_closure`); klt 0.10.14 re-hashes it for the
+    # citation's `input_verified`, so a pristine copy carries those too.
+    netlist = env.get("netlist")
+    copy_rel(rel_of(netlist.get("path") if isinstance(netlist, dict) else netlist))
+    environment = env.get("environment")
+    for sub in (environment if isinstance(environment, dict) else {}).get("netlist_closure") or []:
+        if isinstance(sub, dict):
+            copy_rel(rel_of(sub.get("path")))
+    att = env.get("attestation") or {}
     # Inventoried artifacts the attestation hashed and the render re-hashes.
-    for chk in (env.get("attestation") or {}).get("checks") or []:
+    for chk in att.get("checks") or []:
         if isinstance(chk, dict):
             copy_rel(rel_of(chk.get("path")))
+    # Record format: the covered members, one records line each.
+    for member in att.get("covered") or []:
+        copy_rel(rel_of(member))
 
 
 with open(os.path.join(root, "signoff", "manifest.json")) as f:
@@ -180,6 +206,8 @@ PY
     cp "$ROOT/layout/lna_core/$f" "$tree/layout/lna_core/$f"
   done
   cp "$ROOT/design/netlist/lna.spice" "$tree/design/netlist/lna.spice"
+  # Everything copied is tracked (see the record-format note above).
+  git -C "$tree" add -A
   echo "$tree"
 }
 
@@ -305,6 +333,22 @@ t="$(fresh_tree)"
 sed -i.bak 's/DRC clean/DRC tampered/' "$t/signoff/design-evidence-tiers.md"
 rm -f "$t/signoff/design-evidence-tiers.md.bak"
 run_case "tampered tiers doc fails" 1 "$t"
+
+# 3b. Record format (issue #310): a records line whose digest was altered by
+#     hand, staged so the grader reads it from the index, renders that item
+#     unmet/stale_evidence and the drift gate fails on it. The per-file pin
+#     moved into a file git merges; it did not stop being a pin.
+t="$(fresh_tree)"
+python3 -I - "$t/signoff/attest/item10.records" <<'PY'
+import re, sys
+p = sys.argv[1]
+s = open(p).read()
+s2 = re.sub(r'"sha256":"[0-9a-f]{64}"', '"sha256":"%s"' % ("0" * 64), s, count=1)
+assert s2 != s, "fixture carries no records digest to alter"
+open(p, "w").write(s2)
+PY
+git -C "$t" add signoff/attest/item10.records
+run_msg "altered records line grades stale_evidence" 1 "$t" "stale_evidence"
 
 # 4. Broken manifest fails: klt signoff must run clean (exit 0 or 3,
 #    valid report payload) — a non-rendering manifest is a hard error,

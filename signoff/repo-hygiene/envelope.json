@@ -2,9 +2,10 @@
   "kind": "generic",
   "provenance": {
     "input": {
-      "content_hash": "sha256:1d75e7d8da1d503a0c639ad4d03f8a3ac5a11b4da1ee3f7b4eaf501cfbcaaf9f",
-      "path": "signoff/repo-hygiene/inventory.json"
-    }
+      "content_hash": "sha256:6fe0cc31dc1ed1d9528d6b8ecc20e0f7106043698fba3185d7873ab6dbd305a2",
+      "path": ".github/scripts/check-repo-hygiene.py"
+    },
+    "records": "signoff/repo-hygiene/inventory.json"
   },
   "schema_version": 1,
   "source": "signoff/repo-hygiene/inventory.json via .github/scripts/check-repo-hygiene.py",

@@ -1,70 +1,54 @@
 {
   "schema_version": 1,
-  "kind": "generic",
+  "kind": "generic-records",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 11/11 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): attestation checks passed (klt signoff --attest)",
   "source": "signoff/attest/item10.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 11,
-    "passed_count": 11,
+    "record_format": 2,
     "checks": [
       {
-        "check": "present",
-        "role": "hygiene",
-        "path": ".github/workflows/signoff.yml",
-        "passed": true,
-        "content_hash": "sha256:913d09b0ae2e9cd463e8ffc0610c830da0d70ce89b10ec6717f1c7d6f7c45782"
-      },
-      {
-        "check": "present",
-        "role": "hygiene",
-        "path": "LICENSE",
-        "passed": true,
-        "content_hash": "sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
-      },
-      {
-        "check": "present",
-        "role": "hygiene",
-        "path": "README.md",
-        "passed": true,
-        "content_hash": "sha256:4a837c26f63b708f9ad8f15d4ba0fa527626f8d3bb0dea4376caa89517b7c7db"
-      },
-      {
-        "check": "present",
-        "role": "hygiene",
-        "path": "spec/target-spec.md",
-        "passed": true,
-        "content_hash": "sha256:36f9ce241882b8a1c526252563f0a08bc943d0ea22162813ab890d962bddbfea"
-      },
-      {
+        "id": "command:audit:name=layout-freshness",
         "check": "command",
         "role": "audit",
-        "name": "record-citations",
+        "name": "layout-freshness",
         "argv": [
-          ".github/scripts/check-record-citations"
+          ".github/scripts/check-layout-freshness"
         ],
         "cwd": ".",
         "exit_status": 0,
         "passed": true
       },
       {
+        "id": "command:audit:name=local-checks-drift",
         "check": "command",
         "role": "audit",
-        "name": "testbench-inventory",
+        "name": "local-checks-drift",
         "argv": [
-          "python3",
-          "-I",
-          ".github/scripts/check-testbench-inventory.py"
+          ".github/scripts/test-run-local-checks.sh"
         ],
         "cwd": ".",
         "exit_status": 0,
         "passed": true
       },
       {
+        "id": "command:audit:name=model-provenance",
+        "check": "command",
+        "role": "audit",
+        "name": "model-provenance",
+        "argv": [
+          "sim/models/check_sources.sh"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "id": "command:audit:name=netlist-freshness",
         "check": "command",
         "role": "audit",
         "name": "netlist-freshness",
@@ -78,39 +62,19 @@
         "passed": true
       },
       {
+        "id": "command:audit:name=record-citations",
         "check": "command",
         "role": "audit",
-        "name": "layout-freshness",
+        "name": "record-citations",
         "argv": [
-          ".github/scripts/check-layout-freshness"
+          ".github/scripts/check-record-citations"
         ],
         "cwd": ".",
         "exit_status": 0,
         "passed": true
       },
       {
-        "check": "command",
-        "role": "audit",
-        "name": "model-provenance",
-        "argv": [
-          "sim/models/check_sources.sh"
-        ],
-        "cwd": ".",
-        "exit_status": 0,
-        "passed": true
-      },
-      {
-        "check": "command",
-        "role": "audit",
-        "name": "local-checks-drift",
-        "argv": [
-          ".github/scripts/test-run-local-checks.sh"
-        ],
-        "cwd": ".",
-        "exit_status": 0,
-        "passed": true
-      },
-      {
+        "id": "command:audit:name=repo-hygiene",
         "check": "command",
         "role": "audit",
         "name": "repo-hygiene",
@@ -122,12 +86,35 @@
         "cwd": ".",
         "exit_status": 0,
         "passed": true
+      },
+      {
+        "id": "command:audit:name=testbench-inventory",
+        "check": "command",
+        "role": "audit",
+        "name": "testbench-inventory",
+        "argv": [
+          "python3",
+          "-I",
+          ".github/scripts/check-testbench-inventory.py"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
       }
-    ]
+    ],
+    "covered": [
+      ".github/workflows/signoff.yml",
+      "LICENSE",
+      "README.md",
+      "spec/target-spec.md"
+    ],
+    "description": "Hygiene artifacts and the PDK-free audit commands CI already runs in its own jobs (same argv as signoff.yml). Excluded: check-signoff.sh (grades the report these envelopes feed), the sim-append-only gate (needs a PR base ref), and jobs that need ngspice, xschem or the PDK."
   },
   "provenance": {
-    "klt_version": "0.9.2",
-    "klayout_version": null,
+    "klt_version": "0.10.14",
+    "klt_git_commit": "06e558f074904665748c3c4c62f544a0a5dba083",
+    "klt_reinstall_spec": "klayout-tools==0.10.14",
+    "klayout_version": "0.30.14",
     "pdk": null,
     "deck": null,
     "input": {
@@ -135,7 +122,11 @@
         "path": "signoff/attest/item10.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:d4253cc8169d84ba70d4093b4e34530e4372a88f1095b270c914a36cd44efbdf"
+      "content_hash": "sha256:d4253cc8169d84ba70d4093b4e34530e4372a88f1095b270c914a36cd44efbdf",
+      "records": {
+        "path": "signoff/attest/item10.records",
+        "scope": "repo"
+      }
     }
   }
 }

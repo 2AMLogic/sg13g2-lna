@@ -22,6 +22,18 @@ two.
 inventory checkers, factored for the same reason: their two `main()` bodies
 duplicated the whole freshness/binding protocol and had already grown gate
 asymmetries that looked like bugs.
+
+Record format (issue #310). Each checker commits a *pair*: the inventory, which
+holds one entry per covered file, and the envelope. The envelope pins the
+sha256 of the item's hand-maintained audit *declaration* -- item 9's coverage
+index, item 10's audit script -- and names the inventory as its records file.
+It pins nothing recomputed from the tree, and in particular no digest over the
+whole inventory: that one line changed on every regeneration, so two PRs that
+each edited a different covered file always conflicted on it. The freshness of
+the inventory itself is checked the way it always was, byte for byte against
+the recomputation. The split mirrors `klt signoff --attest --records`
+(klayout-tools#5945), whose judgment envelope pins the inventory and whose
+records file holds the per-file lines.
 """
 
 import argparse
@@ -62,7 +74,9 @@ def tracked(root):
 
 def render(obj):
     """The committed on-disk form of an inventory: sorted keys, 2-space indent,
-    exactly one trailing newline. The bytes the envelope's content_hash binds."""
+    exactly one trailing newline. Sorted keys put one covered file's entry at
+    one place in the file, so two edits to different files merge as lines
+    (issue #310); nothing in the rendered form aggregates the entries."""
     return (json.dumps(obj, indent=2, sort_keys=True) + "\n").encode()
 
 
@@ -79,17 +93,19 @@ class Audit:
         self.errors.append(msg)
 
 
-def check_bindings(audit, root, envelope_rel, inv_bytes, envelope_for,
+def check_bindings(audit, root, envelope_rel, decl_bytes, envelope_for,
                    require_envelope=True):
-    """Assert the committed envelope equals `envelope_for(sha256(inv_bytes))`.
+    """Assert the committed envelope equals `envelope_for(sha256(decl_bytes))`.
 
+    `decl_bytes` are the bytes of the item's hand-maintained audit declaration
+    -- never the inventory (issue #310; see the module docstring).
     `envelope_for` is the caller's per-item envelope builder: the envelope
     content is item-specific and stays with its item, only the binding check is
     shared. A stale envelope is reported one finding per differing field, so the
     regeneration diff is readable. With `require_envelope=False` an absent
     envelope is tolerated; an unparsable one is always a finding.
     """
-    inv_hash = sha256_bytes(inv_bytes)
+    decl_hash = sha256_bytes(decl_bytes)
     try:
         env = json.loads(read_text(root, envelope_rel))
     except FileNotFoundError:
@@ -103,7 +119,7 @@ def check_bindings(audit, root, envelope_rel, inv_bytes, envelope_for,
         audit.err("envelope %s is not a JSON object" % envelope_rel)
         env = None
     if env is not None:
-        exp = envelope_for(inv_hash)
+        exp = envelope_for(decl_hash)
         if env != exp:
             for k in sorted(set(env) | set(exp)):
                 if env.get(k) != exp.get(k):
@@ -113,9 +129,9 @@ def check_bindings(audit, root, envelope_rel, inv_bytes, envelope_for,
                     )
 
 
-def run_item_check(argv, *, item, inventory, envelope, build, envelope_for,
-                   sections, audit_label, ok_line, gate=None, stale_context="",
-                   description=None):
+def run_item_check(argv, *, item, inventory, envelope, declaration, build,
+                    envelope_for, sections, audit_label, ok_line, gate=None,
+                    stale_context="", description=None):
     """Shared `main()` of the two inventory checkers (issue #302).
 
     `check-repo-hygiene.py` (item 10) and `check-testbench-inventory.py`
@@ -128,22 +144,27 @@ def run_item_check(argv, *, item, inventory, envelope, build, envelope_for,
       2. `gate(inv)`, when given, is the item's extra pre-render refusal —
          item 9's verdict gate. It prints its own findings and returns True
          to refuse; item 10 has none.
-      3. `--write` emits the rendered inventory plus the item's
-         klt-generic envelope and names the separate re-attestation step in
-         signoff/README.md. The inventory directory is created
-         `exist_ok=True` unconditionally: a no-op for both committed
-         layouts, and one less per-item difference to carry.
+      3. `--write` emits the rendered inventory plus the item's envelope and
+         names the separate re-attestation step in signoff/README.md. The
+         envelope pins the declaration's hash (record format, issue #310).
+         The inventory directory is created `exist_ok=True` unconditionally:
+         a no-op for both committed layouts, and one less per-item
+         difference to carry.
       4. Otherwise the committed inventory must equal the recomputed one
          byte for byte — a stale one reports `STALE:` per differing path,
          walked over `sections` — and the committed envelope must bind the
-         inventory's hash (`BINDING:` findings via `check_bindings`).
+         declaration's hash (`BINDING:` findings via `check_bindings`).
 
     The keyword-only parameters are exactly the per-item parts:
 
       item          T1 item number; names the re-attest hint and the
                     binding FAIL line.
-      inventory     repo-relative inventory path (written and compared).
+      inventory     repo-relative inventory path (written, compared and
+                    named by the envelope as its records file).
       envelope      repo-relative envelope path (written and bound).
+      declaration   repo-relative path of the hand-maintained audit
+                    declaration whose sha256 the envelope pins (item 9:
+                    the coverage index; item 10: this audit script).
       build         f(root, audit) -> inventory dict, or None on findings.
                     Gate contract: the audit gate below checks BOTH
                     `inv is None` and `audit.errors`. Item 10's build
@@ -152,12 +173,13 @@ def run_item_check(argv, *, item, inventory, envelope, build, envelope_for,
                     late findings come back inside an inventory whose
                     verdict is "incomplete" — so the second half is what
                     surfaces them. Do not "simplify" it to `inv is None`.
-      envelope_for  f(inv_hash) -> the item's expected envelope dict.
+      envelope_for  f(decl_hash) -> the item's expected envelope dict.
       sections      inventory sections the STALE walk covers (item 10:
                     files + command_scripts; item 9: files).
       audit_label   the item's name in the incomplete-audit FAIL line.
-      ok_line       f(inv, committed) -> the success line (item 10 prints
-                    the inventory hash, item 9 its claim/file counts).
+      ok_line       f(inv, declaration, decl_hash) -> the success line
+                    (item 9 prints its claim/file counts, item 10 the
+                    pinned declaration).
       gate          optional pre-render refusal; see step 2.
       stale_context spliced into the stale FAIL line after "tracked tree"
                     (item 9 names the coverage index it must also match).
@@ -188,15 +210,20 @@ def run_item_check(argv, *, item, inventory, envelope, build, envelope_for,
     if gate is not None and gate(inv):
         return 1
     data = render(inv)
+    try:
+        decl_hash = sha256_bytes(read_bytes(root, declaration))
+    except FileNotFoundError:
+        print("FAIL: %s is missing; it is the declaration the envelope pins" % declaration,
+              file=sys.stderr)
+        return 1
 
     if args.write:
         os.makedirs(os.path.join(root, os.path.dirname(inventory)), exist_ok=True)
         with open(os.path.join(root, inventory), "wb") as fh:
             fh.write(data)
-        inv_hash = sha256_bytes(data)
         with open(os.path.join(root, envelope), "w") as fh:
-            fh.write(json.dumps(envelope_for(inv_hash), indent=2, sort_keys=True) + "\n")
-        print("wrote %s (%s) and %s" % (inventory, inv_hash, envelope))
+            fh.write(json.dumps(envelope_for(decl_hash), indent=2, sort_keys=True) + "\n")
+        print("wrote %s and %s (pinning %s %s)" % (inventory, envelope, declaration, decl_hash))
         print("re-attest item %d (signoff/README.md) and refresh the rolling report" % item)
         return 0
 
@@ -225,11 +252,11 @@ def run_item_check(argv, *, item, inventory, envelope, build, envelope_for,
               "`python3 -I .github/scripts/%s --write`" % (inventory, stale_context, script),
               file=sys.stderr)
         return 1
-    check_bindings(audit, root, envelope, committed, envelope_for)
+    check_bindings(audit, root, envelope, read_bytes(root, declaration), envelope_for)
     if audit.errors:
         for e in audit.errors:
             print("BINDING: %s" % e, file=sys.stderr)
         print("FAIL: item %d outer bindings are stale" % item, file=sys.stderr)
         return 1
-    print(ok_line(inv, committed))
+    print(ok_line(inv, declaration, decl_hash))
     return 0

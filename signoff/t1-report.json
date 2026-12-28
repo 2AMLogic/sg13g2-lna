@@ -2,20 +2,235 @@
   "schema_version": 1,
   "block": "sg13g2-lna",
   "kind": "analog",
+  "spec_rows": [
+    {
+      "id": "gain",
+      "item": 5,
+      "state": "graded",
+      "gap": null,
+      "limits": {
+        "min": 15.0
+      },
+      "unit": "dB",
+      "worst": {
+        "corner_id": "wcs/1.620V/125C",
+        "value": 18.7162981,
+        "margin": 3.7162980999999995,
+        "relative_margin": 0.24775320666666664
+      },
+      "verdict": "pass",
+      "yield": null,
+      "sources": [
+        {
+          "file": "sim/lna-characterization/netlist-snapshots/20261117-054141-bdebb4d/reports/matched_sp_band.report.json",
+          "measurement": "s21_db_min"
+        }
+      ]
+    },
+    {
+      "id": "nf",
+      "item": 5,
+      "state": "unattributable",
+      "gap": null,
+      "limits": null,
+      "unit": null,
+      "worst": null,
+      "verdict": null,
+      "yield": null,
+      "sources": []
+    },
+    {
+      "id": "s11",
+      "item": 5,
+      "state": "graded",
+      "gap": null,
+      "limits": {
+        "max": -10.0
+      },
+      "unit": "dB",
+      "worst": {
+        "corner_id": "bcs/1.980V/-40C",
+        "value": -11.11244,
+        "margin": 1.1124399999999994,
+        "relative_margin": 0.11124399999999994
+      },
+      "verdict": "pass",
+      "yield": null,
+      "sources": [
+        {
+          "file": "sim/lna-characterization/netlist-snapshots/20261117-054141-bdebb4d/reports/matched_sp_band.report.json",
+          "measurement": "s11_db_worst"
+        }
+      ]
+    },
+    {
+      "id": "s22",
+      "item": 5,
+      "state": "graded",
+      "gap": null,
+      "limits": {
+        "max": -10.0
+      },
+      "unit": "dB",
+      "worst": {
+        "corner_id": "wcs/1.620V/125C",
+        "value": -14.965332,
+        "margin": 4.965332,
+        "relative_margin": 0.4965332
+      },
+      "verdict": "pass",
+      "yield": null,
+      "sources": [
+        {
+          "file": "sim/lna-characterization/netlist-snapshots/20261117-054141-bdebb4d/reports/matched_sp_band.report.json",
+          "measurement": "s22_db_worst"
+        }
+      ]
+    },
+    {
+      "id": "mu",
+      "item": 5,
+      "state": "graded",
+      "gap": null,
+      "limits": {
+        "min": 1.0
+      },
+      "unit": null,
+      "worst": {
+        "corner_id": "typ/1.620V/-40C",
+        "value": 1.00000037,
+        "margin": 3.699999999717818e-07,
+        "relative_margin": 3.699999999717818e-07
+      },
+      "verdict": "pass",
+      "yield": null,
+      "sources": [
+        {
+          "file": "sim/lna-characterization/netlist-snapshots/20261117-054141-bdebb4d/reports/matched_sp_stab.report.json",
+          "measurement": "mu_min"
+        }
+      ]
+    },
+    {
+      "id": "negres",
+      "item": 5,
+      "state": "graded",
+      "gap": null,
+      "limits": {
+        "max": 1.0
+      },
+      "unit": null,
+      "worst": {
+        "corner_id": "typ/1.620V/-40C",
+        "value": 0.999999631,
+        "margin": 3.690000000000637e-07,
+        "relative_margin": 3.690000000000637e-07
+      },
+      "verdict": "pass",
+      "yield": null,
+      "sources": [
+        {
+          "file": "sim/lna-characterization/netlist-snapshots/20261117-054141-bdebb4d/reports/matched_sp_stab.report.json",
+          "measurement": "s11_mag_max"
+        },
+        {
+          "file": "sim/lna-characterization/netlist-snapshots/20261117-054141-bdebb4d/reports/matched_sp_stab.report.json",
+          "measurement": "s22_mag_max"
+        }
+      ]
+    },
+    {
+      "id": "power",
+      "item": 5,
+      "state": "graded",
+      "gap": null,
+      "limits": {
+        "max": 0.01
+      },
+      "unit": "W",
+      "worst": {
+        "corner_id": "bcs/1.980V/125C",
+        "value": 0.0097681213,
+        "margin": 0.00023187870000000027,
+        "relative_margin": 0.023187870000000027
+      },
+      "verdict": "pass",
+      "yield": null,
+      "sources": [
+        {
+          "file": "sim/lna-characterization/netlist-snapshots/20261117-054141-bdebb4d/reports/matched_op.report.json",
+          "measurement": "pdc"
+        }
+      ]
+    },
+    {
+      "id": "ic1",
+      "item": 5,
+      "state": "graded",
+      "gap": null,
+      "limits": {
+        "max": 0.0045
+      },
+      "unit": "A",
+      "worst": {
+        "corner_id": "bcs/1.980V/-40C",
+        "value": 0.00415097376,
+        "margin": 0.0003490262399999996,
+        "relative_margin": 0.07756138666666658
+      },
+      "verdict": "pass",
+      "yield": null,
+      "sources": [
+        {
+          "file": "sim/lna-characterization/netlist-snapshots/20261117-054141-bdebb4d/reports/matched_op.report.json",
+          "measurement": "ic1"
+        }
+      ]
+    },
+    {
+      "id": "iip3",
+      "item": 5,
+      "state": "gap",
+      "gap": "numeric target NOT ratified (DR-0002 keeps the former DRAFT > 0 dBm DRAFT); until the number is ratified through its own decision record there is no ratified row for an envelope to grade",
+      "limits": null,
+      "unit": null,
+      "worst": null,
+      "verdict": null,
+      "yield": null,
+      "sources": []
+    },
+    {
+      "id": "supply",
+      "item": 5,
+      "state": "gap",
+      "gap": "context row realized by the ratified corner axis itself (VDD 1.62/1.80/1.98 V = 1.80 V +/-10 %, DR-0001/DR-0002), not an independently measured performance row",
+      "limits": null,
+      "unit": null,
+      "worst": null,
+      "verdict": null,
+      "yield": null,
+      "sources": []
+    }
+  ],
   "tier": null,
   "t1_item_count": 11,
   "build_t1_item_count": 11,
   "t1_met_count": 5,
+  "unmet_reason_counts": {
+    "check_failed": 3,
+    "lvs_did_not_pass": 1,
+    "no_evidence": 2
+  },
   "source_doc": "signoff/design-evidence-tiers.md",
   "source_doc_content_hash": "sha256:d9287ec9dc6107e560e00b1a8b7a670f757722713b5c651dee3d2cbde058490a",
   "build": {
-    "version": "0.9.2",
-    "package_version": "0.9.2",
-    "git_commit": "046ba74652fc096bd97071fc3237f7159dd40183",
-    "git_tag": "v0.9.2",
+    "version": "0.10.14",
+    "package_version": "0.10.14",
+    "git_commit": "06e558f074904665748c3c4c62f544a0a5dba083",
+    "git_tag": "v0.10.14",
     "dirty": false,
     "is_release": true,
-    "grading_ruleset_id": "sha256:2b5ecfa0c14c8cde59e16d6955130ba040938a82e42b77381d5c355fdcb67af0"
+    "grading_ruleset_id": "sha256:e300d873800560701f1981003ccbf6cface16d56d048800504d2a878467f05ac"
   },
   "items": [
     {
@@ -33,13 +248,16 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:5696a4709a005d03409407c6c37f3c4d3e289865e32cc0b8a575ef92af6731fb",
+        "content_hash": "sha256:035c16558b50f55301b356cfd74df7ac779b4c0d9ad6959f4005d4d99ecc8b1c",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 1,
-          "path": null,
-          "content_hash": "sha256:5696a4709a005d03409407c6c37f3c4d3e289865e32cc0b8a575ef92af6731fb",
+          "path": {
+            "path": "signoff/attest/item1.json",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:035c16558b50f55301b356cfd74df7ac779b4c0d9ad6959f4005d4d99ecc8b1c",
           "input_verified": true,
           "members": [
             {
@@ -73,23 +291,17 @@
               },
               "content_hash": "sha256:8d7df6fcc99d833c372066ae8e83816b434edf912b817a58ad09fca3d5cbfad0",
               "status": "verified"
-            },
-            {
-              "path": {
-                "path": "signoff/attest/item1.json",
-                "scope": "repo"
-              },
-              "content_hash": "sha256:035c16558b50f55301b356cfd74df7ac779b4c0d9ad6959f4005d4d99ecc8b1c",
-              "status": "verified"
             }
           ],
-          "summary": "T1 item 1 (Design sources): 5/5 attestation checks passed (klt signoff --attest)",
+          "summary": "T1 item 1 (Design sources): attestation checks passed (klt signoff --attest)",
           "source": "signoff/attest/item1.json",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
-            "check_count": 5,
-            "passed_count": 5
+            "check_count": null,
+            "passed_count": null,
+            "record_format": 2,
+            "description": "Design sources for sg13g2-lna. The freshness check regenerates the netlist with the pinned xschem 3.4.7 and the pinned IHP-Open-PDK; it needs both, so it is local_only and --check carries its committed outcome (the netlist-regen CI job runs the same command)."
           }
         }
       }
@@ -206,6 +418,12 @@
             "pSD",
             "x"
           ]
+        },
+        "deck_drift": {
+          "state": "stale",
+          "cited_deck_content_hash": "sha256:cf6dfeadf75bd95bf89beb0a64e06ed43b65f6ff782df10ae200ea200a73d8e9",
+          "running_deck_content_hash": "sha256:789879d45726d1c53e23e10c81beadab09be23121de330965428cb7df882d592",
+          "cited_klt_version": "0.9.2"
         }
       }
     },
@@ -219,7 +437,31 @@
       "status": "unmet",
       "reason": "check_failed",
       "graded_by_build": true,
-      "citation": null
+      "citation": null,
+      "detail": {
+        "cited_evidence": {
+          "file": "layout/lna_core/lvs_full_report.json",
+          "command": null,
+          "kind": "lvs",
+          "check_status": "mismatch",
+          "content_hash": "sha256:79c449ee4817774270fb67c3d91f8ea11f174e87ce5c90596521de90475dd6b9",
+          "input_verified": true,
+          "exit_status": 0,
+          "deck_drift": {
+            "state": "stale",
+            "cited_deck_content_hash": "sha256:cf6dfeadf75bd95bf89beb0a64e06ed43b65f6ff782df10ae200ea200a73d8e9",
+            "running_deck_content_hash": "sha256:789879d45726d1c53e23e10c81beadab09be23121de330965428cb7df882d592",
+            "cited_klt_version": "0.9.2"
+          },
+          "reference_drift": {
+            "state": "current",
+            "reference": "design/netlist/lna.spice",
+            "cited_reference_sha256": "151aec66ade8f05257795721527b580014edda14793bdafb2a0816d1a212ec64",
+            "current_reference_sha256": "151aec66ade8f05257795721527b580014edda14793bdafb2a0816d1a212ec64"
+          }
+        },
+        "content_hash_pin": "verified"
+      }
     },
     {
       "tier": "T1",
@@ -242,7 +484,9 @@
             "ic1"
           ],
           "status": "met",
-          "reason": null
+          "reason": null,
+          "content_hash": "sha256:ee72de06c96fe94d6be55ddfcb0a3b2a7b5a108e0958aa67e7419058c56473b9",
+          "input_verified": true
         },
         {
           "citation": "sim/lna-characterization/netlist-snapshots/20261117-054141-bdebb4d/reports/matched_sp_band.report.json",
@@ -252,7 +496,9 @@
             "s22"
           ],
           "status": "met",
-          "reason": null
+          "reason": null,
+          "content_hash": "sha256:f0ee9ce4f138ee4ba1d7fac67ea1ca5da5c458086d92a5c9bbfa27ec3003ad83",
+          "input_verified": true
         },
         {
           "citation": "sim/lna-characterization/netlist-snapshots/20261117-054141-bdebb4d/reports/matched_sp_stab.report.json",
@@ -261,7 +507,9 @@
             "negres"
           ],
           "status": "met",
-          "reason": null
+          "reason": null,
+          "content_hash": "sha256:9f66719d7ede34aa81b3280511672b78101d1c244d5ce2e76f817b3fa712efa2",
+          "input_verified": true
         },
         {
           "citation": "sim/lna-characterization/netlist-snapshots/20261117-054141-bdebb4d/reports/matched_noise.report.json",
@@ -269,7 +517,9 @@
             "nf"
           ],
           "status": "unmet",
-          "reason": "check_failed"
+          "reason": "check_failed",
+          "content_hash": "sha256:c13b80c340e98200031787ab2e35fd713f1b170deee4a81faf642160983571b2",
+          "input_verified": true
         }
       ],
       "detail": {
@@ -280,6 +530,22 @@
             "higher_is_better": false
           }
         ],
+        "cited_evidence": {
+          "file": "sim/lna-characterization/netlist-snapshots/20261117-054141-bdebb4d/reports/matched_noise.report.json",
+          "command": null,
+          "kind": "sim",
+          "check_status": "fail",
+          "content_hash": "sha256:c13b80c340e98200031787ab2e35fd713f1b170deee4a81faf642160983571b2",
+          "input_verified": true,
+          "exit_status": 0,
+          "sim_closure": {
+            "status": "verified",
+            "includes": 0,
+            "stale": [],
+            "unverifiable": []
+          }
+        },
+        "content_hash_pin": "verified",
         "failed_citations": [
           "sim/lna-characterization/netlist-snapshots/20261117-054141-bdebb4d/reports/matched_noise.report.json"
         ],
@@ -348,7 +614,19 @@
       "status": "unmet",
       "reason": "check_failed",
       "graded_by_build": true,
-      "citation": null
+      "citation": null,
+      "detail": {
+        "cited_evidence": {
+          "file": "signoff/characterization.envelope.json",
+          "command": null,
+          "kind": "generic",
+          "check_status": "fail",
+          "content_hash": "sha256:e9464716911f623161bed3b8c3ad2f2d479cb1937b47bf5745ab92940578abc5",
+          "input_verified": true,
+          "exit_status": 0
+        },
+        "content_hash_pin": "verified"
+      }
     },
     {
       "tier": "T1",
@@ -365,7 +643,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:df155c62a37ddef70fcbc38ca429de73014d77fef737f9084f841e114ae8e031",
+        "content_hash": "sha256:bcbdb3a138914c9a9269682fd3b0765f81d920eeb1387f8cc7ada1dbe5800b5d",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -374,15 +652,195 @@
             "path": "signoff/attest/item9.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:df155c62a37ddef70fcbc38ca429de73014d77fef737f9084f841e114ae8e031",
+          "content_hash": "sha256:bcbdb3a138914c9a9269682fd3b0765f81d920eeb1387f8cc7ada1dbe5800b5d",
           "input_verified": true,
-          "summary": "T1 item 9 (Testbenches shipped): 25/25 attestation checks passed (klt signoff --attest)",
+          "members": [
+            {
+              "path": {
+                "path": "sim/biasref-topology/testbench/tb_core_minigrid.spice.tmpl",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:f8d8c4c5f022fca99b6ac94b422d80d818861aa0865eabfef18ef3debd825bd3",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "sim/biasref-topology/testbench/tb_core_startup.spice.tmpl",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:47385354d4a7f0dc92c8935b06602457d56b3a4fa2d5d58dd23cdd7db513777b",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "sim/biasref-topology/testbench/tb_mpa_diode.spice.tmpl",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:a472fc3aeeb7cf2e238147e94c27bc72c0335c419e25c8e022fff212d48126f4",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "sim/biasref-topology/testbench/tb_servo_minigrid.spice.tmpl",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:d6486dee90418b1015065f4f52a8d3914233842f59bcfadb804463edc901bbc2",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "sim/biasref-topology/testbench/tb_servo_startup.spice.tmpl",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:390d968fb48d0e65348369615c7a247bb57b60c22ec16c5be27fe098970ce3b4",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "sim/breakdown-extraction/testbench/tb_bvceo_iforce.spice.tmpl",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:a420e674418ce5c48057da31f868a61246cac539d56fa16ff8deb35df14e56b4",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "sim/breakdown-extraction/testbench/tb_bvcer_vsweep.spice.tmpl",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:955a56ad5cb24325d85805eb619413c1639d3f7fe529821f0601f060cf7caa80",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "sim/hbt-characterization/testbench/tb_hbt_sweep.spice.tmpl",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:a5f332c8c85d5274d1459f7e7a186ac0e3cce218cc6f96ba42af6a323ee1ddeb",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "sim/lna-bias-pvt/testbench/tb_lna_biasop.spice.tmpl",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:30c97647bab717ef457c0e5487cdd71acb032441cc09bb47d2ed9d4b90e9e8ea",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "sim/lna-bias-pvt/testbench/tb_lna_startup.spice.tmpl",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:770ce0be22bc7cc96bbcadee200d5f138b7fea21821825a741738c108fcc5a3d",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "sim/lna-characterization/testbench/tb_lna_iip3.spice.tmpl",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:eda18bdb0fb22b389d50ce5ec1326f2b2da2ed207c7cc75895d05c58766efd98",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "sim/lna-characterization/testbench/tb_lna_sparam.spice.tmpl",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:7b2fc01379680b7a611e0f23f252b32033c597737b4d5a79267785035cde2943",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "sim/lna-characterization/testbench/tb_resistor_noise_temp_probe.spice",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:14d069161e9155af578d027fa4cc859d6cab33dca68be6871528b94922515b54",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "sim/lna-core-envelope/dut/lna_2stage.spice.tmpl",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:8e7f6abe62cb725bf2308461a5481e75e7e6c53c4892aff068d0f4c61696f59e",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "sim/lna-core-envelope/testbench/tb_core_envelope.spice.tmpl",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:f789ab2988ff9c305a9a2d7e4d1aefd2c28061ad13e3b821b720b65f007579f7",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "sim/lna-matching-feasibility/testbench/tb_feed_cmimprobe.spice.tmpl",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:7a4f33f9045a5958b10bc8bd0eca596042c71b43abed5eee01bde35fd4a0ab91",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "sim/lna-matching-feasibility/testbench/tb_feed_scan.spice.tmpl",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:61044b3b06f5b232aa310b92e646f4c9c38a90c0ae82277f98af3f3fd4452c45",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "sim/lna-matching-feasibility/testbench/tb_feed_tune.spice.tmpl",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:2a187369aca6c70013fca69eedbf25453b093fec1fbe89920b8a1ffece87c30f",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "sim/lna-matching-feasibility/testbench/tb_match_char.spice.tmpl",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:6f694e5bdb75a12bcb0a86fdc43685a15315b55a003c0203a4b0425fb7a91cb6",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "sim/lna-matching-feasibility/testbench/tb_match_feedprobe.spice.tmpl",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:9247b5f71e3f7618d17da5f1c81880b0aed20afaa0e4f470ed12b7debd228373",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "sim/lna-matching-feasibility/testbench/tb_match_verify.spice.tmpl",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:3233052b85bc364459f3346581e7644f2dd29a687fd28121589b5dc12d73fc3b",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "sim/lna-matching-feasibility/testbench/tb_qreq_tankprobe.spice.tmpl",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:04ba13c05d8c20004f80d37eb6b0a23d9403ed72612d26420c140266445bbce4",
+              "status": "verified"
+            }
+          ],
+          "summary": "T1 item 9 (Testbenches shipped): attestation checks passed (klt signoff --attest)",
           "source": "signoff/attest/item9.json",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
-            "check_count": 25,
-            "passed_count": 25
+            "check_count": null,
+            "passed_count": null,
+            "record_format": 2,
+            "description": "Testbench templates of the signoff/testbench-inventory.json claims. cold_start is the PDK-free documented replay of the core-envelope derivation; the ngspice runs themselves need ngspice and the PDK and are not re-run here. Attested in record format (issue #310): klt signoff --attest 9 --inventory signoff/attest/item9.json --records signoff/attest/item9.records -o signoff/attest/item9.envelope.json, with signoff/attest/item9.records git-added before the render."
           }
         }
       }
@@ -413,13 +871,49 @@
           },
           "content_hash": "sha256:d4253cc8169d84ba70d4093b4e34530e4372a88f1095b270c914a36cd44efbdf",
           "input_verified": true,
-          "summary": "T1 item 10 (Repo hygiene): 11/11 attestation checks passed (klt signoff --attest)",
+          "members": [
+            {
+              "path": {
+                "path": ".github/workflows/signoff.yml",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:221105844989655e633c681155d30c773067b0adacac9336fe1c142b4ff1c35e",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "LICENSE",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "README.md",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:f1af20cbe2a4ba918e66058c788e1a613aa06ac9c550a77b8217b73f62c394a5",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "spec/target-spec.md",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:36f9ce241882b8a1c526252563f0a08bc943d0ea22162813ab890d962bddbfea",
+              "status": "verified"
+            }
+          ],
+          "summary": "T1 item 10 (Repo hygiene): attestation checks passed (klt signoff --attest)",
           "source": "signoff/attest/item10.json",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
-            "check_count": 11,
-            "passed_count": 11
+            "check_count": null,
+            "passed_count": null,
+            "record_format": 2,
+            "description": "Hygiene artifacts and the PDK-free audit commands CI already runs in its own jobs (same argv as signoff.yml). Excluded: check-signoff.sh (grades the report these envelopes feed), the sim-append-only gate (needs a PR base ref), and jobs that need ngspice, xschem or the PDK."
           }
         }
       }

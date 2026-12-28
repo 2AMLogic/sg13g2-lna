@@ -17,7 +17,9 @@
 #   5. omitted family / new sim/ family              -> FAILS
 #   6. omitted claim, new record id, new bench file  -> FAILS
 #   7. removed invocation documentation              -> FAILS
-#   8. stale or missing envelope                     -> FAILS
+#   8. stale or missing envelope, an envelope that names no records, a
+#      fresh inventory under an envelope pinning the old index -> FAILS; a
+#      covered-file edit leaves the envelope byte-identical (issue #310)
 #   9. incomplete audit (open gap, no cold start)    -> FAILS, --write refuses
 #  10. new claim-source family mention / bench-like
 #      file outside sim/                             -> FAILS
@@ -39,6 +41,9 @@
 #      (mutated) checker and stays self-consistent
 #  15. single-pass tracked index, single-read file I/O, single-lookup evidence
 #      resolution, and byte-identical inventory/envelope output (issue #567)
+#  16. record format (issue #310): two branches that each edit a different
+#      covered file and rebind merge with plain `git merge`, pass without
+#      regenerating, and carry a byte-identical envelope on both sides
 
 set -u
 
@@ -196,7 +201,8 @@ new_case
 pyedit "$t" 'i = rd("signoff/testbench-coverage.json"); [c["cold_start"][0].__setitem__("command", "sim/hbt-characterization/not_a_runner.sh") for c in i["claims"] if c["id"] == "hbt-char-20260918-203652-4293920"]; wr("signoff/testbench-coverage.json", i)'
 expect "cold-start command naming no listed runner is rejected" 1 "$t" "documented invocation not found"
 
-# 8. stale outer bindings
+# 8. stale outer bindings (record format, issue #310: the envelope pins the
+#    coverage index and names the inventory; it carries no inventory digest)
 new_case
 pyedit "$t" 'e = rd("signoff/testbench-inventory.envelope.json"); e["provenance"]["input"]["content_hash"] = "sha256:" + "0" * 64; wr("signoff/testbench-inventory.envelope.json", e)'
 expect "stale envelope hash is rejected" 1 "$t" "stale envelope"
@@ -205,6 +211,23 @@ pyedit "$t" 'e = rd("signoff/testbench-inventory.envelope.json"); e["status"] = 
 expect "non-pass envelope is rejected" 1 "$t" "stale envelope"
 new_case; rm "$t/signoff/testbench-inventory.envelope.json"
 expect "missing envelope is rejected" 1 "$t" "envelope .* is missing"
+new_case
+pyedit "$t" 'e = rd("signoff/testbench-inventory.envelope.json"); del e["provenance"]["records"]; wr("signoff/testbench-inventory.envelope.json", e)'
+expect "envelope that stops naming the inventory as its records is rejected" 1 "$t" "stale envelope: field 'provenance'"
+# The binding is load-bearing in the new shape too: an index edit that was
+# regenerated into a fresh inventory, with the envelope left at the old
+# index, must fail on BINDING alone (the inventory itself is byte-fresh).
+new_case
+pyedit "$t" 'i = rd("signoff/testbench-coverage.json"); i["claims"][0]["summary"] += " (edited)"; wr("signoff/testbench-coverage.json", i)'
+rebind "$t"
+cp "$BASE/signoff/testbench-inventory.envelope.json" "$t/signoff/testbench-inventory.envelope.json"; (cd "$t" && git add -A)
+expect "fresh inventory under an envelope that pins the old index is rejected" 1 "$t" \
+  "stale envelope: field 'provenance' differs" "FAIL: item 9 outer bindings are stale"
+# ...and an envelope is byte-identical across a covered-file edit, since the
+# index did not move: that is what lets two such PRs merge.
+new_case; printf '\n# edit\n' >> "$t/sim/hbt-characterization/run_hbt_sweep.sh"; rebind "$t"
+if cmp -s "$t/signoff/testbench-inventory.envelope.json" "$BASE/signoff/testbench-inventory.envelope.json"; then
+  ok "a covered-file edit leaves the envelope byte-identical"; else bad "a covered-file edit rewrote the envelope"; fi
 
 # 9. incomplete audit
 new_case
@@ -327,7 +350,7 @@ fi
 #     output. Use the checkout because build_base regenerates both expected
 #     artifacts in the fixture (issue #567).
 if python3 -I - "$ROOT" <<'PY'
-import collections, importlib.util, json, os, sys
+import collections, hashlib, importlib.util, json, os, sys
 sys.dont_write_bytecode = True
 root = os.path.realpath(sys.argv[1])
 spec = importlib.util.spec_from_file_location(
@@ -422,17 +445,54 @@ with open(os.path.join(root, chk.INVENTORY), "rb") as fh:
     committed_inv = fh.read()
 assert rendered_inv == committed_inv, "recomputed inventory bytes differ from checked-in inventory"
 
+# Record format (issue #310): the envelope pins the declaration, never the
+# inventory, so it is recomputed from the index's bytes.
+with open(os.path.join(root, chk.DECLARATION), "rb") as fh:
+    decl_bytes = fh.read()
 rendered_env = (
-    json.dumps(chk.envelope_for(sc.sha256_bytes(rendered_inv)), indent=2, sort_keys=True) + "\n"
+    json.dumps(chk.envelope_for(sc.sha256_bytes(decl_bytes)), indent=2, sort_keys=True) + "\n"
 ).encode()
 with open(os.path.join(root, chk.ENVELOPE), "rb") as fh:
     committed_env = fh.read()
 assert rendered_env == committed_env, "recomputed envelope bytes differ from checked-in envelope"
+inv_text = committed_inv.decode()
+assert "sha256:" + hashlib.sha256(committed_inv).hexdigest() not in committed_env.decode(), (
+    "the envelope must not carry a digest over the whole inventory"
+)
 PY
 then
   ok "single-pass tracked index, single-read I/O, and byte-identical output"
 else
   bad "single-pass tracked index / single-read I/O / byte-identical output check failed"
+fi
+
+# 16. record format (issue #310), the scratch-merge acceptance test: two
+#     branches from one base each edit a different covered file and rebind;
+#     plain `git merge` must succeed, the merged tree must pass without
+#     regenerating, and the envelope must be byte-identical to the base's on
+#     both sides (nothing in it is derived from the covered files).
+new_case
+G=(git -C "$t" -c user.email=t@t -c user.name=t -c commit.gpgsign=false)
+"${G[@]}" commit -q -m base --allow-empty
+trunk="$(git -C "$t" symbolic-ref --short HEAD)"
+"${G[@]}" checkout -q -b side-a
+printf '\n# side a\n' >> "$t/sim/hbt-characterization/run_hbt_sweep.sh"; rebind "$t"
+"${G[@]}" commit -q -m a
+env_a="$(sha256sum "$t/signoff/testbench-inventory.envelope.json" | cut -d' ' -f1)"
+"${G[@]}" checkout -q "$trunk"; "${G[@]}" checkout -q -b side-b
+printf '\n# side b\n' >> "$t/design/netlist/lna.spice"; rebind "$t"
+"${G[@]}" commit -q -m b
+env_b="$(sha256sum "$t/signoff/testbench-inventory.envelope.json" | cut -d' ' -f1)"
+env_base="$(sha256sum "$BASE/signoff/testbench-inventory.envelope.json" | cut -d' ' -f1)"
+"${G[@]}" checkout -q side-a
+if "${G[@]}" merge -q --no-edit side-b >/dev/null 2>&1; then merged=1; else merged=0; fi
+run_check "$t"
+if [ "$merged" -eq 1 ] && [ "$RC" -eq 0 ] && [ "$env_a" = "$env_base" ] && [ "$env_b" = "$env_base" ] \
+   && cmp -s "$t/signoff/testbench-inventory.envelope.json" "$BASE/signoff/testbench-inventory.envelope.json"; then
+  ok "two branches editing different covered files merge and pass without regenerating"
+else
+  bad "scratch merge of two covered-file edits (merged=$merged rc=$RC env_a=$env_a env_b=$env_b base=$env_base)"
+  printf '%s\n' "$OUT" | head -8 >&2
 fi
 
 echo "self-test: $pass passed, $fail failed"

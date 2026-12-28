@@ -15,11 +15,17 @@
 #      blank lines in a run: block never drop the next
 #      command; a real dedent after one still ends it    -> passes / FAILS
 #   6. hygiene file changed without refreshing           -> FAILS (stale hash)
-#   7. stale envelope (named field), missing envelope,
-#      unparsable envelope                               -> FAILS
+#   7. stale envelope (named field), missing envelope, unparsable envelope,
+#      an envelope naming another records file, a fresh inventory under an
+#      envelope pinning the old declaration (issue #310) -> FAILS; a
+#      covered-file edit leaves the envelope byte-identical
 #   8. --write on a pristine fixture then check          -> passes after rebind
 #   9. the shared helper module is inventoried and
 #      stale-checked like any other hygiene file         -> FAILS when changed
+#  10. record format (issue #310): two branches that each edit a different
+#      covered file (LICENSE and README.md) and rebind merge with plain
+#      `git merge`, pass without regenerating, and carry a byte-identical
+#      envelope on both sides
 
 set -u
 
@@ -189,7 +195,8 @@ done
 case_tree; edit "$T" .github/workflows/signoff.yml 's + "\n# touched\n"'
 expect "changed workflow without refresh is stale" 1 "$T" "STALE: .github/workflows/signoff.yml"
 
-# 7. outer bindings
+# 7. outer bindings (record format, issue #310: the envelope pins this audit
+#    script -- the declaration -- and names the inventory as its records)
 for value in '[]' '{"files":[]}' '{"command_scripts":[]}'; do
   case_tree
   printf '%s\n' "$value" > "$T/signoff/repo-hygiene/inventory.json"
@@ -206,6 +213,24 @@ expect "missing envelope fails" 1 "$T" "envelope .* is missing"
 case_tree; edit "$T" signoff/repo-hygiene/envelope.json '"{nope"'
 expect "unparsable envelope fails" 1 "$T" "is not valid JSON"
 
+case_tree; edit "$T" signoff/repo-hygiene/envelope.json 's.replace("\"records\": \"signoff/repo-hygiene/inventory.json\"", "\"records\": \"signoff/other.json\"")'
+expect "envelope naming another records file fails" 1 "$T" "stale envelope: field 'provenance' differs"
+
+# The binding is load-bearing in the new shape: a declaration (this audit
+# script) edit that was regenerated into a fresh inventory, with the envelope
+# left at the old declaration, must fail on BINDING alone.
+case_tree; edit "$T" .github/scripts/check-repo-hygiene.py 's + "\n# touched\n"'
+run_check "$T" --write
+cp "$BASE/signoff/repo-hygiene/envelope.json" "$T/signoff/repo-hygiene/envelope.json"; commit_all "$T"
+expect "fresh inventory under an envelope pinning the old declaration is rejected" 1 "$T" \
+  "stale envelope: field 'provenance' differs" "FAIL: item 10 outer bindings are stale"
+# ...and a covered-file edit leaves the envelope byte-identical, since the
+# declaration did not move: that is what lets two such PRs merge.
+case_tree; edit "$T" LICENSE 's + "\n"'
+run_check "$T" --write
+if cmp -s "$T/signoff/repo-hygiene/envelope.json" "$BASE/signoff/repo-hygiene/envelope.json"; then
+  ok "a covered-file edit leaves the envelope byte-identical"; else bad "a covered-file edit rewrote the envelope"; fi
+
 # 8. --write rebinds after a legitimate change
 case_tree; edit "$T" README.md 's + "\n"'
 run_check "$T" --write
@@ -218,6 +243,33 @@ if [ "$RC" -eq 0 ]; then ok "after --write the check passes"; else bad "check fa
 case_tree; edit "$T" .github/scripts/signoff_common.py 's + "\n# touched\n"'
 expect "changed shared helper module without refresh is stale" 1 "$T" \
   "STALE: .github/scripts/signoff_common.py" "is stale"
+
+# 10. record format (issue #310), the scratch-merge acceptance test on the
+#     issue's own reproduction: branch A edits LICENSE, branch B edits
+#     README.md, each rebinding on its own branch. Before the record format
+#     the inventory auto-merged and the envelope conflicted on its one
+#     whole-inventory digest line; now nothing in the envelope is derived
+#     from the covered files, so the merge is clean and the merged tree
+#     passes as it stands.
+case_tree
+trunk="$(git -C "$T" symbolic-ref --short HEAD)"
+git -C "$T" checkout -q -b side-a
+printf '\n' >> "$T/LICENSE"; run_check "$T" --write; commit_all "$T"
+env_a="$(sha256sum "$T/signoff/repo-hygiene/envelope.json" | cut -d' ' -f1)"
+git -C "$T" checkout -q "$trunk"; git -C "$T" checkout -q -b side-b
+printf '\n' >> "$T/README.md"; run_check "$T" --write; commit_all "$T"
+env_b="$(sha256sum "$T/signoff/repo-hygiene/envelope.json" | cut -d' ' -f1)"
+env_base="$(sha256sum "$BASE/signoff/repo-hygiene/envelope.json" | cut -d' ' -f1)"
+git -C "$T" checkout -q side-a
+if git -C "$T" -c user.email=t@t -c user.name=t merge -q --no-edit side-b >/dev/null 2>&1; then merged=1; else merged=0; fi
+run_check "$T"
+if [ "$merged" -eq 1 ] && [ "$RC" -eq 0 ] && [ "$env_a" = "$env_base" ] && [ "$env_b" = "$env_base" ] \
+   && cmp -s "$T/signoff/repo-hygiene/envelope.json" "$BASE/signoff/repo-hygiene/envelope.json"; then
+  ok "LICENSE and README.md branches merge and pass without regenerating"
+else
+  bad "scratch merge of LICENSE and README.md edits (merged=$merged rc=$RC env_a=$env_a env_b=$env_b base=$env_base)"
+  printf '%s\n' "$OUT" | head -8 >&2
+fi
 echo
 echo "pass=$pass fail=$fail"
 [ "$fail" -eq 0 ]

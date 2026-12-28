@@ -98,6 +98,11 @@ jobs:
   # `local_only`: this job carries its committed outcome and lists it as
   # skipped, and the netlist-regen job below is what re-runs it on every
   # commit. Runs before the signoff gate, which grades the cited envelopes.
+  # Record format (issue #310): each envelope is a `generic-records` judgment
+  # and its per-file sha256 pins are one line each in attest/itemN.records,
+  # which `--check` compares line by line. Two PRs that edit different
+  # covered files therefore merge without re-attesting. `--check` reads the
+  # format off the committed envelope, so these commands did not change.
   attest:
     runs-on: ubuntu-latest
     steps:
@@ -105,7 +110,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install pinned klt
-        run: python3 -m pip install "klayout-tools==0.9.2"
+        run: python3 -m pip install "klayout-tools==0.10.14"
 
       - name: T1 item 1 attestation reproduces
         run: klt signoff --attest 1 --inventory signoff/attest/item1.json --check signoff/attest/item1.envelope.json
@@ -129,7 +134,7 @@ jobs:
           fetch-depth: 0
 
       - name: Install pinned klt
-        run: python3 -m pip install "klayout-tools==0.9.2"
+        run: python3 -m pip install "klayout-tools==0.10.14"
 
       - name: Grader pin matches the layout flow's klt release
         run: .github/scripts/check-klt-pin.sh
@@ -275,7 +280,7 @@ jobs:
         run: |
           venv="$RUNNER_TEMP/klt-venv"
           python3 -m venv "$venv"
-          "$venv/bin/python" -m pip install "klayout-tools==0.9.2"
+          "$venv/bin/python" -m pip install "klayout-tools==0.10.14"
           echo "$venv/bin" >> "$GITHUB_PATH"
 
       - name: installed-PDK identity preflight tests
@@ -541,7 +546,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install pinned klt
-        run: python3 -m pip install "klayout-tools==0.9.2"
+        run: python3 -m pip install "klayout-tools==0.10.14"
 
       - name: Design-source audit self-test
         run: .github/scripts/test-design-source-audit.sh

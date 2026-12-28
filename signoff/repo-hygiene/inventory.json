@@ -7,7 +7,7 @@
       "LICENSE is non-empty",
       "every declared command's script is tracked and present, and is hashed",
       "every declared command appears verbatim as a `run:` command (a single-line `run:` or a block-scalar body line) in its named CI job",
-      "the committed inventory equals the recomputed one; the envelope binds its hash"
+      "the committed inventory equals the recomputed one; the envelope pins this audit's hash and names the inventory as its records file (no digest over the whole inventory is committed, so edits to different covered files merge)"
     ],
     "not_checked": [
       "that any declared command exits 0: each runs in its own CI job on every commit, and the envelope does not encode that outcome",
@@ -34,14 +34,14 @@
       "sha256": "sha256:ad391977e549ee49057d1c163ac7ae4f121b8f83646d33019afc2cbf8cdbe5f7"
     },
     ".github/scripts/check-repo-hygiene.py": {
-      "bytes": 13013,
+      "bytes": 14162,
       "role": "script of a declared CI command",
-      "sha256": "sha256:3878fafaa2b37471ea49c6ed9cb282991bf6234e267daafe035912acd93c3178"
+      "sha256": "sha256:6fe0cc31dc1ed1d9528d6b8ecc20e0f7106043698fba3185d7873ab6dbd305a2"
     },
     ".github/scripts/check-signoff.sh": {
-      "bytes": 11515,
+      "bytes": 11517,
       "role": "script of a declared CI command",
-      "sha256": "sha256:fdcea3dda95949a0ffc5d6dfcabf2da1aacfa36802b8c54c6b7b46ca9e19c572"
+      "sha256": "sha256:c0651499474d251debe0cb8538357b557364a4dbce6c1ff283779cb5a587be9c"
     },
     ".github/scripts/check-sim-append-only": {
       "bytes": 2915,
@@ -49,9 +49,9 @@
       "sha256": "sha256:02754a5332cbcb1f087fbf1e59ff15f2626cf1478431dd93ea49724511637bc3"
     },
     ".github/scripts/check-testbench-inventory.py": {
-      "bytes": 29634,
+      "bytes": 30731,
       "role": "script of a declared CI command",
-      "sha256": "sha256:dbf6f5e539fbeb25d2a6cdf4e2545b1392fd8343b05bc14f2c08e70049291662"
+      "sha256": "sha256:91b02ab215881cf916d541e82a9179d8335e80ec00e0b66b3b1bd5253af879fe"
     },
     ".github/scripts/shell-lint.sh": {
       "bytes": 1793,
@@ -74,9 +74,9 @@
       "sha256": "sha256:5a60df306f80e26f6957b2980f9f6dcdf9cca1362fa0a253a2c791248c83e57d"
     },
     ".github/scripts/test-check-klt-pin.sh": {
-      "bytes": 10080,
+      "bytes": 15420,
       "role": "script of a declared CI command",
-      "sha256": "sha256:a576f8514980726e84abbd67a4fd070790356251680167575a5e50f252e0dc92"
+      "sha256": "sha256:70fa2607ffd48009c362953c58d0a12490bb8c57e6ab2d87ed8778ccb785bb05"
     },
     ".github/scripts/test-check-layout-freshness.sh": {
       "bytes": 49987,
@@ -104,14 +104,14 @@
       "sha256": "sha256:4287c92f6e2e3287a572a8fbd6aa6e00ada550dab9799c6e2bb5985f1f45930c"
     },
     ".github/scripts/test-check-repo-hygiene.sh": {
-      "bytes": 10265,
+      "bytes": 13713,
       "role": "script of a declared CI command",
-      "sha256": "sha256:74dc45ccd442c865513d2f6ac96c9aaa8ae66f4b187efcacad727b392e3fbfdb"
+      "sha256": "sha256:3db78e44a076f09dccc158d8946b2f229e0d9d8bd7d9ef927e28c57beda0a234"
     },
     ".github/scripts/test-check-signoff.sh": {
-      "bytes": 24840,
+      "bytes": 27292,
       "role": "script of a declared CI command",
-      "sha256": "sha256:34372b6bf11c37ae1dc4c963ad2f2dcf86460fdba7d2f4a7e49bca76e1ad8196"
+      "sha256": "sha256:2a76c7f8ddd3c7952fe8d250ffdfe3c4440cbbd61062c815a5ad8d2fb8677c4e"
     },
     ".github/scripts/test-check-sim-append-only.sh": {
       "bytes": 4539,
@@ -119,14 +119,14 @@
       "sha256": "sha256:970bbfd6af7a115fa843b1b62c68462aac0ed7ddfcfbfae35e87eace466c1ba4"
     },
     ".github/scripts/test-check-testbench-inventory.sh": {
-      "bytes": 22354,
+      "bytes": 26402,
       "role": "script of a declared CI command",
-      "sha256": "sha256:3857bee1ece49030d77a08156e4fd0a0d5b9a64e7af5d6f7fb612a7ff02b5838"
+      "sha256": "sha256:084ae17b49eeb3141b4cff31882a11f7bbf4a3492439cedc793804da908206f3"
     },
     ".github/scripts/test-design-source-audit.sh": {
-      "bytes": 10272,
+      "bytes": 10996,
       "role": "script of a declared CI command",
-      "sha256": "sha256:71556b95433ebd048ecf9a55352baa63eb2208ee5c4919c46b249a23a66f16ec"
+      "sha256": "sha256:d0aaff0e1615ddb5680054f94b4e59c1bed720271a0c8635e2b09abdd47f8618"
     },
     ".github/scripts/test-fixture-setup-failure.sh": {
       "bytes": 2397,
@@ -298,9 +298,9 @@
   ],
   "files": {
     ".github/scripts/check-repo-hygiene.py": {
-      "bytes": 13013,
+      "bytes": 14162,
       "role": "this audit",
-      "sha256": "sha256:3878fafaa2b37471ea49c6ed9cb282991bf6234e267daafe035912acd93c3178"
+      "sha256": "sha256:6fe0cc31dc1ed1d9528d6b8ecc20e0f7106043698fba3185d7873ab6dbd305a2"
     },
     ".github/scripts/inductance_lowfreq.py": {
       "bytes": 1895,
@@ -313,19 +313,19 @@
       "sha256": "sha256:d05cf1a7444a54ef0d0d0b2f6cd8c7eb77c192df025cd816a5ff8d04da7c281c"
     },
     ".github/scripts/signoff_common.py": {
-      "bytes": 10751,
+      "bytes": 12512,
       "role": "shared helpers this audit and the item-9 audit load",
-      "sha256": "sha256:5209ca0e3c5d9acb41e508801259233adb8706322b4c07e357dd7af51f88f22d"
+      "sha256": "sha256:3ce5168698f9ebe36ef1ea768a70cbcd0c25b7090bc640a2eff1804e95c63bba"
     },
     ".github/scripts/test-check-repo-hygiene.sh": {
-      "bytes": 10265,
+      "bytes": 13713,
       "role": "this audit's self-test",
-      "sha256": "sha256:74dc45ccd442c865513d2f6ac96c9aaa8ae66f4b187efcacad727b392e3fbfdb"
+      "sha256": "sha256:3db78e44a076f09dccc158d8946b2f229e0d9d8bd7d9ef927e28c57beda0a234"
     },
     ".github/workflows/signoff.yml": {
-      "bytes": 31970,
+      "bytes": 32352,
       "role": "CI workflow",
-      "sha256": "sha256:913d09b0ae2e9cd463e8ffc0610c830da0d70ce89b10ec6717f1c7d6f7c45782"
+      "sha256": "sha256:221105844989655e633c681155d30c773067b0adacac9336fe1c142b4ff1c35e"
     },
     "LICENSE": {
       "bytes": 11358,
@@ -333,9 +333,9 @@
       "sha256": "sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
     },
     "README.md": {
-      "bytes": 17357,
+      "bytes": 17652,
       "role": "README stating the block, its spec table pointer and the reproduction index",
-      "sha256": "sha256:4a837c26f63b708f9ad8f15d4ba0fa527626f8d3bb0dea4376caa89517b7c7db"
+      "sha256": "sha256:f1af20cbe2a4ba918e66058c788e1a613aa06ac9c550a77b8217b73f62c394a5"
     },
     "spec/target-spec.md": {
       "bytes": 44458,

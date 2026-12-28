@@ -1,0 +1,9 @@
+{"inventory":"signoff/attest/item10.json"}
+
+{"path":".github/workflows/signoff.yml","role":"hygiene","sha256":"221105844989655e633c681155d30c773067b0adacac9336fe1c142b4ff1c35e"}
+
+{"path":"LICENSE","role":"hygiene","sha256":"cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"}
+
+{"path":"README.md","role":"hygiene","sha256":"f1af20cbe2a4ba918e66058c788e1a613aa06ac9c550a77b8217b73f62c394a5"}
+
+{"path":"spec/target-spec.md","role":"hygiene","sha256":"36f9ce241882b8a1c526252563f0a08bc943d0ea22162813ab890d962bddbfea"}
