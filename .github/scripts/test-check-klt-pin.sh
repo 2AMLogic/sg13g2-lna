@@ -45,6 +45,8 @@
 #  24. partial regeneration: klt_version.json re-minted but one report still
 #      records the old release (each governed report)            -> FAILS
 #  25. a governed report missing                                 -> FAILS
+#  26. item 9's klt value outside pins.tools, or compact JSON    -> FAILS / passes
+#  27. truncated or internally inconsistent layout version record -> FAILS
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 CHECKER="$HERE/check-klt-pin.sh"
@@ -70,8 +72,16 @@ mkroot() { # mkroot <name> [klt-in-runner] [klayout-in-runner] [klayout-in-flow]
     printf '        "KLT", f"uvx --isolated --from klayout-tools=={KLT_RELEASE} "\n'
   } > "$d/layout/run_native_drc.py"
   # the committed layout evidence records the release that minted it
-  printf '{\n  "version": "%s",\n  "reinstall_spec": "klayout-tools==%s"\n}\n' "$L" "$L" \
-    > "$d/layout/lna_core/klt_version.json"
+  cat > "$d/layout/lna_core/klt_version.json" <<EOF
+{
+  "version": "$L",
+  "package_version": "$L",
+  "git_tag": "v$L",
+  "is_release": true,
+  "reinstall_spec": "klayout-tools==$L",
+  "klayout_version": "$klay_f"
+}
+EOF
   for r in $REPORTS; do
     printf '{"provenance": {"klt_version": "%s"}}\n' "$L" > "$d/layout/lna_core/$r.json"
   done
@@ -234,27 +244,21 @@ run "signoff.yml installs that skew from each other fail" 1 yml_skew \
   ".github/workflows/signoff.yml pins 'klayout-tools==$S klayout-tools==0.8.0 ', the signoff pin is 0.8.0"
 
 # issue #310 / #100: a layout pin moved without re-minting the evidence
-mkroot stale_mint
-sed -i "s/^KLT_RELEASE=\"$L\"$/KLT_RELEASE=\"0.10.14\"/" "$TMP/stale_mint/layout/run_flow.sh"
-sed -i "s/^KLT_RELEASE = \"$L\"/KLT_RELEASE = \"0.10.14\"/" "$TMP/stale_mint/layout/run_native_drc.py"
-sed -i "s/klayout-tools==$L/klayout-tools==0.10.14/" "$TMP/stale_mint/layout/run_native_drc.py" "$TMP/stale_mint/layout/README.md"
+version_file=layout/lna_core/klt_version.json
+item9=signoff/attest/item9.json
+L=0.10.14 mkroot stale_mint
+cp "$TMP/ok/$version_file" "$TMP/stale_mint/$version_file"
 run "layout pin moved but klt_version.json still records the old release" 1 stale_mint \
-  "layout/lna_core/klt_version.json records '$L', layout/run_flow.sh KLT_RELEASE is 0.10.14"
+  "$version_file: version is '$L', expected '0.10.14'"
 
 # issue #310: a signoff pin moved without re-attesting item 9
-mkroot stale_attest
-sed -i "s/klayout-tools==$S/klayout-tools==0.10.15/g" "$TMP/stale_attest/.github/workflows/signoff.yml" \
-  "$TMP/stale_attest/.github/scripts/check-signoff.sh" "$TMP/stale_attest/signoff/README.md" "$TMP/stale_attest/README.md"
+S=0.10.15 mkroot stale_attest
+cp "$TMP/ok/$item9" "$TMP/stale_attest/$item9"
 run "signoff pin moved but item9.json still declares the old release" 1 stale_attest \
-  "signoff/attest/item9.json pins tools.klt '$S', the signoff pin is 0.10.15"
+  "$item9: pins.tools.klt is '$S', expected '0.10.15'"
 
 # and the matching complete layout bump passes: every site and the evidence
-mkroot layout_bumped
-sed -i "s/^KLT_RELEASE=\"$L\"$/KLT_RELEASE=\"0.10.14\"/" "$TMP/layout_bumped/layout/run_flow.sh"
-sed -i "s/^KLT_RELEASE = \"$L\"/KLT_RELEASE = \"0.10.14\"/" "$TMP/layout_bumped/layout/run_native_drc.py"
-sed -i "s/klayout-tools==$L/klayout-tools==0.10.14/" "$TMP/layout_bumped/layout/run_native_drc.py" \
-  "$TMP/layout_bumped/layout/README.md" "$TMP/layout_bumped/README.md" "$TMP/layout_bumped/layout/lna_core/klt_version.json"
-for r in $REPORTS; do sed -i "s/\"$L\"/\"0.10.14\"/" "$TMP/layout_bumped/layout/lna_core/$r.json"; done
+L=0.10.14 mkroot layout_bumped
 run "layout pin moved at every site with re-minted evidence passes" 0 layout_bumped \
   "ok: klt pins are consistent (signoff $S, layout 0.10.14)"
 
@@ -263,12 +267,36 @@ for r in $REPORTS; do
   rm -rf "$TMP/partial"; cp -r "$TMP/layout_bumped" "$TMP/partial"
   sed -i "s/\"0.10.14\"/\"$L\"/" "$TMP/partial/layout/lna_core/$r.json"
   run "partial layout regeneration: $r.json still from the old release" 1 partial \
-    "layout/lna_core/$r.json was produced by klt '$L', layout/run_flow.sh KLT_RELEASE is 0.10.14"
+    "layout/lna_core/$r.json: provenance.klt_version is '$L', expected '0.10.14'"
 done
 
 mkroot no_report; rm "$TMP/no_report/layout/lna_core/drc_report.json"
 run "a governed layout report that is missing fails" 1 no_report \
-  "layout/lna_core/drc_report.json was produced by klt 'unreadable'"
+  "layout/lna_core/drc_report.json: cannot read JSON"
+
+mkroot misplaced
+printf '{"pins": {"klt": "%s", "tools": {"ngspice": "46"}}}\n' "$S" > "$TMP/misplaced/$item9"
+run "a matching version at pins.klt cannot supply the attestation pin" 1 misplaced \
+  "$item9: pins.tools.klt"
+
+mkroot compact
+printf '{"pins":{"tools":{"klt":"%s"}}}\n' "$S" > "$TMP/compact/$item9"
+run "a compact JSON attestation pin passes" 0 compact
+
+mkroot truncated
+sed '/"reinstall_spec"/q' "$TMP/ok/$version_file" > "$TMP/truncated/$version_file"
+run "a partial version record containing the reinstall spec fails" 1 truncated \
+  "$version_file: cannot read JSON"
+
+for field in version package_version git_tag reinstall_spec; do
+  mkroot "wrong_$field"
+  sed -i "/\"$field\":/s/$L/0.8.0/" "$TMP/wrong_$field/$version_file"
+  run "a stale $field in the version record fails" 1 "wrong_$field" "$version_file: $field "
+done
+
+mkroot release_type
+sed -i 's/"is_release": true/"is_release": 1/' "$TMP/release_type/$version_file"
+run "the layout release flag must be a JSON boolean" 1 release_type "$version_file: is_release"
 
 echo "$pass passed, $fail failed"
 [ "$fail" -eq 0 ]

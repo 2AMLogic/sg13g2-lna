@@ -66,26 +66,6 @@ krunner="$(sed -n 's/^KLAYOUT_PIN = "\([0-9][0-9.]*\)".*$/\1/p' layout/run_nativ
 # no pin here.
 expect_pins "layout/run_native_drc.py" layout/run_native_drc.py "$layout" layout
 expect_pins "layout/README.md" layout/README.md "$layout" layout
-# The committed layout evidence must be the layout pin's own output.
-minted="$(pins_of layout/lna_core/klt_version.json | sed 's/^klayout-tools==//')"
-[ "$minted" = "$layout" ] || {
-  echo "FAIL: layout/lna_core/klt_version.json records '${minted:-nothing}', layout/run_flow.sh KLT_RELEASE is $layout: the committed layout evidence was not minted by the pinned release (re-run layout/run_flow.sh, issue #100)" >&2
-  rc=1
-}
-
-# klt_version.json is written before any report, so a regeneration that
-# stopped part-way leaves it ahead of the reports: each report the layout pin
-# governs must record that release as its own producer. (The runset and
-# committed-reference LVS reports have their own pins in their own runners.)
-for r in drc_report extract_report lvs_report lvs_full_report erc_report native_drc_report; do
-  f="layout/lna_core/$r.json"
-  got="$(python3 -I -c 'import json, sys
-print(json.load(open(sys.argv[1]))["provenance"]["klt_version"])' "$f" 2>/dev/null)"
-  [ "$got" = "$layout" ] || {
-    echo "FAIL: $f was produced by klt '${got:-unreadable}', layout/run_flow.sh KLT_RELEASE is $layout (re-run layout/run_flow.sh; native_drc_report.json comes from layout/run_native_drc.py)" >&2
-    rc=1
-  }
-done
 
 # --- the signoff pin: home, then the sites that restate it (issues #320, #341)
 signoff="$(grep -o 'klayout-tools==[0-9][0-9.]*' .github/workflows/signoff.yml 2>/dev/null | head -n 1 | sed 's/^klayout-tools==//')"
@@ -93,12 +73,48 @@ signoff="$(grep -o 'klayout-tools==[0-9][0-9.]*' .github/workflows/signoff.yml 2
 expect_pins ".github/workflows/signoff.yml" .github/workflows/signoff.yml "$signoff" signoff
 expect_pins ".github/scripts/check-signoff.sh" .github/scripts/check-signoff.sh "$signoff" signoff
 expect_pins "signoff/README.md" signoff/README.md "$signoff" signoff
-# The item-9 attestation inventory declares the release that attests it.
-declared="$(grep -o '"klt": "[0-9][0-9.]*"' signoff/attest/item9.json 2>/dev/null | head -n 1 | sed 's/.*"\([0-9][0-9.]*\)"/\1/')"
-[ "$declared" = "$signoff" ] || {
-  echo "FAIL: signoff/attest/item9.json pins tools.klt '${declared:-nothing}', the signoff pin is $signoff" >&2
-  rc=1
+
+# Check the fields the tools write and consume, including their JSON types.
+python3 -I - "$layout" "$signoff" <<'PY' || rc=1
+import json
+import sys
+from pathlib import Path
+
+layout, signoff = sys.argv[1:]
+cell = Path("layout/lna_core")
+records = {
+    cell / "klt_version.json": {
+        "version": layout,
+        "package_version": layout,
+        "git_tag": f"v{layout}",
+        "is_release": True,
+        "reinstall_spec": f"klayout-tools=={layout}",
+    },
+    Path("signoff/attest/item9.json"): {"pins.tools.klt": signoff},
 }
+# The flow writes klt_version.json first. A partial run can leave the reports
+# at an older release. Runset and committed-reference LVS have separate pins.
+for report in ("drc", "extract", "lvs", "lvs_full", "erc", "native_drc"):
+    records[cell / f"{report}_report.json"] = {"provenance.klt_version": layout}
+
+errors = []
+for path, fields in records.items():
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        errors.append(f"{path}: cannot read JSON: {exc}")
+        continue
+    for field, expected in fields.items():
+        value = data
+        for key in field.split("."):
+            value = value.get(key) if isinstance(value, dict) else None
+        if type(value) is not type(expected) or value != expected:
+            errors.append(f"{path}: {field} is {value!r}, expected {expected!r}")
+
+for error in errors:
+    print(f"FAIL: {error}", file=sys.stderr)
+sys.exit(bool(errors))
+PY
 
 # --- README.md names both pins, one per role (issues #320, #341). A line that
 # carries a pin belongs to the layout pin when it names a `layout/` path, and

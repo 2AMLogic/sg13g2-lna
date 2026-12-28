@@ -74,9 +74,9 @@
       "sha256": "sha256:5a60df306f80e26f6957b2980f9f6dcdf9cca1362fa0a253a2c791248c83e57d"
     },
     ".github/scripts/test-check-klt-pin.sh": {
-      "bytes": 16596,
+      "bytes": 16910,
       "role": "script of a declared CI command",
-      "sha256": "sha256:0ef74d9f74a020d8d8cfe12b64b804636adb6de70bfb566b4cfa8b6b5012e355"
+      "sha256": "sha256:e15824d86d842d11d659b4e0e5400242ea143679cb720897cb244f2f4c7cc781"
     },
     ".github/scripts/test-check-layout-freshness.sh": {
       "bytes": 49987,

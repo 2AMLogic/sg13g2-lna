@@ -437,7 +437,7 @@ attestation. Item 1's freshness check needs xschem 3.4.7 and the SG13G2 PDK
 (`local_only`), so `--check` in the `attest` CI job carries its committed
 outcome and lists it as skipped; the `netlist-regen` job is what re-runs it
 on every commit. Item 10 lists only audits CI already runs in their own jobs.
-Item 9's inventory pins `tools.klt` at the signoff pin above: `--attest 9`
+Item 9's inventory sets `pins.tools.klt` to the signoff release above. `--attest 9`
 fails its `pin klt` check on any other build, so the two move together.
 
 **Regenerate** after any change to an inventoried file (a hygiene file, a
@@ -702,11 +702,12 @@ release that minted the cited layout evidence. They were one pin until
 issue #310 and may now differ: the layout pin moves only with a committed
 evaluation that re-runs the layout flow (#680), and the signoff pin moved
 for `--records` alone, which touches no layout evidence. Under 0.10.14
-every T1 status and reason renders as it did under 0.9.2. Instead of
-equality, `check-klt-pin.sh` ties each pin to what depends on it: the
-layout pin to `layout/lna_core/klt_version.json`, the signoff pin to
-`attest/item9.json`'s `tools.klt` (which `--attest 9` enforces on the
-running build), and every prose restatement to its own pin.
+every T1 status and reason renders as it did under 0.9.2. `check-klt-pin.sh`
+compares the layout pin with the release fields in `layout/lna_core/klt_version.json`
+and with `provenance.klt_version` in each report produced under that pin.
+It checks the signoff pin at `pins.tools.klt` in `attest/item9.json`, where
+`--attest 9` enforces it on the running build. It also checks each documented
+pin against its source.
 
 ## Why the checklist doc is vendored
 
@@ -791,7 +792,7 @@ without error. That was checked when they were cited (issue #63), and the
 byte-drift gate re-checks it on every run. `.github/scripts/check-klt-pin.sh`
 (a CI step) fails if any site restates a pin that differs from that pin's
 home, if the layout pin differs from the release `layout/lna_core/klt_version.json`
-records, or if the signoff pin differs from `attest/item9.json`'s `tools.klt`,
+records, or if the signoff pin differs from `attest/item9.json`'s `pins.tools.klt`,
 so neither pin can drift from what depends on it silently (issues #100, #310).
 
 **Field gap closed under the current pin.** `klt 0.5.0` predated the
