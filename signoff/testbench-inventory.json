@@ -700,7 +700,7 @@
       "dut": "present",
       "family": "lna-core-envelope",
       "id": "core-envelope-rb-bracket-unrun",
-      "limitations": "History and tooling: the request generator, reducer and runner of the issue-693 base-resistance bracket, the live negative control that shows a misspelled scale, or a scale applied outside the RF pair, is rejected by the loaded-value readback, the three-cell gate that passed on the batch fleet on 2026-12-25, 22 of the 72 hot requests of a collection that was interrupted and 19 of the 72 collected on 2026-12-26: the readback holds on the fleet runner across whole steps, both scale-1.0 controls hold under their stated rules, and on the array with ideal passives the base resistance of the RF pair costs 0.139 to 0.171 dB of hot-cell noise figure at 290 K while taking 99 % of it away leaves the worst hot cell 0.2413191 dB above the 1.5 dB row. No record: the rest of the lc_em basis, the committed core in the 2026-12-26 collection and the cold cells are unrun, and both reductions are incomplete (50 and 53 missing reports), so the bracket's statement for the record is not made. A bound on a lever only: no layout is drawn, extracted or modelled, it applies to the pre-match core, and it adopts nothing. Attests that the bench ships, that its negative control is live and that the committed core and array replay on the fleet, not that the bracket has produced its record.",
+      "limitations": "History and tooling: the request generator, reducer and runner of the issue-693 base-resistance bracket, the live negative control that shows a misspelled scale, or a scale applied outside the RF pair, is rejected by the loaded-value readback, the three-cell gate that passed on the batch fleet on 2026-12-25, 22 of the 72 hot requests of a collection that was interrupted and 19 of the 72 collected on 2026-12-26: the readback holds on the fleet runner across whole steps, both scale-1.0 controls hold under their stated rules, and on the array with ideal passives the base resistance of the RF pair costs 0.139 to 0.171 dB of hot-cell noise figure at 290 K while taking 99 % of it away leaves the worst hot cell 0.2413191 dB above the 1.5 dB row. No record: the rest of the lc_em basis, the committed core in the 2026-12-26 collection and the cold cells are unrun, and both reductions are incomplete (50 and 53 missing reports), so the bracket's statement for the record is not made. On 2026-12-29 the whole 72-request hot set was submitted detached from a batch-submit worker (#720): two submissions stopped early hold 10 more reports of the committed core (68 and 66 missing; its ideal-basis rb01 step complete and equal to the 2026-12-25 row), and the third, with a day-long capacity wait, was in flight when this was written (no report yet). A bound on a lever only: no layout is drawn, extracted or modelled, it applies to the pre-match core, and it adopts nothing. Attests that the bench ships, that its negative control is live and that the committed core and array replay on the fleet, not that the bracket has produced its record.",
       "records": [
         {
           "corners": {
@@ -761,6 +761,42 @@
             "git_blob_digest": "sha256:8030e9419afd317d5185bc6a40fb565c602fc3a193f269bca014438c26700581"
           },
           "published_files": []
+        },
+        {
+          "corners": {
+            "files": 201,
+            "git_blob_digest": "sha256:ca447328df0b450b7e3069b214a3e8e1fbcd0cdbde2f6e5f0be6ac8f3802c4c6"
+          },
+          "id": "rb-20261229-080459-22d9a155",
+          "netlist_snapshots": {
+            "files": 145,
+            "git_blob_digest": "sha256:3a1facbb1326197ae318ed476649fd1c5b8d31b5a9ed33d4d4686c01e53d834d"
+          },
+          "published_files": []
+        },
+        {
+          "corners": {
+            "files": 301,
+            "git_blob_digest": "sha256:e4151f5ddeac54dce18d2561a6bbece9878eeff3dd15084ca70bcbc357967ebc"
+          },
+          "id": "rb-20261229-084253-22d9a155",
+          "netlist_snapshots": {
+            "files": 145,
+            "git_blob_digest": "sha256:5ed863986c26905d6631f9583ef9573782021f23c65efcf70ba876275977d3d7"
+          },
+          "published_files": []
+        },
+        {
+          "corners": {
+            "files": 4,
+            "git_blob_digest": "sha256:5f002c5bf14f2e2b37be61bee1e3af0e3fb4089d3b7ccba4727fc9ca8624a5cd"
+          },
+          "id": "rb-20261229-093722-22d9a155",
+          "netlist_snapshots": {
+            "files": 145,
+            "git_blob_digest": "sha256:bd9cb144180b7ffdcf4d484d0bf373122a6a868c9109724fcee75475d325cd06"
+          },
+          "published_files": []
         }
       ],
       "reducers": [
@@ -780,7 +816,7 @@
         "dut-netlist",
         "em-model"
       ],
-      "summary": "Base-resistance bracket (issue #693): the npn13G2 card's rbx and rbi scaled on the two RF devices of the pre-match core through a bench wrapper around the unedited PDK subckt, with the loaded values read back per cell. Ships the generator, reducer and fleet runner, their offline tests, the two single-cell negative-control decks run locally (both rejected by the readback), the three-cell gate that passed on the fleet on 2026-12-25, the 22 hot requests of the interrupted collection rb-20261225-061113-574b12a2 (the committed core s_ctrl_a8: its ideal-basis ladder over six steps, the lc_em basis in part) and 19 hot requests of rb-20261226-120500-48b28747 (the array s_fixi_a80: its ideal-basis ladder, sp_band missing at one step; two lc_em reports); no complete campaign claim. The cold cells are not run and no record is published: the fleet refused most launches until 13:07 UTC on 2026-12-26 (2AMLogic/2am#10366) and the Builder step ended.",
+      "summary": "Base-resistance bracket (issue #693): the npn13G2 card's rbx and rbi scaled on the two RF devices of the pre-match core through a bench wrapper around the unedited PDK subckt, with the loaded values read back per cell. Ships the generator, reducer and fleet runner, their offline tests, the two single-cell negative-control decks run locally (both rejected by the readback), the three-cell gate that passed on the fleet on 2026-12-25, the 22 hot requests of the interrupted collection rb-20261225-061113-574b12a2 (the committed core s_ctrl_a8: its ideal-basis ladder over six steps, the lc_em basis in part) and 19 hot requests of rb-20261226-120500-48b28747 (the array s_fixi_a80: its ideal-basis ladder, sp_band missing at one step; two lc_em reports); no complete campaign claim. The cold cells are not run and no record is published: the fleet refused most launches until 13:07 UTC on 2026-12-26 (2AMLogic/2am#10366) and the Builder step ended; on 2026-12-26 the fleet refused most launches (2AMLogic/2am#10366). On 2026-12-29 (#720) 10 more hot requests of the committed core came back across two stopped submissions (4 and 6 of 72; rb-20261229-080459-22d9a155, rb-20261229-084253-22d9a155) and the whole set was resubmitted with a day-long capacity wait (rb-20261229-093722-22d9a155, in flight, request set only).",
       "tool_pins": {
         "ngspice": "ngspice via klt sim (local, single cell, for the negative control; batch fleet for the grid)",
         "osdi_models": true,
@@ -3384,7 +3420,7 @@
     "sim/lna-characterization/tests/test_parse_lna_sweep.py": "sha256:026104408ab50ec98e85156da5833bdd61140c716daef4fbccd924ca30627377",
     "sim/lna-characterization/tests/test_render_results.py": "sha256:f338c815416b0d61517c715e5e47f54a69cb7cd72d3847fc88be11b0ef798f41",
     "sim/lna-characterization/views/20260926-122301-088c734-nfmin290.csv": "sha256:f419185943f2d86a25f14b93954d2daca8d3c6358227ad6b14b814d3497eaaf7",
-    "sim/lna-core-envelope/README.md": "sha256:231c7c42e3fc05bd0bf9dc310accf75c5fcfb0cd5867311182056d2642b7126b",
+    "sim/lna-core-envelope/README.md": "sha256:a2f227848a041e145530087f8e816cb8041292ce47105bdd42684d7a2b35eb24",
     "sim/lna-core-envelope/attribute_control_drift.py": "sha256:5b157fc7a874a5b34d7c4907c8221dad7fec612c65049686530944d55a3f9aeb",
     "sim/lna-core-envelope/core_envelope_campaign.py": "sha256:0b6bd281ab46194392b5debe2c5aa9f8493f81c5e3d87189467641c010fd3f95",
     "sim/lna-core-envelope/core_envelope_lifecycle.py": "sha256:32840dd2684900205ab2c40191de8c7ae229386c1437262e2cb80f9ca62a9bd8",
