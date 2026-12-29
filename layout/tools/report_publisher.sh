@@ -46,10 +46,34 @@ run_klt() {
   echo "${LAYOUT_SCRIPT_NAME}: klt $1 -> $(basename "${out}") (exit ${rc})"
 }
 
+# drop_timing <report.json>: remove the top-level wall-clock `timing` block
+# klt writes from 0.10.15 on. klt's own --check and canonical view ignore it
+# ("a measurement, never evidence"), and it would make two runs of one request
+# differ byte for byte. A report without the block, or output that is not a
+# JSON object, is left untouched.
+drop_timing() {
+  local out="$1"
+  [[ "${out}" == /* ]] || out="${CELL_DIR}/${out}"
+  python3 -I -c '
+import json, sys
+path = sys.argv[1]
+try:
+    with open(path, encoding="utf-8") as fh:
+        report = json.load(fh)
+except ValueError:
+    sys.exit(0)
+if isinstance(report, dict) and report.pop("timing", None) is not None:
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(json.dumps(report, indent=2) + "\n")
+' "${out}"
+}
+
 # run_lvs <report.json> <request.json>: run_klt, then (only on a successful
-# invocation, exit 0 or recorded mismatch 3) bind the published report to the
-# GDS / reference / request bytes it was produced from (issue #130).
+# invocation, exit 0 or recorded mismatch 3) drop the report's timing block and
+# bind the published report to the GDS / reference / request bytes it was
+# produced from (issue #130).
 run_lvs() {
   run_klt "$1" lvs "$2"
+  drop_timing "$1"
   python3 -I "${LAYOUT_DIR}/lvs_identity.py" "${CELL_DIR}" "$2" "$(basename "$1")"
 }

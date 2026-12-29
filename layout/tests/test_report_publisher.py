@@ -239,6 +239,25 @@ class ReportPublisherTest(unittest.TestCase):
                 self.assertIn('source "${LAYOUT_DIR}/tools/report_publisher.sh" ', text)
                 self.assertIsNone(re.search(r"^\s*python3\s+.*lvs_identity\.py", text, re.M))
 
+    def test_the_wall_clock_timing_block_is_not_published(self):
+        """klt >= 0.10.15 stamps `timing`; two runs must stay byte-identical."""
+        report = self.cell / "r.json"
+        script = (f'set -euo pipefail; source "{self.root}/layout/tools/report_publisher.sh" t; '
+                  f'CELL_DIR="{self.cell}"; drop_timing r.json')
+
+        def publish(data: bytes) -> bytes:
+            report.write_bytes(data)
+            subprocess.run(["bash", "-c", script], check=True, capture_output=True)
+            return report.read_bytes()
+
+        kept = json.dumps({"status": "mismatch"}, indent=2).encode() + b"\n"
+        for seconds in (6.4, 6.6):
+            stamped = json.dumps({"status": "mismatch", "timing": {"total_seconds": seconds}},
+                                 indent=2).encode() + b"\n"
+            self.assertEqual(publish(stamped), kept)
+        untouched = b'{"status":"match"}'
+        self.assertEqual(publish(untouched), untouched)
+
     def test_sourcing_needs_the_runner_name(self):
         script = (f'set -euo pipefail; source "{self.root}/layout/tools/report_publisher.sh"; '
                   "echo reached")
