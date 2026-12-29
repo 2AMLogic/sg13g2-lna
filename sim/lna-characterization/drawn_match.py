@@ -198,7 +198,10 @@ def sweep_inputs(option: str):
     deck = deck.replace(".options gmin=1e-10 tnom=27\n", ".options gmin=1e-10 tnom=27\n" + params)
     req = cell_request(stem, "sp_band")
     req["measurements"] = [m for m in req["measurements"] if m["name"] in SWEEP_MEAS]
-    req["corners"]["params"] = {param_name(a): [axis_value(a, x) for x in v] for a, v in axes.items()}
+    # `corners.params` arrays are zipped by row, so the grid is expanded here.
+    points = list(itertools.product(*axes.values()))
+    req["corners"]["params"] = {param_name(a): [axis_value(a, p[i]) for p in points]
+                                for i, a in enumerate(axes)}
     add_hints(req, "sp_band", SUB_COMBOS, CELLS)
     return stem, titled(deck, f"sweep of {option}: {OPTION_TEXT[option]}; bleed {BLEED}."), req
 
