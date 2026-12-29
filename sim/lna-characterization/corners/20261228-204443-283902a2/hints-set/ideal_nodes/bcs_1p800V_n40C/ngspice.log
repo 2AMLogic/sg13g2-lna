@@ -1,0 +1,104 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * klt sim -- generated corner deck, do not edit
+
+Doing analysis at TEMP = -40.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+
+The temperature limiting function received NaN.
+Please check your power dissipation and improve your heat sink Rth!
+    This message will be shown only once.
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+
+No. of Data Rows : 1
+klt_expr_begin ic1
+ic1 = 4.01976172e-03
+klt_expr_end
+klt_expr_begin ic2
+ic2 = 4.01815861e-03
+klt_expr_end
+klt_expr_begin ib1
+ib1 = 1.58057349e-06
+klt_expr_end
+klt_expr_begin ve1
+ve1 = 7.86046575e-19
+klt_expr_end
+klt_expr_begin vbe1
+vbe1 = 8.89350187e-01
+klt_expr_end
+klt_expr_begin vce1
+vce1 = 7.60675935e-01
+klt_expr_end
+klt_expr_begin vce2
+vce2 = 1.00850085e+00
+klt_expr_end
+klt_expr_begin idd
+idd = 4.78059822e-03
+klt_expr_end
+klt_expr_begin pdc
+pdc = 8.60507680e-03
+klt_expr_end
+klt_expr_begin nv_outn
+nv_outn = 1.76917678e+00
+klt_expr_end
+klt_expr_begin nv_vb2
+nv_vb2 = 1.64853043e+00
+klt_expr_end
+klt_expr_begin nv_casc
+nv_casc = 7.60675935e-01
+klt_expr_end
+klt_expr_begin nv_b1
+nv_b1 = 8.89350187e-01
+klt_expr_end
+klt_expr_begin nv_e1
+nv_e1 = 7.86046575e-19
+klt_expr_end
+klt_expr_begin nv_lc_x
+nv_lc_x = 1.80000000e+00
+klt_expr_end
+klt_expr_begin nv_xin
+nv_xin = 0.00000000e+00
+klt_expr_end
+klt_expr_begin nv_xout
+nv_xout = 0.00000000e+00
+klt_expr_end
+klt_expr_begin nv_lb_x
+nv_lb_x = 0.00000000e+00
+klt_expr_end
+klt_expr_begin nv_nc_b
+nv_nc_b = 9.00250007e-01
+klt_expr_end
+klt_expr_begin nv_nc_a
+nv_nc_a = 8.04048378e-01
+klt_expr_end
+klt_expr_begin nv_nc_e
+nv_nc_e = 4.26835552e-02
+klt_expr_end
+klt_expr_begin nv_vbg
+nv_vbg = 1.03430084e+00
+klt_expr_end
+klt_expr_begin nv_cb3
+nv_cb3 = 8.03832762e-01
+klt_expr_end
+klt_expr_begin nv_gsvo
+nv_gsvo = 9.27798616e-01
+klt_expr_end
+klt_expr_begin nv_es
+nv_es = 2.30780255e-01
+klt_expr_end
+klt_expr_begin nv_dn
+nv_dn = 9.04888165e-01
+klt_expr_end
+klt_expr_begin nv_vl
+nv_vl = 1.03458451e+00
+klt_expr_end
+klt_expr_begin nv_bref
+nv_bref = 8.89871776e-01
+klt_expr_end
+ngspice-47 done

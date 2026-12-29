@@ -1,0 +1,99 @@
+* klt sim -- generated corner deck, do not edit
+.lib /var/tmp/eda-job-klt-sim-7520d7ab0dbf/inputs/cornerHBT.lib hbt_wcs
+.lib /var/tmp/eda-job-klt-sim-7520d7ab0dbf/inputs/cornerMOShv.lib mos_ss
+.lib /var/tmp/eda-job-klt-sim-7520d7ab0dbf/inputs/cornerRES.lib res_typ
+.lib /var/tmp/eda-job-klt-sim-7520d7ab0dbf/inputs/cornerCAP.lib cap_wcs
+.include /home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-733/sim/lna-characterization/netlist-snapshots/20261228-204443-283902a2/tight_ideal_noise.spice
+.temp -40
+.nodeset v(xb.b1)=0.908038738
+.nodeset v(xb.bref)=0.909637507
+.nodeset v(xb.casc)=0.574874562
+.nodeset v(xb.cb3)=0.814739885
+.nodeset v(xb.dn)=0.644638443
+.nodeset v(xb.e1)=0.0
+.nodeset v(xb.es)=0.172530729
+.nodeset v(xb.gsvo)=0.630363183
+.nodeset v(xb.lb_x)=0.0
+.nodeset v(xb.lc_x)=1.62
+.nodeset v(xb.nc_a)=0.814923685
+.nodeset v(xb.nc_b)=0.602870941
+.nodeset v(xb.nc_e)=0.0426906002
+.nodeset v(xb.outn)=1.59072437
+.nodeset v(xb.vb2)=1.48044566
+.nodeset v(xb.vbg)=1.04394644
+.nodeset v(xb.vl)=1.04373761
+.nodeset v(xb.xin)=0.0
+.nodeset v(xb.xout)=0.0
+.control
+pre_osdi /opt/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi
+pre_osdi /opt/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi
+pre_osdi /opt/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi
+pre_osdi /opt/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi
+save all
+alter vdd=1.62
+noise v(nfout) vin lin 11 2.4e+09 2.4835e+09
+let inoise_spectrum = noise1.inoise_spectrum
+let onoise_spectrum = noise1.onoise_spectrum
+echo klt_expr_begin nf290_db_lo
+let nf290_db_lo = (10*log10(1 + (noise1.inoise_spectrum^2)/(4*1.380649e-23*290*50)))[0]
+print nf290_db_lo
+echo klt_expr_end
+echo klt_expr_begin nf290_db_mid
+let nf290_db_mid = (10*log10(1 + (noise1.inoise_spectrum^2)/(4*1.380649e-23*290*50)))[5]
+print nf290_db_mid
+echo klt_expr_end
+echo klt_expr_begin nf290_db_hi
+let nf290_db_hi = (10*log10(1 + (noise1.inoise_spectrum^2)/(4*1.380649e-23*290*50)))[10]
+print nf290_db_hi
+echo klt_expr_end
+echo klt_expr_begin nf290_db_worst
+let nf290_db_worst = vecmax(10*log10(1 + (noise1.inoise_spectrum^2)/(4*1.380649e-23*290*50)))
+print nf290_db_worst
+echo klt_expr_end
+echo klt_expr_begin nf290_db_f00
+let nf290_db_f00 = (10*log10(1 + (noise1.inoise_spectrum^2)/(4*1.380649e-23*290*50)))[0]
+print nf290_db_f00
+echo klt_expr_end
+echo klt_expr_begin nf290_db_f01
+let nf290_db_f01 = (10*log10(1 + (noise1.inoise_spectrum^2)/(4*1.380649e-23*290*50)))[1]
+print nf290_db_f01
+echo klt_expr_end
+echo klt_expr_begin nf290_db_f02
+let nf290_db_f02 = (10*log10(1 + (noise1.inoise_spectrum^2)/(4*1.380649e-23*290*50)))[2]
+print nf290_db_f02
+echo klt_expr_end
+echo klt_expr_begin nf290_db_f03
+let nf290_db_f03 = (10*log10(1 + (noise1.inoise_spectrum^2)/(4*1.380649e-23*290*50)))[3]
+print nf290_db_f03
+echo klt_expr_end
+echo klt_expr_begin nf290_db_f04
+let nf290_db_f04 = (10*log10(1 + (noise1.inoise_spectrum^2)/(4*1.380649e-23*290*50)))[4]
+print nf290_db_f04
+echo klt_expr_end
+echo klt_expr_begin nf290_db_f05
+let nf290_db_f05 = (10*log10(1 + (noise1.inoise_spectrum^2)/(4*1.380649e-23*290*50)))[5]
+print nf290_db_f05
+echo klt_expr_end
+echo klt_expr_begin nf290_db_f06
+let nf290_db_f06 = (10*log10(1 + (noise1.inoise_spectrum^2)/(4*1.380649e-23*290*50)))[6]
+print nf290_db_f06
+echo klt_expr_end
+echo klt_expr_begin nf290_db_f07
+let nf290_db_f07 = (10*log10(1 + (noise1.inoise_spectrum^2)/(4*1.380649e-23*290*50)))[7]
+print nf290_db_f07
+echo klt_expr_end
+echo klt_expr_begin nf290_db_f08
+let nf290_db_f08 = (10*log10(1 + (noise1.inoise_spectrum^2)/(4*1.380649e-23*290*50)))[8]
+print nf290_db_f08
+echo klt_expr_end
+echo klt_expr_begin nf290_db_f09
+let nf290_db_f09 = (10*log10(1 + (noise1.inoise_spectrum^2)/(4*1.380649e-23*290*50)))[9]
+print nf290_db_f09
+echo klt_expr_end
+echo klt_expr_begin nf290_db_f10
+let nf290_db_f10 = (10*log10(1 + (noise1.inoise_spectrum^2)/(4*1.380649e-23*290*50)))[10]
+print nf290_db_f10
+echo klt_expr_end
+quit
+.endc
+.end

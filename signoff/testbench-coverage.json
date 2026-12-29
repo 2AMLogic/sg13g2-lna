@@ -2017,6 +2017,90 @@
     },
     {
       "bench_generators": [
+        "sim/lna-characterization/drawn_passives.py"
+      ],
+      "classification": "variant-exploration",
+      "cold_start": [
+        {
+          "command": "sim/lna-characterization/run_lna_drawn_passives_nodeset.sh",
+          "doc": "sim/lna-characterization/README.md",
+          "kind": "run",
+          "needs": [
+            "klt >= 0.10.0 (sim/pdk.json klt_drawn_passives)",
+            "a fleet runner image that supports it",
+            "PDK_ROOT/PDK",
+            "OSDI models including r3_cmc.osdi"
+          ]
+        },
+        {
+          "command": "sim/lna-characterization/run_lna_drawn_passives_nodeset.sh --resume <id>",
+          "doc": "sim/lna-characterization/README.md",
+          "kind": "run",
+          "needs": [
+            "klt >= 0.10.0 (sim/pdk.json klt_drawn_passives)",
+            "a fleet runner image that supports it",
+            "PDK_ROOT/PDK",
+            "OSDI models including r3_cmc.osdi"
+          ]
+        },
+        {
+          "command": "sim/lna-characterization/run_lna_drawn_passives_nodeset.sh --reduce <id>",
+          "doc": "sim/lna-characterization/README.md",
+          "kind": "replay",
+          "needs": [
+            "klt",
+            "the campaign's committed corners/<record-id> and the baseline record"
+          ]
+        },
+        {
+          "command": "python3 -I -m unittest discover -s sim/lna-characterization/tests -p test_drawn_passives_nodeset.py",
+          "doc": "sim/lna-characterization/README.md",
+          "kind": "replay",
+          "needs": [
+            "python3 stdlib",
+            "no PDK, no ngspice, no klt"
+          ]
+        }
+      ],
+      "docs": [
+        "sim/lna-characterization/README.md"
+      ],
+      "dut": "present",
+      "family": "lna-characterization",
+      "id": "lna-char-drawn-passives-nodeset-retry-20261228-204443-283902a2",
+      "limitations": "At the default reltol the seeded and unseeded measurements do NOT agree within relative 1e-6 (415 of 2106 values on nine cells, at most 2.3e-4; no limit verdict differs); at reltol=1e-7 from both starts all agree. Retried figures are default-reltol values. Equivalence checked on nine baseline-solved cells only. A hinted solve shows an operating point exists, not that it is the only one or the one a power-up reaches. Recovered cells include misses of NF, S22 and one of S11. The baseline's model limits stand.",
+      "record_ids": [
+        "20261228-204443-283902a2"
+      ],
+      "reducers": [
+        "sim/lna-characterization/drawn_passives_nodeset.py",
+        "sim/lna-characterization/drawn_passives.py"
+      ],
+      "replay_checks": [
+        "sim/lna-characterization/tests/test_drawn_passives_nodeset.py"
+      ],
+      "result_status": "published",
+      "runners": [
+        "sim/lna-characterization/run_lna_drawn_passives_nodeset.sh",
+        "sim/lna-characterization/campaign_requests.sh"
+      ],
+      "shared": [
+        "runner-common",
+        "pdk-pin",
+        "osdi-build",
+        "dut-netlist",
+        "passive-realization"
+      ],
+      "summary": "Issue #733: the 75 (cell, analysis) pairs on 21 drawn-passive cells that record 20261225-192446-5e07824a has no result for, retried on byte-identical decks with a per-corner .nodeset starting guess from the ideal-passive operating point (klt sim options.nodeset), plus nine baseline-solved cells compared seeded against unseeded, at default solver settings and again at reltol=1e-7. All 75 pairs solve. A derived variant; not evidence for the committed netlist; no ratified row is graded.",
+      "tool_pins": {
+        "ngspice": "ngspice via klt sim (fleet runner 47)",
+        "osdi_models": true,
+        "other": "klt >= 0.10.0 (sim/pdk.json klt_drawn_passives); r3_cmc.osdi built by sim/tools/build-osdi.sh",
+        "pdk": "sim/pdk.json (IHP-Open-PDK v0.3.0, variant ihp-sg13g2)"
+      }
+    },
+    {
+      "bench_generators": [
         "sim/lna-characterization/drawn_bleed.py",
         "sim/lna-characterization/drawn_passives.py"
       ],

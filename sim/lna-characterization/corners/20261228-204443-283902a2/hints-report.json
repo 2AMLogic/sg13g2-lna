@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "status": "pass",
+  "request_count": 1,
+  "max_in_flight": 1,
+  "submitted": 1,
+  "refused": 0,
+  "refused_codes": [],
+  "requests": [
+    {
+      "index": 0,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-733/sim/lna-characterization/netlist-snapshots/20261228-204443-283902a2/ideal_nodes.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-1e4c939799de",
+      "job_ids": [
+        "klt-sim-1e4c939799de"
+      ],
+      "report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-733/sim/lna-characterization/corners/20261228-204443-283902a2/hints-set/ideal_nodes/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-1e4c939799de",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    }
+  ]
+}

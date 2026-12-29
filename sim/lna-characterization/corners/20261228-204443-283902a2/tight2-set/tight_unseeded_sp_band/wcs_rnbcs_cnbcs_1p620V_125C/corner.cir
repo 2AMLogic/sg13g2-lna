@@ -1,0 +1,89 @@
+* klt sim -- generated corner deck, do not edit
+.lib /var/tmp/eda-job-klt-sim-d3d439651613/inputs/cornerHBT.lib hbt_wcs
+.lib /var/tmp/eda-job-klt-sim-d3d439651613/inputs/cornerMOShv.lib mos_ss
+.lib /var/tmp/eda-job-klt-sim-d3d439651613/inputs/cornerRES.lib res_bcs
+.lib /var/tmp/eda-job-klt-sim-d3d439651613/inputs/cornerCAP.lib cap_bcs
+.include /home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-733/sim/lna-characterization/netlist-snapshots/20261228-204443-283902a2/tight_unseeded_sp_band.spice
+.temp 125
+.nodeset v(xa.b1)=0.773506184
+.nodeset v(xa.bref)=0.778589852
+.nodeset v(xa.casc)=0.698717041
+.nodeset v(xa.cb3)=0.64677142
+.nodeset v(xa.dn)=0.707877339
+.nodeset v(xa.e1)=3.15663408e-18
+.nodeset v(xa.es)=0.223158739
+.nodeset v(xa.gsvo)=0.734003736
+.nodeset v(xa.lb_x)=0.0
+.nodeset v(xa.lc_x)=1.62
+.nodeset v(xa.nc_a)=0.647193811
+.nodeset v(xa.nc_b)=0.568599732
+.nodeset v(xa.nc_e)=0.0749177714
+.nodeset v(xa.outn)=1.58928614
+.nodeset v(xa.vb2)=1.470828
+.nodeset v(xa.vbg)=1.04655137
+.nodeset v(xa.vl)=1.04698949
+.nodeset v(xa.xin)=0.0
+.nodeset v(xa.xout)=0.0
+.control
+pre_osdi /opt/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi
+pre_osdi /opt/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi
+pre_osdi /opt/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi
+pre_osdi /opt/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi
+save all
+alter vdd=1.62
+sp lin 11 2.4e+09 2.4835e+09 1
+echo klt_expr_begin s21_db_mid
+let s21_db_mid = db(s_2_1)[5]
+print s21_db_mid
+echo klt_expr_end
+echo klt_expr_begin s21_db_min
+let s21_db_min = vecmin(db(s_2_1))
+print s21_db_min
+echo klt_expr_end
+echo klt_expr_begin s21_db_max
+let s21_db_max = vecmax(db(s_2_1))
+print s21_db_max
+echo klt_expr_end
+echo klt_expr_begin s11_db_mid
+let s11_db_mid = db(s_1_1)[5]
+print s11_db_mid
+echo klt_expr_end
+echo klt_expr_begin s11_db_worst
+let s11_db_worst = vecmax(db(s_1_1))
+print s11_db_worst
+echo klt_expr_end
+echo klt_expr_begin s22_db_mid
+let s22_db_mid = db(s_2_2)[5]
+print s22_db_mid
+echo klt_expr_end
+echo klt_expr_begin s22_db_worst
+let s22_db_worst = vecmax(db(s_2_2))
+print s22_db_worst
+echo klt_expr_end
+echo klt_expr_begin s12_db_mid
+let s12_db_mid = db(s_1_2)[5]
+print s12_db_mid
+echo klt_expr_end
+echo klt_expr_begin mu_band_min
+let mu_band_min = vecmin(((1 - mag(s_1_1)^2)/(mag(s_2_2 - conj(s_1_1)*(s_1_1*s_2_2 - s_1_2*s_2_1)) + mag(s_1_2*s_2_1))))
+print mu_band_min
+echo klt_expr_end
+echo klt_expr_begin k_band_min
+let k_band_min = vecmin(((1 - mag(s_1_1)^2 - mag(s_2_2)^2 + mag((s_1_1*s_2_2 - s_1_2*s_2_1))^2)/(2*mag(s_1_2*s_2_1))))
+print k_band_min
+echo klt_expr_end
+echo klt_expr_begin nf_sp_db_mid
+let nf_sp_db_mid = real(NF[5])
+print nf_sp_db_mid
+echo klt_expr_end
+echo klt_expr_begin nf_sp_db_worst
+let nf_sp_db_worst = vecmax(real(NF))
+print nf_sp_db_worst
+echo klt_expr_end
+echo klt_expr_begin nfmin_sp_db_mid
+let nfmin_sp_db_mid = real(NFmin[5])
+print nfmin_sp_db_mid
+echo klt_expr_end
+quit
+.endc
+.end
