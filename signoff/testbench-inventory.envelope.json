@@ -2,7 +2,7 @@
   "kind": "repo-inventory-binding",
   "provenance": {
     "input": {
-      "content_hash": "sha256:4f631dbd4d8ef4313071e39d25ca1e44d0adf5a43e0beae31048baa99f3079ff",
+      "content_hash": "sha256:fab18d448bdcb1c5cd228c25e47c1733ff93a94696e53724ba8be3d4a5a76fe0",
       "path": "signoff/testbench-coverage.json"
     },
     "records": "signoff/testbench-inventory.json"
