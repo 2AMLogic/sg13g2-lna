@@ -7,8 +7,27 @@
 
 ## Entries
 
+### 2026-12-29
+
+- **PR #737**: chore(loom): resync installed Loom to v0.20.200
+- **PR #736**: chore(loom): resync installed Loom to v0.20.199
+- **PR #735**: sim: solve the 21 LNA corner cells that had no operating point (#733)
+- **Issue #733** (closed): Solve the 21 LNA corner cells that had no operating point
+
+### 2026-12-28
+
+- **PR #734**: sim: compare Rbleed drawings that keep the LNA output match (#732)
+- **PR #731**: chore(loom): resync installed Loom to v0.20.196
+- **PR #730**: signoff: migrate evidence records to a mergeable per-file format; pin klt to 0.10.14 (#310)
+- **PR #729**: layout: share the SPICE parameter parser across both LVS reference generators (#728)
+- **Issue #732** (closed): Find a bleed resistor drawing that keeps the LNA output match
+- **Issue #310** (closed): signoff/testbench-inventory*.json conflicts with every intervening merge to main, re-queueing approved PRs indefinitely
+- **Issue #728** (closed): Share the SPICE parameter parser across both LVS reference generators
+
 ### 2026-12-27
 
+- **PR #727**: layout: share the cmim bank plate geometry across the five banks (#724)
+- **Issue #724** (closed): Share capacitor-bank plate geometry in the layout generator
 - **PR #725**: layout: runset LVS against the committed netlist reads mismatch; four findings named (#230)
 - **PR #723**: chore(loom): resync installed Loom to v0.20.193
 
@@ -482,4 +501,3 @@
 
 - **PR #249**: feat(sim): add matched-DUT variant to the LNA PVT variant campaign
 - **PR #247**: feat(design): add lp_noise matching network to the LNA (nominal-cell, not final)
-
