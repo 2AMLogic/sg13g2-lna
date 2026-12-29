@@ -1053,8 +1053,9 @@ verdict rule is stated in its module docstring and pinned by
 
 ## Base-resistance bracket (issue #693)
 
-**Status: tooling, a live negative control, a passing live gate and two
-partial hot collections; the fleet record is not yet collected.**
+**Status: tooling, a live negative control, a passing live gate, three
+partial hot collections and a whole-set submission in flight; the fleet record
+is not yet collected.**
 [#693](https://github.com/2AMLogic/sg13g2-lna/issues/693) asks for
 the bench-only proxy [DR-0005](../../spec/decision-records/0005-80-unit-emitter-array-not-adopted.md)
 names for its next lever: scale the `npn13G2` base-resistance parameters on
@@ -1063,14 +1064,18 @@ Everything needed to collect and reduce that record is here and tested
 offline. On the fleet the three-request gate passed on 2026-12-25, 22 of
 the 72 hot requests are in hand from the committed core `s_ctrl_a8`
 (2026-12-25) and 19 from the array `s_fixi_a80` (2026-12-26: its whole
-ideal-basis ladder; see "Fleet run" below): they show the wrapper and its
+ideal-basis ladder; see "Fleet run" below), and on 2026-12-29 the whole 72-request
+`hot` set was submitted from a batch-submit worker through
+[#720](https://github.com/2AMLogic/sg13g2-lna/issues/720): two submissions
+stopped early hold 10 more reports of the committed core, and the third, with a
+day-long capacity wait, is in flight. The reports in hand show the wrapper and its
 readback working on the fleet runner and both scale-1.0 controls holding.
 On the array with ideal passives, taking 99 % of the RF pair's base
 resistance away leaves the worst hot cell 0.2413191 dB above the 1.5 dB row
 and no step passes all 15 hot cells. The `lc_em` ladder, the committed core
 in the 2026-12-26 record and the cold cells are unrun, `records/` holds no
-rb record, and no complete-campaign claim may be drawn from either
-collection's reduction.
+rb record, and no complete-campaign claim may be drawn from any of these
+collections' reductions.
 
 **What it is.** A bound on a lever. It is not evidence about any layout (no
 emitter layout is drawn, extracted or modelled), it applies to the pre-match
@@ -1555,3 +1560,116 @@ steps that pass at some hot cell, and `publish <id>`. The batch-set has no
 resume and can end `not_launched` on a fleet that refuses launches
 (klayout-tools#5849, above). Read the runner's `klt` from the first report
 before letting a long collection run.
+
+### Fleet run, 2026-12-29: placed on a batch-submit worker (#720); two submissions stopped early, the third in flight with a day-long capacity wait
+
+Ran from `loom-crew-11` (a host-native `opencode` Builder, the placement
+[#720](https://github.com/2AMLogic/sg13g2-lna/issues/720) asked for; the
+Codex session of 2026-12-26 could not reach the `batch-runner-submit`
+profile) with the release client above (`klt 0.10.0`), `main` at `22d9a155`,
+installed PDK `.fetched-version` 0.3.0. Nothing was run locally. The gate was
+not rerun: `check-client` and `check-gate-verdict` accept the verdict of
+2026-12-25 for this client, and every report below carries runner `0.10.0`
+(`runner_compatibility: match`).
+
+**The read-only fleet check** (`klt sim --list-jobs --format json` at 08:01 UTC
+through the `batch-runner-submit` profile, exit 0): 21 instances against a cap
+of 64, 336 of a **1024** vCPU budget in use. The budget is 1024 vCPU today
+against the 224 of 2026-12-25 and 2026-12-26. The `0.10.0` client's listing
+does not render launch reservations; the host's `klt 0.10.15.dev961` does, and
+read at 09:21 UTC it showed the hold pattern of 2026-12-25 again, at the larger
+budget: 23 instances, 368 vCPU in use, **1696 vCPU held by 53 launch
+reservations** (43 waiting launches, the oldest from 01:20 UTC), headroom
+−1040 vCPU. The eight jobs of run 2 waiting at that moment were among the 43.
+This is [2AMLogic/2am#10366](https://github.com/2AMLogic/2am/issues/10366)
+(open, `loom:operator`); nothing here depends on a fix for it.
+
+**Launch latency, not capacity, is what the set meets now.** The four jobs
+that ran in run 1 were admitted 11 to 16 minutes after their 08:05 UTC
+submission and ran 11 to 13 s each on `c6i.4xlarge` / `c7i.4xlarge`; the other
+four of the first eight were still `pending` 35 minutes in. All three runs went
+through one `klt sim --batch-set` of the 72 requests under a user systemd unit
+(`systemd-run --user`, lingering on, `TMPDIR` outside the Builder step), so the
+client does not die with the step that started it.
+
+**Run 1** (`corners/rb-20261229-080459-22d9a155/`, 08:05 to 08:25 UTC,
+`RB_MAX_IN_FLIGHT=8`, `RB_CAPACITY_WAIT_S=600`, `RB_CAPACITY_RETRIES=1`):
+
+| members | count | what happened |
+|---|---:|---|
+| report in hand | 4 | `s_ctrl_a8` / ideal basis: `rb100__op`, `rb01__op`, `rb01__noise`, `rb05__sp_band`; all `done` on `c7i.4xlarge` (3) and `c6i.4xlarge` (1), runner `klt 0.10.0`, 15 of 15 cells `pass` each (jobs `klt-sim-9d70e0cb2225`, `klt-sim-f48cf3602174`, `klt-sim-466d74b9f60b`, `klt-sim-6001eac742d3`) |
+| accepted, not launched within 600 s, then re-submitted | 4 | `rb05__noise`, `rb05__op`, `rb100__noise`, `rb01__sp_band`: `not_launched`, "accepted but did not launch within 600s (still pending)"; the retry pass gave each a second job and left the first `pending` |
+| not carried through | 64 | "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity" (klayout-tools#5849, which the 0.10.0 client does not have the fix for) |
+
+The batch-set exited 4 and the runner stopped there; `batch-set-envelope.json`
+carries every member's error. The eight `pending` jobs it left (the four
+first-pass jobs and their retries) were cancelled at 08:40 to 08:41 UTC.
+`reduction/` is `run_rb_bracket.sh reduce` on the 4 reports: 68
+`missing_report` issues, `complete: false`, so **no complete-campaign claim
+may be drawn from it**. What the 4 reports do establish:
+
+- **The readback holds on this fleet for the committed core.** All 15 hot
+  cells of the two `op` reports read back the card's values at their step and
+  corner section to 1e-6 (`-readback.csv`: `readback_ok` on all 30 rows). At
+  `rb100` the RF pair loads 3.587193 Ω / 11.387914 Ω at `hbt_typ` and
+  4.0176561 Ω / 12.754464 Ω at `hbt_wcs`; at `rb01` one hundredth of them
+  (0.03587193 Ω / 0.11387914 Ω and 0.040176561 Ω / 0.12754464 Ω); `rbp` stays
+  2.75 Ω; `XQb` keeps the `rb100` values and `XQa`, `XQ3`, `XQc` keep
+  25.863674 Ω / 82.106903 Ω (`hbt_typ`) at both steps. These are the values
+  the 2026-12-25 fleet cells read.
+- `rb01` has `op` and `noise` but not `sp_band`, so no step is complete and
+  the reducer prints no ladder row for this record.
+
+**Run 2** (`corners/rb-20261229-084253-22d9a155/`, 08:43 to 09:34 UTC,
+`RB_MAX_IN_FLIGHT=8`, `RB_CAPACITY_WAIT_S=5400`, retries **off**): six
+reports, all `s_ctrl_a8` / ideal (`rb01__op`, `rb01__noise`, `rb01__sp_band`,
+`rb100__op`, `rb10__op`, `rb10__noise`; `c6i.4xlarge` (4) and `c7i.4xlarge`
+(2), runner `klt 0.10.0`, 15 of 15 cells `pass` each; admitted 6 to 19 minutes
+after submission). It was **stopped by the Builder at 09:34 UTC** with its
+other eight members still `pending` (since 08:43 to 09:01), because their
+90-minute wait would have expired at about 10:13 UTC and tripped the same
+admission gate as run 1, leaving eight more `pending` holds; they were
+cancelled at 09:35 UTC. `reduction/` is `run_rb_bracket.sh reduce` on the 6
+reports (the member reports copied as the runner's `collect_members` would
+have, since the stop did not let it run): 66 `missing_report` issues,
+`complete: false`, so no complete-campaign claim may be drawn from it either.
+What it adds over run 1:
+
+- **One complete step of the committed core's ladder, read again on today's
+  fleet.** `s_ctrl_a8`, ideal basis, `rb01` (scale 0.01) on all 15 hot cells:
+  NF290 2.0455397 to 2.6597067 dB, worst hot gap 1.1597067 dB (NFmin@290
+  1.0710666 dB) at `wcs`/125 °C/1.62 V, 0 of 15 cells under 1.5 dB. That is the
+  2026-12-25 ladder's `rb01` row to all eight digits, and `rb100`'s and
+  `rb10`'s `op` read back the card at their scale on 15 of 15 cells each
+  (`readback_ok` on all 45 rows of the three `op` reports; the bias core
+  unscaled at every step).
+
+**Run 3** (`corners/rb-20261229-093722-22d9a155/`, submitted 09:37 UTC,
+`RB_MAX_IN_FLIGHT=8`, **`RB_CAPACITY_WAIT_S=86400`**, retries **off**): the
+same client, gate and unit arrangement, with the capacity wait set to a day so
+that no member is abandoned with a `pending` job while the fleet takes its
+time. It is **live as this is written** and this section states only what its
+reports on disk show; the set completes as the fleet's reservations clear.
+
+At 09:54 UTC, 17 minutes after submission, its eight first members are
+accepted and `pending`, none has been admitted, and no report is on disk, so
+nothing is reduced for it here. Its request set, `client-version`,
+`collection.log` and the growing `batch-set.stderr.log` (every job id as it is
+accepted) are kept beside the other two runs; `batch-set-envelope.json` is
+written only when the batch-set exits.
+
+**To finish:** collect run 3. The unit collects into its `corners/` directory on its own;
+if it has died, recover what reached `done` with `klt sim --attach <job-id>`
+from the job ids on
+[#720](https://github.com/2AMLogic/sg13g2-lna/issues/720) and cancel what is
+still `pending` (it holds fleet capacity); the member reports must then be
+copied as `collect_members` does before `reduce`. Then
+`run_rb_bracket.sh reduce rb-20261229-093722-22d9a155`,
+`cold rb-20261229-093722-22d9a155 <steps>` for the steps that pass at some hot
+cell, and `publish rb-20261229-093722-22d9a155`, as in "Commands" above. Two
+properties of this fleet shape how long that takes: the runner's glob order
+puts all 36 `s_ctrl_a8` members ahead of the array `s_fixi_a80`, the sizing
+the bracket was filed for, so a slow fleet reaches it last; and the client the
+gate authorizes (0.10.0) predates the klayout-tools#5849 fix, so the wait must
+stay longer than the fleet's launch latency. If the runner's `klt` moves from
+0.10.0, rerun `gate` before any further `hot`.

@@ -1,0 +1,1093 @@
+{
+  "schema_version": 1,
+  "status": "error",
+  "request_count": 72,
+  "max_in_flight": 8,
+  "submitted": 8,
+  "refused": 72,
+  "refused_codes": [
+    "not_launched"
+  ],
+  "requests": [
+    {
+      "index": 0,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__ideal__rb01__noise.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-466d74b9f60b",
+      "job_ids": [
+        "klt-sim-466d74b9f60b"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-466d74b9f60b was accepted but did not launch within 600s (still pending) -- check it with klt sim --job-status klt-sim-466d74b9f60b; re-attach it with --attach klt-sim-466d74b9f60b, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-466d74b9f60b",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/corners/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__ideal__rb01__noise/report.json"
+    },
+    {
+      "index": 1,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__ideal__rb01__op.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-f48cf3602174",
+      "job_ids": [
+        "klt-sim-f48cf3602174"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f48cf3602174 was accepted but did not launch within 600s (still pending) -- check it with klt sim --job-status klt-sim-f48cf3602174; re-attach it with --attach klt-sim-f48cf3602174, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-f48cf3602174",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/corners/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__ideal__rb01__op/report.json"
+    },
+    {
+      "index": 2,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__ideal__rb01__sp_band.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-497c2c0860f7",
+      "job_ids": [
+        "klt-sim-497c2c0860f7"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-497c2c0860f7 was accepted but did not launch within 600s (still pending) -- check it with klt sim --job-status klt-sim-497c2c0860f7; re-attach it with --attach klt-sim-497c2c0860f7, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-497c2c0860f7",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/corners/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__ideal__rb01__sp_band/report.json"
+    },
+    {
+      "index": 3,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__ideal__rb05__noise.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-f5b287e5fd52",
+      "job_ids": [
+        "klt-sim-f5b287e5fd52"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 was accepted but did not launch within 600s (still pending) -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-f5b287e5fd52",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/corners/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__ideal__rb05__noise/report.json"
+    },
+    {
+      "index": 4,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__ideal__rb05__op.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-428d04650cc4",
+      "job_ids": [
+        "klt-sim-428d04650cc4"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-428d04650cc4 was accepted but did not launch within 600s (still pending) -- check it with klt sim --job-status klt-sim-428d04650cc4; re-attach it with --attach klt-sim-428d04650cc4, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-428d04650cc4",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/corners/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__ideal__rb05__op/report.json"
+    },
+    {
+      "index": 5,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__ideal__rb05__sp_band.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-6001eac742d3",
+      "job_ids": [
+        "klt-sim-6001eac742d3"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-6001eac742d3 was accepted but did not launch within 600s (still pending) -- check it with klt sim --job-status klt-sim-6001eac742d3; re-attach it with --attach klt-sim-6001eac742d3, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-6001eac742d3",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/corners/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__ideal__rb05__sp_band/report.json"
+    },
+    {
+      "index": 6,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__ideal__rb100__noise.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-7112a5c75a5e",
+      "job_ids": [
+        "klt-sim-7112a5c75a5e"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-7112a5c75a5e was accepted but did not launch within 600s (still pending) -- check it with klt sim --job-status klt-sim-7112a5c75a5e; re-attach it with --attach klt-sim-7112a5c75a5e, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-7112a5c75a5e",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/corners/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__ideal__rb100__noise/report.json"
+    },
+    {
+      "index": 7,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__ideal__rb100__op.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-9d70e0cb2225",
+      "job_ids": [
+        "klt-sim-9d70e0cb2225"
+      ],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-9d70e0cb2225 was accepted but did not launch within 600s (still pending) -- check it with klt sim --job-status klt-sim-9d70e0cb2225; re-attach it with --attach klt-sim-9d70e0cb2225, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-9d70e0cb2225",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ],
+      "expected_report": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/corners/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__ideal__rb100__op/report.json"
+    },
+    {
+      "index": 8,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__ideal__rb100__sp_band.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 9,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__ideal__rb10__noise.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 10,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__ideal__rb10__op.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 11,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__ideal__rb10__sp_band.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 12,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__ideal__rb25__noise.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 13,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__ideal__rb25__op.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 14,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__ideal__rb25__sp_band.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 15,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__ideal__rb50__noise.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 16,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__ideal__rb50__op.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 17,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__ideal__rb50__sp_band.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 18,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__lc_em__rb01__noise.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 19,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__lc_em__rb01__op.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 20,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__lc_em__rb01__sp_band.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 21,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__lc_em__rb05__noise.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 22,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__lc_em__rb05__op.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 23,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__lc_em__rb05__sp_band.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 24,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__lc_em__rb100__noise.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 25,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__lc_em__rb100__op.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 26,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__lc_em__rb100__sp_band.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 27,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__lc_em__rb10__noise.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 28,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__lc_em__rb10__op.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 29,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__lc_em__rb10__sp_band.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 30,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__lc_em__rb25__noise.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 31,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__lc_em__rb25__op.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 32,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__lc_em__rb25__sp_band.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 33,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__lc_em__rb50__noise.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 34,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__lc_em__rb50__op.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 35,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_ctrl_a8__lc_em__rb50__sp_band.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 36,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_fixi_a80__ideal__rb01__noise.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 37,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_fixi_a80__ideal__rb01__op.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 38,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_fixi_a80__ideal__rb01__sp_band.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 39,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_fixi_a80__ideal__rb05__noise.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 40,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_fixi_a80__ideal__rb05__op.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 41,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_fixi_a80__ideal__rb05__sp_band.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 42,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_fixi_a80__ideal__rb100__noise.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 43,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_fixi_a80__ideal__rb100__op.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 44,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_fixi_a80__ideal__rb100__sp_band.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 45,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_fixi_a80__ideal__rb10__noise.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 46,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_fixi_a80__ideal__rb10__op.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 47,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_fixi_a80__ideal__rb10__sp_band.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 48,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_fixi_a80__ideal__rb25__noise.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 49,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_fixi_a80__ideal__rb25__op.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 50,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_fixi_a80__ideal__rb25__sp_band.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 51,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_fixi_a80__ideal__rb50__noise.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 52,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_fixi_a80__ideal__rb50__op.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 53,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_fixi_a80__ideal__rb50__sp_band.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 54,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_fixi_a80__lc_em__rb01__noise.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 55,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_fixi_a80__lc_em__rb01__op.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 56,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_fixi_a80__lc_em__rb01__sp_band.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 57,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_fixi_a80__lc_em__rb05__noise.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 58,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_fixi_a80__lc_em__rb05__op.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 59,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_fixi_a80__lc_em__rb05__sp_band.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 60,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_fixi_a80__lc_em__rb100__noise.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 61,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_fixi_a80__lc_em__rb100__op.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 62,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_fixi_a80__lc_em__rb100__sp_band.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 63,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_fixi_a80__lc_em__rb10__noise.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 64,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_fixi_a80__lc_em__rb10__op.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 65,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_fixi_a80__lc_em__rb10__sp_band.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 66,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_fixi_a80__lc_em__rb25__noise.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 67,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_fixi_a80__lc_em__rb25__op.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 68,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_fixi_a80__lc_em__rb25__sp_band.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 69,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_fixi_a80__lc_em__rb50__noise.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 70,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_fixi_a80__lc_em__rb50__op.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    },
+    {
+      "index": 71,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-080459-22d9a155/rb__s_fixi_a80__lc_em__rb50__sp_band.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch job klt-sim-f5b287e5fd52 of abandoned member 3 is still pending past its 600s grace window; not submitting the remaining members while it holds fleet capacity -- check it with klt sim --job-status klt-sim-f5b287e5fd52; re-attach it with --attach klt-sim-f5b287e5fd52, or --attach <batch-shards.json> for a sharded run",
+        "code": "not_launched"
+      },
+      "shards": []
+    }
+  ]
+}
