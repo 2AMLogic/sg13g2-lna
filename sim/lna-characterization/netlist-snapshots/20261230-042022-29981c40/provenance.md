@@ -1,0 +1,14 @@
+- **PDK**: `ihp-sg13g2` release `0.3.0` (tarball-marker); submission-host HBT/MOS hashes in `20261230-042022-29981c40.pdk-provenance.json`.
+- **Passive model inputs** (sha256): `cornerRES.lib` `2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e`; `resistors_mod.lib` `c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f`; `cornerCAP.lib` `4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56`; `capacitors_mod.lib` `94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e`; `r3_cmc.osdi` `4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350`;
+- **Runner**: client klt `0.10.17.dev127+g6e1caf0e336e` (reported by the clients); reduction on `klt 0.10.17.dev127+g6e1caf0e336e`; backend `batch`. Jobs:
+  - `control_noise`: job `klt-sim-fbf8833ea3a2`, c7i.4xlarge, runner klt `0.10.9`, state `done`, status `pass`, 27 corners
+  - `control_op`: job `klt-sim-24aa942bf9f1`, c7i.4xlarge, runner klt `0.10.9`, state `done`, status `pass`, 27 corners
+  - `control_sp_band`: job `klt-sim-554b0a9b7171`, c7i.4xlarge, runner klt `0.10.9`, state `done`, status `pass`, 27 corners
+  - `control_sp_stab`: job `klt-sim-4fb125da30c0`, c7i.4xlarge, runner klt `0.10.9`, state `done`, status `pass`, 27 corners
+  - `drawn_noise`: job `klt-sim-346ad0340ec2`, c7i.4xlarge, runner klt `0.10.9`, state `failed`, status `error`, 243 corners
+  - `drawn_op`: job `klt-sim-5bd9e011cd8a`, m6i.4xlarge, runner klt `0.10.9`, state `failed`, status `error`, 243 corners
+  - `drawn_sp_band`: job `klt-sim-6125bdde869c`, c7i.4xlarge, runner klt `0.10.9`, state `failed`, status `error`, 243 corners
+  - `drawn_sp_stab`: job `klt-sim-c14ea73fcef2`, c6i.4xlarge, runner klt `0.10.9`, state `failed`, status `error`, 243 corners
+  - `probe`: job `klt-sim-7d1e75811d1f`, c7i.4xlarge, runner klt `0.10.9`, state `done`, status `pass`, 27 corners
+- **Reports whose status is not `pass`**: drawn_noise: status error; drawn_op: status error; drawn_sp_band: status error; drawn_sp_stab: status error (cells ngspice could not solve; listed in the record).
+- **Timestamp**: 2026-12-30T05:12:32Z, Loom Builder (agent), issue #707.
