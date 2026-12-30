@@ -700,7 +700,7 @@
       "dut": "present",
       "family": "lna-core-envelope",
       "id": "core-envelope-rb-bracket-unrun",
-      "limitations": "The four stopped runs have separate record IDs. The December 25 and 26 reductions reproduce each sizing's scale-1.0 reference on the available ideal-passive hot cells under its own rule. At 1% RF base resistance the array's worst ideal-passive hot cell exceeds 1.5 dB by 0.2413191 dB. The second December 29 run repeats the committed core's 1% step, with a worst gap of 1.1597067 dB. The latest hot collection, the qualifying cold and nominal cells and the published bracket record are outstanding in this checkout. These measurements bound the pre-match model lever only. Layout adoption requires separate extracted evidence.",
+      "limitations": "The four stopped runs have separate record IDs. The December 25 and 26 reductions reproduce each sizing's scale-1.0 reference on the available ideal-passive hot cells under its own rule. At 1% RF base resistance the array's worst ideal-passive hot cell exceeds 1.5 dB by 0.2413191 dB. The second December 29 run repeats the committed core's 1% step, with a worst gap of 1.1597067 dB. The latest hot collection, the qualifying cold and nominal cells and the published bracket record are outstanding in this checkout. These measurements bound the pre-match model lever only. Layout adoption requires separate extracted evidence. On 2026-12-30 the fleet runner had moved to klt 0.10.9: the run-3 record cannot be completed (16 version mismatches, 53 missing), a new three-cell gate passed with a 0.10.9 client, and rb-20261230-144142-fff49458 holds 22 of 72 hot reports (50 missing). Its two complete steps, the committed core at rb01 on ideal passives and the array at rb10 on the lc_em basis, pass no hot cell; no control is evaluated and no record is published.",
       "records": [
         {
           "corners": {
@@ -788,13 +788,49 @@
         },
         {
           "corners": {
-            "files": 4,
-            "git_blob_digest": "sha256:286ade6214c6c2d0d51db083944da7dc04a6a13ea319171d694982eebf81ff1a"
+            "files": 921,
+            "git_blob_digest": "sha256:17b23ba0a7c1b35dc51f8ecb636327b41d99e2350088b4adc2be7fa5aa62923d"
           },
           "id": "rb-20261229-093722-22d9a155",
           "netlist_snapshots": {
             "files": 145,
             "git_blob_digest": "sha256:bd9cb144180b7ffdcf4d484d0bf373122a6a868c9109724fcee75475d325cd06"
+          },
+          "published_files": []
+        },
+        {
+          "corners": {
+            "files": 11,
+            "git_blob_digest": "sha256:201c0bafe55a54a0f43a9bef977fc64a80e64bfdf788a9f433571be9de6fd9a1"
+          },
+          "id": "rbgate-20261230-141708-fff49458",
+          "netlist_snapshots": {
+            "files": 7,
+            "git_blob_digest": "sha256:c043b78e94e2aa87496b6003b34aa4b1f102fe38dc8cad06c2aca557aafd9611"
+          },
+          "published_files": []
+        },
+        {
+          "corners": {
+            "files": 24,
+            "git_blob_digest": "sha256:8c9e20d625fe17ecf2cb4d8d0e94ea564e113f87f659da366a012b0869cfd2cb"
+          },
+          "id": "rbgate-20261230-142800-fff49458",
+          "netlist_snapshots": {
+            "files": 7,
+            "git_blob_digest": "sha256:213d2288f28c0dbebc3e5e0beb65f1a68769dfa249a63553be6d91f82940a8a9"
+          },
+          "published_files": []
+        },
+        {
+          "corners": {
+            "files": 1069,
+            "git_blob_digest": "sha256:705b2190b42fd20583f96fe232e91baadd70206c682bb3094955fd17b34a698b"
+          },
+          "id": "rb-20261230-144142-fff49458",
+          "netlist_snapshots": {
+            "files": 145,
+            "git_blob_digest": "sha256:e64ce46c8b2dbb30b0f09adc5c35d5613b21793a27a7f11ac40e60c056485853"
           },
           "published_files": []
         }
@@ -816,7 +852,7 @@
         "dut-netlist",
         "em-model"
       ],
-      "summary": "The base-resistance bracket scales rbx and rbi on the RF pair of the pre-match core. The bench ships with a live negative control, a passing gate, the December 25 and 26 partial hot runs (22 and 19 reports), and the December 29 stopped runs (4 and 6 reports). The checkout contains the request snapshot and early submission logs for rb-20261229-093722-22d9a155.",
+      "summary": "The base-resistance bracket scales rbx and rbi on the RF pair of the pre-match core. The bench ships with a live negative control, a passing gate, the December 25 and 26 partial hot runs (22 and 19 reports), and the December 29 stopped runs (4 and 6 reports). The checkout contains the request snapshot and early submission logs for rb-20261229-093722-22d9a155. On 2026-12-30 the fleet runner had moved to klt 0.10.9: the run-3 record cannot be completed (16 version mismatches, 53 missing), a new three-cell gate passed with a 0.10.9 client, and rb-20261230-144142-fff49458 holds 22 of 72 hot reports (50 missing). Its two complete steps, the committed core at rb01 on ideal passives and the array at rb10 on the lc_em basis, pass no hot cell; no control is evaluated and no record is published.",
       "tool_pins": {
         "ngspice": "ngspice via klt sim (local, single cell, for the negative control; batch fleet for the grid)",
         "osdi_models": true,
@@ -3663,7 +3699,7 @@
     "sim/lna-characterization/tests/test_parse_lna_sweep.py": "sha256:026104408ab50ec98e85156da5833bdd61140c716daef4fbccd924ca30627377",
     "sim/lna-characterization/tests/test_render_results.py": "sha256:f338c815416b0d61517c715e5e47f54a69cb7cd72d3847fc88be11b0ef798f41",
     "sim/lna-characterization/views/20260926-122301-088c734-nfmin290.csv": "sha256:f419185943f2d86a25f14b93954d2daca8d3c6358227ad6b14b814d3497eaaf7",
-    "sim/lna-core-envelope/README.md": "sha256:c64854dcaf789570bee74c3258c0bb6027545c3a23ce7a45cd0051daabd67368",
+    "sim/lna-core-envelope/README.md": "sha256:d7d45cd4ebbc20b70773c975a58e572620f3eb4459f627298940c1476f6c5464",
     "sim/lna-core-envelope/attribute_control_drift.py": "sha256:5b157fc7a874a5b34d7c4907c8221dad7fec612c65049686530944d55a3f9aeb",
     "sim/lna-core-envelope/core_envelope_campaign.py": "sha256:0b6bd281ab46194392b5debe2c5aa9f8493f81c5e3d87189467641c010fd3f95",
     "sim/lna-core-envelope/core_envelope_lifecycle.py": "sha256:32840dd2684900205ab2c40191de8c7ae229386c1437262e2cb80f9ca62a9bd8",

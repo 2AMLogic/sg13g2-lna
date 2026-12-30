@@ -1,0 +1,547 @@
+{
+  "schema_version": 1,
+  "requests": [
+    {
+      "index": 0,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb50__sp_band.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb50__sp_band",
+      "status": "running",
+      "job_id": "klt-sim-cd0709ef8efb",
+      "job_ids": [
+        "klt-sim-cd0709ef8efb"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 1,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb50__op.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb50__op",
+      "status": "running",
+      "job_id": "klt-sim-0836e478be18",
+      "job_ids": [
+        "klt-sim-0836e478be18"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 2,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb50__noise.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb50__noise",
+      "status": "running",
+      "job_id": "klt-sim-9a39ca13f13e",
+      "job_ids": [
+        "klt-sim-9a39ca13f13e"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 3,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb25__sp_band.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb25__sp_band",
+      "status": "running",
+      "job_id": "klt-sim-4ef68f1362de",
+      "job_ids": [
+        "klt-sim-4ef68f1362de"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 4,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb25__op.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb25__op",
+      "status": "running",
+      "job_id": "klt-sim-040b3aad277b",
+      "job_ids": [
+        "klt-sim-040b3aad277b"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 5,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb25__noise.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb25__noise",
+      "status": "running",
+      "job_id": "klt-sim-59644c7cff15",
+      "job_ids": [
+        "klt-sim-59644c7cff15"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 6,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb10__sp_band.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb10__sp_band",
+      "status": "pass",
+      "job_id": "klt-sim-14ae3150cb40",
+      "job_ids": [
+        "klt-sim-14ae3150cb40"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 7,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb10__op.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb10__op",
+      "status": "pass",
+      "job_id": "klt-sim-20359c216de0",
+      "job_ids": [
+        "klt-sim-20359c216de0"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 8,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb10__noise.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb10__noise",
+      "status": "pass",
+      "job_id": "klt-sim-ee16266d7a0c",
+      "job_ids": [
+        "klt-sim-ee16266d7a0c"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 9,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb100__sp_band.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb100__sp_band",
+      "status": "running",
+      "job_id": "klt-sim-c9a5d0d1501d",
+      "job_ids": [
+        "klt-sim-c9a5d0d1501d"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 10,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb100__op.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb100__op",
+      "status": "running",
+      "job_id": "klt-sim-42a965fe8231",
+      "job_ids": [
+        "klt-sim-42a965fe8231"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 11,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb100__noise.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb100__noise",
+      "status": "pass",
+      "job_id": "klt-sim-fd65b7861dfe",
+      "job_ids": [
+        "klt-sim-fd65b7861dfe"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 12,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb05__sp_band.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb05__sp_band",
+      "status": "pass",
+      "job_id": "klt-sim-50553ea1a6a7",
+      "job_ids": [
+        "klt-sim-50553ea1a6a7"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 13,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb05__op.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb05__op",
+      "status": "running",
+      "job_id": "klt-sim-6264396b60fe",
+      "job_ids": [
+        "klt-sim-6264396b60fe"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 14,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb05__noise.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb05__noise",
+      "status": "pass",
+      "job_id": "klt-sim-83de5a8ff61b",
+      "job_ids": [
+        "klt-sim-83de5a8ff61b"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 15,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb01__sp_band.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb01__sp_band",
+      "status": "running",
+      "job_id": "klt-sim-924726e185b2",
+      "job_ids": [
+        "klt-sim-924726e185b2"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 16,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb01__op.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb01__op",
+      "status": "running",
+      "job_id": "klt-sim-3004d9756ecb",
+      "job_ids": [
+        "klt-sim-3004d9756ecb"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 17,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb01__noise.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb01__noise",
+      "status": "running",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 1
+    },
+    {
+      "index": 18,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__ideal__rb50__sp_band.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_fixi_a80__ideal__rb50__sp_band",
+      "status": "running",
+      "job_id": "klt-sim-9cefc0a800aa",
+      "job_ids": [
+        "klt-sim-9cefc0a800aa"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 19,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__ideal__rb50__op.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_fixi_a80__ideal__rb50__op",
+      "status": "running",
+      "job_id": "klt-sim-30d96d7f0dfb",
+      "job_ids": [
+        "klt-sim-30d96d7f0dfb"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 20,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__ideal__rb50__noise.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_fixi_a80__ideal__rb50__noise",
+      "status": "running",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 1
+    },
+    {
+      "index": 21,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__ideal__rb25__sp_band.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_fixi_a80__ideal__rb25__sp_band",
+      "status": "running",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 1
+    },
+    {
+      "index": 22,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__ideal__rb25__op.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_fixi_a80__ideal__rb25__op",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 23,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__ideal__rb25__noise.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_fixi_a80__ideal__rb25__noise",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 24,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__ideal__rb10__sp_band.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_fixi_a80__ideal__rb10__sp_band",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 25,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__ideal__rb10__op.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_fixi_a80__ideal__rb10__op",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 26,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__ideal__rb10__noise.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_fixi_a80__ideal__rb10__noise",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 27,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__ideal__rb100__sp_band.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_fixi_a80__ideal__rb100__sp_band",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 28,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__ideal__rb100__op.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_fixi_a80__ideal__rb100__op",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 29,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__ideal__rb100__noise.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_fixi_a80__ideal__rb100__noise",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 30,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__ideal__rb05__sp_band.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_fixi_a80__ideal__rb05__sp_band",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 31,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__ideal__rb05__op.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_fixi_a80__ideal__rb05__op",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 32,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__ideal__rb05__noise.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_fixi_a80__ideal__rb05__noise",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 33,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__ideal__rb01__sp_band.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_fixi_a80__ideal__rb01__sp_band",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 34,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__ideal__rb01__op.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_fixi_a80__ideal__rb01__op",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 35,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__ideal__rb01__noise.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_fixi_a80__ideal__rb01__noise",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 36,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_ctrl_a8__lc_em__rb50__sp_band.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_ctrl_a8__lc_em__rb50__sp_band",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 37,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_ctrl_a8__lc_em__rb50__op.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_ctrl_a8__lc_em__rb50__op",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 38,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_ctrl_a8__lc_em__rb50__noise.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_ctrl_a8__lc_em__rb50__noise",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 39,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_ctrl_a8__lc_em__rb25__sp_band.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_ctrl_a8__lc_em__rb25__sp_band",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 40,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_ctrl_a8__lc_em__rb25__op.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_ctrl_a8__lc_em__rb25__op",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 41,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_ctrl_a8__lc_em__rb25__noise.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_ctrl_a8__lc_em__rb25__noise",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 42,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_ctrl_a8__lc_em__rb10__sp_band.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_ctrl_a8__lc_em__rb10__sp_band",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 43,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_ctrl_a8__lc_em__rb10__op.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_ctrl_a8__lc_em__rb10__op",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 44,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_ctrl_a8__lc_em__rb100__sp_band.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_ctrl_a8__lc_em__rb100__sp_band",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 45,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_ctrl_a8__lc_em__rb100__op.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_ctrl_a8__lc_em__rb100__op",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 46,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_ctrl_a8__lc_em__rb100__noise.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_ctrl_a8__lc_em__rb100__noise",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 47,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_ctrl_a8__lc_em__rb05__op.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_ctrl_a8__lc_em__rb05__op",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 48,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_ctrl_a8__lc_em__rb05__noise.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_ctrl_a8__lc_em__rb05__noise",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 49,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_ctrl_a8__lc_em__rb01__op.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_ctrl_a8__lc_em__rb01__op",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 50,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_ctrl_a8__ideal__rb50__op.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_ctrl_a8__ideal__rb50__op",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 51,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_ctrl_a8__ideal__rb25__op.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_ctrl_a8__ideal__rb25__op",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 52,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_ctrl_a8__ideal__rb10__op.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_ctrl_a8__ideal__rb10__op",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 53,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_ctrl_a8__ideal__rb100__op.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_ctrl_a8__ideal__rb100__op",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 54,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_ctrl_a8__ideal__rb100__noise.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_ctrl_a8__ideal__rb100__noise",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 55,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_ctrl_a8__ideal__rb05__op.request.json",
+      "dir": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rb-20261230-144142-fff49458/rb__s_ctrl_a8__ideal__rb05__op",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    }
+  ]
+}

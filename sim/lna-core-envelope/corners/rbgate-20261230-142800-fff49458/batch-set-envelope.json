@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "status": "pass",
+  "request_count": 3,
+  "max_in_flight": 3,
+  "submitted": 3,
+  "refused": 0,
+  "refused_codes": [],
+  "requests": [
+    {
+      "index": 0,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rbgate-20261230-142800-fff49458/rb__s_fixi_a80__ideal__rb50__noise.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-9856d69d28c7",
+      "job_ids": [
+        "klt-sim-9856d69d28c7"
+      ],
+      "report": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rbgate-20261230-142800-fff49458/rb__s_fixi_a80__ideal__rb50__noise/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-9856d69d28c7",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rbgate-20261230-142800-fff49458/rb__s_fixi_a80__ideal__rb50__op.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-fcc56927ef3e",
+      "job_ids": [
+        "klt-sim-fcc56927ef3e"
+      ],
+      "report": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rbgate-20261230-142800-fff49458/rb__s_fixi_a80__ideal__rb50__op/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-fcc56927ef3e",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "request": "/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rbgate-20261230-142800-fff49458/rb__s_fixi_a80__ideal__rb50__sp_band.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-68237047780d",
+      "job_ids": [
+        "klt-sim-68237047780d"
+      ],
+      "report": "/dev/shm/rb693/repo/sim/lna-core-envelope/corners/rbgate-20261230-142800-fff49458/rb__s_fixi_a80__ideal__rb50__sp_band/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-68237047780d",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    }
+  ]
+}

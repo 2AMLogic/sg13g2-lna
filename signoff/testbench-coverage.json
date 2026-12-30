@@ -499,7 +499,7 @@
       "dut": "present",
       "family": "lna-core-envelope",
       "id": "core-envelope-rb-bracket-unrun",
-      "limitations": "The four stopped runs have separate record IDs. The December 25 and 26 reductions reproduce each sizing's scale-1.0 reference on the available ideal-passive hot cells under its own rule. At 1% RF base resistance the array's worst ideal-passive hot cell exceeds 1.5 dB by 0.2413191 dB. The second December 29 run repeats the committed core's 1% step, with a worst gap of 1.1597067 dB. The latest hot collection, the qualifying cold and nominal cells and the published bracket record are outstanding in this checkout. These measurements bound the pre-match model lever only. Layout adoption requires separate extracted evidence.",
+      "limitations": "The four stopped runs have separate record IDs. The December 25 and 26 reductions reproduce each sizing's scale-1.0 reference on the available ideal-passive hot cells under its own rule. At 1% RF base resistance the array's worst ideal-passive hot cell exceeds 1.5 dB by 0.2413191 dB. The second December 29 run repeats the committed core's 1% step, with a worst gap of 1.1597067 dB. The latest hot collection, the qualifying cold and nominal cells and the published bracket record are outstanding in this checkout. These measurements bound the pre-match model lever only. Layout adoption requires separate extracted evidence. On 2026-12-30 the fleet runner had moved to klt 0.10.9: the run-3 record cannot be completed (16 version mismatches, 53 missing), a new three-cell gate passed with a 0.10.9 client, and rb-20261230-144142-fff49458 holds 22 of 72 hot reports (50 missing). Its two complete steps, the committed core at rb01 on ideal passives and the array at rb10 on the lc_em basis, pass no hot cell; no control is evaluated and no record is published.",
       "record_ids": [
         "rbneg-20261224-115907-62f97258",
         "rbgate-20261224-140008-92ee0374",
@@ -508,7 +508,10 @@
         "rb-20261226-120500-48b28747",
         "rb-20261229-080459-22d9a155",
         "rb-20261229-084253-22d9a155",
-        "rb-20261229-093722-22d9a155"
+        "rb-20261229-093722-22d9a155",
+        "rbgate-20261230-141708-fff49458",
+        "rbgate-20261230-142800-fff49458",
+        "rb-20261230-144142-fff49458"
       ],
       "reducers": [
         "sim/lna-core-envelope/reduce_rb_bracket.py"
@@ -527,7 +530,7 @@
         "dut-netlist",
         "em-model"
       ],
-      "summary": "The base-resistance bracket scales rbx and rbi on the RF pair of the pre-match core. The bench ships with a live negative control, a passing gate, the December 25 and 26 partial hot runs (22 and 19 reports), and the December 29 stopped runs (4 and 6 reports). The checkout contains the request snapshot and early submission logs for rb-20261229-093722-22d9a155.",
+      "summary": "The base-resistance bracket scales rbx and rbi on the RF pair of the pre-match core. The bench ships with a live negative control, a passing gate, the December 25 and 26 partial hot runs (22 and 19 reports), and the December 29 stopped runs (4 and 6 reports). The checkout contains the request snapshot and early submission logs for rb-20261229-093722-22d9a155. On 2026-12-30 the fleet runner had moved to klt 0.10.9: the run-3 record cannot be completed (16 version mismatches, 53 missing), a new three-cell gate passed with a 0.10.9 client, and rb-20261230-144142-fff49458 holds 22 of 72 hot reports (50 missing). Its two complete steps, the committed core at rb01 on ideal passives and the array at rb10 on the lc_em basis, pass no hot cell; no control is evaluated and no record is published.",
       "tool_pins": {
         "ngspice": "ngspice via klt sim (local, single cell, for the negative control; batch fleet for the grid)",
         "osdi_models": true,

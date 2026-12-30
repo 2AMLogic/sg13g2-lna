@@ -1,0 +1,1 @@
+2026-12-30: first klt 0.10.9 gate attempt. The foreground command hit a 580 s shell timeout with 1 of 3 reports; klt-sim-51e387c18301 and klt-sim-5ccdd8280d1d were cancelled. No gate-verdict.json. The passing gate is rbgate-20261230-142800-fff49458.
