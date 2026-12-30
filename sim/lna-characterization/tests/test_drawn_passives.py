@@ -26,11 +26,33 @@ class Generator(unittest.TestCase):
         left = [l.split()[0] for l in text.splitlines() if l[:1] in ("R", "C")]
         self.assertEqual(left, ["Rle", "Rlc", "Rlb"])
         self.assertEqual(sum(l.startswith("XCin_") for l in text.splitlines()), 16)
+        self.assertIn("XRbleed xout vss vss rhigh w=0.5u l=33.715u", text)
         self.assertIn("XRseed vdd nc_a vss rhigh w=0.5u l=98.82u b=33", text)
         self.assertIn("XCpin_0 xin vss cap_cmim w=20.375u l=20.375u", text)
         self.assertIn("XCin_0 b1 xin cap_cmim", text)  # mim_top first (PLUS)
         kept = [l for l in DUT.splitlines() if l[:1] not in ("R", "C")]
         self.assertTrue(set(kept) <= set(text.splitlines()))
+
+    def test_bleed_comparison_accounts_for_partial_cells_and_resistor_corners(self):
+        with (D.RECORDS / "20261228-201432-48dd4a83-summary.csv").open(newline="") as stream:
+            rows = [r for r in csv.DictReader(stream) if r["drawing"] == "rhigh-w0p5"]
+        reference = {D.V.norm_key(r["corner_label"], r["temp_c"], r["vdd_v"]): float(r["s22_db_worst"])
+                     for r in rows if r["s22_db_worst"]}
+        cells = {rc: {} for rc in D.COMBOS}
+        for k, value in reference.items():
+            cells["typ", "typ"][k] = {"s22_db_worst": value + 1e-5, "ic1": 0.003}
+        k = D.GRADED[0]
+        cells["typ", "typ"][k]["s22_db_worst"] += 0.001
+        cells["bcs", "typ"][k] = {"ic1": 0.004}
+        cells["wcs", "typ"][k] = {"s22_db_worst": -15}
+        output = D.bleed_comparison(cells)
+        data = [line for line in output if line.startswith(tuple(f"| {c}/" for c in D.GRADED_LABELS))]
+        self.assertEqual(len(data), 27)
+        self.assertIn(" | no | 4 / 3 / unsolved |", data[0])
+        self.assertIn("unsolved / ", data[0])
+        self.assertIn(" / -15 |", data[0])
+        self.assertEqual(sum(" | yes | " in line for line in data), 25)
+        self.assertEqual(sum(" | — | — | " in line for line in data), 1)
 
     def test_indented_card_is_still_partition_checked(self):
         dut = DUT.replace("\nRle ", "\n  Rextra rfin vss 10k m=1\nRle ")

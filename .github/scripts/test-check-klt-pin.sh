@@ -47,6 +47,8 @@
 #  25. a governed report missing                                 -> FAILS
 #  26. item 9's klt value outside pins.tools, or compact JSON    -> FAILS / passes
 #  27. truncated or internally inconsistent layout version record -> FAILS
+#  28. a runset runner's KLT_RELEASE, its report and its README.md prose
+#      disagreeing, or either of the first and last missing       -> FAILS
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 CHECKER="$HERE/check-klt-pin.sh"
@@ -56,6 +58,8 @@ pass=0; fail=0
 S=0.10.14
 L=0.9.2
 KLAY=0.30.12
+R=0.10.10 # run_lvs_runset.sh's own pin
+C=0.10.15 # run_lvs_committed.sh's own pin
 REPORTS="drc_report extract_report lvs_report lvs_full_report erc_report native_drc_report"
 
 mkroot() { # mkroot <name> [klt-in-runner] [klayout-in-runner] [klayout-in-flow]
@@ -85,6 +89,12 @@ EOF
   for r in $REPORTS; do
     printf '{"provenance": {"klt_version": "%s"}}\n' "$L" > "$d/layout/lna_core/$r.json"
   done
+  local pair n v
+  for pair in "runset $R" "committed $C"; do
+    read -r n v <<< "$pair"
+    printf 'KLT_RELEASE="%s"\n' "$v" > "$d/layout/run_lvs_$n.sh"
+    printf '{"provenance": {"klt_version": "%s"}}\n' "$v" > "$d/layout/lna_core/lvs_${n}_report.json"
+  done
   printf 'python3 -m pip install "klayout-tools==%s"\n' "$S" > "$d/.github/scripts/check-signoff.sh"
   # two installs, like the real workflow's attest and signoff jobs
   printf 'run: python3 -m pip install "klayout-tools==%s"\nrun: python3 -m pip install "klayout-tools==%s"\n' "$S" "$S" \
@@ -99,6 +109,7 @@ EOF
   {
     printf '| klayout-tools (`klt`), signoff | `klayout-tools==%s` | `.github/workflows/signoff.yml`, `signoff/README.md` |\n' "$S"
     printf '| klayout-tools (`klt`), layout evidence | `uvx --isolated --from klayout-tools==%s --with klayout==%s klt` | `layout/run_flow.sh` (`KLT_RELEASE`) |\n' "$L" "$klay_f"
+    printf '[s](layout/run_lvs_runset.sh) produces with klt %s, [c](layout/run_lvs_committed.sh) produces with klt %s\n' "$R" "$C"
     printf '.github/scripts/check-signoff.sh       # T1 verdict of record is current (needs klayout-tools==%s)\n' "$S"
   } > "$d/README.md"
   {
@@ -297,6 +308,27 @@ done
 mkroot release_type
 sed -i 's/"is_release": true/"is_release": 1/' "$TMP/release_type/$version_file"
 run "the layout release flag must be a JSON boolean" 1 release_type "$version_file: is_release"
+
+# the runset runners' own pins, each tied to its report and README.md prose
+for pair in "runset $R" "committed $C"; do
+  read -r n v <<< "$pair"
+  script="layout/run_lvs_$n.sh"
+
+  mkroot "prose_$n"; sed -i "s|\($script) produces with klt \)$v|\10.10.13|" "$TMP/prose_$n/README.md"
+  run "$n: stale release in README.md prose fails" 1 "prose_$n" \
+    "README.md says $script produces with klt '0.10.13 ', its KLT_RELEASE is $v"
+
+  mkroot "gone_$n"; sed -i "s|$script) produces with|$script) writes|" "$TMP/gone_$n/README.md"
+  run "$n: README.md that stops naming the release fails" 1 "gone_$n" \
+    "README.md says $script produces with klt 'nothing'"
+
+  mkroot "report_$n"; sed -i "s/$v/0.10.13/" "$TMP/report_$n/layout/lna_core/lvs_${n}_report.json"
+  run "$n: report minted by another release fails" 1 "report_$n" \
+    "lvs_${n}_report.json: provenance.klt_version is '0.10.13', expected '$v'"
+
+  mkroot "home_$n"; sed -i '/^KLT_RELEASE=/d' "$TMP/home_$n/$script"
+  run "$n: missing KLT_RELEASE fails" 1 "home_$n" "no KLT_RELEASE in $script"
+done
 
 echo "$pass passed, $fail failed"
 [ "$fail" -eq 0 ]

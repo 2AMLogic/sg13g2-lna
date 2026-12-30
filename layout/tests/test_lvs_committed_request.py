@@ -124,10 +124,18 @@ class Request(Base):
         self.assertEqual(list(b), ["Lc", "Rlc", "Le", "Rle", "Cin", "Rseed", "Rp"])
         self.assertEqual(b["Lc"], {"model": "inductor", "substrate": "vss", "w": "6.1u", "s": "3.29u",
                                    "d": "110.11u", "nr_r": "5"})
-        self.assertEqual(b["Cin"], {"model": "cap_cmim", "w": "64.5u", "l": "64.5u"})
+        self.assertEqual(b["Cin"], {"model": "cap_cmim", "w": "64.5u", "l": "64.5u",
+                                    "top": "b1", "m": 16})
         self.assertEqual(b["Rseed"], {"model": "rhigh", "substrate": "vss", "w": "0.5u", "l": "99.975u",
                                       "ps": "0.18u", "b": "33"})
         self.assertEqual(b["Rp"], {"model": "rppd", "substrate": "vss", "w": "1u", "l": "12.885u"})
+
+    def test_a_single_unit_cap_states_its_plate_and_keeps_the_card_m(self):
+        spec = json.loads(json.dumps(SPEC))
+        del spec["Cin"]["count"]
+        spec["Cin"]["mim_top"] = "xin"
+        b = self.request(self.rz(spec=spec))["reference"]["ideal_passives"][".TOP"]
+        self.assertEqual(b["Cin"], {"model": "cap_cmim", "w": "64.5u", "l": "64.5u", "top": "xin"})
 
     def test_modeled_losses_are_dropped_by_topology(self):
         b = self.request(self.rz())["reference"]["ideal_passives"][".TOP"]
@@ -198,6 +206,11 @@ class Refusals(Base):
                               "Rle": {"of": "Le", "topology": "parallel", "reason": "t"}})
         self.assertDies(rz, "topology must be parallel or series")
 
+    def test_cap_without_a_drawn_top_plate(self):
+        spec = json.loads(json.dumps(SPEC))
+        del spec["Cin"]["mim_top"]
+        self.assertDies(self.rz(spec=spec), "a cmim without mim_top")
+
     def test_partition_violation_still_fails(self):
         rz = self.rz()
         rz["modeled_in_device"] = {}
@@ -215,6 +228,7 @@ class Committed(unittest.TestCase):
         self.assertEqual(req["reference"]["form"], "subckt-call")
         self.assertEqual(req["reference"]["netlist"], "../../design/netlist/lna.spice")
         self.assertTrue(Path(req["deck_file"]).is_absolute())
+        self.assertNotIn("hints", req)
 
 
 if __name__ == "__main__":

@@ -36,12 +36,16 @@
         "Cin": {
           "model": "cap_cmim",
           "w": "64.5u",
-          "l": "64.5u"
+          "l": "64.5u",
+          "top": "b1",
+          "m": 16
         },
         "Cout": {
           "model": "cap_cmim",
           "w": "64.5u",
-          "l": "64.5u"
+          "l": "64.5u",
+          "top": "outn",
+          "m": 16
         },
         "Lb": {
           "model": "inductor",
@@ -57,33 +61,42 @@
         "Cpin": {
           "model": "cap_cmim",
           "w": "20.375u",
-          "l": "20.375u"
+          "l": "20.375u",
+          "top": "xin"
         },
         "Cpout": {
           "model": "cap_cmim",
           "w": "18.28u",
-          "l": "18.28u"
+          "l": "18.28u",
+          "top": "xout"
         },
         "Csout": {
           "model": "cap_cmim",
           "w": "15.145u",
-          "l": "15.145u"
+          "l": "15.145u",
+          "top": "xout"
         },
         "Rbleed": {
-          "model": "rppd",
+          "model": "rhigh",
           "substrate": "vss",
-          "w": "1u",
-          "l": "386.650u"
+          "w": "0.5u",
+          "l": "33.715u",
+          "ps": "0u",
+          "b": "0"
         },
         "Cbyp2": {
           "model": "cap_cmim",
           "w": "64.5u",
-          "l": "64.5u"
+          "l": "64.5u",
+          "top": "vb2",
+          "m": 16
         },
         "Cvdd": {
           "model": "cap_cmim",
           "w": "64.5u",
-          "l": "64.5u"
+          "l": "64.5u",
+          "top": "vdd",
+          "m": 16
         },
         "R2a": {
           "model": "rppd",
@@ -138,7 +151,9 @@
         "Cbref": {
           "model": "cap_cmim",
           "w": "64.5u",
-          "l": "64.5u"
+          "l": "64.5u",
+          "top": "bref",
+          "m": 16
         }
       }
     }

@@ -260,7 +260,7 @@
       "released": true
     },
     "input": {
-      "content_hash": "sha256:79c449ee4817774270fb67c3d91f8ea11f174e87ce5c90596521de90475dd6b9",
+      "content_hash": "sha256:4dcf9ea46eb5162d2b44052f7e5c6ffe664c8da582a588017cc524dd68fec426",
       "role": "layout"
     },
     "spec": {
@@ -271,7 +271,7 @@
         "name": "rppd",
         "body_layer": "5/0",
         "on": "GatPoly",
-        "body_area_um2": 654.29,
+        "body_area_um2": 267.64,
         "source": "deck",
         "superseded_by": null
       },
@@ -279,7 +279,7 @@
         "name": "rhigh",
         "body_layer": "5/0",
         "on": "GatPoly",
-        "body_area_um2": 1699.41,
+        "body_area_um2": 1716.2675,
         "source": "deck",
         "superseded_by": null
       },

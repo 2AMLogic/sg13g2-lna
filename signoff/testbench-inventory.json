@@ -3191,9 +3191,9 @@
     }
   },
   "files": {
-    "README.md": "sha256:f1af20cbe2a4ba918e66058c788e1a613aa06ac9c550a77b8217b73f62c394a5",
+    "README.md": "sha256:69984d3a8578a14a588215e953069aa780ae33e24e6c7723e728c4115d263d96",
     "design/netlist/lna.spice": "sha256:151aec66ade8f05257795721527b580014edda14793bdafb2a0816d1a212ec64",
-    "layout/lna_core/realization.json": "sha256:ff0257147fc4a72f985d7f9ab00f8d3c16e0a2d34ef484c427aa3cc7370ac97d",
+    "layout/lna_core/realization.json": "sha256:03119fe8f9c24dd9820d61a65304158e4b5ed17d25be2ca9903b82ef5a9e86a6",
     "measurements/README.md": "sha256:e6b5cbee2067b1126570089f27a050ace8de608f6bab0a95c67380e89f993954",
     "measurements/results-verdicts.json": "sha256:a32d21ba7108423713c933034e5053713454dc40bc6ca82194cd2df3ca1ef6b1",
     "sim/README.md": "sha256:3de3018d8c0467562d01857116ecae76be5bc04b3ffc913b1a0f15801381834f",
@@ -3276,11 +3276,11 @@
     "sim/lna-bias-pvt/tests/test_mc_campaign.py": "sha256:fe240c0effbb97e4b9a8ee4c4fd601c5d2c58e58ee2a917a32f1492ccb47fee7",
     "sim/lna-bias-pvt/tests/test_reduce_biasop.py": "sha256:83118b28df19600737795c8619f30c9b9df5d5a44d018ebc693008c40bcedb39",
     "sim/lna-bias-pvt/tests/test_startup_waveform_audit.py": "sha256:931e4fbe0ee1a7c1dbd442617c8dba77a87a8f141f3433d332355383db792380",
-    "sim/lna-characterization/README.md": "sha256:b73630eed505402aab9b71c485a2166c0e0e2222518c96a3b7477c4ca436f649",
+    "sim/lna-characterization/README.md": "sha256:fedd12166864a376f4d07bf029b09eb157ff3004593b0c15958a5cdb45585582",
     "sim/lna-characterization/campaign_requests.sh": "sha256:6ee76544c60ad97d24ee23867697e7ef7a0928e75ee0fbfc057adcb11a01fe43",
-    "sim/lna-characterization/drawn_bleed.py": "sha256:0f1073782bfc940c04f5f7c8f5754c5760552f3d9609b4ced7881a6a1c9537a1",
-    "sim/lna-characterization/drawn_passives.py": "sha256:186608eafb5442e5cc5732f759bcdd019254de37155312cc427ac160f521fcdf",
-    "sim/lna-characterization/drawn_passives_nodeset.py": "sha256:90122a156085c1ae12be8fa084a3fd8b357e167e7d5fd757217ab078ea32fd6e",
+    "sim/lna-characterization/drawn_bleed.py": "sha256:2f22b10de9483cea6364c35f62d5e2ab91c4265b0bdfbc848986996717f4efd3",
+    "sim/lna-characterization/drawn_passives.py": "sha256:c2e283a97fd1de0ca185fabcb6b06ac2f2bdccd4059e42707078231fb1fbd4e9",
+    "sim/lna-characterization/drawn_passives_nodeset.py": "sha256:48f80941bae8755b970081d079ebb82deda3b82d5b902610d9900bc82235c0ca",
     "sim/lna-characterization/gen_spec_envelopes.py": "sha256:38d72939b4a36dd27375eb920dace8e7e006d2a8aac5af12b9f2809d5f794b72",
     "sim/lna-characterization/lna_variant_campaign.py": "sha256:914e97c6970f0412e95f8f73d7dfb198e2cb1941c52a287de381c92e4b1c6807",
     "sim/lna-characterization/parse_lna_sweep.py": "sha256:1e88995b1e8ae92890aa345a64ecdcc0e7d8a15a72c31b2998e57cbad67ee303",
@@ -3376,9 +3376,9 @@
     "sim/lna-characterization/testbench/tb_lna_iip3.spice.tmpl": "sha256:eda18bdb0fb22b389d50ce5ec1326f2b2da2ed207c7cc75895d05c58766efd98",
     "sim/lna-characterization/testbench/tb_lna_sparam.spice.tmpl": "sha256:7b2fc01379680b7a611e0f23f252b32033c597737b4d5a79267785035cde2943",
     "sim/lna-characterization/testbench/tb_resistor_noise_temp_probe.spice": "sha256:14d069161e9155af578d027fa4cc859d6cab33dca68be6871528b94922515b54",
-    "sim/lna-characterization/tests/test_campaign_runners.py": "sha256:5b3f140ae10aa892cc678b9b05853e03206dea538ab99cda9a216c67cfe045e1",
-    "sim/lna-characterization/tests/test_drawn_bleed.py": "sha256:c05acba7b0274ada99ce49bbe2fb2ca583124584917f933c55a79015804603c6",
-    "sim/lna-characterization/tests/test_drawn_passives.py": "sha256:e9257a1e4d8a40d987f4e2094fa2f28523157ec2c39bbd872ce33756a48ae287",
+    "sim/lna-characterization/tests/test_campaign_runners.py": "sha256:1d44b33d2e3b3463b6c93ce604969ea8de68b9118f27eda73e3c25a0f0d187c5",
+    "sim/lna-characterization/tests/test_drawn_bleed.py": "sha256:89d59879269809a29891f29b980c7fd1ef206a09b7a5b57da5e6a68db3b1e286",
+    "sim/lna-characterization/tests/test_drawn_passives.py": "sha256:c7c05f39ff844e0b4a78d718c182e9f9383021bb9cad722bf76b274db3fe3320",
     "sim/lna-characterization/tests/test_drawn_passives_nodeset.py": "sha256:9f26720353d83e466a5689fad88be0342828c3f3cc30ad6d09a9b89292c5acda",
     "sim/lna-characterization/tests/test_lna_variant_campaign.py": "sha256:155cc5b3b5e5cd4c7dcba0be929d0011988bd6311a5b495b650b200f7dbac9bd",
     "sim/lna-characterization/tests/test_parse_lna_sweep.py": "sha256:026104408ab50ec98e85156da5833bdd61140c716daef4fbccd924ca30627377",
@@ -3485,6 +3485,7 @@
     "sim/models/check_sources.sh": "sha256:5f57da9fc99f5a1c0fcd0633c9ca670e312f204d07b9272a0e134de27ba14729",
     "sim/models/sg13g2_inductor_em.spice": "sha256:6f24f9857ab7810c91bda5f6307e78f1dfcbe2afd750bb023e28156ded06d6a0",
     "sim/pdk.json": "sha256:e28c7a9a2986644ea1f3fc64a8d55eb5842f173202099e2f247e25a606d9fd30",
+    "sim/pre739-layout/realization.json": "sha256:ff0257147fc4a72f985d7f9ab00f8d3c16e0a2d34ef484c427aa3cc7370ac97d",
     "sim/tests/test-core-envelope-lifecycle.sh": "sha256:54d93ed82f6ca17d9e68b3f99097a55821d116f0bda0ddec7a38c7b2b0a190ed",
     "sim/tools/build-osdi.sh": "sha256:fc971eee41ecf6285afbc2ec1aa34ea856ce0a8ec416cb15d05bce9ed1c94f21",
     "sim/tools/pdk_identity.py": "sha256:49e8ecc6b88970eb8b0ced39d8f7b302e0455d7e4cffe162a8536d8b2416a67b",
@@ -3530,9 +3531,10 @@
     },
     "passive-realization": {
       "paths": [
-        "layout/lna_core/realization.json"
+        "layout/lna_core/realization.json",
+        "sim/pre739-layout/realization.json"
       ],
-      "why": "the drawn PDK device, geometry and unit count of every netlist R and C: the drawn-passive variant generator's second source (issue #707)"
+      "why": "New drawn-passive runs read the live layout. The #707 baseline, #732 drawing comparison and #733 nodeset retry replay from the pre-#739 source identified by their deck hashes."
     },
     "pdk-pin": {
       "paths": [
@@ -3552,6 +3554,7 @@
   "support_dirs": {
     "models": "vendored EM inductor model and its provenance check; support code, no records (hashed as shared group em-model)",
     "pre-match-dut": "frozen pre-#27 copy of the DUT netlist that the matching-feasibility, variant, bias-PVT and core-envelope tooling replay against; an input, no records",
+    "pre739-layout": "frozen layout input of the #707, #732 and #733 campaigns, hashed in the passive-realization shared group",
     "tests": "PDK-free shell tests of the shared runner surface; not benches (the core-envelope lifecycle test is listed as a replay check)",
     "tools": "build-osdi.sh, pdk_identity.py, reducer_common.py and their tests; support code, no records (hashed in shared groups)"
   },
