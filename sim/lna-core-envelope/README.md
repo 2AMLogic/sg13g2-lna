@@ -1654,7 +1654,7 @@ enlarged and was still slow. All jobs are accounted for in
 and re-run the gate if the runner has moved again. While it is still 0.10.9,
 this record can be resumed: submit only the requests that have no
 `<stem>.report.json`, from the same snapshot, as
-[`resume-collect.sh`](corners/rb-20261230-144142-fff49458/resume-collect.sh)
+[`resume-collect.sh.txt`](corners/rb-20261230-144142-fff49458/resume-collect.sh.txt)
 does (its paths are those of this session). Keep the batch-set in a detached
 unit that outlives the Builder step; at the rate seen here the 50 requests
 need one to two hours. Then `reduce`, `cold <id> <steps>` for every step with
