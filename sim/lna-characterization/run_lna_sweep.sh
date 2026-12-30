@@ -83,22 +83,15 @@ DESIGN_NETLIST_SHA="$(shasum -a 256 "${DESIGN_NETLIST}" | awk '{print $1}')"
 sim_record_paths
 
 # --- DUT: the committed design netlist, inlined verbatim ----------------
-# design/netlist/lna.spice is xschem's own flat netlist of design/lna.sch:
-# it carries its top-level subcircuit markers commented out ("**.subckt
-# lna vdd vss rfin rfout" / "**.ends") because the schematic was netlisted
-# directly rather than instantiated through lna.sym. Uncomment exactly
-# those two markers and drop the trailing ".end" so the identical device
-# list can be instantiated twice inside one testbench deck. NOTHING ELSE is
-# changed -- every device line is verbatim, and the sha256 above pins which
-# revision these numbers belong to. SIM_DUT_SUBCKT is what sim_render
-# splices in at @@LNA_SUBCKT@@.
+# sim_prepare_lna_subckt (sim/env.sh) makes xschem's export instantiable,
+# so the identical device list can be instantiated twice inside one
+# testbench deck. It changes only the top-level markers and ".end" -- every
+# device line is verbatim, and the sha256 above pins which revision these
+# numbers belong to. SIM_DUT_SUBCKT is what sim_render splices in at
+# @@LNA_SUBCKT@@.
 SIM_DUT_SUBCKT="$(mktemp)"
 trap 'rm -f "${SIM_DUT_SUBCKT}"' EXIT
-sed -e 's|^\*\*\.subckt|.subckt|' \
-    -e 's|^\*\*\.ends|.ends|' \
-    -e '/^\.end$/d' \
-    "${DESIGN_NETLIST}" > "${SIM_DUT_SUBCKT}"
-grep -q '^\.subckt lna ' "${SIM_DUT_SUBCKT}" || {
+sim_prepare_lna_subckt "${DESIGN_NETLIST}" "${SIM_DUT_SUBCKT}" || {
   echo "run_lna_sweep.sh: could not recover a '.subckt lna ...' line from ${DESIGN_NETLIST}" >&2
   exit 3
 }
