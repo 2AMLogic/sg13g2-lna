@@ -1080,6 +1080,18 @@ unchanged. `records/` gains a record only when the reducer exits 0.
 | `run_rb_bracket.sh` | Fleet runner: `gate`, `hot`, `cold`, `reduce`, `publish`, and `negative` (two single-cell decks on the local backend). Batch only otherwise; stop on error; append-only. Not run by CI. |
 | `tests/test_rb_bracket.py` | Offline tests on invented, synthetic-labelled reports. |
 
+### Reading a partial reduction
+
+A scale-1.0 control `HOLDS` only when all 15 hot cells were compared without a
+discrepancy; it `DOES NOT HOLD` when a compared value differs, and is otherwise
+`NOT EVALUATED` (JSON `holds`: `true`, `false`, `null`). A ladder reads
+`insufficient_coverage` until the complete steps settle it: "passes at a scale"
+needs that step and every larger one, "no swept step passes" needs all steps.
+Measured results of complete steps are still listed. The December 29 reductions
+first written without these rules are kept under `corners/<id>/superseded/`;
+do not cite their control or ladder verdicts, or their current column (amperes
+under a mA header).
+
 ### The mechanism
 
 **The scaled parameters are named from the pinned card**, not from DR-0005.

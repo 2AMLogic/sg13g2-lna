@@ -321,6 +321,40 @@ class Reducer(ReducerBase):
         self.assertIn("no swept step passes all 15 hot cells", v["text"])
         self.assertIn("0 of 15 hot cells pass", v["text"])
 
+    def test_an_unmeasured_step_leaves_the_ladder_and_the_controls_unsettled(self):
+        self.build(override=lambda s_, c, an, cell, vals, req: vals.update(nf290_db_worst=1.6))
+        for p in self.cd.glob("*.report.json"):
+            if not p.name.startswith("rb__s_ctrl_a8__ideal__rb01__"):
+                p.unlink()
+        self.assertEqual(self.reduce(), 2)
+        s = self.summary()
+        for key, ld in s["ladders"].items():
+            v = ld["verdict"]
+            self.assertEqual((v["status"], v["all_hot_cells_pass_at"]), ("insufficient_coverage", None), key)
+            self.assertNotIn("no swept step passes", v["text"])
+        self.assertIn("at rb01", s["ladders"]["s_ctrl_a8__ideal"]["verdict"]["text"])
+        self.assertIn("0 of 15 hot cells pass", s["ladders"]["s_ctrl_a8__ideal"]["verdict"]["text"])
+        self.assertNotIn("hot cells pass", s["ladders"]["s_fixi_a80__ideal"]["verdict"]["text"])
+        for c in s["controls"].values():
+            self.assertEqual((c["present"], c["holds"]), (False, None), c)
+        md = (self.out / "rbt-summary.md").read_text()
+        self.assertEqual(md.count(": NOT EVALUATED."), 2)
+        self.assertNotIn(": HOLDS.", md)
+
+    def test_a_pass_is_not_the_needed_reduction_while_a_larger_scale_is_unmeasured(self):
+        self.build()
+        for p in self.cd.glob("rb__s_ctrl_a8__ideal__rb25__*.report.json"):
+            p.unlink()
+        self.reduce()
+        v = self.summary()["ladders"]["s_ctrl_a8__ideal"]["verdict"]
+        self.assertEqual((v["status"], v["all_hot_cells_pass_at"]), ("insufficient_coverage", None))
+
+    def test_collector_current_is_printed_in_milliamperes(self):
+        self.build(override=lambda s_, c, an, cell, vals, req: vals.update(ic1=0.0037) if "ic1" in vals else None)
+        self.reduce()
+        self.assertAlmostEqual(self.summary()["ladders"]["s_ctrl_a8__ideal"]["steps"][0]["hot_ic1_a_range"][0], 0.0037)
+        self.assertIn("| 3.7 to 3.7 |", (self.out / "rbt-summary.md").read_text())
+
     def negative(self, mutate):
         self.build(override=mutate)
         rc = self.reduce()
@@ -364,6 +398,13 @@ class Reducer(ReducerBase):
 
 class ArrayControl(unittest.TestCase):
     """The s_fixi_a80 scale-1.0 comparison against the committed record's own rows."""
+
+    def test_a_partial_comparison_is_not_a_pass_but_a_difference_still_fails(self):
+        rows = self.rows_from_record()[:14]
+        c = R.control_array(rows, R.ARRAY_REFERENCE)
+        self.assertEqual((c["holds"], c["present"], c["n_hot_compared"]), (None, True, 14))
+        rows[0]["nf290_db_worst"] += 1e-3
+        self.assertIs(R.control_array(rows, R.ARRAY_REFERENCE)["holds"], False)
 
     def rows_from_record(self, mutate=None):
         ref = R.load_array_reference(R.ARRAY_REFERENCE)
@@ -415,10 +456,10 @@ class CommittedCoreControl(unittest.TestCase):
         rows = [{"case": R.case_id("s_ctrl_a8", "ideal", "rb100"), "corner_label": "typ", "temp_c": 125,
                  "vdd_v": 1.8, "complete": True}]
         with patch.object(R.RED, "control_replay_ruled", return_value=("n", [], {})) as f:
-            R.control_committed_core(rows, R.COMMITTED_REFERENCE)
+            self.assertIsNone(R.control_committed_core(rows, R.COMMITTED_REFERENCE)["holds"])  # 1 of 15
         sub = f.call_args[0][0]
         self.assertEqual(sub[0]["case"], "grid__s_ctrl_a8__ideal")  # the case the #58 rule matches on
-        self.assertFalse(R.control_committed_core([], R.COMMITTED_REFERENCE)["holds"])
+        self.assertIsNone(R.control_committed_core([], R.COMMITTED_REFERENCE)["holds"])
 
 
 class Runner(unittest.TestCase):
