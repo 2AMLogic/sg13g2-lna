@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import gzip
 import hashlib
 import importlib.util
 import io
@@ -317,7 +318,7 @@ def cmd_gen(a):
 SOLVER_FAILURES = ("nonconvergence", "singular_matrix", "timestep_too_small")
 
 
-def unsolved_cells(report: dict) -> dict:
+def unsolved_cells(report: dict, *, key_of=V.normalized_corner_key) -> dict:
     """{cell: codes} for the cells whose analysis ngspice aborted on a solver
     failure. A cell that recovered by homotopy keeps its `nonconvergence`
     warning and is not unsolved: `analysis_aborted` is what marks the ones
@@ -329,7 +330,7 @@ def unsolved_cells(report: dict) -> dict:
         codes = {d.get("code") for d in c.get("diagnostics") or [] if isinstance(d, dict)}
         if "analysis_aborted" in codes and codes & set(SOLVER_FAILURES):
             try:
-                out[V.norm_key(*V.corner_key(c))] = sorted((codes & set(SOLVER_FAILURES)) | {"analysis_aborted"})
+                out[key_of(c)] = sorted((codes & set(SOLVER_FAILURES)) | {"analysis_aborted"})
             except Exception:  # noqa: BLE001 - an unindexable corner is reported by the validator
                 pass
     return out
@@ -349,16 +350,16 @@ def read_report(path: Path, keys, names, issues: list, raw: dict) -> tuple[dict,
     return report_cells(report, keys, names, emit)
 
 
-def report_cells(report, keys, names, emit):
-    failed = unsolved_cells(report)
+def report_cells(report, keys, names, emit, *, key_of=V.normalized_corner_key):
+    failed = unsolved_cells(report, key_of=key_of)
 
     def checked(kind, cell=None, measurement=None, detail=""):
         if not (cell in failed and kind in ("failed_cell", "missing_measurement")):
             emit(kind, cell, measurement, detail)
 
-    cells, _ = V.validate_report_cells(report.get("corners", []), keys, names, checked)
-    valid = {k: c["values"] for k, c in cells.items() if c.get("valid")}
-    return valid, {k: v for k, v in failed.items() if k in cells and k not in valid}
+    cells, _ = V.validate_report_cells(report.get("corners", []), keys, names, checked, key_of=key_of)
+    valid = {k: c["values"] for k, c in cells.items() if c.get("valid") and k not in failed}
+    return valid, {k: v for k, v in failed.items() if k in cells}
 
 
 def split_combos(cells: dict) -> dict:
@@ -537,8 +538,10 @@ def check_model_inputs(raw: dict, snapshots: Path, *, require_fleet=False) -> li
 def read_artifact(path: Path) -> dict:
     """Read optional recovery evidence. An interrupted write may be incomplete."""
     try:
-        data = json.loads(path.read_text())
-    except (OSError, ValueError):
+        opener = gzip.open if path.suffix == ".gz" else open
+        with opener(path, "rt") as stream:
+            data = json.load(stream)
+    except (OSError, EOFError, ValueError):
         return {}
     return data if isinstance(data, dict) else {}
 
@@ -574,7 +577,9 @@ def attempt_members(corners, stem, deck_hash):
             if data.get("job_id"):
                 jobs[data["job_id"]] = receipt
     # Old retries overwrote the set manifest but preserved separate envelopes.
-    for doc in [*sorted(corners.glob("*/set-manifest.json")), *sorted(corners.glob("*-report.json"))]:
+    manifests = sorted(corners.glob("*/set-manifest.json"))
+    envelopes = sorted(corners.glob("*-report.json")) + sorted(corners.glob("*-report.json.gz"))
+    for doc in manifests + envelopes:
         entries = read_artifact(doc).get("requests")
         if not isinstance(entries, list):
             continue
@@ -605,7 +610,7 @@ def reported_job(report, deck_hash):
     return None
 
 
-def collect_recorded_job(stem, job, receipt, snapshots, corners):
+def collect_recorded_job(stem, job, receipt, snapshots, corners, *, validate=complete_member):
     """Return a complete report, or None for a confirmed lost job. Never launch here."""
     if not isinstance(job, str) or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]*", job):
         raise ValueError("invalid batch job ID")
@@ -647,7 +652,7 @@ def collect_recorded_job(stem, job, receipt, snapshots, corners):
     # ngspice solver aborts can give a complete drawn report a verdict exit of 4.
     collected = read_artifact(report)
     if reported_job(collected, V.sha256(snapshots / f"{stem}.spice")) == job:
-        if complete_member(collected, stem, snapshots):
+        if validate(collected, stem, snapshots):
             return report
         problems = check_model_inputs({stem: collected}, snapshots, require_fleet=True)
         if not problems and collected.get("environment", {}).get("remote", {}).get("state") in ("done", "failed"):
@@ -656,12 +661,13 @@ def collect_recorded_job(stem, job, receipt, snapshots, corners):
     raise ValueError(f"attach exited {result.returncode} without a complete report; see {attempt}")
 
 
-def recover_reports(corners, snapshots):
+def recover_reports(corners, snapshots, *, stems=tuple(sorted(STEMS)), validate=complete_member, existing_path=None):
+    """Promote complete members and reconcile known jobs before resubmitting."""
     missing = []
-    for stem in sorted(STEMS):
+    for stem in stems:
         dest = corners / f"{stem}.report.json"
-        promoted = read_artifact(dest)
-        if complete_member(promoted, stem, snapshots):
+        promoted = read_artifact(existing_path(corners, stem) if existing_path else dest)
+        if validate(promoted, stem, snapshots):
             continue
         deck_hash = V.sha256(snapshots / f"{stem}.spice")
         paths, jobs = attempt_members(corners, stem, deck_hash)
@@ -670,7 +676,7 @@ def recover_reports(corners, snapshots):
         src = None
         for path in paths:
             candidate = read_artifact(path)
-            if complete_member(candidate, stem, snapshots):
+            if validate(candidate, stem, snapshots):
                 src = path
                 break
             if job := reported_job(candidate, deck_hash):
@@ -679,7 +685,7 @@ def recover_reports(corners, snapshots):
             errors = []
             for job, receipt in jobs.items():
                 try:
-                    src = collect_recorded_job(stem, job, receipt, snapshots, corners)
+                    src = collect_recorded_job(stem, job, receipt, snapshots, corners, validate=validate)
                 except (ValueError, OSError, KeyError, subprocess.CalledProcessError) as exc:
                     errors.append(f"{stem}: {job}: {exc}")
                 if src:

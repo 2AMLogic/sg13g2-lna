@@ -13,20 +13,22 @@ Nothing under design/, layout/ or spec/ is changed.
   select    reduce the sweeps and write `final.json` (rule: SELECTION_RULE)
   gen-final stage 2: `final_<analysis>`, the selected network on all 243 cells
   reduce    check everything and write the CSVs and the record
-  collect-set / missing   batch-set helpers (as in drawn_bleed.py)
+  collect-set / recover   validate and recover batch-set members
 """
 from __future__ import annotations
 
 import argparse
 import csv
+import fcntl
 import gzip
 import importlib.util
 import io
 import itertools
 import json
 import math
+import os
 import sys
-from datetime import datetime, timezone
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -255,11 +257,35 @@ D.MODEL_INPUTS.update({s: D.MODEL_INPUTS["drawn_op"] for s in STAGE1 + STAGE2})
 
 
 def write_inputs(out: Path, inputs):
+    inputs = list(inputs)
     out.mkdir(parents=True, exist_ok=True)
+    outputs = {}
     for stem, deck, req in inputs:
-        (out / f"{stem}.spice").write_text(deck)
-        (out / f"{stem}.request.json").write_text(json.dumps(req, indent=2) + "\n")
+        outputs[out / f"{stem}.spice"] = deck
+        outputs[out / f"{stem}.request.json"] = json.dumps(req, indent=2) + "\n"
+    write_new_outputs(outputs)
+    for stem, _, _ in inputs:
         print(stem)
+
+
+def write_new_outputs(outputs, *, published=False):
+    """Verify every existing file before creating any missing files."""
+    pending = {}
+    for path, text in outputs.items():
+        content = text.encode("utf-8")
+        if path.exists():
+            if path.read_bytes() != content:
+                raise ValueError(f"{path} differs from the replay; no files written")
+        elif published:
+            raise ValueError(f"published record is missing {path}; no files written")
+        else:
+            pending[path] = content
+    for path, content in pending.items():
+        with tempfile.TemporaryDirectory(dir=path.parent) as temp:
+            staged = Path(temp) / path.name
+            staged.write_bytes(content)
+            staged.replace(path)
+    return bool(pending)
 
 
 def report_path(cdir: Path, stem: str) -> Path:
@@ -277,35 +303,98 @@ def expected_corners(request: dict) -> set:
     """(process, temp, vdd, param items) of every corner a request asks for:
     the axis product less `exclude`, times the zipped `params` rows."""
     ax = request["corners"]
-    out = {(p["name"], t, round(v, 4)) for p in ax["process"] for t in ax["temperature_c"]
+    out = {V.norm_key(p["name"], t, v) for p in ax["process"] for t in ax["temperature_c"]
            for v in ax["supply_v"]["vdd"]}
-    out -= {(x["process"], x["temperature_c"], round(x["supply_v"]["vdd"], 4))
+    out -= {V.norm_key(x["process"], x["temperature_c"], x["supply_v"]["vdd"])
             for x in request.get("exclude", [])}
     params = ax.get("params", {})
-    rows = [tuple(sorted(zip(params, r))) for r in zip(*params.values())] if params else [()]
+    rows = [tuple(sorted(zip(params, r))) for r in zip(*params.values(), strict=True)] if params else [()]
     return {cell + (row,) for cell in out for row in rows}
 
 
-def complete(stem: str, path: Path, snapshots: Path) -> bool:
-    """Fleet-run with the right model inputs, and every requested corner present.
-    An unsolved corner is a result (the record reports it), not a reason to resubmit."""
-    if not path.exists():
-        return False
+def corner_key(corner):
+    if corner.get("status") is None:
+        raise ValueError("missing cell status")
+    params = corner.get("params")
+    if params is None:
+        params = {}
+    if not isinstance(params, dict) or not all(V.is_finite_number(x) for x in params.values()):
+        raise ValueError("invalid sweep parameters")
+    return V.normalized_corner_key(corner) + (tuple(sorted(params.items())),)
+
+
+def member_cells(stem, report, request):
+    """Validate the request grid and return the solved and solver-aborted cells."""
+    if not isinstance(report, dict) or not isinstance(report.get("corners"), list):
+        raise ValueError(f"{stem}: missing report corners")
+    problems = []
+
+    def emit(kind, cell=None, measurement=None, detail=""):
+        problems.append(f"{kind} {cell} {measurement or ''} {detail}".strip())
+
+    keys = sorted(expected_corners(request))
+    names = [m["name"] for m in request["measurements"]]
+    solved, unsolved = D.report_cells(report, keys, names, emit, key_of=corner_key)
+    if problems:
+        raise ValueError(f"{stem}: {problems[0]} ({len(problems)} cell issue(s))")
+    expected = set(names)
+    for key, values in solved.items():
+        if unexpected := values.keys() - expected:
+            raise ValueError(f"{stem}: unexpected_measurement {key} {sorted(unexpected)}")
+    return solved, unsolved
+
+
+def validate_members(raw, snapshots, requests):
+    cells = {stem: member_cells(stem, raw[stem], request) for stem, request in requests.items()}
+    hashes, problems = D.model_evidence(raw, snapshots, require_fleet=True)
+    if problems:
+        raise ValueError("\n".join(problems))
+    return hashes, cells
+
+
+def complete_member(report, stem, snapshots):
     try:
-        report = load_report(path)
         request = json.loads((snapshots / f"{stem}.request.json").read_text())
-        if D.check_model_inputs({stem: report}, snapshots, require_fleet=True):
-            return False
-        have = {(c["process"], int(c["temperature_c"]), round(c["supply_v"]["vdd"], 4),
-                 tuple(sorted((c.get("params") or {}).items()))) for c in report["corners"]}
-    except (OSError, KeyError, AttributeError, TypeError, ValueError):
+        validate_members({stem: report}, snapshots, {stem: request})
+    except (OSError, KeyError, AttributeError, TypeError, ValueError, OverflowError):
         return False
-    return have == expected_corners(request)
+    return True
+
+
+def complete(stem, path, snapshots):
+    return complete_member(D.read_artifact(path), stem, snapshots)
+
+
+def check_snapshots(snapshots, inputs):
+    requests = {}
+    for stem, deck, req in inputs:
+        if ((snapshots / f"{stem}.spice").read_bytes() != deck.encode("utf-8")
+                or json.loads((snapshots / f"{stem}.request.json").read_text()) != req):
+            raise ValueError(f"{stem}: snapshots differ from the generated deck or request")
+        requests[stem] = req
+    return requests
+
+
+def read_members(cdir, snapshots, requests):
+    raw = {stem: load_report(report_path(cdir, stem)) for stem in requests}
+    hashes, cells = validate_members(raw, snapshots, requests)
+    return raw, hashes, cells
+
+
+def cmd_recover(a):
+    snapshots = Path(a.snapshots_dir)
+    inputs = (stage1_inputs() if a.stage == 1 else
+              final_inputs(json.loads((snapshots / "final.json").read_text())))
+    requests = check_snapshots(snapshots, inputs)
+    for stem in D.recover_reports(Path(a.corners_dir), snapshots, stems=requests,
+                                  validate=complete_member, existing_path=report_path):
+        print(stem)
 
 
 def cmd_missing(a):
-    for stem in (STAGE2 if a.stage == 2 else STAGE1):
-        if not complete(stem, report_path(Path(a.corners_dir), stem), Path(a.snapshots_dir)):
+    cdir, snapshots = Path(a.corners_dir), Path(a.snapshots_dir)
+    for stem in (STAGE1 if a.stage == 1 else STAGE2):
+        if not complete(stem, report_path(cdir, stem), snapshots):
             print(stem)
 
 
@@ -319,29 +408,20 @@ def cmd_collect_set(a):
 
 # --- reduction --------------------------------------------------------------
 
-def sweep_points(option: str, report: dict) -> list[dict]:
+def sweep_points(option: str, solved: dict) -> list[dict]:
     """One row per sweep point: {option, axes..., solved, per-cap-corner worst S22,
-    per-cell S22, gain min, S11 worst}. Every corner of the product must be in the report."""
+    per-cell S22, gain min, S11 worst}. Aborted cells have no solved values."""
     axes = SWEEPS[option]
-    by = {}
-    for c in report["corners"]:
-        params = c.get("params") or {}
-        key = tuple(params.get(param_name(a)) for a in axes)
-        cell = (c["process"], int(c["temperature_c"]), round(c["supply_v"]["vdd"], 4))
-        vals = {m["name"]: m.get("value") for m in c.get("measurements") or []}
-        by[key, cell] = vals
     rows = []
     for point in itertools.product(*axes.values()):
-        key = tuple(axis_value(a, x) for a, x in zip(axes, point))
+        params = tuple(sorted((param_name(a), axis_value(a, x)) for a, x in zip(axes, point)))
         row = {"option": option, **dict(zip(axes, point))}
         s22, gain, s11, unsolved = {}, [], [], 0
         for r, cap in SUB_COMBOS:
             for l, t, v in CELLS:
-                cell = (D.proc_name(l, r, cap), t, round(v, 4))
-                if (key, cell) not in by:
-                    raise SystemExit(f"sweep_{option}: no corner for {point} {cell}")
-                vals = by[key, cell]
-                if any(vals.get(n) is None for n in SWEEP_MEAS):
+                key = V.norm_key(D.proc_name(l, r, cap), t, v) + (params,)
+                vals = solved.get(key)
+                if vals is None:
                     unsolved += 1
                     continue
                 s22[cap, (l, t, v)] = vals["s22_db_worst"]
@@ -365,11 +445,8 @@ def feasible(row: dict) -> bool:
     return row["unsolved"] == 0 and row["gain_min"] >= GAIN_GUARD_DB
 
 
-def read_sweeps(cdir: Path) -> list[dict]:
-    rows = []
-    for option in SWEEPS:
-        rows += sweep_points(option, load_report(report_path(cdir, f"sweep_{option}")))
-    return rows
+def sweep_rows(members) -> list[dict]:
+    return [row for option in SWEEPS for row in sweep_points(option, members[f"sweep_{option}"][0])]
 
 
 def pick(rows: list[dict]) -> dict:
@@ -379,11 +456,19 @@ def pick(rows: list[dict]) -> dict:
     return min(ok, key=lambda r: r["s22_worst"])
 
 
-def cmd_select(a):
-    best = pick(read_sweeps(Path(a.corners_dir)))
+def selected_final(rows):
+    best = pick(rows)
     network = {k: best[k] for k in ("cpo", "cso", "rdq", "rser") if k in best}
-    final = {"option": best["option"], "network": network, "rule": SELECTION_RULE, "sweep_point": best}
-    Path(a.out).write_text(json.dumps(final, indent=2) + "\n")
+    return {"option": best["option"], "network": network, "rule": SELECTION_RULE, "sweep_point": best}
+
+
+def cmd_select(a):
+    out = Path(a.out)
+    snapshots = Path(a.snapshots_dir) if a.snapshots_dir else out.parent
+    requests = check_snapshots(snapshots, (sweep_inputs(option) for option in SWEEPS))
+    _, _, members = read_members(Path(a.corners_dir), snapshots, requests)
+    final = selected_final(sweep_rows(members))
+    write_new_outputs({out: json.dumps(final, indent=2) + "\n"})
     print(json.dumps(final, indent=2))
 
 
@@ -396,24 +481,13 @@ def cmd_gen_final(a):
     write_inputs(out, final_inputs(json.loads((out / "final.json").read_text())))
 
 
-def read_group(cdir: Path, prefix: str, cells, combos, analyses, issues, raw):
+def read_group(members, prefix: str, cells, combos, analyses):
     """-> ({((r, c), cell): values}, {((r, c), cell): [analyses unsolved]})."""
-    keys = {(D.proc_name(l, r, c),) + V.norm_key(l, t, v)[1:]: ((r, c), V.norm_key(l, t, v))
+    keys = {V.norm_key(D.proc_name(l, r, c), t, v) + ((),): ((r, c), V.norm_key(l, t, v))
             for r, c in combos for l, t, v in cells}
     values, unsolved = {}, {}
     for an in analyses:
-        stem = f"{prefix}_{an}"
-        path = report_path(cdir, stem)
-        if not path.exists():
-            issues.append(f"{stem}: missing report")
-            continue
-        raw[stem] = load_report(path)
-
-        def emit(kind, cell=None, measurement=None, detail="", stem=stem):
-            issues.append(f"{stem}: {kind} {cell} {measurement or ''} {detail}".strip())
-
-        names = [m["name"] for m in B.measurements(an)]
-        valid, failed = D.report_cells(raw[stem], list(keys), names, emit)
+        valid, failed = members[f"{prefix}_{an}"]
         for k, v in valid.items():
             values.setdefault(keys[k], {}).update(v)
         for k in failed:
@@ -481,35 +555,26 @@ FINAL_ROWS = [
 ]
 
 
+def tally(data, keys, column, passes, worst_of):
+    measured = [(data[k][column], k) for k in keys if column in data.get(k, {})]
+    passed = sum(passes(value) for value, _ in measured)
+    worst = worst_of(measured, key=lambda result: result[0], default=None)
+    return passed, len(measured) - passed, len(keys) - len(measured), worst
+
+
 def cmd_reduce(a):
     cdir, snapshots, out, rid = Path(a.corners_dir), Path(a.snapshots_dir), Path(a.records_dir), a.record_id
     final = json.loads((snapshots / "final.json").read_text())
-    inputs = list(stage1_inputs()) + list(final_inputs(final))
-    stale = [stem for stem, deck, req in inputs
-             if not (snapshots / f"{stem}.spice").is_file() or (snapshots / f"{stem}.spice").read_text() != deck
-             or json.loads((snapshots / f"{stem}.request.json").read_text()) != req]
-    if stale:
-        raise SystemExit(f"reduce: snapshots differ from the current sources: {stale}")
+    requests = check_snapshots(snapshots, itertools.chain(stage1_inputs(), final_inputs(final)))
+    raw, hashes, members = read_members(cdir, snapshots, requests)
+    rows = sweep_rows(members)
+    if selected_final(rows) != final:
+        raise ValueError("final.json differs from the selection rule's result")
 
-    issues, raw = [], {}
-    replay, replay_uns = read_group(cdir, "replay", CELLS, SUB_COMBOS, ANALYSES, issues, raw)
-    base, base_uns = read_group(cdir, "base", CELLS, SUB_COMBOS, ANALYSES, issues, raw)
-    base243, base243_uns = read_group(cdir, "base243", graded_cells(), D.COMBOS, ["sp_band"], issues, raw)
-    fin, fin_uns = read_group(cdir, "final", graded_cells(), D.COMBOS, ANALYSES, issues, raw)
-    for option in SWEEPS:
-        raw[f"sweep_{option}"] = load_report(report_path(cdir, f"sweep_{option}"))
-    if issues:
-        print("\n".join(issues[:40]), file=sys.stderr)
-        raise SystemExit(f"reduce: FAILED, {len(issues)} report issue(s); no record written")
-    hashes, problems = D.model_evidence(raw, snapshots, require_fleet=True)
-    if problems:
-        print("\n".join(problems), file=sys.stderr)
-        raise SystemExit("reduce: model-input check FAILED; no record written")
-
-    rows = read_sweeps(cdir)
-    best = pick(rows)
-    if best != final["sweep_point"]:
-        raise SystemExit("reduce: final.json is not what the selection rule picks from these sweeps")
+    replay, replay_uns = read_group(members, "replay", CELLS, SUB_COMBOS, ANALYSES)
+    base, base_uns = read_group(members, "base", CELLS, SUB_COMBOS, ANALYSES)
+    base243, base243_uns = read_group(members, "base243", graded_cells(), D.COMBOS, ["sp_band"])
+    fin, fin_uns = read_group(members, "final", graded_cells(), D.COMBOS, ANALYSES)
 
     # Replay against the completed drawn record (#733: merged) and base against #732.
     def merged_row(row):
@@ -537,19 +602,26 @@ def cmd_reduce(a):
 
     provenance_file = snapshots / "provenance.md"
     pdk_json = out / f"{rid}.pdk-provenance.json"
+    record = out / f"{rid}.md"
     if provenance_file.is_file():
         provenance = provenance_file.read_text()
+        if [line for line in provenance.splitlines() if ": job `" in line] != D.job_bullets(raw):
+            raise ValueError("stored fleet job list differs from the reports; no files written")
+        if D.passive_bullet(hashes) not in provenance.splitlines():
+            raise ValueError("stored passive model hashes differ from the reports; no files written")
+    elif record.exists():
+        raise ValueError(f"published record is missing {provenance_file}; no files written")
     else:
         provenance = D.runner_provenance(raw, hashes, pdk_json, a.runner_version).replace("issue #707", "issue #740")
 
-    outputs = {}
+    outputs = {provenance_file: provenance}
 
     def put_csv(name, fields, data):
         s = io.StringIO(newline="")
         w = csv.writer(s, lineterminator="\n")
         w.writerow(fields)
         w.writerows(data)
-        outputs[f"{rid}-{name}.csv"] = s.getvalue()
+        outputs[out / f"{rid}-{name}.csv"] = s.getvalue()
 
     sweep_cols = ["option", "cpo", "cso", "rdq", "rser", "unsolved", "s22_cap_bcs", "s22_cap_typ", "s22_cap_wcs",
                   "s22_worst", "s22_cap_spread", "gain_min", "s11_worst"]
@@ -585,8 +657,8 @@ def cmd_reduce(a):
         solved = [r for r in rs if not r["unsolved"]]
         if ok:
             table.append((f"{o}: best with gain >= {GAIN_GUARD_DB} dB", min(ok, key=lambda r: r["s22_worst"])))
-        lowest = min(solved, key=lambda r: r["s22_worst"])
-        if not ok or lowest is not table[-1][1]:
+        lowest = min(solved, key=lambda r: r["s22_worst"], default=None)
+        if lowest is not None and (not ok or lowest is not table[-1][1]):
             table.append((f"{o}: lowest S22, gain ignored", lowest))
 
     md = [f"# Record {rid} -- DERIVED VARIANT: output-match adjustment at the capacitor corners", "",
@@ -665,22 +737,24 @@ def cmd_reduce(a):
            + ".", "",
            "| Row | pass | miss | unsolved | worst value | at |", "|---|---|---|---|---|---|"]
     for col, _, text, passes, worst_of in FINAL_ROWS:
-        have = [k for k in allk if col in fin.get(k, {})]
-        miss = sum(not passes(fin[k][col]) for k in have)
-        wk = worst_of(have, key=lambda k: fin[k][col])
-        md.append(f"| {text} | {len(have) - miss} | {miss} | {n - len(have)} | {fin[wk][col]:.9g} | {cell_name(*wk)} |")
+        passed, missed, unsolved, worst = tally(fin, allk, col, passes, worst_of)
+        at = f"{worst[0]:.9g} | {cell_name(*worst[1])}" if worst else "- | -"
+        md.append(f"| {text} | {passed} | {missed} | {unsolved} | {at} |")
     md += ["", "### S22 < -10 dB by capacitor corner (all resistor corners)", "",
-           "| Capacitor corner | original (`" + MERGED_ID + "`) pass / miss, worst | `rhigh` bleed, network unchanged | selected | unsolved (selected) |",
-           "|---|---|---|---|---|"]
+           "Each entry gives pass / miss / unsolved, followed by the worst measured value and its cell.", "",
+           "| Capacitor corner | original (`" + MERGED_ID + "`) | `rhigh` bleed, network unchanged | selected |",
+           "|---|---|---|---|"]
     orig = record_values(RECORDS / f"{MERGED_ID}-summary.csv", merged_row)
 
-    def tally(data, cap):
-        xs = [data[k]["s22_db_worst"] for k in allk if k[0][1] == cap and "s22_db_worst" in data.get(k, {})]
-        return f"{sum(x < -10 for x in xs)} / {sum(x >= -10 for x in xs)}, {max(xs):.3f} dB", len(xs)
-
+    col, _, _, passes, worst_of = FINAL_ROWS[0]
     for cap in RC:
-        f_text, f_n = tally(fin, cap)
-        md.append(f"| `cap_{cap}` | {tally(orig, cap)[0]} | {tally(base243, cap)[0]} | {f_text} | {81 - f_n} |")
+        cap_keys = [k for k in allk if k[0][1] == cap]
+        texts = []
+        for data in (orig, base243, fin):
+            passed, missed, unsolved, worst = tally(data, cap_keys, col, passes, worst_of)
+            where = f"{worst[0]:.9g} dB at {cell_name(*worst[1])}" if worst else "-"
+            texts.append(f"{passed} / {missed} / {unsolved}, {where}")
+        md.append(f"| `cap_{cap}` | " + " | ".join(texts) + " |")
 
     md += ["", "### Sensitivity to capacitor variation, all cells", "",
            "Per resistor corner x HBT/temperature/supply cell: highest minus lowest worst-S22 across the three",
@@ -692,7 +766,8 @@ def cmd_reduce(a):
                 xs = [data.get(((r, c), k), {}).get("s22_db_worst") for c in RC]
                 if None not in xs:
                     sp.append(max(xs) - min(xs))
-        md.append(f"| {label} | {min(sp):.3f} .. {max(sp):.3f} |")
+        span = f"{min(sp):.3f} .. {max(sp):.3f}" if sp else "-"
+        md.append(f"| {label} | {span} |")
 
     md += ["", "### Tradeoffs: selected minus original, same cell, over all cells solved in both", "",
            "| Figure | change min .. max |", "|---|---|"]
@@ -700,15 +775,18 @@ def cmd_reduce(a):
         d = [fin[k][col] - orig[k][col] for k in allk if col in fin.get(k, {}) and col in orig.get(k, {})]
         if d:
             md.append(f"| {label} | {min(d):.6g} .. {max(d):.6g} |")
-    orig_gain = min(v["s21_db_min"] for v in orig.values() if "s21_db_min" in v)
-    fin_gain = min(v["s21_db_min"] for v in fin.values() if "s21_db_min" in v)
-    md += ["", f"Lowest gain over all cells: original {orig_gain:.4f} dB, selected {fin_gain:.4f} dB "
+    orig_gain = min((v["s21_db_min"] for v in orig.values() if "s21_db_min" in v), default=None)
+    fin_gain = min((v["s21_db_min"] for v in fin.values() if "s21_db_min" in v), default=None)
+    md += ["", f"Lowest measured gain [dB]: original {fmt(orig_gain)}, selected {fmt(fin_gain)} "
            "(ratified limit 15 dB).", ""]
 
     missed = [k for k in allk if "s22_db_worst" in fin.get(k, {}) and fin[k]["s22_db_worst"] >= -10]
     md += ["## Where S22 still misses", ""]
     if not missed:
-        md.append("No solved cell misses S22 < -10 dB with the selected network.")
+        if any("s22_db_worst" in values for values in fin.values()):
+            md.append("No solved cell misses S22 < -10 dB with the selected network.")
+        else:
+            md.append("S22 was unsolved in every cell.")
     else:
         md += [f"{len(missed)} cells. Count by (resistor corner, capacitor corner, HBT+MOS corner):", "",
                "| R | C | HBT+MOS | cells | worst [dB] |", "|---|---|---|---|---|"]
@@ -737,16 +815,19 @@ def cmd_reduce(a):
            "- Capacitor corners are the PDK's +/-10 % global shift. Mismatch, statistics, IIP3 and yield are not run.",
            "- The sweep is a grid on 9 cells: it is not a global optimum, and only these three topologies were tried",
            "  (no added inductor, no switched or tunable capacitor).",
-           "- The added resistor is not drawn or DRC/LVS checked.",
-           f"- Timestamp of reduction: {datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}."]
-    outputs[f"{rid}.md"] = "\n".join(md) + "\n"
+           "- The added resistor is not drawn or DRC/LVS checked."]
+    outputs[record] = "\n".join(md) + "\n"
 
+    # The Markdown is the publication marker and is created last. A retry
+    # can finish an interrupted write only when every existing file agrees.
     out.mkdir(parents=True, exist_ok=True)
-    if not provenance_file.is_file():
-        provenance_file.write_text(provenance)
-    for name, text in outputs.items():
-        (out / name).write_text(text)
-    print(f"reduce: wrote {out / (rid + '.md')}")
+    fd = os.open(out, os.O_RDONLY)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        wrote = write_new_outputs(outputs, published=record.exists())
+    finally:
+        os.close(fd)
+    print(f"reduce: {'wrote' if wrote else 'verified'} {record}")
 
 
 def main():
@@ -757,6 +838,7 @@ def main():
     g.set_defaults(fn=cmd_gen)
     s = sub.add_parser("select")
     s.add_argument("--corners-dir", required=True)
+    s.add_argument("--snapshots-dir")
     s.add_argument("--out", required=True)
     s.set_defaults(fn=cmd_select)
     f = sub.add_parser("gen-final")
@@ -766,18 +848,22 @@ def main():
     for flag in ("--snapshots-dir", "--runner", "--envelope", "--corners-out"):
         c.add_argument(flag, required=True)
     c.set_defaults(fn=cmd_collect_set)
-    m = sub.add_parser("missing")
-    m.add_argument("--corners-dir", required=True)
-    m.add_argument("--snapshots-dir", required=True)
-    m.add_argument("--stage", type=int, default=1)
-    m.set_defaults(fn=cmd_missing)
+    for name, fn in (("missing", cmd_missing), ("recover", cmd_recover)):
+        m = sub.add_parser(name)
+        m.add_argument("--corners-dir", required=True)
+        m.add_argument("--snapshots-dir", required=True)
+        m.add_argument("--stage", type=int, choices=(1, 2), default=1)
+        m.set_defaults(fn=fn)
     r = sub.add_parser("reduce")
     for flag in ("--corners-dir", "--snapshots-dir", "--records-dir", "--record-id"):
         r.add_argument(flag, required=True)
     r.add_argument("--runner-version", default="")
     r.set_defaults(fn=cmd_reduce)
     a = p.parse_args()
-    a.fn(a)
+    try:
+        a.fn(a)
+    except (OSError, EOFError, KeyError, AttributeError, TypeError, ValueError, OverflowError) as exc:
+        raise SystemExit(f"{a.cmd}: {exc}") from exc
 
 
 if __name__ == "__main__":

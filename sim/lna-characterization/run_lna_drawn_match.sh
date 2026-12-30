@@ -4,9 +4,8 @@
 # reported, never run locally.
 #
 #   run_lna_drawn_match.sh                  stage 1, select, stage 2, reduce
-#   run_lna_drawn_match.sh --resume <id>    submit only the members without a
-#                                           complete report, then continue
-#   run_lna_drawn_match.sh --reduce <id>    reduce only
+#   run_lna_drawn_match.sh --resume <id>    recover members, submit missing ones
+#   run_lna_drawn_match.sh --reduce <id>    reduce or verify a published record
 #   LNA_DRAWN_CAPACITY_WAIT_S=<s>           batch capacity wait (default 600)
 set -euo pipefail
 
@@ -31,9 +30,12 @@ elif [[ $# -gt 0 ]]; then
   exit 2
 fi
 
-KLT_VERSION="$(klt --version 2>&1 | head -1)"
-python3 -I "${SCRIPT_DIR}/lna_variant_campaign.py" check-client --campaign klt_drawn_passives \
-  --runner run_lna_drawn_match.sh -- "${KLT_VERSION}" || exit 3
+KLT_VERSION=""
+check_client() {
+  KLT_VERSION="$(klt --version 2>&1 | head -1)"
+  python3 -I "${SCRIPT_DIR}/lna_variant_campaign.py" check-client --campaign klt_drawn_passives \
+    --runner run_lna_drawn_match.sh -- "${KLT_VERSION}" || exit 3
+}
 
 export KLT_SIM_BACKEND=batch
 # shellcheck disable=SC2034  # read by campaign_requests.sh
@@ -43,11 +45,11 @@ CAPACITY_WAIT="${LNA_DRAWN_CAPACITY_WAIT_S:-600}"
 FAILED=()
 
 if [[ "${MODE}" == "run" ]]; then
+  check_client
   sim_require_pdk run_lna_drawn_match.sh --osdi
   sim_record_paths
-  mkdir -p "${CORNERS_OUT}"
-  python3 -I "${SCRIPT_DIR}/drawn_match.py" gen --outdir "${SNAPSHOTS_OUT}"
 else
+  # shellcheck disable=SC2034  # read by campaign_requests.sh
   SIM_SCRIPT_NAME=run_lna_drawn_match.sh
   SNAPSHOTS_OUT="${SCRIPT_DIR}/netlist-snapshots/${RECORD_ID}"
   CORNERS_OUT="${SCRIPT_DIR}/corners/${RECORD_ID}"
@@ -56,28 +58,40 @@ else
     echo "run_lna_drawn_match.sh: no campaign ${RECORD_ID}" >&2
     exit 4
   }
-  # A campaign committed before its record carries no PDK sidecar: write it
-  # from this submitting host (the reducer separately checks that every fleet
-  # report loaded the same model files).
-  if [[ ! -e "${RECORDS_DIR}/${RECORD_ID}.pdk-provenance.json" ]]; then
+fi
+
+# Cover recovery, submission and publication with the same lock.
+exec 9<"${CORNERS_OUT}"
+flock -n 9 || { echo "run_lna_drawn_match.sh: record ${RECORD_ID} is in use" >&2; exit 4; }
+if [[ -e "${RECORDS_DIR}/${RECORD_ID}.md" ]]; then
+  MODE=reduce
+elif [[ "${MODE}" != "run" ]]; then
+  if [[ "${MODE}" == "resume" || ! -f "${SNAPSHOTS_OUT}/provenance.md" ]]; then
+    check_client
+  fi
+  # Older interrupted campaigns can lack the submission host's sidecar.
+  # The reducer separately checks the model-file identity of every job.
+  if [[ ! -f "${SNAPSHOTS_OUT}/provenance.md" && ! -e "${RECORDS_DIR}/${RECORD_ID}.pdk-provenance.json" ]]; then
     sim_require_pdk run_lna_drawn_match.sh --osdi
     (set -o noclobber
      printf '%s\n' "${SIM_PDK_PROVENANCE_JSON}" > "${RECORDS_DIR}/${RECORD_ID}.pdk-provenance.json")
   fi
 fi
-echo "run_lna_drawn_match.sh: record ${RECORD_ID}; klt ${KLT_VERSION}; backend batch"
+echo "run_lna_drawn_match.sh: record ${RECORD_ID}; mode ${MODE}"
 
 # submit_stage <1|2>: the stage's members that have no complete report.
 submit_stage() {
   local missing stem n=1 evidence="stage$1"
-  missing="$(python3 -I "${SCRIPT_DIR}/drawn_match.py" missing --stage "$1" \
+  missing="$(python3 -I "${SCRIPT_DIR}/drawn_match.py" recover --stage "$1" \
     --corners-dir "${CORNERS_OUT}" --snapshots-dir "${SNAPSHOTS_OUT}")"
   local -a requests=()
   while IFS= read -r stem; do
     [[ -z "${stem}" ]] || requests+=("${SNAPSHOTS_OUT}/${stem}.request.json")
   done <<< "${missing}"
   [[ ${#requests[@]} -gt 0 ]] || return 0
-  while [[ -e "${CORNERS_OUT}/${evidence}.stderr.log" ]]; do
+  while [[ -e "${CORNERS_OUT}/${evidence}" ]] ||
+    compgen -G "${CORNERS_OUT}/${evidence}.*" >/dev/null ||
+    compgen -G "${CORNERS_OUT}/${evidence}-*" >/dev/null; do
     n=$((n + 1))
     evidence="stage$1-resume${n}"
   done
@@ -85,14 +99,12 @@ submit_stage() {
 }
 
 if [[ "${MODE}" != "reduce" ]]; then
-  # One submitter per record.
-  exec 9<"${CORNERS_OUT}"
-  flock -n 9 || { echo "run_lna_drawn_match.sh: record ${RECORD_ID} is in use" >&2; exit 4; }
-  submit_stage 1
-  if [[ ! -f "${SNAPSHOTS_OUT}/final.json" ]]; then
-    python3 -I "${SCRIPT_DIR}/drawn_match.py" select --corners-dir "${CORNERS_OUT}" \
-      --out "${SNAPSHOTS_OUT}/final.json"
+  if [[ "${MODE}" == "run" ]]; then
+    python3 -I "${SCRIPT_DIR}/drawn_match.py" gen --outdir "${SNAPSHOTS_OUT}"
   fi
+  submit_stage 1
+  python3 -I "${SCRIPT_DIR}/drawn_match.py" select --corners-dir "${CORNERS_OUT}" \
+    --out "${SNAPSHOTS_OUT}/final.json"
   python3 -I "${SCRIPT_DIR}/drawn_match.py" gen-final --outdir "${SNAPSHOTS_OUT}"
   submit_stage 2
   if [[ ${#FAILED[@]} -gt 0 ]]; then

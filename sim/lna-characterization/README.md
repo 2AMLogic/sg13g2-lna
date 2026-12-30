@@ -1607,6 +1607,11 @@ sim/lna-characterization/run_lna_drawn_match.sh --resume <record-id>
 sim/lna-characterization/run_lna_drawn_match.sh --reduce <record-id>
 ```
 
+Resume recovers completed reports and checks recorded fleet jobs before
+submitting missing members. Once the Markdown is published, both commands
+verify the Markdown and CSVs byte for byte. A mismatch leaves the record
+files untouched.
+
 The PDK-free replay, from the committed corner reports and netlist snapshots:
 
 ```bash
