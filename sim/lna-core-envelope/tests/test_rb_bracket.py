@@ -265,21 +265,26 @@ class ReducerBase(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def build(self, override=None):
+    def build(self, override=None, *, snapshot=None, corners=None):
+        snapshot = self.snap if snapshot is None else snapshot
+        corners = self.cd if corners is None else corners
+        requests = {r["stem"]: r for r in C.load_manifest(snapshot)["requests"]}
+
         def inner(stem, case, an, cell, vals):
-            req = next(r for r in C.load_manifest(self.snap)["requests"] if r["stem"] == stem)
+            req = requests[stem]
             vals.update(expected_readback(req["sizing"], cell[0], req["rb_scale"]))
             vals["nf290_db_worst"] = 1.4 if req["rb_scale"] <= 0.1 else 1.7
             vals["nfmin_sp_db_worst"] = 1.2
             if override:
                 override(stem, case, an, cell, vals, req)
 
-        syn.write_reports(self.snap, self.cd, override=inner, client=self.CLIENT, runner=self.CLIENT)
+        syn.write_reports(snapshot, corners, override=inner, client=self.CLIENT, runner=self.CLIENT)
 
-    def reduce(self):
+    def reduce(self, *request_sets):
+        snapshots, corners = zip(*(request_sets or ((self.snap, self.cd),)))
         err = io.StringIO()
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
-            rc = R.run([self.snap], [self.cd], self.out, self.CLIENT)
+            rc = R.run(snapshots, corners, self.out, self.CLIENT)
         self.err = err.getvalue()
         return rc
 
@@ -308,6 +313,62 @@ class Reducer(ReducerBase):
             rows = list(csv.DictReader(f))
         self.assertEqual(len(rows), 15 * 24)
         self.assertTrue(all(r["readback_ok"] == "True" for r in rows))
+
+    def test_combining_hot_and_cold_preserves_cells_verdicts_and_jobs(self):
+        def set_hot_nf(stem, case, analysis, cell, values, request):
+            values["nf290_db_worst"] = 1.4 if request["rb_label"] == "rb01" else 1.7
+
+        self.build(override=set_hot_nf)
+        cold = C.generate("rbt__cold", "rb-cold", self.root, rb_steps=["rb01"])
+        cold_reports = self.root / "cold_reports"
+        self.build(snapshot=cold, corners=cold_reports,
+                   override=lambda s, c, an, cell, vals, req: vals.update(nf290_db_worst=1.9))
+        stem = "rb__s_ctrl_a8__ideal__rb01__noise"
+        report = cold_reports / f"{stem}.report.json"
+        doc = json.loads(report.read_text())
+        doc["environment"]["remote"]["job_id"] = "SYNTHETIC-COLD"
+        report.write_text(json.dumps(doc))
+
+        with patch.object(R, "control_committed_core", return_value={"holds": True}), \
+             patch.object(R, "control_array", return_value={"holds": True}):
+            self.assertEqual(self.reduce((self.snap, self.cd), (cold, cold_reports)), 0, self.err)
+
+        with (self.out / "rbt-cells.csv").open(newline="") as f:
+            rows = list(csv.DictReader(f))
+        hot = [r for r in rows if int(r["temp_c"]) == 125]
+        cold_and_nominal = [r for r in rows if int(r["temp_c"]) != 125]
+        self.assertEqual((len(hot), len(cold_and_nominal)), (360, 120))
+        self.assertEqual(len({(r["case"], r["corner_label"], r["temp_c"], r["vdd_v"]) for r in rows}), 480)
+        self.assertTrue(all(r["complete"] == "True" for r in rows))
+        self.assertEqual({r["nf290_db_worst"] for r in hot if r["rb_label"] == "rb01"}, {"1.4"})
+        self.assertTrue(all(r["nf290_db_worst"] == "1.9" for r in cold_and_nominal))
+        with (self.out / "rbt-readback.csv").open(newline="") as f:
+            readbacks = list(csv.DictReader(f))
+        self.assertEqual(len(readbacks), 480)
+        self.assertTrue(all(r["readback_ok"] == "True" for r in readbacks))
+        summary = self.summary()
+        self.assertEqual(summary["issues"], [])
+        for ladder in summary["ladders"].values():
+            self.assertEqual(ladder["verdict"]["status"], "passes")
+            self.assertEqual(ladder["verdict"]["all_hot_cells_pass_at"], "rb01")
+            self.assertEqual(ladder["steps"][-1]["hot_n_nf290_pass"], 15)
+        jobs = summary["jobs"]
+        self.assertEqual((len(jobs["rbt"]), len(jobs["rbt__cold"])), (72, 12))
+        self.assertEqual(jobs["rbt"][stem]["job_id"], "SYNTHETIC")
+        self.assertEqual(jobs["rbt__cold"][stem]["job_id"], "SYNTHETIC-COLD")
+
+    def test_cold_only_reports_leave_hot_ladders_unevaluated(self):
+        cold = C.generate("rbt", "rb-cold", self.root / "cold", rb_steps=["rb01"])
+        self.build(snapshot=cold)
+
+        self.assertEqual(self.reduce((cold, self.cd)), 2)
+        summary = self.summary()
+        self.assertFalse(summary["complete"])
+        for ladder in summary["ladders"].values():
+            self.assertEqual(ladder["verdict"]["status"], "insufficient_coverage")
+            self.assertEqual(ladder["steps"][0]["hot_cells_expected"], 15)
+            self.assertEqual(ladder["steps"][0]["hot_cells_counted"], 0)
+        self.assertNotIn("no swept step passes", (self.out / "rbt-summary.md").read_text())
 
     def test_no_swept_step_passes_when_the_limit_stays_over_the_row(self):
         self.build(override=lambda *a: None)
@@ -428,7 +489,9 @@ class ArrayControl(unittest.TestCase):
         self.assertEqual(R.classify_array_value(3.3526138e-3, "0.0033526138"), "within_tolerance")
 
     def test_holds_on_the_record_itself_and_reports_every_difference(self):
-        c = R.control_array(self.rows_from_record(), R.ARRAY_REFERENCE)
+        rows = self.rows_from_record()
+        rows.append(dict(rows[0], temp_c=-40, nf290_db_worst=10.0))
+        c = R.control_array(rows, R.ARRAY_REFERENCE)
         self.assertTrue(c["holds"], c["differences"])
         self.assertEqual(c["n_cells"], 15)
         self.assertEqual(c["counts"]["op_difference"] + c["counts"]["rf_noise_difference"], 0)
@@ -455,10 +518,11 @@ class CommittedCoreControl(unittest.TestCase):
     def test_ruled_rule_is_reused_for_the_committed_core(self):
         rows = [{"case": R.case_id("s_ctrl_a8", "ideal", "rb100"), "corner_label": "typ", "temp_c": 125,
                  "vdd_v": 1.8, "complete": True}]
+        rows.append(dict(rows[0], temp_c=27))
         with patch.object(R.RED, "control_replay_ruled", return_value=("n", [], {})) as f:
             self.assertIsNone(R.control_committed_core(rows, R.COMMITTED_REFERENCE)["holds"])  # 1 of 15
         sub = f.call_args[0][0]
-        self.assertEqual(sub[0]["case"], "grid__s_ctrl_a8__ideal")  # the case the #58 rule matches on
+        self.assertEqual(sub, [dict(rows[0], case="grid__s_ctrl_a8__ideal")])
         self.assertIsNone(R.control_committed_core([], R.COMMITTED_REFERENCE)["holds"])
 
 
