@@ -29,7 +29,7 @@
     }
   },
   "gds": "layout/lna_core/lna_core.gds",
-  "gds_sha256": "eed3bd9f490d167e427002d249d79b5038c48c2711a4de20d2b818a2cc5d5956",
+  "gds_sha256": "a0d1e1b9691b0738e08e002ed8f95e23f465de2258654171d3c99b38490b6754",
   "klayout_exe": "klayout",
   "klayout_exe_resolved": "/usr/bin/klayout",
   "klayout_exe_version": "KLayout 0.30.12",
@@ -54,7 +54,7 @@
     "version": "fetched:0.3.0"
   },
   "report": "native_drc_report.json",
-  "report_sha256": "bd40db5700cdf104a6527817e04ca2a82a029baa0b01b0305ae01edb1d055f0b",
+  "report_sha256": "f1f8203a29b88ad7d2c98283f9ca4e5f28ae5276ed9e0d456b41b8600d9bfef5",
   "schema": "sg13g2-lna.native-drc/1",
   "status": "violations"
 }

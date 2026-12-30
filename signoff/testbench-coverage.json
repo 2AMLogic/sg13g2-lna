@@ -2313,13 +2313,15 @@
     },
     "passive-realization": {
       "paths": [
-        "layout/lna_core/realization.json"
+        "layout/lna_core/realization.json",
+        "sim/pre739-layout/realization.json"
       ],
-      "why": "the drawn PDK device, geometry and unit count of every netlist R and C: the drawn-passive variant generator's second source (issue #707)"
+      "why": "New drawn-passive runs read the live layout. The #707 baseline, #732 drawing comparison and #733 nodeset retry replay from the pre-#739 source identified by their deck hashes."
     }
   },
   "support_dirs": {
     "models": "vendored EM inductor model and its provenance check; support code, no records (hashed as shared group em-model)",
+    "pre739-layout": "frozen layout input of the #707, #732 and #733 campaigns, hashed in the passive-realization shared group",
     "pre-match-dut": "frozen pre-#27 copy of the DUT netlist that the matching-feasibility, variant, bias-PVT and core-envelope tooling replay against; an input, no records",
     "tests": "PDK-free shell tests of the shared runner surface; not benches (the core-envelope lifecycle test is listed as a replay check)",
     "tools": "build-osdi.sh, pdk_identity.py, reducer_common.py and their tests; support code, no records (hashed in shared groups)"

@@ -82,8 +82,8 @@
     {
       "class": "rhigh",
       "device_kind": "resistor",
-      "layout_devices": 1,
-      "reference_devices": 1,
+      "layout_devices": 2,
+      "reference_devices": 2,
       "compared": [
         "R"
       ],
@@ -109,8 +109,8 @@
     {
       "class": "rppd",
       "device_kind": "resistor",
-      "layout_devices": 8,
-      "reference_devices": 8,
+      "layout_devices": 7,
+      "reference_devices": 7,
       "compared": [
         "R"
       ],
@@ -137,14 +137,13 @@
   "mismatch_count": 65,
   "error_count": 60,
   "category_counts": {
-    "device.combine_parameter_corrected": 1,
     "device.geometry_not_compared": 3,
     "device.property": 4,
     "device.unmatched": 36,
     "net.merged": 10,
     "net.split": 8,
     "net.unmatched": 1,
-    "topology": 2
+    "topology": 3
   },
   "category_error_counts": {
     "device.property": 4,
@@ -186,8 +185,8 @@
     "engine": "klayout",
     "engine_version": "0.30.12",
     "netgen_binary": null,
-    "layout_sha256": "eed3bd9f490d167e427002d249d79b5038c48c2711a4de20d2b818a2cc5d5956",
-    "reference_sha256": "1a73b18709f50845c165f79fde5932f4a01b4c7a407bf7b6b23c755a52a7bcd8",
+    "layout_sha256": "a0d1e1b9691b0738e08e002ed8f95e23f465de2258654171d3c99b38490b6754",
+    "reference_sha256": "6b106d2c937618e67bfbcbf50220550ae8b82b263c74d994023c3f4429050830",
     "extracted_netlist": null
   },
   "provenance": {
@@ -202,68 +201,12 @@
       "released": true
     },
     "input": {
-      "content_hash": "sha256:eed3bd9f490d167e427002d249d79b5038c48c2711a4de20d2b818a2cc5d5956",
+      "content_hash": "sha256:a0d1e1b9691b0738e08e002ed8f95e23f465de2258654171d3c99b38490b6754",
       "role": "layout"
     },
     "klayout_version_mismatch": false
   },
   "mismatches": [
-    {
-      "category": "device.combine_parameter_corrected",
-      "severity": "warning",
-      "description": "options.combine_devices produced one or more combined devices whose parameters did not agree with the parallel group KLayout's own Netlist.combine_devices() folded them from (a summed parameter not equal to the group's pre-combine total, or a shared-region parameter not equal to the group's common value), on the layout netlist -- corrected in place (see docs/cli/lvs.md, 'device.combine_parameter_corrected'): lna_core/<unnamed>.C (6.250695e-12 -> 1.0001111999999999e-10), lna_core/<unnamed>.C (6.250695e-12 -> 1.0001111999999999e-10), lna_core/<unnamed>.C (6.250695e-12 -> 1.0001111999999999e-10), lna_core/<unnamed>.C (6.250695e-12 -> 1.0001111999999999e-10), lna_core/<unnamed>.C (6.250695e-12 -> 1.0001111999999999e-10)",
-      "side": "layout",
-      "net": null,
-      "device": null,
-      "property": null,
-      "details": {
-        "corrected": [
-          {
-            "circuit": "lna_core",
-            "device": null,
-            "class": "cap_cmim",
-            "parameter": "C",
-            "before": 6.250695e-12,
-            "after": 1.0001111999999999e-10
-          },
-          {
-            "circuit": "lna_core",
-            "device": null,
-            "class": "cap_cmim",
-            "parameter": "C",
-            "before": 6.250695e-12,
-            "after": 1.0001111999999999e-10
-          },
-          {
-            "circuit": "lna_core",
-            "device": null,
-            "class": "cap_cmim",
-            "parameter": "C",
-            "before": 6.250695e-12,
-            "after": 1.0001111999999999e-10
-          },
-          {
-            "circuit": "lna_core",
-            "device": null,
-            "class": "cap_cmim",
-            "parameter": "C",
-            "before": 6.250695e-12,
-            "after": 1.0001111999999999e-10
-          },
-          {
-            "circuit": "lna_core",
-            "device": null,
-            "class": "cap_cmim",
-            "parameter": "C",
-            "before": 6.250695e-12,
-            "after": 1.0001111999999999e-10
-          }
-        ]
-      },
-      "circuit": null,
-      "instance": null,
-      "subcircuit": null
-    },
     {
       "category": "device.geometry_not_compared",
       "severity": "warning",
@@ -315,8 +258,8 @@
           "P",
           "W"
         ],
-        "layout_devices": 1,
-        "reference_devices": 1
+        "layout_devices": 2,
+        "reference_devices": 2
       },
       "circuit": null,
       "instance": null,
@@ -345,8 +288,8 @@
           "P",
           "W"
         ],
-        "layout_devices": 8,
-        "reference_devices": 8
+        "layout_devices": 7,
+        "reference_devices": 7
       },
       "circuit": null,
       "instance": null,
@@ -359,7 +302,7 @@
       "side": "both",
       "net": null,
       "device": {
-        "layout": "\\$60",
+        "layout": "\\$14",
         "reference": "CVDD",
         "class": "cap_cmim"
       },
@@ -380,7 +323,7 @@
       "side": "both",
       "net": null,
       "device": {
-        "layout": "\\$60",
+        "layout": "\\$14",
         "reference": "CVDD",
         "class": "cap_cmim"
       },
@@ -401,7 +344,7 @@
       "side": "both",
       "net": null,
       "device": {
-        "layout": "\\$76",
+        "layout": "\\$15",
         "reference": "CBREF",
         "class": "cap_cmim"
       },
@@ -422,7 +365,7 @@
       "side": "both",
       "net": null,
       "device": {
-        "layout": "\\$76",
+        "layout": "\\$15",
         "reference": "CBREF",
         "class": "cap_cmim"
       },
@@ -443,7 +386,7 @@
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "\\$108",
+        "layout": "\\$10",
         "reference": null,
         "class": "cap_cmim"
       },
@@ -460,7 +403,92 @@
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "\\$124",
+        "layout": "\\$11",
+        "reference": null,
+        "class": "cap_cmim"
+      },
+      "property": null,
+      "details": null,
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "device has no counterpart on the other side",
+      "side": "layout",
+      "net": null,
+      "device": {
+        "layout": "\\$12",
+        "reference": null,
+        "class": "cap_cmim"
+      },
+      "property": null,
+      "details": null,
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "device has no counterpart on the other side",
+      "side": "layout",
+      "net": null,
+      "device": {
+        "layout": "\\$13",
+        "reference": null,
+        "class": "cap_cmim"
+      },
+      "property": null,
+      "details": null,
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "device has no counterpart on the other side",
+      "side": "layout",
+      "net": null,
+      "device": {
+        "layout": "\\$16",
+        "reference": null,
+        "class": "cap_cmim"
+      },
+      "property": null,
+      "details": null,
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "device has no counterpart on the other side",
+      "side": "layout",
+      "net": null,
+      "device": {
+        "layout": "\\$17",
+        "reference": null,
+        "class": "cap_cmim"
+      },
+      "property": null,
+      "details": null,
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "device has no counterpart on the other side",
+      "side": "layout",
+      "net": null,
+      "device": {
+        "layout": "\\$18",
         "reference": null,
         "class": "rppd"
       },
@@ -477,7 +505,7 @@
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "\\$125",
+        "layout": "\\$19",
         "reference": null,
         "class": "rppd"
       },
@@ -494,7 +522,7 @@
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "\\$126",
+        "layout": "\\$20",
         "reference": null,
         "class": "rppd"
       },
@@ -511,7 +539,7 @@
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "\\$127",
+        "layout": "\\$21",
         "reference": null,
         "class": "rppd"
       },
@@ -528,7 +556,7 @@
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "\\$128",
+        "layout": "\\$22",
         "reference": null,
         "class": "rppd"
       },
@@ -545,7 +573,7 @@
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "\\$129",
+        "layout": "\\$23",
         "reference": null,
         "class": "rppd"
       },
@@ -562,7 +590,7 @@
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "\\$130",
+        "layout": "\\$24",
         "reference": null,
         "class": "rppd"
       },
@@ -579,24 +607,7 @@
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "\\$131",
-        "reference": null,
-        "class": "rppd"
-      },
-      "property": null,
-      "details": null,
-      "circuit": null,
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "device has no counterpart on the other side",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "\\$132",
+        "layout": "\\$25",
         "reference": null,
         "class": "rhigh"
       },
@@ -613,77 +624,9 @@
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "\\$41",
+        "layout": "\\$26",
         "reference": null,
-        "class": "cap_cmim"
-      },
-      "property": null,
-      "details": null,
-      "circuit": null,
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "device has no counterpart on the other side",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "\\$42",
-        "reference": null,
-        "class": "cap_cmim"
-      },
-      "property": null,
-      "details": null,
-      "circuit": null,
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "device has no counterpart on the other side",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "\\$43",
-        "reference": null,
-        "class": "cap_cmim"
-      },
-      "property": null,
-      "details": null,
-      "circuit": null,
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "device has no counterpart on the other side",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "\\$44",
-        "reference": null,
-        "class": "cap_cmim"
-      },
-      "property": null,
-      "details": null,
-      "circuit": null,
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "device has no counterpart on the other side",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "\\$92",
-        "reference": null,
-        "class": "cap_cmim"
+        "class": "rhigh"
       },
       "property": null,
       "details": null,
@@ -938,7 +881,7 @@
       "device": {
         "layout": null,
         "reference": "RBLEED",
-        "class": "RPPD"
+        "class": "RHIGH"
       },
       "property": null,
       "details": null,
@@ -1038,7 +981,7 @@
       "side": "reference",
       "net": null,
       "device": {
-        "layout": "\\$36",
+        "layout": "\\$5",
         "reference": "MA",
         "class": "pfet"
       },
@@ -1362,6 +1305,23 @@
         "layout": null,
         "reference": null,
         "class": "NPN13G2"
+      },
+      "property": null,
+      "details": null,
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "topology",
+      "severity": "warning",
+      "description": "device class has no counterpart on the other side, but no devices of this class were extracted either -- not a real topology mismatch: 'RHIGH__renewed'",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": null,
+        "class": "RHIGH__renewed"
       },
       "property": null,
       "details": null,

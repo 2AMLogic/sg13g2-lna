@@ -8,8 +8,8 @@
   "top": "lna_core",
   "dbu_um": 0.001,
   "netlist_path": "lna_core.extracted.spice",
-  "netlist_sha256": "0e6e076e5f1b418f079b20373cd26d67b3e975aa601598f5a9015673df1f11eb",
-  "netlist_normalized_sha256": "880bda6eacbbf4ac1d2afa3ad8083350bf2380af11a9a40c8ed99556c73f31b1",
+  "netlist_sha256": "bd566e1a859d1f2676fb5bed0924b478cf58868a14045cfb5519a83baf14d514",
+  "netlist_normalized_sha256": "8a336c3d5116e70f1fbb36b1ba15eec00d5c85c834f97472b5f55a95ae52ff5f",
   "status": "extracted",
   "device_count": 132,
   "net_count": 18,
@@ -18,8 +18,8 @@
     "cap_cmim": 83,
     "nfet": 2,
     "pfet": 38,
-    "rhigh": 1,
-    "rppd": 8
+    "rhigh": 2,
+    "rppd": 7
   },
   "dummy_devices_dropped": 0,
   "ignored_layers": [
@@ -779,28 +779,6 @@
       "name": "$124",
       "class": "rppd",
       "nets": {
-        "a": "xout",
-        "b": "e1|sub|vss",
-        "w": "e1|sub|vss"
-      },
-      "params": {
-        "r_ohm": 99999.423459,
-        "l_um": 386.65,
-        "w_um": 1.0,
-        "area_um2": 386.65,
-        "perimeter_um": 775.3
-      },
-      "instance_path": [
-        {
-          "cell": "rppd$1",
-          "array_index": null
-        }
-      ]
-    },
-    {
-      "name": "$125",
-      "class": "rppd",
-      "nets": {
         "a": "bref",
         "b": "b1",
         "w": "e1|sub|vss"
@@ -820,7 +798,7 @@
       ]
     },
     {
-      "name": "$126",
+      "name": "$125",
       "class": "rppd",
       "nets": {
         "a": "vb2",
@@ -836,13 +814,13 @@
       },
       "instance_path": [
         {
-          "cell": "rppd$2",
+          "cell": "rppd$1",
           "array_index": null
         }
       ]
     },
     {
-      "name": "$127",
+      "name": "$126",
       "class": "rppd",
       "nets": {
         "a": "e1|sub|vss",
@@ -858,13 +836,13 @@
       },
       "instance_path": [
         {
-          "cell": "rppd$3",
+          "cell": "rppd$2",
           "array_index": null
         }
       ]
     },
     {
-      "name": "$128",
+      "name": "$127",
       "class": "rppd",
       "nets": {
         "a": "e1|sub|vss",
@@ -880,13 +858,13 @@
       },
       "instance_path": [
         {
-          "cell": "rppd$4",
+          "cell": "rppd$3",
           "array_index": null
         }
       ]
     },
     {
-      "name": "$129",
+      "name": "$128",
       "class": "rppd",
       "nets": {
         "a": "cb3",
@@ -899,6 +877,28 @@
         "w_um": 1.0,
         "area_um2": 70.925,
         "perimeter_um": 143.85
+      },
+      "instance_path": [
+        {
+          "cell": "rppd$4",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$129",
+      "class": "rppd",
+      "nets": {
+        "a": "e1|sub|vss",
+        "b": "es",
+        "w": "e1|sub|vss"
+      },
+      "params": {
+        "r_ohm": 9530.536779,
+        "l_um": 36.605,
+        "w_um": 1.0,
+        "area_um2": 36.605,
+        "perimeter_um": 75.21
       },
       "instance_path": [
         {
@@ -936,28 +936,6 @@
       "class": "rppd",
       "nets": {
         "a": "e1|sub|vss",
-        "b": "es",
-        "w": "e1|sub|vss"
-      },
-      "params": {
-        "r_ohm": 9530.536779,
-        "l_um": 36.605,
-        "w_um": 1.0,
-        "area_um2": 36.605,
-        "perimeter_um": 75.21
-      },
-      "instance_path": [
-        {
-          "cell": "rppd$6",
-          "array_index": null
-        }
-      ]
-    },
-    {
-      "name": "$131",
-      "class": "rppd",
-      "nets": {
-        "a": "e1|sub|vss",
         "b": "vl",
         "w": "e1|sub|vss"
       },
@@ -970,7 +948,29 @@
       },
       "instance_path": [
         {
-          "cell": "rppd$7",
+          "cell": "rppd$6",
+          "array_index": null
+        }
+      ]
+    },
+    {
+      "name": "$131",
+      "class": "rhigh",
+      "nets": {
+        "a": "xout",
+        "b": "e1|sub|vss",
+        "w": "e1|sub|vss"
+      },
+      "params": {
+        "r_ohm": 99999.130435,
+        "l_um": 33.715,
+        "w_um": 0.5,
+        "area_um2": 16.8575,
+        "perimeter_um": 68.43
+      },
+      "instance_path": [
+        {
+          "cell": "rhigh",
           "array_index": null
         }
       ]
@@ -992,7 +992,7 @@
       },
       "instance_path": [
         {
-          "cell": "rhigh",
+          "cell": "rhigh$1",
           "array_index": null
         }
       ]
@@ -2964,7 +2964,7 @@
       "name": "b1",
       "pin": true,
       "device_count": 17,
-      "net_id": 7,
+      "net_id": 8,
       "pin_index": 0,
       "label_positions_um": [
         {
@@ -2983,7 +2983,7 @@
       "name": "bref",
       "pin": true,
       "device_count": 49,
-      "net_id": 6,
+      "net_id": 7,
       "pin_index": 1,
       "label_positions_um": [
         {
@@ -3293,7 +3293,7 @@
       "name": "outn|vdd",
       "pin": true,
       "device_count": 110,
-      "net_id": 5,
+      "net_id": 6,
       "pin_index": 10,
       "label_positions_um": [
         {
@@ -3405,7 +3405,7 @@
       "name": "vb2",
       "pin": true,
       "device_count": 18,
-      "net_id": 4,
+      "net_id": 5,
       "pin_index": 13,
       "label_positions_um": [
         {
@@ -3487,8 +3487,8 @@
       "label_positions_um": [
         {
           "text": "xout",
-          "x_um": -160.0,
-          "y_um": -396.2
+          "x_um": 226.0,
+          "y_um": -365.14
         },
         {
           "text": "xout",
@@ -3572,7 +3572,7 @@
       "released": true
     },
     "input": {
-      "content_hash": "sha256:eed3bd9f490d167e427002d249d79b5038c48c2711a4de20d2b818a2cc5d5956",
+      "content_hash": "sha256:a0d1e1b9691b0738e08e002ed8f95e23f465de2258654171d3c99b38490b6754",
       "role": "layout"
     }
   },
@@ -3586,14 +3586,14 @@
   },
   "timing": {
     "stages": {
-      "read_layout": 0.003,
-      "device_extraction": 2.054,
+      "read_layout": 0.002,
+      "device_extraction": 1.024,
       "diagnostics": 0.0,
-      "netlist_write": 0.004,
+      "netlist_write": 0.001,
       "netlist_hash": 0.0,
-      "netlist_normalized_hash": 0.002
+      "netlist_normalized_hash": 0.001
     },
-    "total_seconds": 2.09,
-    "unattributed_seconds": 0.027
+    "total_seconds": 1.059,
+    "unattributed_seconds": 0.03
   }
 }

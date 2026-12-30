@@ -77,10 +77,12 @@
           "top": "xout"
         },
         "Rbleed": {
-          "model": "rppd",
+          "model": "rhigh",
           "substrate": "vss",
-          "w": "1u",
-          "l": "386.650u"
+          "w": "0.5u",
+          "l": "33.715u",
+          "ps": "0u",
+          "b": "0"
         },
         "Cbyp2": {
           "model": "cap_cmim",

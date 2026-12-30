@@ -73,10 +73,12 @@
           "top": "xout"
         },
         "Rbleed": {
-          "model": "rppd",
+          "model": "rhigh",
           "substrate": "vss",
-          "w": "1u",
-          "l": "386.650u"
+          "w": "0.5u",
+          "l": "33.715u",
+          "ps": "0u",
+          "b": "0"
         },
         "Cbyp2": {
           "model": "cap_cmim",
@@ -488,8 +490,8 @@
   "device_census": {
     "layout": {
       "cap_cmim": 8,
-      "rppd": 8,
-      "rhigh": 1,
+      "rhigh": 2,
+      "rppd": 7,
       "sg13_hv_nmos": 2,
       "sg13_hv_pmos": 7,
       "inductor": 3,
@@ -499,17 +501,17 @@
       "NPN13G2": 6,
       "INDUCTOR": 3,
       "CAP_CMIM": 8,
-      "RPPD": 8,
+      "RHIGH": 2,
+      "RPPD": 7,
       "sg13_hv_pmos": 7,
-      "RHIGH": 1,
       "sg13_hv_nmos": 2
     },
     "reference_source": {
       "CAP_CMIM": 8,
       "INDUCTOR": 3,
       "NPN13G2": 6,
-      "RHIGH": 1,
-      "RPPD": 8,
+      "RHIGH": 2,
+      "RPPD": 7,
       "SG13_HV_NMOS": 2,
       "SG13_HV_PMOS": 7
     },
@@ -595,7 +597,7 @@
     "engine_version": "0.30.12",
     "klayout_binary": "klayout",
     "netgen_binary": null,
-    "layout_sha256": "eed3bd9f490d167e427002d249d79b5038c48c2711a4de20d2b818a2cc5d5956",
+    "layout_sha256": "a0d1e1b9691b0738e08e002ed8f95e23f465de2258654171d3c99b38490b6754",
     "reference_sha256": "151aec66ade8f05257795721527b580014edda14793bdafb2a0816d1a212ec64",
     "reference_netlist_closure": [
       {
@@ -618,7 +620,7 @@
       "released": null
     },
     "input": {
-      "content_hash": "sha256:eed3bd9f490d167e427002d249d79b5038c48c2711a4de20d2b818a2cc5d5956",
+      "content_hash": "sha256:a0d1e1b9691b0738e08e002ed8f95e23f465de2258654171d3c99b38490b6754",
       "role": "layout"
     },
     "klayout_module_version": "0.30.12",

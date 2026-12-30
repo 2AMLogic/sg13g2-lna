@@ -40,10 +40,6 @@ Floorplan (um, global coordinates; XR = 1.85*(nx-1), the HBT stripe span):
   its right, net ``bref``); emitter Metal2 to the ``vss`` rail.
 * R3b rotated 90 deg on the y=-1.14 line between Q3 and Q1: ``bref`` enters
   its left pad, ``b1`` (Q1's base bar, extended left) its right pad.
-* Rbleed (issue #258's xout -> vss DC bleed): a 386.7 um rppd strip at
-  x=-160.5 running south from the vss rail (Metal1 extended west over its
-  upper pad) to an ``xout`` pad below the Cbref bank; the assembly lands on
-  that pad to join Rbleed into the xout trunk.
 * XMis at (-70, 10): drains bussed on Metal1 below the device into the
   ``bref`` riser, sources + n-well tap bussed above (``vdd``), gate bus on
   GatPoly below the device, contacted at its right end (``gsvo``).
@@ -53,7 +49,8 @@ Floorplan (um, global coordinates; XR = 1.85*(nx-1), the HBT stripe span):
   into one ``bref`` grid (via stack down to Metal1, joined to Q3's riser).
 * Matching network (#347, ``draw_matching``): Le / Lc / Lb inductor row at
   y=50 (x=-250 / 100 / 470), Cin / Cout cmim banks at x=160 / 480, Cpin /
-  Cpout / Csout at y=-330. Terminals carry net labels; the wiring between
+  Cpout / Csout at y=-330. Rbleed sits beside Cpout, between its vss pad
+  and its xout spine. Terminals carry net labels; the wiring between
   them is the assembly's. An inductor pin sits on the edge of its IND
   marker, so its terminal is the south end of a TopMetal1 stub off the pin
   (issue #698), never the pin itself.
@@ -491,6 +488,19 @@ def draw_matching(cv: Canvas, rz: dict) -> dict:
         add(top_net, pins["top"], "TopMetal1")
         # bottom: the Metal5 west strap, 1 um west of the pad's via column
         add(bot_net, (pins["bot"][0] - 1.0, pins["bot"][1]), "Metal5")
+        if inst == "Cpout":
+            # Place the straight bleed below the west (vss) pad. Land xout
+            # on Cpout's existing TopMetal2 spine, south of the MIM plate.
+            gx, gy = pins["bot"]
+            bx, by = gx - 0.25, gy - 44.0
+            bleed = rz["Rbleed"]
+            cell = cv.pcell(bleed["pcell"], dict(bleed["params"]), bx, by)
+            signal, ground = _res_pads(cell, cv.pya.DTrans(bx, by))
+            cv.box(METAL1, ground.x - 0.5, ground.y - 0.25, gx + 0.5, gy)
+            landing_x = pins["top"][0]
+            cv.box(METAL1, signal.x - 0.5, signal.y - 0.5, landing_x + 0.5, signal.y + 0.5)
+            cv.label(METAL1_TEXT, "xout", signal.x, signal.y)
+            add("xout", (landing_x, signal.y), "Metal1")
     return terms
 
 
@@ -616,8 +626,8 @@ def _bias_mos(cv: Canvas, rt: Router, spec: dict, nodes: list[str], x: float, y:
 def _res_pads(cell, trans) -> list:
     """The PyCell's two Metal1 end pads in world coordinates, ordered by
     (x, y) of the *unrotated* cell: terminal a (the netlist's first node) is
-    the lower-left pad, b the other. Read from the drawn cell, so rppd (pads
-    stacked in y) and rhigh (pads side by side) share one path."""
+    the lower-left pad, b the other. Read from the drawn cell, so straight strips and
+    meanders share one path."""
     ly = cell.layout()
     boxes = [s.dbbox() for s in cell.shapes(ly.layer(*METAL1)).each()]
     if len(boxes) != 2:
@@ -1016,16 +1026,6 @@ def draw(pya, nx: int, realization: dict) -> Canvas:
     cv.pcell("rppd", dict(rz["R3b"]["params"]), -12.0, -1.64, rot=90)
     cv.box(METAL1, -23.40, -1.26, -13.20, -1.02)  # bref -> R3b left pad
 
-    # ------------------------------------------------------------------ Rbleed
-    # rppd rot=0 at (-160.5, -395.5), PyCell-relative like R3b: body
-    # x[-160.5,-159.5] y[-395.5,-8.850]; end pads Metal1 x[-160.48,-159.52]
-    # at y[-395.93,-395.63] (xout, below) and y[-8.718,-8.418] (vss, above).
-    cv.pcell("rppd", dict(rz["Rbleed"]["params"]), -160.5, -395.5, rot=0)
-    cv.box(METAL1, -165.0, -8.50, -60.0, -7.50)  # vss rail extended west, over the pad
-    cv.box(METAL1, -161.2, -8.75, -158.8, -7.50)  # upper pad -> rail tie
-    cv.box(METAL1, -161.2, -396.60, -158.8, -395.40)  # lower pad extension
-    cv.label(METAL1_TEXT, "xout", -160.0, -396.20)
-
     # ------------------------------------------------------------------ vss rail
     rail_x0, rail_x1 = -60.0, xr + 10.0
     cv.pcell("ptap1", {"w": f"{rail_x1 - rail_x0 - 2.0:.3f}u", "l": "0.78u"}, rail_x0 + 1.0, -8.39, tie="vss", body="sub")
@@ -1107,7 +1107,6 @@ def draw(pya, nx: int, realization: dict) -> Canvas:
         "gsvo": [(mx + act_w + 1.32, 9.61, "Metal2"), (gsvo_trunk_east - 1.0, tracks["gsvo"], "Metal3")],
         "vdd": [(-40.0, 27.7, "Metal1"), (-950.0, 111.7, "Metal1")],  # XMis bus, bias vdd rail
         "vss": [(10.0, -8.0, "Metal1"), (-880.0, 97.0, "Metal1")],  # core rail, bias ptap rail
-        "xout": [(-160.0, -396.2, "Metal1")],  # Rbleed's xout pad extension
     }
     for net, pins in core_terms.items():
         terms.setdefault(net, []).extend(pins)

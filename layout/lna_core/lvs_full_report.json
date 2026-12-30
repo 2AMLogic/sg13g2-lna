@@ -133,7 +133,7 @@
     {
       "class": "rhigh",
       "device_kind": "resistor",
-      "layout_devices": 1,
+      "layout_devices": 2,
       "reference_devices": 0,
       "compared": [
         "R"
@@ -160,7 +160,7 @@
     {
       "class": "rppd",
       "device_kind": "resistor",
-      "layout_devices": 8,
+      "layout_devices": 7,
       "reference_devices": 0,
       "compared": [
         "R"
@@ -229,7 +229,7 @@
     "engine": "klayout",
     "engine_version": "0.30.12",
     "netgen_binary": null,
-    "layout_sha256": "eed3bd9f490d167e427002d249d79b5038c48c2711a4de20d2b818a2cc5d5956",
+    "layout_sha256": "a0d1e1b9691b0738e08e002ed8f95e23f465de2258654171d3c99b38490b6754",
     "reference_sha256": "151aec66ade8f05257795721527b580014edda14793bdafb2a0816d1a212ec64",
     "extracted_netlist": null
   },
@@ -245,7 +245,7 @@
       "released": true
     },
     "input": {
-      "content_hash": "sha256:eed3bd9f490d167e427002d249d79b5038c48c2711a4de20d2b818a2cc5d5956",
+      "content_hash": "sha256:a0d1e1b9691b0738e08e002ed8f95e23f465de2258654171d3c99b38490b6754",
       "role": "layout"
     },
     "klayout_version_mismatch": false
@@ -360,7 +360,7 @@
           "P",
           "W"
         ],
-        "layout_devices": 1,
+        "layout_devices": 2,
         "reference_devices": 0
       },
       "circuit": null,
@@ -390,7 +390,7 @@
           "P",
           "W"
         ],
-        "layout_devices": 8,
+        "layout_devices": 7,
         "reference_devices": 0
       },
       "circuit": null,

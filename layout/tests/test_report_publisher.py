@@ -1,24 +1,11 @@
 """Entry-point tests for layout/tools/report_publisher.sh (issue #719).
 
-Both layout LVS runners -- run_flow.sh (the curated deck's scoped and full
-compares) and run_lvs_runset.sh (the PDK's own runset, issue #230) -- publish
-through the one sourced run_klt / run_lvs, so the publication contract is
-pinned here at the entry points, with klt stubbed and the real
-layout/lvs_identity.py. Over a previous report and its sidecar entry:
-
-- LVS exit 0 and the recorded-mismatch exit 3 publish the report (klt's
-  stdout, staged in the .tmp file, renamed into place) and only then record
-  its identity: the sidecar's report_sha256 is the hash of the bytes at the
-  published path, never the previous report's.
-- any other exit ends the runner with klt's own status and one diagnostic;
-  the previous report and the sidecar stand byte for byte, and the new
-  output stays in the .tmp file.
-
-klt must run in the cell directory as ``lvs <request> --format json``, each
-runner's diagnostics keep their own prefix and report naming, and the runset
-request binds its deck. Stdlib only: no klt, klayout or PDK. The fixture is a
-temp repo root laid out as <root>/layout/lna_core/ with stand-in inputs; the
-flow steps around the compares are empty stubs.
+The curated and PDK-runset runners use their real request generators and
+identity recorder on a copy of the committed evidence. klt is stubbed to
+capture the invocation and control its report and exit status. Exits 0
+and 3 publish the request and report that the sidecar binds. On any other
+exit the previous evidence must still pass layout freshness, with the
+tool's stdout available in the report's .tmp file.
 
 Run from the repo root:
     python3 -I -m unittest discover -s layout/tests -v
@@ -46,11 +33,11 @@ REFUSED = (1, 7)
 # run_flow.sh regenerates the ERC evidence after its compares; that is
 # test_erc_control's business, so the step between ends the flow here.
 AFTER_LVS = 86
-GDS = b"GDS-standin"
 RUNSET_FILE = b"# IHP LVS runset stand-in\n"
 STUB_KLT = """#!/usr/bin/env bash
 printf '%s\\t%s\\n' "${PWD}" "$*" >> "${KLT_CALLS}"
 if [ "$1" = lvs ]; then
+  cp -- "$2" "${KLT_CALLS}.$2" || exit 1
   cat "${KLT_LVS_STDOUT}"
   exit "${KLT_LVS_EXIT}"
 fi
@@ -73,8 +60,14 @@ RUNNERS = {
         "done": 0,
         "full_tmp_path": False,
     },
+    "run_lvs_committed.sh": {
+        "prefix": "run_lvs_committed",
+        "compares": (("lvs_committed_request.json", "lvs_committed_report.json"),),
+        "done": 0,
+        "full_tmp_path": False,
+    },
 }
-DECKS = {"lvs_runset_request.json": RUNSET_FILE}
+RUNSET_REQUESTS = {"lvs_runset_request.json", "lvs_committed_request.json"}
 
 
 def sha(data: bytes) -> str:
@@ -82,7 +75,8 @@ def sha(data: bytes) -> str:
 
 
 def lvs_calls(cell: Path, compares) -> list:
-    return [(str(cell), f"lvs {request} --format json") for request, _ in compares]
+    inputs = [f"{request}.tmp" if request in RUNSET_REQUESTS else request for request, _ in compares]
+    return [(str(cell), f"lvs {name} --format json") for name in inputs]
 
 
 class ReportPublisherTest(unittest.TestCase):
@@ -92,42 +86,22 @@ class ReportPublisherTest(unittest.TestCase):
         self.root = Path(tmp.name).resolve()
         layout = self.root / "layout"
         self.cell = layout / "lna_core"
-        self.cell.mkdir(parents=True)
+        shutil.copytree(SOURCE / "lna_core", self.cell, ignore=shutil.ignore_patterns("*.tmp", "__pycache__"))
         (layout / "tools").mkdir()
-        for rel in ("run_flow.sh", "run_lvs_runset.sh", "lvs_identity.py",
-                    "tools/report_publisher.sh"):
+        for rel in (*RUNNERS, "lvs_identity.py", "lvs_reference.py", "lvs_runset_reference.py",
+                    "lvs_committed_request.py", "tools/report_publisher.sh"):
             shutil.copyfile(SOURCE / rel, layout / rel)
         (layout / "tools/fetch-pcell-deps.sh").symlink_to(shutil.which("true"))
-        for script in ("lna_core/generate.py", "lvs_reference.py",
-                       "inductance_report.py", "lvs_runset_reference.py"):
-            (layout / script).touch()
+        (self.cell / "generate.py").write_text("")
+        (layout / "inductance_report.py").touch()
         (layout / "item2_envelope.py").write_text(f"raise SystemExit({AFTER_LVS})\n")
 
-        (self.cell / "lna_core.gds").write_bytes(GDS)
-        (self.cell / "lna_core.lvs_reference.spice").write_bytes(b"* scoped\n")
-        (self.cell / "lna_core.lvs_runset_reference.spice").write_bytes(b"* runset\n")
-        (self.root / "design" / "netlist").mkdir(parents=True)
-        (self.root / "design" / "netlist" / "lna.spice").write_bytes(b"* design\n")
-        runset = self.root / "pdk" / "lvs.dvc"
-        runset.parent.mkdir()
-        runset.write_bytes(RUNSET_FILE)
-        requests = {
-            "lvs_request.json": {
-                "reference": {"netlist": "lna_core.lvs_reference.spice"},
-                "layout": {"file": "lna_core.gds"},
-            },
-            "lvs_full_request.json": {
-                "reference": {"netlist": "../../design/netlist/lna.spice"},
-                "layout": {"file": "lna_core.gds"},
-            },
-            "lvs_runset_request.json": {
-                "reference": {"netlist": "lna_core.lvs_runset_reference.spice"},
-                "layout": {"file": "lna_core.gds"},
-                "deck_file": str(runset),
-            },
-        }
-        for name, spec in requests.items():
-            (self.cell / name).write_text(json.dumps(spec, indent=2) + "\n")
+        netlist = Path("design/netlist/lna.spice")
+        (self.root / netlist.parent).mkdir(parents=True)
+        shutil.copyfile(SOURCE.parent / netlist, self.root / netlist)
+        self.deck = self.root / "other install" / "sg13g2.lvs"
+        self.deck.parent.mkdir()
+        self.deck.write_bytes(RUNSET_FILE)
         stub = self.root / "stub-klt"
         stub.write_text(STUB_KLT)
         stub.chmod(0o755)
@@ -151,6 +125,7 @@ class ReportPublisherTest(unittest.TestCase):
             **os.environ,
             "KLT": str(self.root / "stub-klt"),
             "PYTHON": sys.executable,
+            "LVS_RUNSET_DECK": str(self.deck),
             "KLT_CALLS": str(calls),
             "KLT_LVS_EXIT": str(code),
             "KLT_LVS_STDOUT": str(self.root / "lvs-stdout"),
@@ -159,12 +134,13 @@ class ReportPublisherTest(unittest.TestCase):
             ["bash", self.root / "layout" / entry], cwd=self.root, env=env,
             capture_output=True, text=True, timeout=30,
         )
-        return proc, [tuple(line.split("\t")) for line in calls.read_text().splitlines()]
+        lines = calls.read_text().splitlines() if calls.exists() else []
+        return proc, [tuple(line.split("\t")) for line in lines]
 
     def sidecar(self) -> dict:
         return json.loads((self.cell / "lvs_inputs.json").read_text())
 
-    def test_recorded_exits_publish_then_bind(self):
+    def test_recorded_exits_publish_the_bound_evidence(self):
         for entry, runner in RUNNERS.items():
             prefix, compares, done = runner["prefix"], runner["compares"], runner["done"]
             for code in RECORDED:
@@ -182,16 +158,21 @@ class ReportPublisherTest(unittest.TestCase):
                         self.assertEqual((self.cell / report).read_bytes(), NEW_REPORT)
                         self.assertFalse((self.cell / f"{report}.tmp").exists())
                         self.assertIn(f"{prefix}: klt lvs -> {report} (exit {code})", proc.stdout)
-                        # Then bound: to the published bytes, not the previous report's.
+                        # The binding names the final request and hashes the exact klt inputs.
                         bound = reports[report]
                         self.assertEqual(bound["request"], request)
                         self.assertEqual(bound["request_sha256"],
                                          sha((self.cell / request).read_bytes()))
-                        self.assertEqual(bound["gds_sha256"], sha(GDS))
+                        self.assertEqual(bound["gds_sha256"], sha((self.cell / "lna_core.gds").read_bytes()))
                         self.assertEqual(bound["report_sha256"], sha(NEW_REPORT))
-                        deck = DECKS.get(request)
-                        self.assertEqual("deck_file" in bound, deck is not None)
-                        self.assertEqual(bound.get("deck_sha256"), sha(deck) if deck else None)
+                        if request in RUNSET_REQUESTS:
+                            seen = self.root / f"klt-calls.tsv.{request}.tmp"
+                            self.assertEqual(seen.read_bytes(), (self.cell / request).read_bytes())
+                            self.assertFalse((self.cell / f"{request}.tmp").exists())
+                            self.assertEqual(bound["deck_file"], str(self.deck))
+                            self.assertEqual(bound["deck_sha256"], sha(RUNSET_FILE))
+                        else:
+                            self.assertNotIn("deck_file", bound)
 
     def test_other_exits_keep_the_previous_evidence(self):
         for entry, runner in RUNNERS.items():
@@ -218,6 +199,25 @@ class ReportPublisherTest(unittest.TestCase):
                         else:
                             self.assertFalse(staged.exists())
                     self.assertEqual((self.cell / "lvs_inputs.json").read_bytes(), sidecar)
+
+    def test_failed_runset_reruns_preserve_freshness(self):
+        checker = SOURCE.parent / ".github/scripts/check-layout-freshness"
+
+        def check_freshness():
+            proc = subprocess.run([checker, "--root", self.root], capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+
+        check_freshness()
+        for entry in ("run_lvs_runset.sh", "run_lvs_committed.sh"):
+            with self.subTest(entry=entry):
+                (request, report), = RUNNERS[entry]["compares"]
+                self.assertNotEqual(json.loads((self.cell / request).read_text())["deck_file"], str(self.deck))
+                evidence = [self.cell / name for name in (request, report, "lvs_inputs.json")]
+                before = [p.read_bytes() for p in evidence]
+                proc, _ = self.run_runner(entry, 1)
+                self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+                check_freshness()
+                self.assertEqual([p.read_bytes() for p in evidence], before)
 
     def test_failed_normalization_keeps_the_previous_evidence(self):
         """A write that dies part-way through dropping `timing` publishes nothing."""
@@ -263,7 +263,7 @@ class ReportPublisherTest(unittest.TestCase):
             self.assertFalse((self.cell / f"{report}.tmp").exists())
             self.assertIn(f"run_flow: klt {sub} -> {report} (exit 0)", proc.stdout)
 
-    def test_both_entry_points_source_the_one_publisher(self):
+    def test_entry_points_source_the_one_publisher(self):
         for entry in RUNNERS:
             with self.subTest(entry=entry):
                 text = (SOURCE / entry).read_text()
@@ -273,8 +273,8 @@ class ReportPublisherTest(unittest.TestCase):
     def test_the_wall_clock_timing_block_is_not_published(self):
         """klt >= 0.10.15 stamps `timing`; two runs must stay byte-identical."""
         report = self.cell / "r.json"
-        script = (f'set -euo pipefail; source "{self.root}/layout/tools/report_publisher.sh" t; '
-                  f'CELL_DIR="{self.cell}"; drop_timing r.json')
+        script = (f'set -euo pipefail; CELL_DIR="{self.cell}"; '
+                  f'source "{self.root}/layout/tools/report_publisher.sh" t; drop_timing r.json')
 
         def publish(data: bytes) -> bytes:
             report.write_bytes(data)
