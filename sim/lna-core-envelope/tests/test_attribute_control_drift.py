@@ -35,15 +35,17 @@ CONVERGED_PDC = 0.008442677675     # invented "converged" value for CELL_CONV
 
 class Storage(unittest.TestCase):
     def test_reference_storage_functions(self):
-        self.assertEqual(A._db4(2.38165216), 2.3817)
-        self.assertEqual(A._printed(0.0084859596), 0.00848596)
-        self.assertEqual(A._printed(5.4304e-06), 5.4304e-06)
-        self.assertEqual(A._db4_of_printed(2.65592142), 2.6559)
-        self.assertEqual(A._db4_of_printed(2.65596), 2.6560)
+        self.assertEqual(RED.REFERENCE_STORAGE["nfmin_sp_db_at_band_lo"](2.38165216), 2.3817)
+        self.assertEqual(RED.REFERENCE_STORAGE["pdc_w"](0.0084859596), 0.00848596)
+        self.assertEqual(RED.REFERENCE_STORAGE["ic1_a"](5.4304e-06), 5.4304e-06)
+        self.assertEqual(RED.REFERENCE_STORAGE["nf290_db_worst"](2.65592142), 2.6559)
+        self.assertEqual(RED.REFERENCE_STORAGE["nf290_db_worst"](2.65596), 2.6560)
+        # ngspice prints 2.65585 first. Rounding the original value directly would give 2.6558.
+        self.assertEqual(RED.REFERENCE_STORAGE["nf290_db_worst"](2.6558499), 2.6559)
 
     def test_every_compared_column_has_a_storage_rule(self):
-        self.assertEqual({t for _, t in RED.REPLAY_COLUMNS}, set(A.REFERENCE_STORAGE))
-        self.assertEqual(set(A.OP_REFERENCE), {"pdc_w", "ic1_a"})
+        self.assertEqual({t for _, t in RED.REPLAY_COLUMNS}, set(RED.REFERENCE_STORAGE))
+        self.assertEqual(set(RED.OP_REFERENCE), {"pdc_w", "ic1_a"})
 
     def test_stored_resolution(self):
         self.assertEqual(A.stored_resolution("s21_db_min", 11.8455), 5e-5)

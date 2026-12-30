@@ -62,7 +62,6 @@ import argparse
 import csv
 import importlib.util
 import json
-import math
 import sys
 from collections import Counter
 from pathlib import Path
@@ -77,37 +76,6 @@ finite = RED.finite
 
 SCHEMA = "core-envelope-drift-attribution/1"
 CONTROL_CASE = "grid__s_ctrl_a8__ideal"
-
-# --- how the committed reference stores each compared value --------------------
-# The per-cell dict parse_lna_sweep.py writes: dB columns from the in-band
-# wrdata with 4 decimals (`:.4f`); the op currents and P_dc as ngspice printed
-# them on the `OP` echo line, 6 significant digits (`:.6e` of that token); the
-# echo-printed nf290 with 4 decimals of that 6-digit print.
-DECIMALS_DB = 4
-SIG_FIGS_PRINT = 6
-
-
-def _db4(x: float) -> float:
-    return float(f"{x:.4f}")
-
-
-def _printed(x: float) -> float:
-    return float(f"{x:.6g}")
-
-
-def _db4_of_printed(x: float) -> float:
-    return _db4(_printed(x))
-
-
-REFERENCE_STORAGE = {  # reference-summary column -> stored value of a full-precision one
-    "s21_db_min": _db4,
-    "s11_db_worst": _db4,
-    "nfmin_sp_db_at_band_lo": _db4,
-    "nf290_db_worst": _db4_of_printed,
-    "pdc_w": _printed,
-    "ic1_a": _printed,
-}
-OP_REFERENCE = ("pdc_w", "ic1_a")   # the columns the op probe can speak for
 
 # --- the probe ------------------------------------------------------------------
 PROBE_SET = "control-tight"
@@ -129,12 +97,7 @@ ENTRY_COLS = ("cell", "corner_label", "temp_c", "vdd_v", "column", "reference_co
 
 def stored_resolution(column: str, value: float) -> float:
     """Absolute half-unit of the reference's last stored digit at `value`."""
-    if REFERENCE_STORAGE[column] is _db4:
-        return 0.5 * 10 ** -DECIMALS_DB
-    half = 0.5 * 10 ** (math.floor(math.log10(abs(value))) - (SIG_FIGS_PRINT - 1))
-    if REFERENCE_STORAGE[column] is _db4_of_printed:
-        half = max(half, 0.5 * 10 ** -DECIMALS_DB)
-    return half
+    return 0.5 * RED.stored_unit(column, value)
 
 
 def probe_uncertainty(level: str, spread: float | None) -> float:
@@ -259,11 +222,11 @@ def classify(a: float, b: float, column: str, ref_column: str, key, conv: dict |
     if rel <= RED.REPLAY_REL_TOL:
         e["finding"] = "within_tolerance"
         return e
-    if REFERENCE_STORAGE[ref_column](a) == b:
+    if RED.REFERENCE_STORAGE[ref_column](a) == b:
         e["finding"] = "agrees_at_stored_precision"
         e["stored_resolution_abs"] = stored_resolution(ref_column, b)
         return e
-    if ref_column in OP_REFERENCE:
+    if ref_column in RED.OP_REFERENCE:
         if conv is None:
             e["finding"] = "unattributed"
             e["note"] = "op column beyond the reference's stored digits; no converged probe for this cell"
@@ -293,7 +256,7 @@ def attribute(rows, ref: dict, probe: dict | None):
             problems.append(f"control cell {key} absent from the reference summary")
             continue
         conv = ({mine: converged(probe, mine, key) for mine, theirs in RED.REPLAY_COLUMNS
-                 if theirs in OP_REFERENCE} if probe is not None else {})
+                 if theirs in RED.OP_REFERENCE} if probe is not None else {})
         probe_cells[key] = conv
         for mine, theirs in RED.REPLAY_COLUMNS:
             a, b = r.get(mine), float(ref[key][theirs])
