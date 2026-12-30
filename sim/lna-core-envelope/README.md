@@ -1053,24 +1053,19 @@ verdict rule is stated in its module docstring and pinned by
 
 ## Base-resistance bracket (issue #693)
 
-**Status: tooling, a live negative control, a passing live gate and two
-partial hot collections; the fleet record is not yet collected.**
-[#693](https://github.com/2AMLogic/sg13g2-lna/issues/693) asks for
-the bench-only proxy [DR-0005](../../spec/decision-records/0005-80-unit-emitter-array-not-adopted.md)
-names for its next lever: scale the `npn13G2` base-resistance parameters on
-the two RF devices and read how much hot-cell noise figure each step buys.
-Everything needed to collect and reduce that record is here and tested
-offline. On the fleet the three-request gate passed on 2026-12-25, 22 of
-the 72 hot requests are in hand from the committed core `s_ctrl_a8`
-(2026-12-25) and 19 from the array `s_fixi_a80` (2026-12-26: its whole
-ideal-basis ladder; see "Fleet run" below): they show the wrapper and its
-readback working on the fleet runner and both scale-1.0 controls holding.
-On the array with ideal passives, taking 99 % of the RF pair's base
-resistance away leaves the worst hot cell 0.2413191 dB above the 1.5 dB row
-and no step passes all 15 hot cells. The `lc_em` ladder, the committed core
-in the 2026-12-26 record and the cold cells are unrun, `records/` holds no
-rb record, and no complete-campaign claim may be drawn from either
-collection's reduction.
+**The bracket record is still open.** Four stopped hot runs have partial
+reductions. A fifth run, `rb-20261229-093722-22d9a155`, is the 72-request
+collection to recover. See “Fleet run, 2026-12-29” below.
+
+The live negative control rejects a misapplied scale, and the three-request
+fleet gate passed on 2026-12-25. The December 25 and 26 collections contain
+22 reports from the committed core and 19 from the array, respectively.
+Each sizing reproduces its scale-1.0 reference on the available ideal-passive
+hot cells under its own comparison rule. For the array with ideal passives,
+removing 99% of the RF pair's base resistance leaves the worst hot cell
+0.2413191 dB above 1.5 dB. Two December 29 runs repeated measurements on
+the committed core. The full lossy-passive ladder and qualifying cold and
+nominal measurements are still outstanding. [Issue #693](https://github.com/2AMLogic/sg13g2-lna/issues/693)
 
 **What it is.** A bound on a lever. It is not evidence about any layout (no
 emitter layout is drawn, extracted or modelled), it applies to the pre-match
@@ -1084,6 +1079,18 @@ unchanged. `records/` gains a record only when the reducer exits 0.
 | `reduce_rb_bracket.py` | Reducer: the #58 reader's report validation plus the loaded-value readback, the ladders, the two scale-1.0 controls. Offline. |
 | `run_rb_bracket.sh` | Fleet runner: `gate`, `hot`, `cold`, `reduce`, `publish`, and `negative` (two single-cell decks on the local backend). Batch only otherwise; stop on error; append-only. Not run by CI. |
 | `tests/test_rb_bracket.py` | Offline tests on invented, synthetic-labelled reports. |
+
+### Reading a partial reduction
+
+A scale-1.0 control `HOLDS` only when all 15 hot cells were compared without a
+discrepancy; it `DOES NOT HOLD` when a compared value differs, and is otherwise
+`NOT EVALUATED` (JSON `holds`: `true`, `false`, `null`). A ladder reads
+`insufficient_coverage` until the complete steps settle it: "passes at a scale"
+needs that step and every larger one, "no swept step passes" needs all steps.
+Measured results of complete steps are still listed. The December 29 reductions
+first written without these rules are kept under `corners/<id>/superseded/`;
+do not cite their control or ladder verdicts, or their current column (amperes
+under a mA header).
 
 ### The mechanism
 
@@ -1555,3 +1562,44 @@ steps that pass at some hot cell, and `publish <id>`. The batch-set has no
 resume and can end `not_launched` on a fleet that refuses launches
 (klayout-tools#5849, above). Read the runner's `klt` from the first report
 before letting a long collection run.
+
+### Fleet run, 2026-12-29
+
+The batch worker `loom-crew-11` submitted three hot sets from `22d9a155`
+with PDK 0.3.0, the December 25 gate and client `klt 0.10.0`. Each set
+requested 72 reports. Each returned report covers 15 cells at 125 °C and
+identifies runner `klt 0.10.0`.
+
+| Record | Evidence in this checkout | Fleet history on December 29 (UTC) |
+|---|---|---|
+| `rb-20261229-080459-22d9a155` | 4 reports, 68 missing | Started 08:05 with a 600 s capacity wait and one retry. The batch envelope reports `not_launched`, but four accepted jobs produced reports. The collection log records cancellation of eight pending jobs. |
+| `rb-20261229-084253-22d9a155` | 6 reports, 66 missing | Started 08:43 with a 5400 s wait and retries off. The Builder stopped the client at 09:34 and recorded cancellation of its eight pending jobs. |
+| `rb-20261229-093722-22d9a155` | Request snapshot and submission logs | Started 09:37 with an 86400 s wait and retries off. At 10:49 the worker reported 11 accepted jobs and three reports on its disk. |
+
+Both stopped runs measured `s_ctrl_a8` with ideal passives. The loaded
+`rbx` and `rbi` of the RF pair agree with the scaled card, and the four bias
+HBTs retain their unscaled values in all 30 operating-point readbacks of
+the first run and all 45 of the second. In the second run, `rb01` has all
+three analyses. With the RF pair at 1% of modeled base resistance, NF at
+290 K spans 2.0455397 to 2.6597067 dB. All 15 hot cells miss 1.5 dB. The
+worst cell is `wcs` at 1.62 V, 1.1597067 dB above target. Its collector
+current and the other cells' operating points are in the
+[per-cell reduction](corners/rb-20261229-084253-22d9a155/reduction/rb-20261229-084253-22d9a155-cells.csv).
+
+**Collect the third run.** Its detached user unit is
+`rb-bracket-hot-20261229T093722Z` in the issue-720 worktree on
+`loom-crew-11`. The early manifest and logs are preserved under
+[`handoff-0954Z/`](corners/rb-20261229-093722-22d9a155/handoff-0954Z/)
+so the final manifest and logs can land at the runner's normal paths.
+The [10:49 job ledger](https://github.com/2AMLogic/sg13g2-lna/issues/720#issuecomment-8178958562)
+maps the first 11 job IDs to request stems. The three reports mentioned
+there were outside the pushed snapshot.
+
+Check the unit and its current manifest on the worker before taking action.
+While the client is active, let it collect. If it has stopped, recover
+completed jobs using their original requests and `klt sim --attach`.
+Verify the status of this run's jobs before cancelling any abandoned pending
+members. Copy recovered member reports to `<stem>.report.json` as the
+runner does. Reduce the 72 hot reports under this same record ID, run
+`cold <id> <steps>` for every step passing at any hot cell, then use
+`publish <id>` as described under “Commands”.

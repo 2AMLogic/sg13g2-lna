@@ -499,13 +499,16 @@
       "dut": "present",
       "family": "lna-core-envelope",
       "id": "core-envelope-rb-bracket-unrun",
-      "limitations": "History and tooling: the request generator, reducer and runner of the issue-693 base-resistance bracket, the live negative control that shows a misspelled scale, or a scale applied outside the RF pair, is rejected by the loaded-value readback, the three-cell gate that passed on the batch fleet on 2026-12-25, 22 of the 72 hot requests of a collection that was interrupted and 19 of the 72 collected on 2026-12-26: the readback holds on the fleet runner across whole steps, both scale-1.0 controls hold under their stated rules, and on the array with ideal passives the base resistance of the RF pair costs 0.139 to 0.171 dB of hot-cell noise figure at 290 K while taking 99 % of it away leaves the worst hot cell 0.2413191 dB above the 1.5 dB row. No record: the rest of the lc_em basis, the committed core in the 2026-12-26 collection and the cold cells are unrun, and both reductions are incomplete (50 and 53 missing reports), so the bracket's statement for the record is not made. A bound on a lever only: no layout is drawn, extracted or modelled, it applies to the pre-match core, and it adopts nothing. Attests that the bench ships, that its negative control is live and that the committed core and array replay on the fleet, not that the bracket has produced its record.",
+      "limitations": "The four stopped runs have separate record IDs. The December 25 and 26 reductions reproduce each sizing's scale-1.0 reference on the available ideal-passive hot cells under its own rule. At 1% RF base resistance the array's worst ideal-passive hot cell exceeds 1.5 dB by 0.2413191 dB. The second December 29 run repeats the committed core's 1% step, with a worst gap of 1.1597067 dB. The latest hot collection, the qualifying cold and nominal cells and the published bracket record are outstanding in this checkout. These measurements bound the pre-match model lever only. Layout adoption requires separate extracted evidence.",
       "record_ids": [
         "rbneg-20261224-115907-62f97258",
         "rbgate-20261224-140008-92ee0374",
         "rbgate-20261225-060314-574b12a2",
         "rb-20261225-061113-574b12a2",
-        "rb-20261226-120500-48b28747"
+        "rb-20261226-120500-48b28747",
+        "rb-20261229-080459-22d9a155",
+        "rb-20261229-084253-22d9a155",
+        "rb-20261229-093722-22d9a155"
       ],
       "reducers": [
         "sim/lna-core-envelope/reduce_rb_bracket.py"
@@ -524,7 +527,7 @@
         "dut-netlist",
         "em-model"
       ],
-      "summary": "Base-resistance bracket (issue #693): the npn13G2 card's rbx and rbi scaled on the two RF devices of the pre-match core through a bench wrapper around the unedited PDK subckt, with the loaded values read back per cell. Ships the generator, reducer and fleet runner, their offline tests, the two single-cell negative-control decks run locally (both rejected by the readback), the three-cell gate that passed on the fleet on 2026-12-25, the 22 hot requests of the interrupted collection rb-20261225-061113-574b12a2 (the committed core s_ctrl_a8: its ideal-basis ladder over six steps, the lc_em basis in part) and 19 hot requests of rb-20261226-120500-48b28747 (the array s_fixi_a80: its ideal-basis ladder, sp_band missing at one step; two lc_em reports); no complete campaign claim. The cold cells are not run and no record is published: the fleet refused most launches until 13:07 UTC on 2026-12-26 (2AMLogic/2am#10366) and the Builder step ended.",
+      "summary": "The base-resistance bracket scales rbx and rbi on the RF pair of the pre-match core. The bench ships with a live negative control, a passing gate, the December 25 and 26 partial hot runs (22 and 19 reports), and the December 29 stopped runs (4 and 6 reports). The checkout contains the request snapshot and early submission logs for rb-20261229-093722-22d9a155.",
       "tool_pins": {
         "ngspice": "ngspice via klt sim (local, single cell, for the negative control; batch fleet for the grid)",
         "osdi_models": true,

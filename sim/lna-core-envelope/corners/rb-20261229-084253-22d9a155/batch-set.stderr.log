@@ -1,0 +1,46 @@
+klt: batch job klt-sim-ef5002d893a3 submitting to s3://<bucket>/jobs/klt-sim-ef5002d893a3
+klt: batch job klt-sim-55a9e4dc63ad submitting to s3://<bucket>/jobs/klt-sim-55a9e4dc63ad
+klt: batch job klt-sim-07397e22194e submitting to s3://<bucket>/jobs/klt-sim-07397e22194e
+klt: batch job klt-sim-e0e90cd38b90 submitting to s3://<bucket>/jobs/klt-sim-e0e90cd38b90
+klt: batch job klt-sim-e15cf3edf43c submitting to s3://<bucket>/jobs/klt-sim-e15cf3edf43c
+klt: batch job klt-sim-8cf41bc7c068 submitting to s3://<bucket>/jobs/klt-sim-8cf41bc7c068
+klt: batch job klt-sim-52077aa73d14 submitting to s3://<bucket>/jobs/klt-sim-52077aa73d14
+klt: batch job klt-sim-6f2c8b5584ee submitting to s3://<bucket>/jobs/klt-sim-6f2c8b5584ee
+klt sim: batch job klt-sim-55a9e4dc63ad (/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-084253-22d9a155/rb__s_ctrl_a8__ideal__rb01__sp_band.request.json): submitted
+klt sim: batch job klt-sim-e0e90cd38b90 (/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-084253-22d9a155/rb__s_ctrl_a8__ideal__rb100__op.request.json): submitted
+klt sim: batch job klt-sim-ef5002d893a3 (/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-084253-22d9a155/rb__s_ctrl_a8__ideal__rb01__op.request.json): submitted
+klt sim: batch job klt-sim-e15cf3edf43c (/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-084253-22d9a155/rb__s_ctrl_a8__ideal__rb100__noise.request.json): submitted
+klt sim: batch job klt-sim-07397e22194e (/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-084253-22d9a155/rb__s_ctrl_a8__ideal__rb05__op.request.json): submitted
+klt sim: batch job klt-sim-8cf41bc7c068 (/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-084253-22d9a155/rb__s_ctrl_a8__ideal__rb01__noise.request.json): submitted
+klt sim: batch job klt-sim-52077aa73d14 (/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-084253-22d9a155/rb__s_ctrl_a8__ideal__rb05__noise.request.json): submitted
+klt sim: batch job klt-sim-6f2c8b5584ee (/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-084253-22d9a155/rb__s_ctrl_a8__ideal__rb05__sp_band.request.json): submitted
+klt sim: batch job klt-sim-55a9e4dc63ad launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-55a9e4dc63ad`
+klt sim: batch job klt-sim-55a9e4dc63ad state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-55a9e4dc63ad (/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-084253-22d9a155/rb__s_ctrl_a8__ideal__rb01__sp_band.request.json): done
+klt: batch job klt-sim-dff26b86f696 submitting to s3://<bucket>/jobs/klt-sim-dff26b86f696
+klt sim: batch job klt-sim-dff26b86f696 (/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-084253-22d9a155/rb__s_ctrl_a8__ideal__rb100__sp_band.request.json): submitted
+klt sim: batch job klt-sim-ef5002d893a3 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-ef5002d893a3`
+klt sim: batch job klt-sim-ef5002d893a3 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-e0e90cd38b90 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-e0e90cd38b90`
+klt sim: batch job klt-sim-e0e90cd38b90 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-ef5002d893a3 (/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-084253-22d9a155/rb__s_ctrl_a8__ideal__rb01__op.request.json): done
+klt: batch job klt-sim-fd82013a9b55 submitting to s3://<bucket>/jobs/klt-sim-fd82013a9b55
+klt sim: batch job klt-sim-fd82013a9b55 (/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-084253-22d9a155/rb__s_ctrl_a8__ideal__rb10__noise.request.json): submitted
+klt sim: batch job klt-sim-e0e90cd38b90 (/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-084253-22d9a155/rb__s_ctrl_a8__ideal__rb100__op.request.json): done
+klt: batch job klt-sim-608f3aba6b0a submitting to s3://<bucket>/jobs/klt-sim-608f3aba6b0a
+klt sim: batch job klt-sim-608f3aba6b0a (/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-084253-22d9a155/rb__s_ctrl_a8__ideal__rb10__op.request.json): submitted
+klt sim: batch job klt-sim-8cf41bc7c068 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-8cf41bc7c068`
+klt sim: batch job klt-sim-8cf41bc7c068 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-fd82013a9b55 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-fd82013a9b55`
+klt sim: batch job klt-sim-fd82013a9b55 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-8cf41bc7c068 (/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-084253-22d9a155/rb__s_ctrl_a8__ideal__rb01__noise.request.json): done
+klt: batch job klt-sim-ee43fb9c54b4 submitting to s3://<bucket>/jobs/klt-sim-ee43fb9c54b4
+klt sim: batch job klt-sim-ee43fb9c54b4 (/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-084253-22d9a155/rb__s_ctrl_a8__ideal__rb10__sp_band.request.json): submitted
+klt sim: batch job klt-sim-fd82013a9b55 (/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-084253-22d9a155/rb__s_ctrl_a8__ideal__rb10__noise.request.json): done
+klt: batch job klt-sim-a08517b13d6c submitting to s3://<bucket>/jobs/klt-sim-a08517b13d6c
+klt sim: batch job klt-sim-608f3aba6b0a launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-608f3aba6b0a`
+klt sim: batch job klt-sim-608f3aba6b0a state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-a08517b13d6c (/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-084253-22d9a155/rb__s_ctrl_a8__ideal__rb25__noise.request.json): submitted
+klt sim: batch job klt-sim-608f3aba6b0a (/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-084253-22d9a155/rb__s_ctrl_a8__ideal__rb10__op.request.json): done
+klt: batch job klt-sim-1524cd334fc9 submitting to s3://<bucket>/jobs/klt-sim-1524cd334fc9
+klt sim: batch job klt-sim-1524cd334fc9 (/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-720/sim/lna-core-envelope/netlist-snapshots/rb-20261229-084253-22d9a155/rb__s_ctrl_a8__ideal__rb25__op.request.json): submitted

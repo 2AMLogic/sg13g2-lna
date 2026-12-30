@@ -31,6 +31,12 @@ Controls:
     digits) or a `difference`, and every difference is reported by name. The
     comparison holds only when there is no difference at all.
 
+A control is three-valued: `holds` is true only when all 15 hot cells were
+compared without a discrepancy, false when any compared value or cell is a
+discrepancy, and null (NOT EVALUATED) otherwise. A ladder verdict is given only
+when complete steps covering the full hot grid settle it; else it reads
+`insufficient_coverage`.
+
 Exit codes: 0 complete and both controls hold; 2 incomplete or invalid input;
 3 a control does not hold. Synthetic fixtures are stamped and refused under
 records/.
@@ -61,6 +67,7 @@ LVC = CAMP.LVC
 
 NF_LIMIT_DB = RED.NF_LIMIT_DB
 HOT_TEMP_C = CAMP.RED_HOT_TEMP_C
+HOT_GRID = frozenset(CAMP.hot_grid_cells())
 T0_K = RED.T0_K
 SCHEMA = "rb-bracket-summary/1"
 COMMITTED_REFERENCE = SIM_DIR / "lna-characterization" / "records" / "20260926-122301-088c734-summary.csv"
@@ -113,19 +120,37 @@ def load_sets(snapshot_dirs, corners_dirs, client_version):
     man, data, issues, synthetic, jobs, sets = None, {}, [], False, {}, []
     for snap, corn in zip(snapshot_dirs, corners_dirs):
         m, d, i, s, j = read_set(Path(snap), Path(corn), client_version)
+        record_id = m["record_id"]
+        if m["set"] not in ("rb-hot", "rb-cold"):
+            raise SystemExit("this reducer reads the rb-hot and rb-cold sets only")
+        if record_id in jobs:
+            raise SystemExit(f"{snap}: each request set needs its own record id")
         sets.append(m["set"])
         if man is None:
             man = m
         else:
-            if m["record_id"] == man["record_id"] or m["rb_bracket"]["steps"] != man["rb_bracket"]["steps"]:
-                raise SystemExit(f"{snap}: a second request set needs its own record id")
-            man["requests"] = man["requests"] + m["requests"]
-        data.update(d)
+            if m["rb_bracket"]["steps"] != man["rb_bracket"]["steps"]:
+                raise SystemExit(f"{snap}: request sets must use the same base-resistance steps")
+            man["requests"].extend(m["requests"])
+        # Hot and cold requests share stems but cover different cells. Keep
+        # expected keys even when a report is missing so coverage stays visible.
+        for r in m["requests"]:
+            stem = r["stem"]
+            cells = data.setdefault(stem, {})
+            expected = dict.fromkeys(LVC.norm_key(*c) for c in r["expected_cells"])
+            if cells.keys() & expected.keys():
+                raise SystemExit(f"{snap}: overlapping request cells for {stem}")
+            cells.update(expected)
+            cells.update(d.get(stem, {}))
         issues += i
         synthetic = synthetic or s
-        jobs.update(j)
-    if man is None or man["set"] not in ("rb-hot", "rb-cold") or any(s not in ("rb-hot", "rb-cold") for s in sets):
-        raise SystemExit("this reducer reads the rb-hot and rb-cold sets only")
+        jobs[record_id] = j
+    if man is None:
+        raise SystemExit("at least one request set is required")
+    # Preserve the single-set format; combined summaries identify each report
+    # by its source record id and stem.
+    if len(jobs) == 1:
+        jobs = jobs[man["record_id"]]
     return man, data, issues, synthetic, jobs, sets
 
 
@@ -141,11 +166,12 @@ def reduce_cells(man, data):
     rows = []
     for cid, reqs in by_case.items():
         head = reqs[0]
-        for c in head["expected_cells"]:
-            key = LVC.norm_key(*c)
+        stems = dict.fromkeys(r["stem"] for r in reqs)
+        keys = dict.fromkeys(key for stem in stems for key in data[stem])
+        for key in keys:
             vals, complete = {}, True
-            for r in reqs:
-                ent = (data.get(r["stem"]) or {}).get(key)
+            for stem in stems:
+                ent = data[stem].get(key)
                 if ent is None or not ent["valid"]:
                     complete = False
                     if ent is not None:
@@ -181,10 +207,11 @@ def _cell(r):
 def step_summary(rs, bad):
     """One step of one (sizing, loss) ladder over its hot cells."""
     hot = [r for r in rs if r["temp_c"] == HOT_TEMP_C]
+    full_hot_grid = {LVC.norm_key(r["corner_label"], r["temp_c"], r["vdd_v"]) for r in hot} == HOT_GRID
     counted = [r for r in hot if r["counts_for_pass"]]
     s = {"rb_label": rs[0]["rb_label"], "rb_scale": rs[0]["rb_scale"], "case": rs[0]["case"],
-         "campaign_complete": all(r["complete"] for r in rs) and rs[0]["case"] not in bad,
-         "hot_cells_expected": len(hot), "hot_cells_counted": len(counted),
+         "campaign_complete": full_hot_grid and all(r["complete"] for r in rs) and rs[0]["case"] not in bad,
+         "hot_cells_expected": len(HOT_GRID), "hot_cells_counted": len(counted),
          "hot_n_bias_invalid": sum(1 for r in hot if r["complete"] and not r["bias_valid"]),
          "hot_n_nf290_pass": sum(r["nf_pass"] for r in hot),
          "hot_n_nfmin290_pass": sum(r["nfmin_pass"] for r in hot),
@@ -205,9 +232,42 @@ def step_summary(rs, bad):
     pd = [r["pdc_mw"] for r in hot if finite(r.get("pdc_mw"))]
     s["hot_ic1_a_range"] = [min(ic), max(ic)] if ic else None
     s["hot_pdc_mw_range"] = [min(pd), max(pd)] if pd else None
-    s["hot_all_pass"] = bool(hot) and s["hot_n_nf290_pass"] == len(hot) and s["campaign_complete"]
+    s["hot_all_pass"] = s["campaign_complete"] and s["hot_n_nf290_pass"] == len(HOT_GRID)
     s["hot_any_pass"] = s["hot_n_nf290_pass"] > 0
     return s
+
+
+def step_result_text(s):
+    """What one complete step measured."""
+    text = (f"at {s['rb_label']} (rbx and rbi at {CAMP.rb_scale_text(s['rb_scale'])} of the card) "
+            f"{s['hot_n_nf290_pass']} of {s['hot_cells_expected']} hot cells pass")
+    if s.get("hot_worst_gap_nf290_cell"):
+        text += f", worst gap {RED.fmtv(s['hot_worst_gap_nf290_db'])} dB at {s['hot_worst_gap_nf290_cell']}"
+    return text
+
+
+def ladder_verdict(steps, loss):
+    """`steps` run from the largest scale to the smallest. "Passes at X" needs X and every larger
+    scale complete; "no step passes" needs every step complete; anything else is not settled."""
+    n = steps[0]["hot_cells_expected"]
+    for s in steps:
+        if not s["campaign_complete"]:
+            break
+        if s["hot_all_pass"]:
+            return {"status": "passes", "all_hot_cells_pass_at": s["rb_label"], "rb_scale": s["rb_scale"],
+                    "text": (f"the largest swept scale on rbx and rbi of the RF pair that passes all {n} hot "
+                             f"cells on the {loss} basis is {CAMP.rb_scale_text(s['rb_scale'])} "
+                             f"({s['rb_label']})")}
+    else:
+        return {"status": "no_step_passes", "all_hot_cells_pass_at": None, "rb_scale": None,
+                "text": (f"no swept step passes all {n} hot cells on the {loss} basis: at the near-zero limit, "
+                         + step_result_text(steps[-1])[3:])}
+    missing = ", ".join(s["rb_label"] for s in steps if not s["campaign_complete"])
+    measured = [step_result_text(s) for s in steps if s["campaign_complete"]]
+    return {"status": "insufficient_coverage", "all_hot_cells_pass_at": None, "rb_scale": None,
+            "text": (f"insufficient coverage on the {loss} basis, no verdict for the ladder (incomplete "
+                     f"steps: {missing})" + (". Complete steps on their own: " + "; ".join(measured)
+                                             if measured else ""))}
 
 
 def ladders(rows, issues):
@@ -221,28 +281,12 @@ def ladders(rows, issues):
     out = {}
     for (sizing, loss), by_scale in groups.items():
         steps = [step_summary(by_scale[k], bad) for k in sorted(by_scale, reverse=True)]
-        scales = [s["rb_scale"] for s in steps]
-        passing = [s for s in steps if s["hot_all_pass"]]
         any_pass = [s for s in steps if s["hot_any_pass"]]
-        limit = steps[-1]
-        if passing:
-            s = max(passing, key=lambda x: x["rb_scale"])
-            verdict = {"all_hot_cells_pass_at": s["rb_label"], "rb_scale": s["rb_scale"],
-                       "text": (f"a base-resistance scale of {CAMP.rb_scale_text(s['rb_scale'])} on rbx and rbi "
-                                f"of the RF pair ({s['rb_label']}), or lower, passes all {s['hot_cells_expected']} "
-                                f"hot cells on the {loss} basis")}
-        else:
-            verdict = {"all_hot_cells_pass_at": None, "rb_scale": None,
-                       "text": (f"no swept step passes all {limit['hot_cells_expected']} hot cells on the {loss} "
-                                f"basis: at the near-zero limit {limit['rb_label']} (rbx and rbi at "
-                                f"{CAMP.rb_scale_text(limit['rb_scale'])} of the card) "
-                                f"{limit['hot_n_nf290_pass']} of {limit['hot_cells_expected']} hot cells pass, "
-                                f"worst gap {RED.fmtv(limit.get('hot_worst_gap_nf290_db'))} dB"
-                                + (f" at {limit['hot_worst_gap_nf290_cell']}" if limit.get("hot_worst_gap_nf290_cell") else ""))}
+        verdict = ladder_verdict(steps, loss)
         verdict["any_hot_cell_pass_at"] = (max((s["rb_scale"] for s in any_pass), default=None)
                                            if any_pass else None)
         verdict["steps"] = [s["rb_label"] for s in steps]
-        verdict["swept_min_scale"] = scales[-1]
+        verdict["swept_min_scale"] = steps[-1]["rb_scale"]
         verdict["incomplete_steps"] = [s["rb_label"] for s in steps if not s["campaign_complete"]]
         out[f"{sizing}__{loss}"] = {"sizing": sizing, "loss": loss, "steps": steps, "verdict": verdict}
     return out
@@ -252,13 +296,35 @@ def ladders(rows, issues):
 # controls
 # =============================================================================
 
+def hot_compared(sub_rows, reference_keys):
+    """The hot cells that are complete and present in the reference."""
+    return len({(r["corner_label"], round(float(r["vdd_v"]), 4)) for r in sub_rows
+                if r["complete"] and int(r["temp_c"]) == HOT_TEMP_C
+                and (r["corner_label"], int(r["temp_c"]), round(float(r["vdd_v"]), 4)) in reference_keys})
+
+
+def control_state(discrepancy, n_hot):
+    """-> (holds, note suffix). False: a discrepancy; None: not evaluated; True: a measured pass."""
+    expected = len(HOT_GRID)
+    if discrepancy:
+        return False, "; does NOT hold"
+    if n_hot < expected:
+        return None, f"; NOT EVALUATED ({n_hot} of {expected} hot cells compared)"
+    return True, "; holds"
+
+
 def control_committed_core(rows, reference_csv):
     """`s_ctrl_a8` at scale 1.0 under the #58 reducer's ruled comparison, unchanged."""
-    sub = [dict(r, case="grid__s_ctrl_a8__ideal") for r in rows if r["case"] == case_id("s_ctrl_a8", "ideal", "rb100")]
+    sub = [dict(r, case="grid__s_ctrl_a8__ideal") for r in rows
+           if r["case"] == case_id("s_ctrl_a8", "ideal", "rb100") and r["temp_c"] == HOT_TEMP_C]
     if not sub:
-        return {"present": False, "holds": False, "note": "no s_ctrl_a8 scale-1.0 cell was reduced"}
+        return {"present": False, "holds": None, "note": "NOT EVALUATED: no s_ctrl_a8 scale-1.0 cell was reduced"}
     note, drift, detail = RED.control_replay_ruled(sub, Path(reference_csv))
-    return {"present": True, "holds": not drift, "note": note, "drift": drift, "detail": detail,
+    ref = {(k[0], int(k[1]), round(float(k[2]), 4)) for k in RED.load_reference(Path(reference_csv))}
+    n_hot = hot_compared(sub, ref)
+    holds, suffix = control_state(bool(drift), n_hot)
+    return {"present": any(r["complete"] for r in sub), "holds": holds, "n_hot_compared": n_hot,
+            "note": note + suffix, "drift": drift, "detail": detail,
             "rule": ("the #58 reducer's ruled comparison (stored precision plus the 5e-4 DC op band, "
                      "ratified 2026-12-10 for this replay), applied unchanged to the 15 hot cells")}
 
@@ -297,7 +363,7 @@ def classify_array_value(a: float, stored: str) -> str:
 
 def control_array(rows, reference_csv):
     """`s_fixi_a80` at scale 1.0 against the hot cells of record 20261210-061700-7ce43348."""
-    sub = [r for r in rows if r["case"] == case_id("s_fixi_a80", "ideal", "rb100")]
+    sub = [r for r in rows if r["case"] == case_id("s_fixi_a80", "ideal", "rb100") and r["temp_c"] == HOT_TEMP_C]
     ref = load_array_reference(Path(reference_csv))
     counts = {"within_tolerance": 0, "agrees_at_stored_precision": 0, "op_difference": 0, "rf_noise_difference": 0}
     differences, problems, n = [], [], 0
@@ -324,11 +390,12 @@ def control_array(rows, reference_csv):
                                     "rel_diff": abs(a - b) / max(abs(b), 1e-30),
                                     "kind": "op" if mine in ("pdc_mw", "ic1") else "rf_noise",
                                     "inside_milestone_b_band_magnitude": abs(a - b) / max(abs(b), 1e-30) <= RED.OP_CONVERGENCE_BAND_REL})
-    holds = not differences and not problems and n > 0
+    n_hot = hot_compared(sub, ref)
+    holds, suffix = control_state(bool(differences or problems), n_hot)
     note = (f"{n} array control cells x {len(ARRAY_COLUMNS)} columns compared with {ARRAY_REFERENCE.name}: "
             + ", ".join(f"{k} {v}" for k, v in counts.items())
-            + ("; holds" if holds else "; does NOT hold"))
-    return {"present": n > 0, "holds": holds, "note": note, "n_cells": n, "counts": counts,
+            + suffix)
+    return {"present": n > 0, "holds": holds, "note": note, "n_cells": n, "n_hot_compared": n_hot, "counts": counts,
             "differences": differences, "problems": problems, "rule": ARRAY_RULE,
             "reference": ARRAY_REFERENCE.name, "reference_case": ARRAY_REFERENCE_CASE}
 
@@ -348,6 +415,9 @@ CELL_COLS = ["case", "kind", "sizing", "loss", "rb_label", "rb_scale", "corner_l
 
 def write_csv(path, cols, rows):
     RED.write_csv(path, cols, rows)
+
+
+CONTROL_LABEL = {True: "HOLDS", False: "DOES NOT HOLD", None: "NOT EVALUATED"}
 
 
 def markdown(summary, lds, controls):
@@ -380,7 +450,7 @@ def markdown(summary, lds, controls):
               "drawn from this reduction.", ""]
     L += ["## Controls", ""]
     for name, c in controls.items():
-        L.append(f"- **{name}**: {'HOLDS' if c.get('holds') else 'DOES NOT HOLD'}. {c.get('note')}")
+        L.append(f"- **{name}**: {CONTROL_LABEL[c.get('holds')]}. {c.get('note')}")
         L.append(f"  - Rule: {c.get('rule')}")
         for d in c.get("drift", []) or c.get("problems", []) or []:
             L.append(f"  - {d}")
@@ -399,11 +469,12 @@ def markdown(summary, lds, controls):
         for s in ld["steps"]:
             g = (f"{RED.fmtv(s.get('hot_worst_gap_nf290_db', 'n/a'))} / {RED.fmtv(s.get('hot_worst_gap_nfmin290_db', 'n/a'))}"
                  if s.get("hot_worst_gap_nf290_db") is not None or s.get("hot_worst_gap_nfmin290_db") is not None else "n/a")
+            ic_ma = [1e3 * a for a in s["hot_ic1_a_range"]] if s["hot_ic1_a_range"] else [None, None]
             L.append(f"| {s['rb_label']} | {CAMP.rb_scale_text(s['rb_scale'])} | {s['hot_n_nf290_pass']}/"
                      f"{s['hot_cells_expected']} ({s['hot_cells_counted']} counted) | "
                      f"{RED.fmtv(s['hot_min_nf290_db'])} to {RED.fmtv(s['hot_max_nf290_db'])} | "
                      f"{RED.fmtv(s['hot_min_d_nf290_db_vs_rb100'])} to {RED.fmtv(s['hot_max_d_nf290_db_vs_rb100'])} | "
-                     f"{g} | {RED.fmtv((s['hot_ic1_a_range'] or [None])[0])} to {RED.fmtv((s['hot_ic1_a_range'] or [None, None])[1])} | "
+                     f"{g} | {RED.fmtv(ic_ma[0])} to {RED.fmtv(ic_ma[1])} | "
                      f"{'yes' if s['campaign_complete'] else 'NO'} |")
         L += ["", f"**Base-resistance reduction needed to pass all hot cells ({ld['sizing']}, {ld['loss']}):** "
               f"{v['text']}.", ""]
@@ -446,7 +517,7 @@ def run(snapshot_dirs, corners_dirs, out_dir, client_version=None, reference_csv
     holds = all(c.get("holds") for c in controls.values())
     summary = {"schema": SCHEMA, "record_id": rid, "sets": sets, "complete": complete, "controls_hold": holds,
                "synthetic_fixture": synthetic, "n_issues": len(issues), "issues": issues,
-               "hot_cells_expected": len(CAMP.hot_grid_cells()), "rb_bracket": man["rb_bracket"],
+               "hot_cells_expected": len(HOT_GRID), "rb_bracket": man["rb_bracket"],
                "ladders": lds, "controls": controls, "jobs": jobs, "client_version_checked": client_version,
                "nf_limit_db": NF_LIMIT_DB, "t0_k": T0_K, "hot_temp_c": HOT_TEMP_C,
                "bias_thresholds": {"vbe_on_min_v": RED.VBE_ON_MIN_V, "vbc_fwd_max_v": RED.VBC_FWD_MAX_V,
