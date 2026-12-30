@@ -27,11 +27,11 @@ class DrawnBleed(unittest.TestCase):
         self.assertEqual(sorted(self.inputs), sorted(B.STEMS))
 
     def test_only_rbleed_differs_from_the_control(self):
-        real = json.loads(B.D.REALIZATION.read_text())
+        real = json.loads(B.D.PRE739_REALIZATION.read_text())
         for drawing, (pcell, w, l, _, _) in B.DRAWINGS.items():
             for an in B.ANALYSES:
                 deck = self.inputs[f"drawn_{drawing}-{an}"][0].splitlines()
-                base = B.D.drawn_netlist(an, real).splitlines()
+                base = B.D.drawn_netlist(an, real, B.D.PRE739_REALIZATION).splitlines()
                 del deck[1]  # the drawing's own header line
                 diff = [(a, b) for a, b in zip(base, deck) if a != b]
                 self.assertEqual(len(base), len(deck))
@@ -51,7 +51,7 @@ class DrawnBleed(unittest.TestCase):
         self.assertFalse([n for n in names if n.startswith("delta_mag_f")])
 
     def test_control_must_match_realization(self):
-        real = json.loads(B.D.REALIZATION.read_text())
+        real = json.loads(B.D.PRE739_REALIZATION.read_text())
         real["in_scope"]["Rbleed"]["params"]["l"] = "1u"
         with self.assertRaises(SystemExit):
             B.variant(real, B.CONTROL)

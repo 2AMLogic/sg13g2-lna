@@ -23,7 +23,7 @@ LLb xin rfin sub inductor w=8.22u s=3.74u d=151.95u nr_r=4
 CCpin xin vss cap_cmim w=20.375u l=20.375u m=1
 CCpout xout vss cap_cmim w=18.28u l=18.28u m=1
 CCsout xout rfout cap_cmim w=15.145u l=15.145u m=1
-RRbleed xout vss sub rppd w=1u l=386.650u m=1
+RRbleed xout vss sub rhigh w=0.5u l=33.715u ps=0u b=0 m=1
 CCbyp2 vb2 vss cap_cmim w=64.5u l=64.5u m=16
 CCvdd vdd vss cap_cmim w=64.5u l=64.5u m=16
 RR2a vdd vb2 sub rppd w=1u l=3.6u m=1

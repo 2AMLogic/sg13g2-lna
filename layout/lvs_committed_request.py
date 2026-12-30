@@ -2,7 +2,7 @@
 """Derive the `klt lvs` request that compares the layout against the
 committed design netlist through the PDK's own LVS runset (issue #230).
 
-    python3 -I layout/lvs_committed_request.py layout/lna_core --deck-file <sg13g2.lvs>
+    python3 -I layout/lvs_committed_request.py layout/lna_core --deck-file <sg13g2.lvs> [--request-out PATH]
 
 Writes ``<cell-dir>/lvs_committed_request.json``: a ``klt lvs`` request,
 engine ``klayout-runset``, whose reference is ``design/netlist/lna.spice``
@@ -18,11 +18,18 @@ file (T1 item 4: "checked against the netlist from item 1"):
   ``R``/``C``/``L`` card is bound to the drawn PDK device with the geometry
   from ``realization.json``, or -- for the three ``modeled_in_device``
   losses, bench-model elements with no physical device -- dropped (a
-  parallel loss ``open``, a series loss ``short``). The schematic's own
-  ``m`` carries through the binding, as klt specifies.
+  parallel loss ``open``, a series loss ``short``). A ``cap_cmim`` binding
+  also states what a SPICE capacitor cannot: ``m``, the realization's unit
+  ``count`` when the value is drawn as a bank, and ``top``, its ``mim_top``
+  node (klayout-tools#11559). Without a ``count`` the schematic's own ``m``
+  carries through.
 * ``deck_vars.run_mode: deep`` and nothing else, as the projected compare
   (layout/run_lvs_runset.sh) runs it; ``ignore_top_ports_mismatch`` is not
   set.
+
+The request asserts no tie (``hints.layout_short_nets``, klayout-tools#11557):
+that hint names layout nets, and the committed GDS names neither the substrate
+nor the two wells (layout/README.md records what that leaves unmatched).
 
 The substrate node of every bound resistor and inductor is the rail the
 layout's ``ptap1`` ties close (``physical_only.taps``): the schematic has no
@@ -115,7 +122,12 @@ def ideal_passives(rz: dict, text: str) -> dict[str, dict]:
             _die(f"{inst}: no ideal_passives binding for PyCell {pc!r}")
         p = spec["params"]
         if pc == "cmim":
-            bindings[inst] = {"model": PCELL_MODEL[pc], "w": p["w"], "l": p["l"]}
+            if "mim_top" not in spec:
+                _die(f"{inst}: a cmim without mim_top")
+            bindings[inst] = {"model": PCELL_MODEL[pc], "w": p["w"], "l": p["l"],
+                              "top": spec["mim_top"]}
+            if "count" in spec:
+                bindings[inst]["m"] = spec["count"]
         elif pc == "rppd":
             bindings[inst] = {"model": PCELL_MODEL[pc], "substrate": sub, "w": p["w"], "l": p["l"]}
         elif pc == "rhigh":
@@ -128,7 +140,7 @@ def ideal_passives(rz: dict, text: str) -> dict[str, dict]:
     return bindings
 
 
-def build(cell_dir: Path, deck_file: str, repo: Path = REPO) -> Path:
+def build(cell_dir: Path, deck_file: str, repo: Path = REPO, *, request_out: Path | None = None) -> Path:
     """``repo`` is the root ``realization.json``'s ``netlist`` resolves against."""
     rz = json.loads((cell_dir / "realization.json").read_text())
     netlist = repo / rz["netlist"]
@@ -149,7 +161,7 @@ def build(cell_dir: Path, deck_file: str, repo: Path = REPO) -> Path:
         "deck_file": deck_file,
         "deck_vars": {"run_mode": "deep"},
     }
-    out = cell_dir / REQUEST_NAME
+    out = request_out or cell_dir / REQUEST_NAME
     out.write_text(json.dumps(request, indent=2) + "\n")
     return out
 
@@ -160,9 +172,10 @@ def main(argv: list[str]) -> int:
     ap.add_argument("cell_dir")
     ap.add_argument("--deck-file", required=True,
                     help="the PDK's own LVS runset (sg13g2.lvs), an absolute path")
+    ap.add_argument("--request-out", type=Path, help="write the generated request here")
     args = ap.parse_args(argv[1:])
-    out = build(Path(args.cell_dir).resolve(), args.deck_file)
-    print(f"lvs_committed_request: wrote {out.relative_to(REPO)}")
+    out = build(Path(args.cell_dir).resolve(), args.deck_file, request_out=args.request_out)
+    print(f"lvs_committed_request: wrote {os.path.relpath(out, REPO)}")
     return 0
 
 

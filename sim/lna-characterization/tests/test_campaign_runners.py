@@ -420,12 +420,12 @@ elif sys.argv[1] in ("summarize", "summarize-iip3"):
         self.assertFalse((snapshots / "provenance.md").exists())  # no job list from an incomplete set
 
     def drawn_fixture(self, root, bench, missing=("probe",)):
-        """Generate snapshots, replay archived reports and stub only the klt boundary."""
+        """Pair archived reports with the decks the workers ran, stubbing only klt."""
         snapshots = bench / "netlist-snapshots" / "fixture"
         corners = bench / "corners" / "fixture"
         corners.mkdir(parents=True)
-        subprocess.run(["python3", "-I", str(LNA / "drawn_passives.py"), "gen", "--outdir", str(snapshots)],
-                       check=True, capture_output=True, text=True)
+        shutil.copytree(LNA / "netlist-snapshots" / DRAWN_ARCHIVE.name, snapshots,
+                        ignore=shutil.ignore_patterns("provenance.md"))
         for req in snapshots.glob("*.request.json"):
             stem = req.name.removesuffix(".request.json")
             if stem not in missing:
