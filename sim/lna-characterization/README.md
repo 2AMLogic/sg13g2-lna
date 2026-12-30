@@ -1546,7 +1546,7 @@ over resistor corners and temperature (65 .. 159 kOhm) than an `rppd` drawing
 (88 .. 111 kOhm at w=0.5u), and the circuit was not run at those corners.
 Only noise solved at wcs/27 C/1.62 V for this drawing in that record.
 The bleed comparison and its #707 and #733 baseline replays use
-`realization.pre739.json`, a byte copy of the layout source identified by
+`sim/pre739-layout/realization.json`, a byte copy of the layout source identified by
 the hash in their decks. New runs of `run_lna_drawn_passives.sh` read the
 current layout. For the #739 geometry the reducer compares each typical-passive
 S22 with `rhigh-w0p5` at an absolute tolerance of 0.0001 dB. It also reports

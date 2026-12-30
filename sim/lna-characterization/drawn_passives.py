@@ -53,7 +53,7 @@ _spec.loader.exec_module(V)
 REALIZATION = REPO / "layout" / "lna_core" / "realization.json"
 # Layout source of the original drawn-passive, bleed-comparison and nodeset
 # campaigns. Their SPICE headers identify the original path and exact bytes.
-PRE739_REALIZATION = HERE / "realization.pre739.json"
+PRE739_REALIZATION = HERE.parent / "pre739-layout" / "realization.json"
 RECORDS = HERE / "records"
 
 GRADED_LABELS = ["typ", "bcs", "wcs"]

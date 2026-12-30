@@ -3,7 +3,7 @@
 
 Every variant is the drawn-passive LNA of issue #707 (drawn_passives.py) at
 typical resistor and capacitor corners, with ONLY the `Rbleed` drawing
-changed. The pre-#739 drawing, archived in realization.pre739.json, is
+changed. The pre-#739 drawing, archived in sim/pre739-layout/realization.json, is
 the control and must reproduce the typ/typ drawn values of record
 20261225-192446-5e07824a. Nothing under layout/ or design/ is changed.
 
