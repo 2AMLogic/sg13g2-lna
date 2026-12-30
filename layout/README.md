@@ -460,12 +460,13 @@ released klt pin has no supported way to reach a reproducible engine) is
 The #739 redraw passes curated DRC and both ERC controls reject their broken
 ties. Native DRC reproduces the four MIM markers. The PDK runset pairs all
 38 devices and 24 nets against the projected reference. The scoped, full-netlist
-and committed-netlist LVS reports retain 60, 15 and 95 errors respectively.
+and committed-netlist LVS reports retain 60, 15 and 43 errors respectively.
 The scoped report has 65 findings. It gains a warning about the empty
 `RHIGH__renewed` reference class now that a second `rhigh` is present.
 The intermittent capacitor-combination warning observed in the pin evaluation
 is absent in both curated compares, bringing the full-netlist total from 24 to
-23. The committed-netlist compare retains all 121 findings.
+23. The committed-netlist compare has 65 findings (43 errors and 22 warnings),
+the same counts as on `main` before the redraw.
 
 All four reports pin the same layout: `provenance.input.content_hash =
 sha256:4dcf9ea46eb5162d2b44052f7e5c6ffe664c8da582a588017cc524dd68fec426`.
