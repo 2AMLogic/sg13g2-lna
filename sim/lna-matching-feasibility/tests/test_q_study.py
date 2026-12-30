@@ -170,18 +170,20 @@ class PredictionSemantics(unittest.TestCase):
         ent = retained_entry("em5_cmim")
         rlc_want = f"Rlc lc_x outn {ent['r_lc']:.6g}"
         rle_want = f"Rle e1 vss {ms.q_parallel_r(0.6e-9, 10.0):.6g}"
-        decks = {}
+        rows = {r["q_in"]: r for r in qs.map_rows() if r["arm"] == "em5_cmim"}
         for q_in in (5.0, 20.0, None):
-            e = qs.entry_for("em5_cmim", q_in, f"t{q_in}")
+            row = rows[q_in]
+            self.assertEqual(row["status"], "solved", row)
+            e = qs._entry_from_solved(row, f"test_{row['q_in_tag']}")
             text = qs.render_verify(ARGS_NF, e)
-            decks[q_in] = text
             self.assertIn(rlc_want, text, f"q_in={q_in}: Lc loss moved")
             self.assertIn(rle_want, text, f"q_in={q_in}: Le loss moved")
             self.assertEqual(qs._RQBR_RE.findall(text), [], f"q_in={q_in}: bracket resistor leaked")
-        # and the input loss resistor DOES move with q_in
-        r5 = ms.q_series_r(decks and qs.entry_for("em5_cmim", 5.0, "x")["input_l"], 5.0)
-        self.assertIn(f"Rlb lb_x xin {r5:.6g}", decks[5.0])
-        self.assertNotIn("Rlb lb_x xin", decks[None])
+            if q_in is None:
+                self.assertNotIn("Rlb lb_x xin", text)
+            else:
+                rlb = ms.q_series_r(e["input_l"], q_in)
+                self.assertIn(f"Rlb lb_x xin {rlb:.6g}", text)
         # output admittance used by the predictions is the retained one at every q_in
         ylc = qs.output_ylc(ent)
         self.assertAlmostEqual(ylc[ms.MID], 1 / ms.z_ind(ent["lc"], ent["r_lc"], ms.F_MID),
@@ -335,19 +337,28 @@ class Decks(unittest.TestCase):
         with self.assertRaises(ValueError):
             qs.check_bracket_deck(two, 400.0)
 
+    def _boundary_decks(self):
+        with tempfile.TemporaryDirectory() as td:
+            args = SimpleNamespace(**{**vars(ARGS_NF), "snapdir": td, "outdir": td})
+            self.assertEqual(qs.cmd_qmap(args), 0)
+            entries = json.loads(Path(td, "qreq_map.json").read_text())["boundary"]
+            return {e["boundary_tag"]: (e, Path(td, e["stem"] + ".spice").read_text())
+                    for e in entries}
+
     def test_boundary_verify_decks(self):
-        for tag, feed, q_in in (("choke_q40", "ideal_choke", 40.0),
-                                ("choke_lossless", "ideal_choke", None),
-                                ("cmim_lossless", "em5_cmim", None)):
-            e = qs.entry_for(feed, q_in, f"verify_bound_{tag}")
-            text = qs.render_verify(ARGS_NF, e)
+        decks = self._boundary_decks()
+        expected = {"choke_q40": ("ideal_choke", 40.0), "choke_lossless": ("ideal_choke", None),
+                    "cmim_lossless": ("em5_cmim", None)}
+        self.assertCountEqual(decks, expected)
+        for tag, (feed, q_in) in expected.items():
+            e, text = decks[tag]
             qs.check_bound_deck(text, q_in, e["input_values"], feed)
             self.assertIn(ls.DC_AUDIT.splitlines()[0], text)      # the #193 DC audit
             self.assertIn(f"verify_bound_{tag}", text)            # stem in wrdata names
 
     def test_boundary_check_rejects_bad_edits(self):
-        e = qs.entry_for("ideal_choke", 40.0, "verify_bound_choke_q40")
-        good = qs.render_verify(ARGS_NF, e)
+        decks = self._boundary_decks()
+        e, good = decks["choke_q40"]
         rlb = ms.q_series_r(e["input_l"], 40.0)
         with self.assertRaises(ValueError):
             qs.check_bound_deck(good.replace(f"Rlb lb_x xin {rlb:.6g}", f"Rlb lb_x xin {rlb * 2:.6g}"),
@@ -358,8 +369,7 @@ class Decks(unittest.TestCase):
                                 40.0, e["input_values"], "ideal_choke")
         with self.assertRaises(ValueError):     # a leaked bracket resistor
             qs.check_bound_deck(good + "\nRqbr b1f b1 400\n", 40.0, e["input_values"], "ideal_choke")
-        lossless = qs.entry_for("ideal_choke", None, "verify_bound_choke_lossless")
-        ltext = qs.render_verify(ARGS_NF, lossless)
+        lossless, ltext = decks["choke_lossless"]
         with self.assertRaises(ValueError):     # lossless deck must not carry Rlb
             qs.check_bound_deck(ltext.replace("* (no EM inductor", "* Rlb lb_x xin 1\n* (no EM inductor"),
                                 None, lossless["input_values"], "ideal_choke")
@@ -588,16 +598,18 @@ class CommittedRecord(unittest.TestCase):
             c = qs.crossings(rows)
             self.assertEqual(s["crossings"], c, feed)
         # boundary decks exist and are the declared set
-        declared = qs.select_boundary(qs.map_rows())
+        rows = qs.map_rows()
+        declared = qs.select_boundary(rows)
+        by_cell = {(r["arm"], r["q_in"]): r for r in rows}
         self.assertEqual([b["boundary_tag"] for b in mapdoc["boundary"]],
                          [b["tag"] for b in declared])
         for b in mapdoc["boundary"]:
             if b.get("status") == "not_renderable":
                 continue
             self.assertTrue((snap / f"{b['stem']}.spice").exists())
-            e = qs.entry_for(b["feed_variant"], b["q_in"], b["stem"])
+            row = by_cell[b["feed_variant"], b["q_in"]]
             qs.check_bound_deck((snap / f"{b['stem']}.spice").read_text(), b["q_in"],
-                                e["input_values"], b["feed_variant"])
+                                row["input_values"], b["feed_variant"])
         # the campaign verdict can only come from the physical control
         self.assertEqual(rj["campaign"]["physical_candidate_pool"],
                          ["verify_ctl_" + qs.point_id("em5_cmim")])

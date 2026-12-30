@@ -735,35 +735,20 @@ def add_char_dc_audit(text: str) -> str:
     return text.replace(CHAR_OP_ANCHOR, CHAR_OP_ANCHOR + CHAR_DC_AUDIT)
 
 
-def entry_for(feed: str, q_in, stem: str) -> dict:
-    """A boundary verify-deck entry: input network re-synthesized at input
-    Q = q_in from the RETAINED characterization (the same data the map's
-    prediction used), output network and Le / Lc loss conventions reused
-    unchanged from the retained entry, #190 DC reference, #198 Le plumbing."""
-    data = retained_char(feed)
-    crows = data["cases"]["q10"]
-    ent = retained_entry(feed)
-    sol = synth_input(crows, q_in)
-    if sol["status"] != "solved":
-        raise ValueError(f"boundary point {feed} Q={q_in}: {sol['status']} ({sol.get('reason')})")
-    tag = next(t for t, x in Q_IN_CASES if x == q_in)
-    e = _entry_from_solved(feed, q_in, tag, sol["values"], sol["input_r"], sol["zs_target"], ent, stem)
-    e["char"] = ls.char_summary(data)
-    e["char_op"] = data["op"]
-    return e
-
-
-def _entry_from_solved(feed, q_in, tag, values, input_r, zs_target, output, stem):
+def _entry_from_solved(row, stem):
+    feed = row["arm"]
+    values = row["input_values"]
+    output = row["output_reused"]
     return {"candidate": MATCH_CANDIDATE, "qcase": SOURCE_Q_CASE, "q": Q_LE_FIXED,
             "input_topology": INPUT_TOPOLOGY, "target": "noise",
-            "input_values": values, "input_r": input_r,
+            "input_values": values, "input_r": row["input_r"],
             "input_l": values[0] if INPUT_TOPOLOGY == "lowpass" else values[1],
-            "zs_target": zs_target,
+            "zs_target": row["zs_target"],
             "output": "O2", "lc": output["lc"], "r_lc": output["r_lc"],
             "cp_out": output["cp_out"], "cs_out": output["cs_out"], "lc_em": None,
             "le_nh": LE_STUDY_NH, "le_q": Q_LE_FIXED, "le_loss": "parallel",
             "feed_variant": feed, "point": point_id(feed), "xout_rdc_ohm": XOUT_RDC,
-            "stem": stem, "q_in": q_in, "q_in_tag": tag}
+            "stem": stem, "q_in": row["q_in"], "q_in_tag": row["q_in_tag"]}
 
 
 def render_verify(a, e: dict, *, plan: dict | None = None) -> str:
@@ -993,8 +978,7 @@ def cmd_qmap(a):
             entries.append({"tag": tag, "arm": feed, "q_in": q_in, "stem": stem,
                             "status": "not_renderable", "reason": reason, "boundary": True})
             continue
-        e = _entry_from_solved(feed, q_in, row["q_in_tag"], row["input_values"], row["input_r"],
-                               row["zs_target"], row["output_reused"], stem)
+        e = _entry_from_solved(row, stem)
         e["boundary"] = True
         e["boundary_tag"] = tag
         e["pred_nf290_worst_db"] = row["pred_nf290_worst_db"]
