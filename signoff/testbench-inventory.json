@@ -3191,7 +3191,7 @@
     }
   },
   "files": {
-    "README.md": "sha256:69984d3a8578a14a588215e953069aa780ae33e24e6c7723e728c4115d263d96",
+    "README.md": "sha256:9ef9b9673d858ccd7b8427b0ddc729a9ab177312acfab7ecc77eac5126e8428b",
     "design/netlist/lna.spice": "sha256:151aec66ade8f05257795721527b580014edda14793bdafb2a0816d1a212ec64",
     "layout/lna_core/realization.json": "sha256:ff0257147fc4a72f985d7f9ab00f8d3c16e0a2d34ef484c427aa3cc7370ac97d",
     "measurements/README.md": "sha256:e6b5cbee2067b1126570089f27a050ace8de608f6bab0a95c67380e89f993954",

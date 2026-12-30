@@ -215,11 +215,10 @@
   "tier": null,
   "t1_item_count": 11,
   "build_t1_item_count": 11,
-  "t1_met_count": 6,
+  "t1_met_count": 7,
   "unmet_reason_counts": {
     "check_failed": 2,
-    "no_evidence": 2,
-    "stale_evidence": 1
+    "no_evidence": 2
   },
   "source_doc": "signoff/design-evidence-tiers.md",
   "source_doc_content_hash": "sha256:d9287ec9dc6107e560e00b1a8b7a670f757722713b5c651dee3d2cbde058490a",
@@ -949,12 +948,25 @@
       "partition": null,
       "text": "a README stating what the block is, its spec table, and how to reproduce every result; a license; CI that at minimum keeps the harness and evidence formats valid.",
       "notes": [],
-      "status": "unmet",
-      "reason": "stale_evidence",
+      "status": "met",
+      "reason": null,
       "graded_by_build": true,
-      "citation": null,
-      "detail": {
+      "citation": {
+        "file": "signoff/attest/item10.envelope.json",
+        "command": null,
+        "kind": "generic",
+        "check_status": "pass",
+        "content_hash": "sha256:d4253cc8169d84ba70d4093b4e34530e4372a88f1095b270c914a36cd44efbdf",
+        "input_verified": true,
+        "exit_status": 0,
         "artifact_binding": {
+          "t1_item": 10,
+          "path": {
+            "path": "signoff/attest/item10.json",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:d4253cc8169d84ba70d4093b4e34530e4372a88f1095b270c914a36cd44efbdf",
+          "input_verified": true,
           "members": [
             {
               "path": {
@@ -977,8 +989,8 @@
                 "path": "README.md",
                 "scope": "repo"
               },
-              "content_hash": "sha256:69984d3a8578a14a588215e953069aa780ae33e24e6c7723e728c4115d263d96",
-              "status": "stale"
+              "content_hash": "sha256:9ef9b9673d858ccd7b8427b0ddc729a9ab177312acfab7ecc77eac5126e8428b",
+              "status": "verified"
             },
             {
               "path": {
@@ -988,7 +1000,17 @@
               "content_hash": "sha256:36f9ce241882b8a1c526252563f0a08bc943d0ea22162813ab890d962bddbfea",
               "status": "verified"
             }
-          ]
+          ],
+          "summary": "T1 item 10 (Repo hygiene): attestation checks passed (klt signoff --attest)",
+          "source": "signoff/attest/item10.json",
+          "attestation": {
+            "producer": "klt signoff --attest",
+            "inventory_schema_version": 1,
+            "check_count": null,
+            "passed_count": null,
+            "record_format": 2,
+            "description": "Hygiene artifacts and the PDK-free audit commands CI already runs in its own jobs (same argv as signoff.yml). Excluded: check-signoff.sh (grades the report these envelopes feed), the sim-append-only gate (needs a PR base ref), and jobs that need ngspice, xschem or the PDK."
+          }
         }
       }
     },
