@@ -29,6 +29,11 @@
 # one per role: a line carrying a pin belongs to the layout pin when it names
 # a `layout/` path, and to the signoff pin otherwise.
 #
+# The two PDK-runset compares (#230) each mint one report with their own
+# release, KLT_RELEASE in layout/run_lvs_{runset,committed}.sh. It must equal
+# that report's provenance.klt_version and the release README.md gives beside
+# the script ("…run_lvs_….sh) produces with klt X").
+#
 # Also checks the KLayout engine pin KLAYOUT_PIN (issue #294) and the prose
 # klayout-tools==/klayout== pins in README.md and layout/README.md (#320).
 set -u
@@ -74,13 +79,26 @@ expect_pins ".github/workflows/signoff.yml" .github/workflows/signoff.yml "$sign
 expect_pins ".github/scripts/check-signoff.sh" .github/scripts/check-signoff.sh "$signoff" signoff
 expect_pins "signoff/README.md" signoff/README.md "$signoff" signoff
 
+# --- the runset runners' own pins: home, README.md prose (report: below)
+declare -A own
+for name in runset committed; do
+  script="layout/run_lvs_$name.sh"
+  own[$name]="$(sed -n 's/^KLT_RELEASE="\([0-9][0-9.]*\)"$/\1/p' "$script")"
+  [ -n "${own[$name]}" ] || { echo "FAIL: no KLT_RELEASE in $script" >&2; rc=1; }
+  said="$(grep -o "run_lvs_$name\.sh) produces with klt [0-9][0-9.]*" README.md | sed 's/.* //' | sort -u | tr '\n' ' ')"
+  [ "$said" = "${own[$name]} " ] || {
+    echo "FAIL: README.md says $script produces with klt '${said:-nothing}', its KLT_RELEASE is ${own[$name]:-nothing}" >&2
+    rc=1
+  }
+done
+
 # Check the fields the tools write and consume, including their JSON types.
-python3 -I - "$layout" "$signoff" <<'PY' || rc=1
+python3 -I - "$layout" "$signoff" "${own[runset]}" "${own[committed]}" <<'PY' || rc=1
 import json
 import sys
 from pathlib import Path
 
-layout, signoff = sys.argv[1:]
+layout, signoff, runset, committed = sys.argv[1:]
 cell = Path("layout/lna_core")
 records = {
     cell / "klt_version.json": {
@@ -94,6 +112,8 @@ records = {
 }
 # The flow writes klt_version.json first. A partial run can leave the reports
 # at an older release. Runset and committed-reference LVS have separate pins.
+records[cell / "lvs_runset_report.json"] = {"provenance.klt_version": runset}
+records[cell / "lvs_committed_report.json"] = {"provenance.klt_version": committed}
 for report in ("drc", "extract", "lvs", "lvs_full", "erc", "native_drc"):
     records[cell / f"{report}_report.json"] = {"provenance.klt_version": layout}
 

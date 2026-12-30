@@ -1127,8 +1127,13 @@ them unnamed (`$1`, `$65`, `$110`), and klt refuses both the declared names
 and the `$` forms. A well can be named by a text label; the substrate
 cannot by text alone, because the runset connects no text layer to `pwell`
 ([klayout-tools#12166](https://github.com/2AMLogic/klayout-tools/issues/12166)).
-The other errors, the one `device.property` included, are cascades of it, as
-the classification below shows.
+The `device.property` row is `Le` (`s` 3.737 drawn against 3.74 on the card,
+`d` 123.146 against 123.12). That is far inside the runset's 5 % tolerance on a
+spiral's `w`, `s` and `d` (`rule_decks/custom_devices.lvs`), and
+`lvs_runset_report.json` reads `match` on the same GDS with the same `Le`
+values, so it is not a geometry finding. The other rows are attributed to the
+missing ties on the strength of the classification below only; they were not
+traced one by one.
 
 **Classification, not evidence** (scratch copies, klt 0.10.15). On a copy of
 the GDS with NWell texts `nw_mis`/`nw_bias` and one plain p+ tap under
