@@ -247,7 +247,7 @@ def wr(p, d): json.dump(d, open(p, "w"), indent=1)
 exec(code)
 '
   (cd "$1" && klt signoff --manifest signoff/manifest.json \
-     --tiers-doc signoff/design-evidence-tiers.md --format json \
+     --tiers-doc signoff/design-evidence-tiers.md --reproducible --format json \
      > signoff/t1-report.json 2>/dev/null; true)
 }
 
@@ -317,9 +317,14 @@ run_base() {
   fi
 }
 
-# 1. Pristine copy passes.
+# 1. The committed record reproduces on a PDK-free runner. If a local
+#    runset is readable, the grader still checks its bytes against the pin.
 t="$(fresh_tree)"
-run_case "pristine tree passes" 0 "$t"
+PDK_ROOT="$t/pdk" run_case "pristine tree passes" 0 "$t"
+lvs_dir="$t/pdk/ihp-sg13g2/libs.tech/klayout/tech/lvs"
+mkdir -p "$lvs_dir"
+echo "changed runset" > "$lvs_dir/sg13g2.lvs"
+PDK_ROOT="$t/pdk" run_msg "a changed local runset fails signoff" 1 "$t" "runset_hash_mismatch"
 
 # 2. Tampered committed record fails: the verdict-of-record no longer
 #    matches what klt actually renders.
@@ -444,6 +449,19 @@ run_base "regenerated record of a lost T1 item still fails (raw-SHA base)" 1 \
 # 13. Without --base the same tree passes: pushes to main and standalone
 #     freshness checks compare against no baseline (no-base contract).
 run_case "same regression without --base is freshness-only" 0 "$t"
+
+# A matching runset report with a device missing from both converted
+# censuses must still lose item 4 against the reference-source census.
+t="$(fresh_tree)"
+commit_tree "$t" baseline
+edit_tree "$t" '
+p = L + "/lvs_committed_report.json"
+d = rd(p)
+d["device_census"]["layout"]["npn13G2"] -= 1
+d["device_census"]["reference"]["NPN13G2"] -= 1
+wr(p, d)'
+run_base "a dropped reference-source HBT loses LVS signoff" 1 \
+  "$t" HEAD "item 4" "runset_unrecognised_device"
 
 # 14. One-for-one swap: item 9 is repaired, item 3 is lost, the met count
 #     is unchanged (4/11 at both) — an improvement on a different item
@@ -626,7 +644,7 @@ with open("signoff/manifest.json", "w") as f:
 PY
 git -C "$t" add -A
 if (cd "$t" && klt signoff --manifest signoff/manifest.json \
-      --tiers-doc signoff/design-evidence-tiers.md --format json 2>/dev/null) |
+      --tiers-doc signoff/design-evidence-tiers.md --reproducible --format json 2>/dev/null) |
    python3 -I -c 'import json, sys
 rows = {i["id"]: (i["status"], i.get("reason")) for i in json.load(sys.stdin)["items"]}
 want = ("unmet", "unrecognized_envelope")

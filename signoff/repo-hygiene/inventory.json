@@ -39,9 +39,9 @@
       "sha256": "sha256:147e6d3bc351fb2bbc697a6c3a783d637e1b61c95a0e75039221c3eb0d5c2108"
     },
     ".github/scripts/check-signoff.sh": {
-      "bytes": 11517,
+      "bytes": 11562,
       "role": "script of a declared CI command",
-      "sha256": "sha256:c0651499474d251debe0cb8538357b557364a4dbce6c1ff283779cb5a587be9c"
+      "sha256": "sha256:0ae9bbfea7c8de020888fbe40dca6ac4bec22915c70660098b35ba2c649bba67"
     },
     ".github/scripts/check-sim-append-only": {
       "bytes": 2915,
@@ -109,9 +109,9 @@
       "sha256": "sha256:3db78e44a076f09dccc158d8946b2f229e0d9d8bd7d9ef927e28c57beda0a234"
     },
     ".github/scripts/test-check-signoff.sh": {
-      "bytes": 29023,
+      "bytes": 29872,
       "role": "script of a declared CI command",
-      "sha256": "sha256:ffc8f2f2bfc70b16d676f3d0929c0c1fa575d3ab2f8ac362851fc88eacd0052c"
+      "sha256": "sha256:54cc6136c982b07361789ae61f6633e52fe6c036a785bce941b21b4694c29e0d"
     },
     ".github/scripts/test-check-sim-append-only.sh": {
       "bytes": 4539,

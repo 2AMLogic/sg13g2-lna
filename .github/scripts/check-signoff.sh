@@ -10,7 +10,7 @@
 # act:
 #
 #   klt signoff --manifest signoff/manifest.json \
-#     --tiers-doc signoff/design-evidence-tiers.md --format json \
+#     --tiers-doc signoff/design-evidence-tiers.md --reproducible --format json \
 #     > signoff/t1-report.json
 #
 # "Runs clean" follows docs/cli/signoff.md's exit-code contract: 0 (all
@@ -89,7 +89,7 @@ base_rep=""
 base_read=""
 trap 'rm -f "$tmp" "$err" ${base_rep:+"$base_rep"} ${base_read:+"$base_read"}' EXIT
 
-klt signoff --manifest "$MANIFEST" --tiers-doc "$TIERS_DOC" --format json \
+klt signoff --manifest "$MANIFEST" --tiers-doc "$TIERS_DOC" --reproducible --format json \
   >"$tmp" 2>"$err"
 rc=$?
 
@@ -266,6 +266,6 @@ diff "$RECORD" "$tmp" >&2 || true
 echo "" >&2
 echo "If the change is deliberate, refresh the verdict of record and commit it:" >&2
 echo "  klt signoff --manifest signoff/manifest.json \\" >&2
-echo "    --tiers-doc signoff/design-evidence-tiers.md --format json \\" >&2
+echo "    --tiers-doc signoff/design-evidence-tiers.md --reproducible --format json \\" >&2
 echo "  > signoff/t1-report.json" >&2
 exit 1
