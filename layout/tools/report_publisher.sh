@@ -31,7 +31,9 @@ LAYOUT_SCRIPT_NAME="${1:?report_publisher.sh: <runner-name> is required}"
 
 # run_klt <out.json> <args...>: exit 0 and 3 are recorded runs. klt runs in
 # CELL_DIR; a relative <out> is resolved against it, and a failure names the
-# .tmp file as the caller named <out>.
+# .tmp file as the caller named <out>. An LVS report is normalized while still
+# staged, so the published path only ever receives the complete final bytes,
+# in one rename.
 run_klt() {
   local out="$1" named="$1"
   shift
@@ -42,6 +44,10 @@ run_klt() {
     echo "${LAYOUT_SCRIPT_NAME}: klt $1 failed (exit ${rc}); output left in ${named}.tmp" >&2
     exit "${rc}"
   fi
+  if [[ "$1" == lvs ]] && ! drop_timing "${out}.tmp"; then
+    echo "${LAYOUT_SCRIPT_NAME}: dropping the timing block failed; ${named} not replaced" >&2
+    exit 1
+  fi
   mv "${out}.tmp" "${out}"
   echo "${LAYOUT_SCRIPT_NAME}: klt $1 -> $(basename "${out}") (exit ${rc})"
 }
@@ -50,7 +56,8 @@ run_klt() {
 # klt writes from 0.10.15 on. klt's own --check and canonical view ignore it
 # ("a measurement, never evidence"), and it would make two runs of one request
 # differ byte for byte. A report without the block, or output that is not a
-# JSON object, is left untouched.
+# JSON object, is left untouched. It rewrites in place, so run it on a staged
+# file only, never on published evidence.
 drop_timing() {
   local out="$1"
   [[ "${out}" == /* ]] || out="${CELL_DIR}/${out}"
@@ -69,11 +76,9 @@ if isinstance(report, dict) and report.pop("timing", None) is not None:
 }
 
 # run_lvs <report.json> <request.json>: run_klt, then (only on a successful
-# invocation, exit 0 or recorded mismatch 3) drop the report's timing block and
-# bind the published report to the GDS / reference / request bytes it was
-# produced from (issue #130).
+# invocation, exit 0 or recorded mismatch 3) bind the published report to the
+# GDS / reference / request bytes it was produced from (issue #130).
 run_lvs() {
   run_klt "$1" lvs "$2"
-  drop_timing "$1"
   python3 -I "${LAYOUT_DIR}/lvs_identity.py" "${CELL_DIR}" "$2" "$(basename "$1")"
 }
