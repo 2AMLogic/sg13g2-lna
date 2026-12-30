@@ -37,9 +37,10 @@
 #   8. extract_report.json connectivity (issue #424), lna_core only:
 #      split_net_labels must be empty (the assembled layout joins every
 #      labelled net) and merged_net_labels exactly the three known spiral
-#      merge groups e1|vss, outn|vdd, rfin|xin (the sg13g2 extraction deck
-#      has no inductor class — layout/README.md "Friction"), order-
-#      independent. The expected set lives here, not in the report under
+#      merge groups e1|sub|vss, outn|vdd, rfin|xin (the sg13g2 extraction deck
+#      has no inductor class — layout/README.md "Friction"; "sub" is the
+#      substrate contact's name, issue #743, on the net that deck already
+#      ties to vss through the ptap strips), order-independent. The expected set lives here, not in the report under
 #      test, so a regressed report cannot redefine its own expectation.
 #      Scoped to lna_core: the merge groups are this cell's assembly facts;
 #      other --cell values do not inherit its net names.
@@ -363,7 +364,7 @@ check_extract_output()
 # drives a recording canvas, and the LVS counts are already mismatch by
 # expectation (#230). split_net_labels and merged_net_labels are the
 # strongest regression signal the flow already records, so gate them here.
-EXPECTED_MERGED_NETS = ("e1|vss", "outn|vdd", "rfin|xin")
+EXPECTED_MERGED_NETS = ("e1|sub|vss", "outn|vdd", "rfin|xin")
 
 def check_extract_connectivity():
     if cell != "lna_core":

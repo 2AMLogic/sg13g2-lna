@@ -29,7 +29,7 @@
     }
   },
   "gds": "layout/lna_core/lna_core.gds",
-  "gds_sha256": "4dcf9ea46eb5162d2b44052f7e5c6ffe664c8da582a588017cc524dd68fec426",
+  "gds_sha256": "a0d1e1b9691b0738e08e002ed8f95e23f465de2258654171d3c99b38490b6754",
   "klayout_exe": "klayout",
   "klayout_exe_resolved": "/usr/bin/klayout",
   "klayout_exe_version": "KLayout 0.30.12",
@@ -49,13 +49,12 @@
   "min_klayout_version": "0.30.3",
   "pdk": "ihp-sg13g2",
   "pdk_binding": {
-    "commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e",
     "name": "ihp-sg13g2",
     "source": "PDK_ROOT environment variable",
     "version": "fetched:0.3.0"
   },
   "report": "native_drc_report.json",
-  "report_sha256": "13bf7f6fcf5ffbc4c1044d75916197d38b7030e6778cd249d90351b0df628645",
+  "report_sha256": "f1f8203a29b88ad7d2c98283f9ca4e5f28ae5276ed9e0d456b41b8600d9bfef5",
   "schema": "sg13g2-lna.native-drc/1",
   "status": "violations"
 }

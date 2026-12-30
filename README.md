@@ -18,9 +18,11 @@ three modeled within devices, none out of scope. On the full-block GDS the
 native PDK deck reports 4 violations on it
 ([`layout/lna_core/native_drc_report.json`](layout/lna_core/native_drc_report.json),
 issue #201).
-Full-netlist LVS still reports a mismatch
-([`layout/lna_core/lvs_full_report.json`](layout/lna_core/lvs_full_report.json),
-issue #230). The committed [`T1 report`](signoff/t1-report.json) records the
+The PDK's own LVS runset reads `match` against the committed netlist, with
+the drawn well and substrate ties asserted by the request
+([`layout/lna_core/lvs_committed_report.json`](layout/lna_core/lvs_committed_report.json),
+issues #230 and #743); the curated-deck full-netlist compare still reports a
+mismatch. The committed [`T1 report`](signoff/t1-report.json) records the
 current status of each T1 item, each attested by
 `klt signoff --attest` over the inventories in [`signoff/attest/`](signoff/attest/);
 these artifacts do not establish signoff.

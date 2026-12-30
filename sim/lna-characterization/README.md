@@ -1552,6 +1552,22 @@ current layout. For the #739 geometry the reducer compares each typical-passive
 S22 with `rhigh-w0p5` at an absolute tolerance of 0.0001 dB. It also reports
 bias current and S22 at each resistor corner with `cap_typ` held fixed.
 
+Record [`20261230-042022-29981c40`](records/20261230-042022-29981c40.md) is that run
+(bench results on the circuit model: no wiring or extracted substrate
+parasitics). All 26 cells with an S22 result match `rhigh-w0p5` within
+0.0001 dB; `wcs/27C/1.62V` has no `res_typ` result in either record. At
+`cap_typ` the resistor sections vary all drawn resistors together:
+
+| Resistor corner | cells solved (of 27) | worst S22 [dB] | S22 change from `res_typ` [dB] | S22 misses | `I_C1` [mA] | `I_C1` change from `res_typ` | `I_C1` > 4.5 mA |
+|---|---|---|---|---|---|---|---|
+| `res_bcs` | 24 | -14.52 | -0.017 to -0.000 | 0 | 4.02 to 4.69 | +11.0 to +11.7 % | 8 |
+| `res_typ` | 26 | -14.51 | 0 | 0 | 3.61 to 4.21 | 0 | 0 |
+| `res_wcs` | 26 | -14.51 | +0.001 to +0.009 | 0 | 3.28 to 3.82 | -9.5 to -9.0 % | 0 |
+
+Each range covers only the cells solved at the corners it uses. The unsolved
+cells at `cap_typ` are `wcs/-40C/1.62V`, `wcs/-40C/1.80V` and `wcs/27C/1.62V`
+(`res_bcs`), `wcs/27C/1.62V` (`res_typ`) and `typ/-40C/1.62V` (`res_wcs`).
+
 ```bash
 sim/lna-characterization/run_lna_drawn_bleed.sh                    # fleet run + record
 sim/lna-characterization/run_lna_drawn_bleed.sh --resume <record-id>

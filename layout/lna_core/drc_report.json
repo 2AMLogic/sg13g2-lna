@@ -84,6 +84,7 @@
       "28/0",
       "30/23",
       "31/2",
+      "31/25",
       "33/0",
       "40/0",
       "41/0",
@@ -306,7 +307,7 @@
       "released": true
     },
     "input": {
-      "content_hash": "sha256:4dcf9ea46eb5162d2b44052f7e5c6ffe664c8da582a588017cc524dd68fec426",
+      "content_hash": "sha256:a0d1e1b9691b0738e08e002ed8f95e23f465de2258654171d3c99b38490b6754",
       "role": "layout"
     },
     "klayout_version_mismatch": false
