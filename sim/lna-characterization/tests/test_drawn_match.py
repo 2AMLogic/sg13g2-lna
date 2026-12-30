@@ -23,10 +23,11 @@ class DrawnMatch(unittest.TestCase):
         self.assertEqual(sorted(self.inputs), sorted(M.STAGE1))
 
     def test_replay_is_the_drawn_deck_unseeded(self):
-        real = M.json.loads(M.D.REALIZATION.read_text())
+        real = M.json.loads(M.D.PRE739_REALIZATION.read_text())
+        self.assertEqual(real["in_scope"]["Rbleed"]["pcell"], "rppd")
         for an in M.ANALYSES:
             deck, req = self.inputs[f"replay_{an}"]
-            self.assertEqual(deck, M.D.drawn_netlist(an, real))
+            self.assertEqual(deck, M.D.drawn_netlist(an, real, M.D.PRE739_REALIZATION))
             self.assertNotIn("nodeset", req["options"])
 
     def test_common_cells_at_every_capacitor_corner(self):
