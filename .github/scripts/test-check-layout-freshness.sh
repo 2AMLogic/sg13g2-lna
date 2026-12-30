@@ -233,9 +233,9 @@ named con-split "split_net_labels non-empty.*gsvo"
 mk con-extra; exmut con-extra 'd["merged_net_labels"].append({"net": "b1|vb2", "labels": ["b1", "vb2"]})'
 run con-extra 1 "unexpected merge group"
 named con-extra "unexpected merge group.*b1|vb2"
-mk con-miss; exmut con-miss 'd["merged_net_labels"] = [e for e in d["merged_net_labels"] if e["net"] != "e1|vss"]'
+mk con-miss; exmut con-miss 'd["merged_net_labels"] = [e for e in d["merged_net_labels"] if e["net"] != "e1|sub|vss"]'
 run con-miss 1 "missing expected merge group"
-named con-miss "missing expected merge group.*e1|vss"
+named con-miss "missing expected merge group.*e1|sub|vss"
 mk con-nosplit; exmut con-nosplit 'del d["split_net_labels"]'
 run con-nosplit 1 "missing split_net_labels"
 named con-nosplit "split_net_labels missing or malformed"
