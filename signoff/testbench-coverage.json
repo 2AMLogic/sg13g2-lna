@@ -2194,6 +2194,103 @@
         "other": "klt >= 0.10.0 (sim/pdk.json klt_drawn_passives); r3_cmc.osdi built by sim/tools/build-osdi.sh",
         "pdk": "sim/pdk.json (IHP-Open-PDK v0.3.0, variant ihp-sg13g2)"
       }
+    },
+    {
+      "bench_generators": [
+        "sim/lna-characterization/drawn_match.py",
+        "sim/lna-characterization/drawn_bleed.py",
+        "sim/lna-characterization/drawn_passives.py"
+      ],
+      "classification": "variant-exploration",
+      "cold_start": [
+        {
+          "command": "sim/lna-characterization/run_lna_drawn_match.sh",
+          "doc": "sim/lna-characterization/README.md",
+          "kind": "run",
+          "needs": [
+            "klt >= 0.10.0 (sim/pdk.json klt_drawn_passives)",
+            "a fleet runner image that supports it",
+            "PDK_ROOT/PDK",
+            "OSDI models including r3_cmc.osdi"
+          ]
+        },
+        {
+          "command": "sim/lna-characterization/run_lna_drawn_match.sh --resume <record-id>",
+          "doc": "sim/lna-characterization/README.md",
+          "kind": "run",
+          "needs": [
+            "klt >= 0.10.0 (sim/pdk.json klt_drawn_passives)",
+            "a fleet runner image that supports it",
+            "PDK_ROOT/PDK",
+            "OSDI models including r3_cmc.osdi",
+            "fleet capacity: a resume submits only the requests still without a report"
+          ]
+        },
+        {
+          "command": "sim/lna-characterization/run_lna_drawn_match.sh --reduce <record-id>",
+          "doc": "sim/lna-characterization/README.md",
+          "kind": "run",
+          "needs": [
+            "klt >= 0.10.0 (sim/pdk.json klt_drawn_passives)",
+            "the campaign's committed netlist-snapshots/<record-id> and corners/<record-id>"
+          ]
+        },
+        {
+          "command": "python3 -I -m unittest discover -s sim/lna-characterization/tests -p test_drawn_match.py",
+          "doc": "sim/lna-characterization/README.md",
+          "kind": "replay",
+          "needs": [
+            "python3 stdlib",
+            "no PDK, no ngspice, no klt"
+          ]
+        },
+        {
+          "command": "python3 -I sim/lna-characterization/drawn_match.py reduce --corners-dir sim/lna-characterization/corners/<record-id> --snapshots-dir sim/lna-characterization/netlist-snapshots/<record-id> --records-dir /tmp/drawn-replay --record-id <record-id>",
+          "doc": "sim/lna-characterization/README.md",
+          "kind": "replay",
+          "needs": [
+            "python3 stdlib",
+            "the campaign's committed corners/<record-id>, netlist-snapshots/<record-id> and the reference records",
+            "no PDK, no ngspice, no klt"
+          ]
+        }
+      ],
+      "docs": [
+        "sim/lna-characterization/README.md"
+      ],
+      "dut": "present",
+      "family": "lna-characterization",
+      "id": "lna-char-drawn-match-campaign-20261230-002720-a562c366",
+      "limitations": "Derived variants: nothing here is evidence for the committed netlist and no ratified row is graded in signoff. S22 misses 24 of 243 cells with the selected network (all res_wcs with cap_wcs; the sweeps ran at res_typ only) and S11 misses 9. NF misses at every cell. The added resistor is not drawn or DRC/LVS checked; wiring parasitics, mismatch, inductor tolerance, IIP3 and yield not measured.",
+      "record_ids": [
+        "20261230-002720-a562c366"
+      ],
+      "reducers": [
+        "sim/lna-characterization/drawn_match.py",
+        "sim/lna-characterization/drawn_passives.py"
+      ],
+      "replay_checks": [
+        "sim/lna-characterization/tests/test_drawn_match.py"
+      ],
+      "result_status": "published",
+      "runners": [
+        "sim/lna-characterization/run_lna_drawn_match.sh",
+        "sim/lna-characterization/campaign_requests.sh"
+      ],
+      "shared": [
+        "runner-common",
+        "pdk-pin",
+        "osdi-build",
+        "dut-netlist",
+        "passive-realization"
+      ],
+      "summary": "Issue #740: output-match adjustment for the capacitor corners in the drawn-passive LNA with the rhigh w=0.5u bleed of #732, from the pre-#739 layout source (sim/pre739-layout/realization.json): replay, baseline, three output-network sweeps, and the selected network (Cpout 15.5 um, Csout 19 um, 900 ohm rppd shunt) on all 243 HBT/MOS x temperature x supply x resistor x capacitor cells, through klt sim on the Spot batch fleet. Record 20261230-002720-a562c366: S22 < -10 dB in 219 of 243 cells (worst -9.67 dB), gain minimum 15.48 dB, no unsolved cell.",
+      "tool_pins": {
+        "ngspice": "ngspice via klt sim (fleet runner 47)",
+        "osdi_models": true,
+        "other": "klt >= 0.10.0 (sim/pdk.json klt_drawn_passives); r3_cmc.osdi built by sim/tools/build-osdi.sh",
+        "pdk": "sim/pdk.json (IHP-Open-PDK v0.3.0, variant ihp-sg13g2)"
+      }
     }
   ],
   "excluded_bench_like_paths": {
@@ -2316,7 +2413,7 @@
         "layout/lna_core/realization.json",
         "sim/pre739-layout/realization.json"
       ],
-      "why": "New drawn-passive runs read the live layout. The #707 baseline, #732 drawing comparison and #733 nodeset retry replay from the pre-#739 source identified by their deck hashes."
+      "why": "New drawn-passive runs read the live layout. The #707 baseline, #732 drawing comparison, #733 nodeset retry and #740 output-match study start from the pre-#739 source identified by their deck hashes."
     }
   },
   "support_dirs": {

@@ -606,7 +606,7 @@ def cmd_reduce(a):
           "- **Common cells** (replay, baseline, every sweep point): " +
           ", ".join(V.cell_text(V.norm_key(*k)) for k in CELLS) + " x `cap_bcs/typ/wcs`, `res_typ` (9 cells).",
           "- **Bench**: `drawn_match.py`, `run_lna_drawn_match.sh`; requests and decks in",
-          f"  `netlist-snapshots/{rid}/`, reports in `corners/{rid}/` (sweeps gzipped).",
+          f"  `netlist-snapshots/{rid}/`, reports in `corners/{rid}/` (gzipped).",
           provenance.strip(), "",
           "## 1. Replay and baseline", "",
           f"Agreement rule: relative difference <= {REL_TOL:g} (absolute floor {ABS_TOL:g}) on every shared value.", "",
@@ -708,7 +708,7 @@ def cmd_reduce(a):
     missed = [k for k in allk if "s22_db_worst" in fin.get(k, {}) and fin[k]["s22_db_worst"] >= -10]
     md += ["## Where S22 still misses", ""]
     if not missed:
-        md.append(f"No solved cell misses S22 < -10 dB with the selected network.")
+        md.append("No solved cell misses S22 < -10 dB with the selected network.")
     else:
         md += [f"{len(missed)} cells. Count by (resistor corner, capacitor corner, HBT+MOS corner):", "",
                "| R | C | HBT+MOS | cells | worst [dB] |", "|---|---|---|---|---|"]

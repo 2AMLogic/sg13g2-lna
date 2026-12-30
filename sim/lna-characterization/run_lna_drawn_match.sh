@@ -56,6 +56,14 @@ else
     echo "run_lna_drawn_match.sh: no campaign ${RECORD_ID}" >&2
     exit 4
   }
+  # A campaign committed before its record carries no PDK sidecar: write it
+  # from this submitting host (the reducer separately checks that every fleet
+  # report loaded the same model files).
+  if [[ ! -e "${RECORDS_DIR}/${RECORD_ID}.pdk-provenance.json" ]]; then
+    sim_require_pdk run_lna_drawn_match.sh --osdi
+    (set -o noclobber
+     printf '%s\n' "${SIM_PDK_PROVENANCE_JSON}" > "${RECORDS_DIR}/${RECORD_ID}.pdk-provenance.json")
+  fi
 fi
 echo "run_lna_drawn_match.sh: record ${RECORD_ID}; klt ${KLT_VERSION}; backend batch"
 

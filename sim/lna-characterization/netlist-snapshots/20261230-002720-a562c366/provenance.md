@@ -1,0 +1,23 @@
+- **PDK**: `ihp-sg13g2` release `0.3.0` (tarball-marker); submission-host HBT/MOS hashes in `20261230-002720-a562c366.pdk-provenance.json`.
+- **Passive model inputs** (sha256): `cornerRES.lib` `2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e`; `resistors_mod.lib` `c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f`; `cornerCAP.lib` `4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56`; `capacitors_mod.lib` `94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e`; `r3_cmc.osdi` `4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350`;
+- **Runner**: client klt `0.10.16.dev541+ge96ed5910d8b`, `0.10.17.dev176+gc5ec5c2239c1` (reported by the clients); reduction on `klt 0.10.17.dev176+gc5ec5c2239c1`; backend `batch`. Jobs:
+  - `base243_sp_band`: job `klt-sim-e2623199820a`, c7i.4xlarge, runner klt `0.10.9`, state `done`, status `pass`, 243 corners
+  - `base_noise`: job `klt-sim-090634429706`, c7i.4xlarge, runner klt `0.10.9`, state `done`, status `pass`, 9 corners
+  - `base_op`: job `klt-sim-eb299400f5cf`, c7i.4xlarge, runner klt `0.10.9`, state `done`, status `pass`, 9 corners
+  - `base_sp_band`: job `klt-sim-2fe5642d8e67`, m6i.4xlarge, runner klt `0.10.9`, state `done`, status `pass`, 9 corners
+  - `base_sp_stab`: job `klt-sim-da783d5f776b`, m6i.4xlarge, runner klt `0.10.9`, state `done`, status `pass`, 9 corners
+  - `final_noise`: job `klt-sim-24a979e967f6`, c7i.4xlarge, runner klt `0.10.9`, state `done`, status `pass`, 243 corners
+  - `final_op`: job `klt-sim-66822f3c87a5`, m6i.4xlarge, runner klt `0.10.9`, state `done`, status `pass`, 243 corners
+  - `final_sp_band`: job `klt-sim-a50e04635822`, c7i.4xlarge, runner klt `0.10.9`, state `done`, status `pass`, 243 corners
+  - `final_sp_stab`: job `klt-sim-ed2a9d6950c4`, m6i.4xlarge, runner klt `0.10.9`, state `done`, status `pass`, 243 corners
+  - `replay_noise`: job `klt-sim-8cc5d36b8fd6`, m6i.4xlarge, runner klt `0.10.9`, state `done`, status `pass`, 9 corners
+  - `replay_op`: job `klt-sim-1e225dfadf8b`, c7i.4xlarge, runner klt `0.10.9`, state `done`, status `pass`, 9 corners
+  - `replay_sp_band`: job `klt-sim-352d5172eab3`, c7i.4xlarge, runner klt `0.10.9`, state `done`, status `pass`, 9 corners
+  - `replay_sp_stab`: job `klt-sim-ae434b72b8ee`, m6i.4xlarge, runner klt `0.10.9`, state `done`, status `pass`, 9 corners
+  - `sweep_damp`: job `klt-sim-62a516ad9c43`, c6i.4xlarge, runner klt `0.10.9`, state `done`, status `pass`, 1080 corners
+  - `sweep_retune`: job `klt-sim-6f2a2701dafa`, c6i.4xlarge, runner klt `0.10.9`, state `done`, status `pass`, 576 corners
+  - `sweep_series`: job `klt-sim-441321e0ef14`, c6i.4xlarge, runner klt `0.10.9`, state `done`, status `pass`, 432 corners
+- **Timestamp**: 2026-12-30T05:35:34Z, Loom Builder (agent), issue #740.
+- **Resumed campaign**: submitted over three builder sessions; the eight earliest jobs' reports were carried
+  over unchanged. The PDK sidecar was written on the host of the final session, not of the first
+  submissions; the model-file identity of every job is checked from its own report.

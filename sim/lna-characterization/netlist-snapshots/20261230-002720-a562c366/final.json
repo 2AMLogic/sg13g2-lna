@@ -1,0 +1,23 @@
+{
+  "option": "damp",
+  "network": {
+    "cpo": 15.5,
+    "cso": 19,
+    "rdq": 900
+  },
+  "rule": "Over every sweep point of every option, on the common cells: keep the points solved at all of them with in-band gain >= 15.5 dB everywhere (the ratified 15 dB plus a 0.5 dB guard for the cells and resistor corners the sweep does not run); of those take the lowest worst in-band S22.",
+  "sweep_point": {
+    "option": "damp",
+    "cpo": 15.5,
+    "cso": 19,
+    "rdq": 900,
+    "unsolved": 0,
+    "s22_cap_typ": -16.488931,
+    "s22_cap_bcs": -10.631082,
+    "s22_cap_wcs": -10.083459,
+    "s22_worst": -10.083459,
+    "s22_cap_spread": 6.769929999999999,
+    "gain_min": 15.5720715,
+    "s11_worst": -10.295595
+  }
+}
