@@ -88,8 +88,21 @@ REL_TOL, ABS_TOL = D.CONTROL_REL_TOL, D.CONTROL_ABS_TOL
 SWEEP_MEAS = ("s22_db_worst", "s11_db_worst", "s21_db_min")
 
 
+# The study starts from the pre-#739 layout source (`rppd` bleed), archived by
+# #739; the live realization.json now carries the recommended bleed itself.
+SOURCE = D.PRE739_REALIZATION
+
+
+def original_inputs() -> dict:
+    return json.loads(SOURCE.read_text())
+
+
 def real_inputs() -> dict:
-    return B.variant(json.loads(D.REALIZATION.read_text()), BLEED)
+    return B.variant(original_inputs(), BLEED)
+
+
+def netlist(analysis: str, real: dict) -> str:
+    return D.drawn_netlist(analysis, real, SOURCE)
 
 
 def rppd_length(r: float) -> float:
@@ -193,7 +206,7 @@ def axis_value(axis: str, x: float) -> float:
 def sweep_inputs(option: str):
     stem = f"sweep_{option}"
     axes = SWEEPS[option]
-    deck = modify(D.drawn_netlist("sp_band", real_inputs()), {a: param_name(a) for a in axes})
+    deck = modify(netlist("sp_band", real_inputs()), {a: param_name(a) for a in axes})
     params = "".join(f".param {param_name(a)}={axis_value(a, v[0])}\n" for a, v in axes.items())
     deck = deck.replace(".options gmin=1e-10 tnom=27\n", ".options gmin=1e-10 tnom=27\n" + params)
     req = cell_request(stem, "sp_band")
@@ -207,19 +220,19 @@ def sweep_inputs(option: str):
 
 
 def stage1_inputs():
-    real = json.loads(D.REALIZATION.read_text())
+    real = original_inputs()
     for an in ANALYSES:
         stem = f"replay_{an}"
-        yield stem, D.drawn_netlist(an, real), cell_request(stem, an)
+        yield stem, netlist(an, real), cell_request(stem, an)
     base = {"cpo": CPO0, "cso": CSO0}
     for an in ANALYSES:
         stem = f"base_{an}"
-        yield stem, titled(D.drawn_netlist(an, real_inputs()), f"bleed {BLEED}, network unchanged."), \
+        yield stem, titled(netlist(an, real_inputs()), f"bleed {BLEED}, network unchanged."), \
             cell_request(stem, an)
     stem = "base243_sp_band"
     req = cell_request(stem, "sp_band", graded_cells(), D.COMBOS)
     add_hints(req, "sp_band", D.COMBOS, graded_cells())
-    deck = modify(D.drawn_netlist("sp_band", real_inputs()), base)
+    deck = modify(netlist("sp_band", real_inputs()), base)
     yield stem, titled(deck, f"bleed {BLEED}, network unchanged, all 243 cells."), req
     for option in SWEEPS:
         yield sweep_inputs(option)
@@ -231,7 +244,7 @@ def final_inputs(final: dict):
         stem = f"final_{an}"
         req = cell_request(stem, an, graded_cells(), D.COMBOS)
         add_hints(req, an, D.COMBOS, graded_cells())
-        deck = modify(D.drawn_netlist(an, real_inputs()), network)
+        deck = modify(netlist(an, real_inputs()), network)
         yield stem, titled(deck, f"selected network {json.dumps(network)} ({final['option']}), bleed {BLEED}."), req
 
 
@@ -583,7 +596,7 @@ def cmd_reduce(a):
           f"- **Circuit**: the drawn-passive LNA (`drawn_passives.py`) with `Rbleed` drawn as `{BLEED}`",
           "  (`rhigh` w=0.5u l=33.715u, record " f"`{BLEED_ID}`) fixed. Only the output network changes.",
           f"- **DUT sources**: `design/netlist/lna.spice` sha256 `{V.sha256(V.LIVE_NETLIST)}`,",
-          f"  `layout/lna_core/realization.json` sha256 `{V.sha256(D.REALIZATION)}`.",
+          f"  `sim/pre739-layout/realization.json` sha256 `{V.sha256(SOURCE)}` (the pre-#739 layout source).",
           "- **Benches**: variant `matched` of `lna_variant_campaign.py` (`op`, `sp_band`, `sp_stab`, `noise`; 50 Ohm",
           "  ports; in-band figures are the worst of 11 samples, 2.400-2.4835 GHz; NF at 290 K).",
           "- **Added elements**: PDK models. `Rdq` = `rppd` w=2u, `Rser` = `rsil` w=4u; their resistor corner and",
