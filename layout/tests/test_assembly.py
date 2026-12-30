@@ -12,7 +12,7 @@ Covers the three things the assembly could get silently wrong:
 * the partition: every netlist instance in exactly one of in_scope /
   modeled_in_device / out_of_scope, and out_of_scope empty (full scope --
   the precondition for the item-2 citation);
-* the channel geometry: TopMetal2 spine spacing (2*stub_half + 2.0 um) and
+* the channel geometry: TopMetal2 spine spacing (2*half_width + 2.0 um) and
   the landing-guard window covering the measured via-stack pads;
 * the inductor terminals (issue #698): a landing on a TopMetal1 stub south
   of the spiral's IND marker, and the guard that refuses top-level metal
@@ -87,10 +87,9 @@ class AssemblyChannel(unittest.TestCase):
             cv,
             -440.0,
             pitch=8.0,
-            stub_ld=generate.TOPMETAL2,
-            trunk_ld=generate.TOPMETAL1,
-            stub_half=2.0,
-            trunk_half=2.0,
+            stub_metal="TopMetal2",
+            trunk_metal="TopMetal1",
+            half_width=generate.ASSEMBLY_HALF,
             min_space=generate.TOPMETAL2_MIN_SPACE,
         )
         for net, x in pins:
@@ -112,9 +111,15 @@ class AssemblyChannel(unittest.TestCase):
         _, rt = self._router([("a", 1.0), ("a", 1.0), ("b", 40.0), ("b", 60.0)])
         rt.route()
 
-    def test_two_terminal_net_is_routed_not_rejected(self):
-        _, rt = self._router([("a", 0.0), ("a", 50.0)])
+    def test_two_terminal_net_lands_on_spines_and_joins_trunk(self):
+        cv, rt = self._router([("a", 0.0), ("a", 50.0)])
         rt.route()
+        self.assertCountEqual(cv.vias, [
+            (0.0, 0.0, "Metal1", "TopMetal2"),
+            (50.0, 0.0, "Metal1", "TopMetal2"),
+            (0.0, -440.0, "TopMetal1", "TopMetal2"),
+            (50.0, -440.0, "TopMetal1", "TopMetal2"),
+        ])
 
     def test_landing_guard_window_covers_measured_via_pads(self):
         # 2x2 via_stack pads measured +-1.93 um on TopMetal1/TopMetal2

@@ -108,6 +108,18 @@ TOPMETAL2_TEXT = (134, 25)
 #: landing there changes what it extracts (issue #698).
 IND = (27, 0)
 
+#: Routing metals in via-stack order, bottom to top, and their GDS layers.
+_STACK_CHAIN = ["Metal1", "Metal2", "Metal3", "Metal4", "Metal5", "TopMetal1", "TopMetal2"]
+_STACK_CHAIN_LD = {
+    "Metal1": METAL1,
+    "Metal2": METAL2,
+    "Metal3": METAL3,
+    "Metal4": (50, 0),
+    "Metal5": METAL5,
+    "TopMetal1": TOPMETAL1,
+    "TopMetal2": TOPMETAL2,
+}
+
 HBT_STEP_X = 1.85  # npn13G2 emitter pitch (npn13G2_code.py stepX)
 
 #: The inductor2 PyCell's own grid (utility_functions.py SG13_GRID): every
@@ -515,8 +527,8 @@ TOPMETAL2_MIN_SPACE = 2.0
 class Router:
     """Channel router: every terminal pin drops a stub on the stub layer
     straight to its net's trunk (one horizontal track per net, tracks
-    ``pitch`` apart below ``y_top``), joined by a via stack from the trunk
-    layer to the stub layer. Pins are unique in x, so stubs never overlap;
+    ``pitch`` apart below ``y_top``), joined by a via stack between the two
+    metals. Pins are unique in x, so stubs never overlap;
     stubs cross other nets' trunks on a different layer. A pin that is not
     already on the stub layer gets a via stack up to it first.
 
@@ -536,35 +548,26 @@ class Router:
         y_top: float,
         pitch: float = 1.0,
         *,
-        stub_ld: tuple[int, int] = METAL2,
-        trunk_ld: tuple[int, int] = METAL3,
-        stub_half: float = STUB_HALF_WIDTH,
-        trunk_half: float | None = None,
+        stub_metal: str = "Metal2",
+        trunk_metal: str = "Metal3",
+        half_width: float = STUB_HALF_WIDTH,
         min_space: float = METAL2_MIN_SPACE,
-        stub_via_top: str = "Metal2",
-        stub_via_bottom: str = "Metal1",
-        join_via_top: str = "Metal3",
-        join_via_bottom: str = "Metal2",
     ):
         self.cv, self.y_top, self.pitch = cv, y_top, pitch
-        self.stub_ld, self.trunk_ld = stub_ld, trunk_ld
-        self.stub_half = stub_half
-        self.trunk_half = trunk_half if trunk_half is not None else stub_half
+        self.stub_metal, self.trunk_metal = stub_metal, trunk_metal
+        self.half_width = half_width
         self.min_space = min_space
-        self.stub_via_top, self.stub_via_bottom = stub_via_top, stub_via_bottom
-        self.join_via_top, self.join_via_bottom = join_via_top, join_via_bottom
         self.pins: dict[str, list[tuple[float, float, bool, str | None]]] = {}
 
     def pin(self, net: str, x: float, y: float, metal2: bool = False, via: str | None = None) -> None:
         """Register a terminal. ``metal2`` (a bias-channel leftover name):
         the pin is already on the stub layer, no landing via. Otherwise
-        ``via`` names the bottom layer of the landing via stack (default
-        ``stub_via_bottom``)."""
+        ``via`` names the bottom layer of the landing via stack (default Metal1)."""
         self.pins.setdefault(net, []).append((x, y, metal2, via))
 
     def check_pin_collisions(self) -> None:
         """Fail loudly if stubs of two *different* nets are too close in x.
-        Stubs span x +- stub_half, so |dx| <= 2 * stub_half makes them
+        Stubs span x +- half_width, so |dx| <= 2 * half_width makes them
         overlap or abut, and `klt extract` merges abutting same-layer metal
         into one net (measured at exactly 0.4 um Metal2: merged_net_labels
         a|b, while `klt drc` reported 0 violations). The bound is therefore
@@ -573,7 +576,7 @@ class Router:
         stub box only: the via pads are narrower than the stub box
         (Metal1-Metal4 +-0.35, TopMetal1/2 +-1.93 um for 2x2 stacks,
         measured from via_stack), so the stub box dominates."""
-        pitch = 2 * self.stub_half + self.min_space
+        pitch = 2 * self.half_width + self.min_space
         pts = sorted((x, net) for net, pins in self.pins.items() for x, _y, _m, _v in pins)
         for i, (xa, na) in enumerate(pts):
             for xb, nb in pts[i + 1 :]:
@@ -588,6 +591,10 @@ class Router:
     def route(self) -> dict[str, float]:
         cv, tracks = self.cv, {}
         self.check_pin_collisions()
+        stub_ld = _STACK_CHAIN_LD[self.stub_metal]
+        trunk_ld = _STACK_CHAIN_LD[self.trunk_metal]
+        bottom, top = sorted((self.stub_metal, self.trunk_metal), key=_STACK_CHAIN.index)
+        half = self.half_width
         for i, (net, pins) in enumerate(self.pins.items()):
             if len(pins) < 2:
                 raise SystemExit(f"generate: net {net} has a single pin {pins}")
@@ -595,11 +602,11 @@ class Router:
             tracks[net] = yt
             for x, y, metal2, via in pins:
                 if not metal2:
-                    via_stack(cv, x, y, self.stub_via_top, b=via or self.stub_via_bottom)
-                cv.box(self.stub_ld, x - self.stub_half, min(y, yt) - self.stub_half, x + self.stub_half, max(y, yt) + self.stub_half)
-                via_stack(cv, x, yt, self.join_via_top, b=self.join_via_bottom)
+                    via_stack(cv, x, y, self.stub_metal, b=via or "Metal1")
+                cv.box(stub_ld, x - half, min(y, yt) - half, x + half, max(y, yt) + half)
+                via_stack(cv, x, yt, top, b=bottom)
             xs = [p[0] for p in pins]
-            cv.box(self.trunk_ld, min(xs) - self.trunk_half, yt - self.trunk_half, max(xs) + self.trunk_half, yt + self.trunk_half)
+            cv.box(trunk_ld, min(xs) - half, yt - half, max(xs) + half, yt + half)
         return tracks
 
 
@@ -761,18 +768,6 @@ def draw_bias(cv: Canvas, rz: dict, cards: dict) -> tuple[dict, dict[str, float]
     return bias_terms, tracks
 
 
-#: The assembly via-stack chain, bottom to top; a landing's guard window
-#: covers the levels strictly between its bottom layer and TopMetal2.
-_STACK_CHAIN = ["Metal1", "Metal2", "Metal3", "Metal4", "Metal5", "TopMetal1", "TopMetal2"]
-_STACK_CHAIN_LD = {
-    "Metal1": METAL1,
-    "Metal2": METAL2,
-    "Metal3": METAL3,
-    "Metal4": (50, 0),
-    "Metal5": METAL5,
-    "TopMetal1": TOPMETAL1,
-    "TopMetal2": TOPMETAL2,
-}
 #: 2x2-stack pad half-width on the widest level (TopMetal1/TopMetal2,
 #: +-1.93 um, measured from the drawn via_stack PCell) + guard margin.
 _LANDING_HALF = 2.5
@@ -939,15 +934,10 @@ def draw_assembly(cv: Canvas, terms: dict, ports: list[str]) -> None:
         cv,
         -440.0,
         pitch=8.0,
-        stub_ld=TOPMETAL2,
-        trunk_ld=TOPMETAL1,
-        stub_half=ASSEMBLY_HALF,
-        trunk_half=ASSEMBLY_HALF,
+        stub_metal="TopMetal2",
+        trunk_metal="TopMetal1",
+        half_width=ASSEMBLY_HALF,
         min_space=TOPMETAL2_MIN_SPACE,
-        stub_via_top="TopMetal2",
-        stub_via_bottom="Metal1",
-        join_via_top="TopMetal2",
-        join_via_bottom="TopMetal1",
     )
     for net in sorted(t for t in terms if t not in ("rfin", "rfout")):
         for x, y, via in terms[net]:
