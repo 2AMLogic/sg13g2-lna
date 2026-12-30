@@ -7,8 +7,22 @@
 
 ## Entries
 
+### 2026-12-30
+
+- **PR #742**: sim: record two partial hot runs for the base-resistance bracket
+- **Issue #740** (closed): Find a matching adjustment that recovers S22 at the capacitor corners
+- **PR #749**: sim: output-match adjustment study at the capacitor corners (#740)
+- **Issue #739** (closed): Redraw the output bleed resistor as recommended and recheck the layout
+- **PR #748**: sim: measure the redrawn output bleed across PVT and resistor corners (#739)
+- **Issue #230** (closed): T1 item 4 (LVS clean): LVS match with npn13G2 recognized via the PDK runset path
+- **Issue #743** (closed): Layout: label the substrate and the two nwells so LVS ties can be asserted (T1 item 4)
+- **PR #747**: layout: name the body nets so committed-netlist LVS matches (T1 items 4 and 11)
+- **PR #746**: layout: redraw the output bleed as a straight rhigh resistor
+- **PR #744**: layout: rerun committed-netlist runset LVS under klt 0.10.15; ties remain (#230)
+
 ### 2026-12-29
 
+- **PR #741**: chore(loom): resync installed Loom to v0.20.203
 - **Issue #720** (closed): Place the base-resistance bracket collection on a batch submit worker
 - **PR #737**: chore(loom): resync installed Loom to v0.20.200
 - **PR #736**: chore(loom): resync installed Loom to v0.20.199
