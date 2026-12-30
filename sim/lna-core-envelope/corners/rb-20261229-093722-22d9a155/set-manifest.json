@@ -1,0 +1,674 @@
+{
+  "schema_version": 1,
+  "requests": [
+    {
+      "index": 0,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__ideal__rb01__op.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__ideal__rb01__op",
+      "status": "pass",
+      "job_id": "klt-sim-867f6b8a22fc",
+      "job_ids": [
+        "klt-sim-867f6b8a22fc"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 1,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__ideal__rb05__op.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__ideal__rb05__op",
+      "status": "pass",
+      "job_id": "klt-sim-626bb4e1f47b",
+      "job_ids": [
+        "klt-sim-626bb4e1f47b"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 2,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__ideal__rb05__sp_band.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__ideal__rb05__sp_band",
+      "status": "pass",
+      "job_id": "klt-sim-a8707e1e70d1",
+      "job_ids": [
+        "klt-sim-a8707e1e70d1"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 3,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__ideal__rb100__noise.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__ideal__rb100__noise",
+      "status": "pass",
+      "job_id": "klt-sim-6342ad54c96f",
+      "job_ids": [
+        "klt-sim-6342ad54c96f"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 4,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__ideal__rb100__op.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__ideal__rb100__op",
+      "status": "pass",
+      "job_id": "klt-sim-c16b01690a0e",
+      "job_ids": [
+        "klt-sim-c16b01690a0e"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 5,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__ideal__rb100__sp_band.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__ideal__rb100__sp_band",
+      "status": "pass",
+      "job_id": "klt-sim-fc56530898f1",
+      "job_ids": [
+        "klt-sim-fc56530898f1"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 6,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__ideal__rb10__noise.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__ideal__rb10__noise",
+      "status": "pass",
+      "job_id": "klt-sim-459387983fdc",
+      "job_ids": [
+        "klt-sim-459387983fdc"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 7,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__ideal__rb10__op.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__ideal__rb10__op",
+      "status": "pass",
+      "job_id": "klt-sim-b86e5d862406",
+      "job_ids": [
+        "klt-sim-b86e5d862406"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 8,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__ideal__rb10__sp_band.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__ideal__rb10__sp_band",
+      "status": "pass",
+      "job_id": "klt-sim-2719718d922f",
+      "job_ids": [
+        "klt-sim-2719718d922f"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 9,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__ideal__rb25__noise.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__ideal__rb25__noise",
+      "status": "pass",
+      "job_id": "klt-sim-9e15c1eec87e",
+      "job_ids": [
+        "klt-sim-9e15c1eec87e"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 10,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__ideal__rb25__op.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__ideal__rb25__op",
+      "status": "pass",
+      "job_id": "klt-sim-2240eaba89a5",
+      "job_ids": [
+        "klt-sim-2240eaba89a5"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 11,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__ideal__rb25__sp_band.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__ideal__rb25__sp_band",
+      "status": "pass",
+      "job_id": "klt-sim-83cc5b2cc73e",
+      "job_ids": [
+        "klt-sim-83cc5b2cc73e"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 12,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__ideal__rb50__noise.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__ideal__rb50__noise",
+      "status": "pass",
+      "job_id": "klt-sim-22cd47ad34e5",
+      "job_ids": [
+        "klt-sim-22cd47ad34e5"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 13,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__ideal__rb50__op.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__ideal__rb50__op",
+      "status": "pass",
+      "job_id": "klt-sim-1dea5e37838e",
+      "job_ids": [
+        "klt-sim-1dea5e37838e"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 14,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__ideal__rb50__sp_band.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__ideal__rb50__sp_band",
+      "status": "pass",
+      "job_id": "klt-sim-07795d498c1a",
+      "job_ids": [
+        "klt-sim-07795d498c1a"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 15,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__lc_em__rb01__noise.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__lc_em__rb01__noise",
+      "status": "pass",
+      "job_id": "klt-sim-c787d73eb83e",
+      "job_ids": [
+        "klt-sim-c787d73eb83e"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 16,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__lc_em__rb01__op.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__lc_em__rb01__op",
+      "status": "running",
+      "job_id": "klt-sim-bd37eff1970c",
+      "job_ids": [
+        "klt-sim-bd37eff1970c"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 17,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__lc_em__rb01__sp_band.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__lc_em__rb01__sp_band",
+      "status": "running",
+      "job_id": "klt-sim-a1168faf72f3",
+      "job_ids": [
+        "klt-sim-a1168faf72f3"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 18,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__lc_em__rb05__noise.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__lc_em__rb05__noise",
+      "status": "running",
+      "job_id": "klt-sim-2e609a9ed7c2",
+      "job_ids": [
+        "klt-sim-2e609a9ed7c2"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 19,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__lc_em__rb05__op.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__lc_em__rb05__op",
+      "status": "running",
+      "job_id": "klt-sim-762f0ace9be2",
+      "job_ids": [
+        "klt-sim-762f0ace9be2"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 20,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__lc_em__rb05__sp_band.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__lc_em__rb05__sp_band",
+      "status": "running",
+      "job_id": "klt-sim-bc479b6e9f8c",
+      "job_ids": [
+        "klt-sim-bc479b6e9f8c"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 21,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__lc_em__rb100__noise.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__lc_em__rb100__noise",
+      "status": "running",
+      "job_id": "klt-sim-0d3f7bdbdf72",
+      "job_ids": [
+        "klt-sim-0d3f7bdbdf72"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 22,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__lc_em__rb100__op.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__lc_em__rb100__op",
+      "status": "running",
+      "job_id": "klt-sim-e1a395a62ae0",
+      "job_ids": [
+        "klt-sim-e1a395a62ae0"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 23,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__lc_em__rb100__sp_band.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__lc_em__rb100__sp_band",
+      "status": "running",
+      "job_id": "klt-sim-12e3f1cf63b7",
+      "job_ids": [
+        "klt-sim-12e3f1cf63b7"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 24,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__lc_em__rb10__noise.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__lc_em__rb10__noise",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 25,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__lc_em__rb10__op.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__lc_em__rb10__op",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 26,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__lc_em__rb10__sp_band.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__lc_em__rb10__sp_band",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 27,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__lc_em__rb25__noise.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__lc_em__rb25__noise",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 28,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__lc_em__rb25__op.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__lc_em__rb25__op",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 29,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__lc_em__rb25__sp_band.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__lc_em__rb25__sp_band",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 30,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__lc_em__rb50__noise.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__lc_em__rb50__noise",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 31,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__lc_em__rb50__op.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__lc_em__rb50__op",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 32,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__lc_em__rb50__sp_band.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_ctrl_a8__lc_em__rb50__sp_band",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 33,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_fixi_a80__ideal__rb01__noise.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_fixi_a80__ideal__rb01__noise",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 34,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_fixi_a80__ideal__rb01__op.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_fixi_a80__ideal__rb01__op",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 35,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_fixi_a80__ideal__rb01__sp_band.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_fixi_a80__ideal__rb01__sp_band",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 36,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_fixi_a80__ideal__rb05__noise.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_fixi_a80__ideal__rb05__noise",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 37,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_fixi_a80__ideal__rb05__op.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_fixi_a80__ideal__rb05__op",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 38,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_fixi_a80__ideal__rb05__sp_band.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_fixi_a80__ideal__rb05__sp_band",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 39,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_fixi_a80__ideal__rb100__noise.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_fixi_a80__ideal__rb100__noise",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 40,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_fixi_a80__ideal__rb100__op.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_fixi_a80__ideal__rb100__op",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 41,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_fixi_a80__ideal__rb100__sp_band.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_fixi_a80__ideal__rb100__sp_band",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 42,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_fixi_a80__ideal__rb10__noise.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_fixi_a80__ideal__rb10__noise",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 43,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_fixi_a80__ideal__rb10__op.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_fixi_a80__ideal__rb10__op",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 44,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_fixi_a80__ideal__rb10__sp_band.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_fixi_a80__ideal__rb10__sp_band",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 45,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_fixi_a80__ideal__rb25__noise.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_fixi_a80__ideal__rb25__noise",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 46,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_fixi_a80__ideal__rb25__op.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_fixi_a80__ideal__rb25__op",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 47,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_fixi_a80__ideal__rb25__sp_band.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_fixi_a80__ideal__rb25__sp_band",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 48,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_fixi_a80__ideal__rb50__noise.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_fixi_a80__ideal__rb50__noise",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 49,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_fixi_a80__ideal__rb50__op.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_fixi_a80__ideal__rb50__op",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 50,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_fixi_a80__ideal__rb50__sp_band.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_fixi_a80__ideal__rb50__sp_band",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 51,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_fixi_a80__lc_em__rb01__noise.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_fixi_a80__lc_em__rb01__noise",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 52,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_fixi_a80__lc_em__rb01__op.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_fixi_a80__lc_em__rb01__op",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 53,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_fixi_a80__lc_em__rb01__sp_band.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_fixi_a80__lc_em__rb01__sp_band",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 54,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_fixi_a80__lc_em__rb05__noise.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_fixi_a80__lc_em__rb05__noise",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 55,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_fixi_a80__lc_em__rb05__op.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_fixi_a80__lc_em__rb05__op",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 56,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_fixi_a80__lc_em__rb05__sp_band.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_fixi_a80__lc_em__rb05__sp_band",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 57,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_fixi_a80__lc_em__rb100__noise.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_fixi_a80__lc_em__rb100__noise",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 58,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_fixi_a80__lc_em__rb100__op.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_fixi_a80__lc_em__rb100__op",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 59,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_fixi_a80__lc_em__rb100__sp_band.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_fixi_a80__lc_em__rb100__sp_band",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 60,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_fixi_a80__lc_em__rb10__noise.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_fixi_a80__lc_em__rb10__noise",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 61,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_fixi_a80__lc_em__rb10__op.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_fixi_a80__lc_em__rb10__op",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 62,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_fixi_a80__lc_em__rb10__sp_band.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_fixi_a80__lc_em__rb10__sp_band",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 63,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_fixi_a80__lc_em__rb25__noise.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_fixi_a80__lc_em__rb25__noise",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 64,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_fixi_a80__lc_em__rb25__op.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_fixi_a80__lc_em__rb25__op",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 65,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_fixi_a80__lc_em__rb25__sp_band.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_fixi_a80__lc_em__rb25__sp_band",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 66,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_fixi_a80__lc_em__rb50__noise.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_fixi_a80__lc_em__rb50__noise",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 67,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_fixi_a80__lc_em__rb50__op.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_fixi_a80__lc_em__rb50__op",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    },
+    {
+      "index": 68,
+      "request": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rb-20261229-093722-22d9a155/rb__s_fixi_a80__lc_em__rb50__sp_band.request.json",
+      "dir": "/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/corners/rb-20261229-093722-22d9a155/rb__s_fixi_a80__lc_em__rb50__sp_band",
+      "status": "pending",
+      "job_id": null,
+      "job_ids": [],
+      "attempts": 0
+    }
+  ]
+}

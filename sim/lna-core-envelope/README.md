@@ -1053,19 +1053,22 @@ verdict rule is stated in its module docstring and pinned by
 
 ## Base-resistance bracket (issue #693)
 
-**The bracket record is still open.** Four stopped hot runs have partial
-reductions. A fifth run, `rb-20261229-093722-22d9a155`, is the 72-request
-collection to recover. See “Fleet run, 2026-12-29” below.
+**The bracket record is still open.** No single record holds all 72 hot
+requests and `records/` holds no rb record, so no complete-campaign claim may
+be drawn from any partial reduction. The newest collection and what remains
+are under “Fleet run, 2026-12-30” below. The fleet runner is now
+`klt 0.10.9`, so the `0.10.0` client the earlier runs used no longer matches.
 
-The live negative control rejects a misapplied scale, and the three-request
-fleet gate passed on 2026-12-25. The December 25 and 26 collections contain
-22 reports from the committed core and 19 from the array, respectively.
+The live negative control rejects a misapplied scale, and a three-request
+fleet gate has passed with each of those two versions. The December 25 and 26
+collections contain 22 reports from the committed core and 19 from the array.
 Each sizing reproduces its scale-1.0 reference on the available ideal-passive
 hot cells under its own comparison rule. For the array with ideal passives,
 removing 99% of the RF pair's base resistance leaves the worst hot cell
-0.2413191 dB above 1.5 dB. Two December 29 runs repeated measurements on
-the committed core. The full lossy-passive ladder and qualifying cold and
-nominal measurements are still outstanding. [Issue #693](https://github.com/2AMLogic/sg13g2-lna/issues/693)
+0.2413191 dB above 1.5 dB. On the `lc_em` basis, the December 30 array step
+at 10% of the base resistance passes none of the 15 hot cells. The full
+lossy-passive ladders and the qualifying cold and nominal measurements are
+still outstanding. [Issue #693](https://github.com/2AMLogic/sg13g2-lna/issues/693)
 
 **What it is.** A bound on a lever. It is not evidence about any layout (no
 emitter layout is drawn, extracted or modelled), it applies to the pre-match
@@ -1603,3 +1606,59 @@ members. Copy recovered member reports to `<stem>.report.json` as the
 runner does. Reduce the 72 hot reports under this same record ID, run
 `cold <id> <steps>` for every step passing at any hot cell, then use
 `publish <id>` as described under “Commands”.
+
+### Fleet run, 2026-12-30
+
+Worker `loom-crew-11`, PDK 0.3.0, branch at `fff49458`.
+
+**Run 3 of December 29 cannot be completed.** Its unit was no longer loaded,
+and the issue-720 worktree with its three reports was gone. The three finished
+jobs were recovered with `--attach` and the eight that never started were
+cancelled. The other 69 requests were then submitted with the same
+`klt 0.10.0` client, but the fleet runner had moved to `klt 0.10.9`. The
+reducer refuses a runner whose `x.y.z` differs from the client, so
+[`rb-20261229-093722-22d9a155`](corners/rb-20261229-093722-22d9a155/reduction/)
+reads 16 `version_mismatch` and 53 `missing_report` and stays as evidence only.
+
+**New gate.**
+[`rbgate-20261230-142800-fff49458`](corners/rbgate-20261230-142800-fff49458/gate-verdict.json)
+passed with client and runner both `klt 0.10.9`. An earlier attempt
+(`rbgate-20261230-141708-fff49458`) was cut off by a shell timeout with one
+report and has no verdict.
+
+**Hot set `rb-20261230-144142-fff49458`: 22 of 72 reports, 50 missing.**
+Two steps are complete (all three analyses, 15 hot cells, loaded values
+equal to the card's):
+
+| sizing, basis, step | NF290 hot range (dB) | hot cells below 1.5 dB | worst cell |
+|---|---|---|---|
+| `s_ctrl_a8`, ideal, `rb01` | 2.0455397 to 2.6597067 | 0 of 15 | `wcs`, 1.62 V |
+| `s_fixi_a80`, `lc_em`, `rb10` | 1.5830743 to 1.8492465 | 0 of 15 | `wcs`, 1.62 V |
+
+The first row equals the December 29 reading of the same step on runner
+0.10.0. The second is the first complete array step on the `lc_em` basis.
+Neither scale-1.0 control is evaluated in this record. Other steps have some
+reports but are not complete, and nothing is claimed for them.
+
+**Why it stopped.** Launches went through at about one a minute or slower
+(16 launched in the first 39 minutes with 20 requests in flight; 6 in 13
+minutes on the resume with 16), while `klt sim --list-jobs` showed 400 to
+624 vCPU of headroom. The worker's root volume was also full (0 MB free)
+repeatedly between 14:00 and 15:15 UTC; the collection ran from a clone under
+`/dev/shm` during that time. The resume ran after the volume had been
+enlarged and was still slow. All jobs are accounted for in
+[`job-states.txt`](corners/rb-20261230-144142-fff49458/job-states.txt):
+22 done, 29 cancelled, 2 never created.
+
+**To finish.** Use a client matching the runner (`klt 0.10.9` on this date)
+and re-run the gate if the runner has moved again. While it is still 0.10.9,
+this record can be resumed: submit only the requests that have no
+`<stem>.report.json`, from the same snapshot, as
+[`resume-collect.sh.txt`](corners/rb-20261230-144142-fff49458/resume-collect.sh.txt)
+does (its paths are those of this session). Keep the batch-set in a detached
+unit that outlives the Builder step; at the rate seen here the 50 requests
+need one to two hours. Then `reduce`, `cold <id> <steps>` for every step with
+a valid NF pass at any hot cell, check the cold manifest's labels against
+that list, and `publish <id>`. The December 26 record has one hot array cell
+passing at `rb01` on ideal passives, so a cold set is expected for at least
+that step.

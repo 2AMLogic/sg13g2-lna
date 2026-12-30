@@ -1,0 +1,54 @@
+klt: batch job klt-sim-6264396b60fe submitting to s3://<bucket>/jobs/klt-sim-6264396b60fe
+klt: batch job klt-sim-cd0709ef8efb submitting to s3://<bucket>/jobs/klt-sim-cd0709ef8efb
+klt: batch job klt-sim-924726e185b2 submitting to s3://<bucket>/jobs/klt-sim-924726e185b2
+klt: batch job klt-sim-4ef68f1362de submitting to s3://<bucket>/jobs/klt-sim-4ef68f1362de
+klt: batch job klt-sim-42a965fe8231 submitting to s3://<bucket>/jobs/klt-sim-42a965fe8231
+klt: batch job klt-sim-50553ea1a6a7 submitting to s3://<bucket>/jobs/klt-sim-50553ea1a6a7
+klt: batch job klt-sim-0836e478be18 submitting to s3://<bucket>/jobs/klt-sim-0836e478be18
+klt: batch job klt-sim-9a39ca13f13e submitting to s3://<bucket>/jobs/klt-sim-9a39ca13f13e
+klt: batch job klt-sim-c9a5d0d1501d submitting to s3://<bucket>/jobs/klt-sim-c9a5d0d1501d
+klt: batch job klt-sim-59644c7cff15 submitting to s3://<bucket>/jobs/klt-sim-59644c7cff15
+klt: batch job klt-sim-fd65b7861dfe submitting to s3://<bucket>/jobs/klt-sim-fd65b7861dfe
+klt: batch job klt-sim-ee16266d7a0c submitting to s3://<bucket>/jobs/klt-sim-ee16266d7a0c
+klt: batch job klt-sim-040b3aad277b submitting to s3://<bucket>/jobs/klt-sim-040b3aad277b
+klt: batch job klt-sim-20359c216de0 submitting to s3://<bucket>/jobs/klt-sim-20359c216de0
+klt: batch job klt-sim-14ae3150cb40 submitting to s3://<bucket>/jobs/klt-sim-14ae3150cb40
+klt: batch job klt-sim-83de5a8ff61b submitting to s3://<bucket>/jobs/klt-sim-83de5a8ff61b
+klt sim: batch job klt-sim-c9a5d0d1501d (/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb100__sp_band.request.json): submitted
+klt sim: batch job klt-sim-6264396b60fe (/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb05__op.request.json): submitted
+klt sim: batch job klt-sim-924726e185b2 (/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb01__sp_band.request.json): submitted
+klt sim: batch job klt-sim-4ef68f1362de (/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb25__sp_band.request.json): submitted
+klt sim: batch job klt-sim-50553ea1a6a7 (/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb05__sp_band.request.json): submitted
+klt sim: batch job klt-sim-42a965fe8231 (/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb100__op.request.json): submitted
+klt sim: batch job klt-sim-9a39ca13f13e (/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb50__noise.request.json): submitted
+klt sim: batch job klt-sim-0836e478be18 (/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb50__op.request.json): submitted
+klt sim: batch job klt-sim-cd0709ef8efb (/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb50__sp_band.request.json): submitted
+klt sim: batch job klt-sim-59644c7cff15 (/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb25__noise.request.json): submitted
+klt sim: batch job klt-sim-040b3aad277b (/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb25__op.request.json): submitted
+klt sim: batch job klt-sim-fd65b7861dfe (/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb100__noise.request.json): submitted
+klt sim: batch job klt-sim-20359c216de0 (/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb10__op.request.json): submitted
+klt sim: batch job klt-sim-ee16266d7a0c (/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb10__noise.request.json): submitted
+klt sim: batch job klt-sim-14ae3150cb40 (/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb10__sp_band.request.json): submitted
+klt sim: batch job klt-sim-83de5a8ff61b (/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb05__noise.request.json): submitted
+klt sim: batch job klt-sim-20359c216de0 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-20359c216de0`
+klt sim: batch job klt-sim-fd65b7861dfe launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-fd65b7861dfe`
+klt sim: batch job klt-sim-ee16266d7a0c launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-ee16266d7a0c`
+klt sim: batch job klt-sim-14ae3150cb40 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-14ae3150cb40`
+klt sim: batch job klt-sim-14ae3150cb40 (/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb10__sp_band.request.json): running
+klt sim: batch job klt-sim-14ae3150cb40 state=running elapsed=3s
+klt sim: batch job klt-sim-83de5a8ff61b launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-83de5a8ff61b`
+klt sim: batch job klt-sim-50553ea1a6a7 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-50553ea1a6a7`
+klt sim: batch job klt-sim-20359c216de0 (/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb10__op.request.json): done
+klt sim: batch job klt-sim-ee16266d7a0c (/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb10__noise.request.json): done
+klt sim: batch job klt-sim-14ae3150cb40 (/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb10__sp_band.request.json): done
+klt sim: batch job klt-sim-83de5a8ff61b (/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb05__noise.request.json): done
+klt sim: batch job klt-sim-50553ea1a6a7 (/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb05__sp_band.request.json): done
+klt sim: batch job klt-sim-fd65b7861dfe (/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb100__noise.request.json): done
+klt: batch job klt-sim-3004d9756ecb submitting to s3://<bucket>/jobs/klt-sim-3004d9756ecb
+klt: batch job klt-sim-5fbe6bf1c11c submitting to s3://<bucket>/jobs/klt-sim-5fbe6bf1c11c
+klt: batch job klt-sim-9cefc0a800aa submitting to s3://<bucket>/jobs/klt-sim-9cefc0a800aa
+klt: batch job klt-sim-30d96d7f0dfb submitting to s3://<bucket>/jobs/klt-sim-30d96d7f0dfb
+klt: batch job klt-sim-08ae8b58d35b submitting to s3://<bucket>/jobs/klt-sim-08ae8b58d35b
+klt sim: batch job klt-sim-3004d9756ecb (/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__lc_em__rb01__op.request.json): submitted
+klt sim: batch job klt-sim-9cefc0a800aa (/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__ideal__rb50__sp_band.request.json): submitted
+klt sim: batch job klt-sim-30d96d7f0dfb (/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rb-20261230-144142-fff49458/rb__s_fixi_a80__ideal__rb50__op.request.json): submitted

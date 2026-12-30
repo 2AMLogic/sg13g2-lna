@@ -1,0 +1,17 @@
+klt: batch job klt-sim-fcc56927ef3e submitting to s3://<bucket>/jobs/klt-sim-fcc56927ef3e
+klt: batch job klt-sim-68237047780d submitting to s3://<bucket>/jobs/klt-sim-68237047780d
+klt: batch job klt-sim-9856d69d28c7 submitting to s3://<bucket>/jobs/klt-sim-9856d69d28c7
+klt sim: batch job klt-sim-9856d69d28c7 (/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rbgate-20261230-142800-fff49458/rb__s_fixi_a80__ideal__rb50__noise.request.json): submitted
+klt sim: batch job klt-sim-fcc56927ef3e (/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rbgate-20261230-142800-fff49458/rb__s_fixi_a80__ideal__rb50__op.request.json): submitted
+klt sim: batch job klt-sim-68237047780d (/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rbgate-20261230-142800-fff49458/rb__s_fixi_a80__ideal__rb50__sp_band.request.json): submitted
+klt sim: batch job klt-sim-68237047780d launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-68237047780d`
+klt sim: batch job klt-sim-68237047780d state=no status.json yet elapsed=2s
+klt sim: batch job klt-sim-68237047780d (/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rbgate-20261230-142800-fff49458/rb__s_fixi_a80__ideal__rb50__sp_band.request.json): done
+klt sim: batch job klt-sim-fcc56927ef3e launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-fcc56927ef3e`
+klt sim: batch job klt-sim-fcc56927ef3e state=no status.json yet elapsed=2s
+klt sim: batch job klt-sim-fcc56927ef3e (/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rbgate-20261230-142800-fff49458/rb__s_fixi_a80__ideal__rb50__op.request.json): running
+klt sim: batch job klt-sim-fcc56927ef3e state=running elapsed=33s
+klt sim: batch job klt-sim-fcc56927ef3e (/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rbgate-20261230-142800-fff49458/rb__s_fixi_a80__ideal__rb50__op.request.json): done
+klt sim: batch job klt-sim-9856d69d28c7 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-9856d69d28c7`
+klt sim: batch job klt-sim-9856d69d28c7 state=no status.json yet elapsed=2s
+klt sim: batch job klt-sim-9856d69d28c7 (/dev/shm/rb693/repo/sim/lna-core-envelope/netlist-snapshots/rbgate-20261230-142800-fff49458/rb__s_fixi_a80__ideal__rb50__noise.request.json): done

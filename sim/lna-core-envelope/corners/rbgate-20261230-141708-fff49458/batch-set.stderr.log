@@ -1,0 +1,11 @@
+klt: batch job klt-sim-51e387c18301 submitting to s3://<bucket>/jobs/klt-sim-51e387c18301
+klt: batch job klt-sim-2b19d6f310c7 submitting to s3://<bucket>/jobs/klt-sim-2b19d6f310c7
+klt: batch job klt-sim-5ccdd8280d1d submitting to s3://<bucket>/jobs/klt-sim-5ccdd8280d1d
+klt sim: batch job klt-sim-51e387c18301 (/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rbgate-20261230-141708-fff49458/rb__s_fixi_a80__ideal__rb50__noise.request.json): submitted
+klt sim: batch job klt-sim-2b19d6f310c7 (/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rbgate-20261230-141708-fff49458/rb__s_fixi_a80__ideal__rb50__sp_band.request.json): submitted
+klt sim: batch job klt-sim-5ccdd8280d1d (/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rbgate-20261230-141708-fff49458/rb__s_fixi_a80__ideal__rb50__op.request.json): submitted
+klt sim: batch job klt-sim-2b19d6f310c7 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-2b19d6f310c7`
+klt sim: batch job klt-sim-2b19d6f310c7 state=no status.json yet elapsed=2s
+klt sim: batch job klt-sim-2b19d6f310c7 (/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rbgate-20261230-141708-fff49458/rb__s_fixi_a80__ideal__rb50__sp_band.request.json): running
+klt sim: batch job klt-sim-2b19d6f310c7 state=running elapsed=33s
+klt sim: batch job klt-sim-2b19d6f310c7 (/home/ubuntu/GitHub/sg13g2-lna/.loom/worktrees/issue-693/sim/lna-core-envelope/netlist-snapshots/rbgate-20261230-141708-fff49458/rb__s_fixi_a80__ideal__rb50__sp_band.request.json): done

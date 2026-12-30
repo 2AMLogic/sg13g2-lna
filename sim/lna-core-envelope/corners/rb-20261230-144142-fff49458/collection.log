@@ -1,0 +1,6 @@
+20261230-144142 hot record rb-20261230-144142-fff49458 client klt 0.10.9 backend batch
+20261230-145950 root volume of loom-crew-11 full (0 MB free, shared host; seen repeatedly 14:00 to 15:15 UTC). The runner ran from a shared clone under /dev/shm so reports did not depend on it.
+20261230-1503 one manual `klt sim --attach` of klt-sim-a9033334c29a while the batch-set was running: first with the wrong request (refused: batch_netlist_digest_mismatch), then with its own (rb25 noise).
+20261230-152100 batch-set stopped by the Builder (launch rate about 0.4/min; 72 reports out of reach in the step's time budget). Finished jobs recovered with --attach, pending jobs cancelled. Logs of this pass: batch-set-1.stderr.log.
+20261230-152320 resume of the missing requests with resume-collect.sh (--max-in-flight 16 --wait-for-capacity 1800). Logs: batch-set.stderr.log.
+20261230-153800 resume stopped by the Builder (6 launches in 13 min). Finished jobs recovered, pending jobs cancelled. Final state of every job id in job-states.txt: 22 done, 29 cancelled, 2 with no job object on the fleet (klt-sim-08ae8b58d35b, klt-sim-5fbe6bf1c11c; killed during submit).
