@@ -23,6 +23,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SOURCE = Path(__file__).resolve().parent.parent
 OLD_REPORT = b'{"lvs_status": "previous"}\n'
@@ -218,6 +219,36 @@ class ReportPublisherTest(unittest.TestCase):
                 check_freshness()
                 self.assertEqual([p.read_bytes() for p in evidence], before)
 
+    def test_failed_normalization_keeps_the_previous_evidence(self):
+        """A write that dies part-way through dropping `timing` publishes nothing."""
+        (self.root / "lvs-stdout").write_text(json.dumps(
+            {"lvs_status": "fresh", "pad": "x" * 4096, "timing": {"total_seconds": 1.0}}))
+        # A python3 that caps the file size of the `-c` normalizer only, so its
+        # rewrite fails after some bytes have already reached the file.
+        shim = self.root / "bin" / "python3"
+        shim.parent.mkdir()
+        shim.write_text('#!/usr/bin/env bash\n'
+                        'if [ "$2" = -c ]; then ulimit -f 1; fi\n'
+                        f'exec "{sys.executable}" "$@"\n')
+        shim.chmod(0o755)
+        path = f"{shim.parent}{os.pathsep}{os.environ['PATH']}"
+        for entry, runner in RUNNERS.items():
+            prefix, compares = runner["prefix"], runner["compares"]
+            with self.subTest(entry=entry):
+                self.seed(compares)
+                sidecar = (self.cell / "lvs_inputs.json").read_bytes()
+                with mock.patch.dict(os.environ, {"PATH": path}):
+                    proc, calls = self.run_runner(entry, 3)
+                self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+                self.assertIn("File too large", proc.stderr)
+                self.assertIn(f"{prefix}: dropping the timing block failed", proc.stderr)
+                self.assertNotIn("klt lvs ->", proc.stdout)
+                self.assertEqual([c for c in calls if c[1].startswith("lvs ")],
+                                 lvs_calls(self.cell, compares[:1]))
+                for _, report in compares:
+                    self.assertEqual((self.cell / report).read_bytes(), OLD_REPORT)
+                self.assertEqual((self.cell / "lvs_inputs.json").read_bytes(), sidecar)
+
     def test_curated_drc_and_extraction_take_the_same_path(self):
         proc, calls = self.run_runner("run_flow.sh", 0)
         self.assertEqual(proc.returncode, AFTER_LVS, proc.stdout + proc.stderr)
@@ -238,6 +269,25 @@ class ReportPublisherTest(unittest.TestCase):
                 text = (SOURCE / entry).read_text()
                 self.assertIn('source "${LAYOUT_DIR}/tools/report_publisher.sh" ', text)
                 self.assertIsNone(re.search(r"^\s*python3\s+.*lvs_identity\.py", text, re.M))
+
+    def test_the_wall_clock_timing_block_is_not_published(self):
+        """klt >= 0.10.15 stamps `timing`; two runs must stay byte-identical."""
+        report = self.cell / "r.json"
+        script = (f'set -euo pipefail; CELL_DIR="{self.cell}"; '
+                  f'source "{self.root}/layout/tools/report_publisher.sh" t; drop_timing r.json')
+
+        def publish(data: bytes) -> bytes:
+            report.write_bytes(data)
+            subprocess.run(["bash", "-c", script], check=True, capture_output=True)
+            return report.read_bytes()
+
+        kept = json.dumps({"status": "mismatch"}, indent=2).encode() + b"\n"
+        for seconds in (6.4, 6.6):
+            stamped = json.dumps({"status": "mismatch", "timing": {"total_seconds": seconds}},
+                                 indent=2).encode() + b"\n"
+            self.assertEqual(publish(stamped), kept)
+        untouched = b'{"status":"match"}'
+        self.assertEqual(publish(untouched), untouched)
 
     def test_sourcing_needs_the_runner_name(self):
         script = (f'set -euo pipefail; source "{self.root}/layout/tools/report_publisher.sh"; '

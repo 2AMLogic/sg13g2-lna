@@ -74,9 +74,9 @@
       "sha256": "sha256:5a60df306f80e26f6957b2980f9f6dcdf9cca1362fa0a253a2c791248c83e57d"
     },
     ".github/scripts/test-check-klt-pin.sh": {
-      "bytes": 16910,
+      "bytes": 18590,
       "role": "script of a declared CI command",
-      "sha256": "sha256:e15824d86d842d11d659b4e0e5400242ea143679cb720897cb244f2f4c7cc781"
+      "sha256": "sha256:d252556f86c54a3cf5970f39eaba78789015c78ecc00aee890f8730c680a46f3"
     },
     ".github/scripts/test-check-layout-freshness.sh": {
       "bytes": 49987,
@@ -335,7 +335,7 @@
     "README.md": {
       "bytes": 17652,
       "role": "README stating the block, its spec table pointer and the reproduction index",
-      "sha256": "sha256:f1af20cbe2a4ba918e66058c788e1a613aa06ac9c550a77b8217b73f62c394a5"
+      "sha256": "sha256:69984d3a8578a14a588215e953069aa780ae33e24e6c7723e728c4115d263d96"
     },
     "spec/target-spec.md": {
       "bytes": 44458,

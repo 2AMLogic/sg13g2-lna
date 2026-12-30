@@ -40,7 +40,7 @@ set -euo pipefail
 
 LAYOUT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CELL_DIR="${LAYOUT_DIR}/lna_core"
-KLT_RELEASE="0.10.13"
+KLT_RELEASE="0.10.15"
 KLAYOUT_PIN="0.30.12"
 # The PDK's own runset: a host install, so the fleet's path is the default
 # and the environment names any other.

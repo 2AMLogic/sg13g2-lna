@@ -29,7 +29,9 @@ flock "${layout_lock_fd}"
 
 # run_klt <out.json> <args...>: exit 0 and 3 are recorded runs. klt runs in
 # CELL_DIR; a relative <out> is resolved against it, and a failure names the
-# .tmp file as the caller named <out>.
+# .tmp file as the caller named <out>. An LVS report is normalized while still
+# staged, so the published path only ever receives the complete final bytes,
+# in one rename.
 run_klt() {
   local out="$1" named="$1"
   shift
@@ -41,6 +43,10 @@ run_klt() {
     exit "${rc}"
   fi
   if [[ "$1" == lvs ]]; then
+    if ! drop_timing "${out}.tmp"; then
+      echo "${LAYOUT_SCRIPT_NAME}: dropping the timing block failed; ${named} not replaced" >&2
+      exit 1
+    fi
     python3 -I "${LAYOUT_DIR}/lvs_identity.py" "${CELL_DIR}" "$2" "${out##*/}" --publish
   else
     mv "${out}.tmp" "${out}"
@@ -48,8 +54,35 @@ run_klt() {
   echo "${LAYOUT_SCRIPT_NAME}: klt $1 -> $(basename "${out}") (exit ${rc})"
 }
 
-# A generated request uses its .tmp sibling so klt resolves relative GDS
-# and netlist paths exactly as it does when replaying the published request.
+# drop_timing <report.json>: remove the top-level wall-clock `timing` block
+# klt writes from 0.10.15 on. klt's own --check and canonical view ignore it
+# ("a measurement, never evidence"), and it would make two runs of one request
+# differ byte for byte. A report without the block, or output that is not a
+# JSON object, is left untouched. It rewrites in place, so run it on a staged
+# file only, never on published evidence.
+drop_timing() {
+  local out="$1"
+  [[ "${out}" == /* ]] || out="${CELL_DIR}/${out}"
+  python3 -I -c '
+import json, sys
+path = sys.argv[1]
+try:
+    with open(path, encoding="utf-8") as fh:
+        report = json.load(fh)
+except ValueError:
+    sys.exit(0)
+if isinstance(report, dict) and report.pop("timing", None) is not None:
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(json.dumps(report, indent=2) + "\n")
+' "${out}"
+}
+
+# run_lvs <report.json> <request.json>: run_klt, which on a successful
+# invocation (exit 0 or recorded mismatch 3) normalizes the staged report and
+# binds it to the GDS / reference / request bytes it was produced from before
+# publishing (issue #130). A generated request uses its .tmp sibling so klt
+# resolves relative GDS and netlist paths exactly as it does when replaying
+# the published request.
 run_lvs() {
   run_klt "$1" lvs "$2"
 }

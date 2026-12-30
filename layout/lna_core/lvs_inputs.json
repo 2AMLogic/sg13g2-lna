@@ -1,15 +1,15 @@
 {
   "reports": {
     "lvs_committed_report.json": {
-      "deck_file": "/workspace/cache/pdks/ihp-open-pdk-0.3.0/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs",
+      "deck_file": "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs",
       "deck_sha256": "e01bcb1ec5858e8069bade8f7fd7ec28c1026fc2fd0590e8f611d3398a5bbbd7",
       "gds": "layout/lna_core/lna_core.gds",
       "gds_sha256": "4dcf9ea46eb5162d2b44052f7e5c6ffe664c8da582a588017cc524dd68fec426",
       "reference": "design/netlist/lna.spice",
       "reference_sha256": "151aec66ade8f05257795721527b580014edda14793bdafb2a0816d1a212ec64",
-      "report_sha256": "f6d4dadc7e705b99c6f029f51501077f5027b4da4a08c6301de9c39cbfa1a92c",
+      "report_sha256": "90bee0857140b2cfcdb413e777627f7a0661793a56072bb799ec151cd6e620b3",
       "request": "lvs_committed_request.json",
-      "request_sha256": "6c260786bb5feda7523253d70eaef019fd56973b331487c61b02ec8f032ae2d0"
+      "request_sha256": "769f92cb28792d278538de8709e2fc9147d07885b65b3bb9f560d2f0cabe06c3"
     },
     "lvs_full_report.json": {
       "gds": "layout/lna_core/lna_core.gds",
