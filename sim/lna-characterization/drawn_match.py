@@ -260,14 +260,34 @@ def load_report(path: Path) -> dict:
         return json.load(f)
 
 
+def expected_corners(request: dict) -> set:
+    """(process, temp, vdd, param items) of every corner a request asks for:
+    the axis product less `exclude`, times the zipped `params` rows."""
+    ax = request["corners"]
+    out = {(p["name"], t, round(v, 4)) for p in ax["process"] for t in ax["temperature_c"]
+           for v in ax["supply_v"]["vdd"]}
+    out -= {(x["process"], x["temperature_c"], round(x["supply_v"]["vdd"], 4))
+            for x in request.get("exclude", [])}
+    params = ax.get("params", {})
+    rows = [tuple(sorted(zip(params, r))) for r in zip(*params.values())] if params else [()]
+    return {cell + (row,) for cell in out for row in rows}
+
+
 def complete(stem: str, path: Path, snapshots: Path) -> bool:
+    """Fleet-run with the right model inputs, and every requested corner present.
+    An unsolved corner is a result (the record reports it), not a reason to resubmit."""
     if not path.exists():
         return False
     try:
         report = load_report(path)
-    except (OSError, ValueError):
+        request = json.loads((snapshots / f"{stem}.request.json").read_text())
+        if D.check_model_inputs({stem: report}, snapshots, require_fleet=True):
+            return False
+        have = {(c["process"], int(c["temperature_c"]), round(c["supply_v"]["vdd"], 4),
+                 tuple(sorted((c.get("params") or {}).items()))) for c in report["corners"]}
+    except (OSError, KeyError, AttributeError, TypeError, ValueError):
         return False
-    return D.complete_member(report, stem, snapshots)
+    return have == expected_corners(request)
 
 
 def cmd_missing(a):

@@ -68,5 +68,13 @@ class DrawnMatch(unittest.TestCase):
             M.pick(rows[:2])
 
 
+class ExpectedCorners(unittest.TestCase):
+    def test_exclude_and_zipped_params(self):
+        request = {"corners": {"process": [{"name": "a"}, {"name": "b"}], "temperature_c": [27],
+                               "supply_v": {"vdd": [1.8]}, "params": {"p_x": [1, 2], "p_y": [3, 4]}},
+                   "exclude": [{"process": "b", "temperature_c": 27, "supply_v": {"vdd": 1.8}}]}
+        self.assertEqual(M.expected_corners(request),
+                         {("a", 27, 1.8, (("p_x", 1), ("p_y", 3))), ("a", 27, 1.8, (("p_x", 2), ("p_y", 4)))})
+
 if __name__ == "__main__":
     unittest.main()
