@@ -1581,6 +1581,60 @@ python3 -I -m unittest discover -s sim/lna-characterization/tests -p test_drawn_
 python3 -I sim/lna-characterization/drawn_bleed.py reduce --corners-dir sim/lna-characterization/corners/<record-id> --snapshots-dir sim/lna-characterization/netlist-snapshots/<record-id> --records-dir /tmp/drawn-replay --record-id <record-id>
 ```
 
+## Output-match adjustment at the capacitor corners (issue #740)
+
+`drawn_match.py` + `run_lna_drawn_match.sh` fix the `rhigh` w=0.5u bleed of #732
+in the drawn-passive variant and change only the output network. The start point
+is the pre-#739 layout source (`sim/pre739-layout/realization.json`). This is a
+derived-variant study: no design, layout, limit or signoff citation changes.
+Record [`20261230-002720-a562c366`](records/20261230-002720-a562c366.md) holds
+the replay, the baseline, every sweep point and all 243 cells.
+
+Common cells (9: three HBT/temperature/supply cells x three capacitor corners,
+`res_typ`), best point of each option with gain >= 15.5 dB:
+
+| Network | worst S22 `cap_bcs` / `typ` / `wcs` [dB] | gain min [dB] |
+|---|---|---|
+| unchanged (`Cpout` 18.28 um, `Csout` 15.145 um) | -4.84 / -14.51 / -5.73 | 17.22 |
+| retune (16.25 / 17.75 um) | -6.37 / -10.02 / -6.31 | 17.53 |
+| retune + series `rsil` 10 ohm (14.5 / 19 um) | -8.33 / -11.68 / -8.35 | 15.71 |
+| retune + shunt `rppd` 900 ohm, **selected** (15.5 / 19 um) | -10.63 / -16.49 / -10.08 | 15.57 |
+
+The selected network on all 243 cells, none unsolved:
+
+- S22 < -10 dB: 219 pass, 24 miss (original drawn circuit: 69 pass). All misses
+  are at `res_wcs` with `cap_wcs`; worst -9.67 dB. The sweeps ran at `res_typ`
+  only, so the selection did not see that corner.
+- S11 misses 9 cells (worst -9.66 dB), essentially unchanged.
+- Gain minimum falls from 16.69 to 15.48 dB (limit 15 dB). The damping resistor
+  trades gain for match.
+- NF 290 K maximum rises by 0.012 to 0.026 dB and misses in every cell, as before.
+- The S22 spread across capacitor corners is 5.8 .. 7.9 dB: lower than with the
+  `rhigh` bleed and no retune (9.4 .. 10.8 dB), but not lower than the original
+  circuit (5.3 .. 5.9 dB). The retune-only point has the smallest sweep spread
+  and does not reach -10 dB at the outer capacitor corners.
+
+The added resistor is not drawn, and there are no extracted parasitics. The
+margins are a fraction of a dB.
+
+```bash
+sim/lna-characterization/run_lna_drawn_match.sh                    # fleet run + record
+sim/lna-characterization/run_lna_drawn_match.sh --resume <record-id>
+sim/lna-characterization/run_lna_drawn_match.sh --reduce <record-id>
+```
+
+Resume recovers completed reports and checks recorded fleet jobs before
+submitting missing members. Once the Markdown is published, both commands
+verify the Markdown and CSVs byte for byte. A mismatch leaves the record
+files untouched.
+
+The PDK-free replay, from the committed corner reports and netlist snapshots:
+
+```bash
+python3 -I -m unittest discover -s sim/lna-characterization/tests -p test_drawn_match.py
+python3 -I sim/lna-characterization/drawn_match.py reduce --corners-dir sim/lna-characterization/corners/<record-id> --snapshots-dir sim/lna-characterization/netlist-snapshots/<record-id> --records-dir /tmp/drawn-replay --record-id <record-id>
+```
+
 ## What these numbers do and do not license
 
 **Do**: treat the three complete `present-dut` slices — `20261106-054735-64b37ae`

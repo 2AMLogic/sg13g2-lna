@@ -3229,6 +3229,122 @@
         "other": "klt >= 0.10.0 (sim/pdk.json klt_drawn_passives); r3_cmc.osdi built by sim/tools/build-osdi.sh",
         "pdk": "sim/pdk.json (IHP-Open-PDK v0.3.0, variant ihp-sg13g2)"
       }
+    },
+    {
+      "bench_generators": [
+        "sim/lna-characterization/drawn_match.py",
+        "sim/lna-characterization/drawn_bleed.py",
+        "sim/lna-characterization/drawn_passives.py"
+      ],
+      "classification": "variant-exploration",
+      "cold_start": [
+        {
+          "command": "sim/lna-characterization/run_lna_drawn_match.sh",
+          "doc": "sim/lna-characterization/README.md",
+          "kind": "run",
+          "needs": [
+            "klt >= 0.10.0 (sim/pdk.json klt_drawn_passives)",
+            "a fleet runner image that supports it",
+            "PDK_ROOT/PDK",
+            "OSDI models including r3_cmc.osdi"
+          ]
+        },
+        {
+          "command": "sim/lna-characterization/run_lna_drawn_match.sh --resume <record-id>",
+          "doc": "sim/lna-characterization/README.md",
+          "kind": "run",
+          "needs": [
+            "klt >= 0.10.0 (sim/pdk.json klt_drawn_passives)",
+            "a fleet runner image that supports it",
+            "PDK_ROOT/PDK",
+            "OSDI models including r3_cmc.osdi",
+            "fleet capacity: a resume submits only the requests still without a report"
+          ]
+        },
+        {
+          "command": "sim/lna-characterization/run_lna_drawn_match.sh --reduce <record-id>",
+          "doc": "sim/lna-characterization/README.md",
+          "kind": "run",
+          "needs": [
+            "klt >= 0.10.0 (sim/pdk.json klt_drawn_passives)",
+            "the campaign's committed netlist-snapshots/<record-id> and corners/<record-id>"
+          ]
+        },
+        {
+          "command": "python3 -I -m unittest discover -s sim/lna-characterization/tests -p test_drawn_match.py",
+          "doc": "sim/lna-characterization/README.md",
+          "kind": "replay",
+          "needs": [
+            "python3 stdlib",
+            "no PDK, no ngspice, no klt"
+          ]
+        },
+        {
+          "command": "python3 -I sim/lna-characterization/drawn_match.py reduce --corners-dir sim/lna-characterization/corners/<record-id> --snapshots-dir sim/lna-characterization/netlist-snapshots/<record-id> --records-dir /tmp/drawn-replay --record-id <record-id>",
+          "doc": "sim/lna-characterization/README.md",
+          "kind": "replay",
+          "needs": [
+            "python3 stdlib",
+            "the campaign's committed corners/<record-id>, netlist-snapshots/<record-id> and the reference records",
+            "no PDK, no ngspice, no klt"
+          ]
+        }
+      ],
+      "docs": [
+        "sim/lna-characterization/README.md"
+      ],
+      "dut": "present",
+      "family": "lna-characterization",
+      "id": "lna-char-drawn-match-campaign-20261230-002720-a562c366",
+      "limitations": "Derived variants: nothing here is evidence for the committed netlist and no ratified row is graded in signoff. S22 misses 24 of 243 cells with the selected network (all res_wcs with cap_wcs; the sweeps ran at res_typ only) and S11 misses 9. NF misses at every cell. The added resistor is not drawn or DRC/LVS checked; wiring parasitics, mismatch, inductor tolerance, IIP3 and yield not measured.",
+      "records": [
+        {
+          "corners": {
+            "files": 21,
+            "git_blob_digest": "sha256:27210a5f98a9e96969c9320766b57305e7ce6e1c08bcd783567575dbc9cc16d3"
+          },
+          "id": "20261230-002720-a562c366",
+          "netlist_snapshots": {
+            "files": 34,
+            "git_blob_digest": "sha256:579ca6baa34bf47d3c68f6c11e92a8228fd784134bf03f3646658a025753e3e5"
+          },
+          "published_files": [
+            "sim/lna-characterization/records/20261230-002720-a562c366-baseline.csv",
+            "sim/lna-characterization/records/20261230-002720-a562c366-baseline243.csv",
+            "sim/lna-characterization/records/20261230-002720-a562c366-replay.csv",
+            "sim/lna-characterization/records/20261230-002720-a562c366-summary.csv",
+            "sim/lna-characterization/records/20261230-002720-a562c366-sweep.csv",
+            "sim/lna-characterization/records/20261230-002720-a562c366.md",
+            "sim/lna-characterization/records/20261230-002720-a562c366.pdk-provenance.json"
+          ]
+        }
+      ],
+      "reducers": [
+        "sim/lna-characterization/drawn_match.py",
+        "sim/lna-characterization/drawn_passives.py"
+      ],
+      "replay_checks": [
+        "sim/lna-characterization/tests/test_drawn_match.py"
+      ],
+      "result_status": "published",
+      "runners": [
+        "sim/lna-characterization/run_lna_drawn_match.sh",
+        "sim/lna-characterization/campaign_requests.sh"
+      ],
+      "shared": [
+        "runner-common",
+        "pdk-pin",
+        "osdi-build",
+        "dut-netlist",
+        "passive-realization"
+      ],
+      "summary": "Issue #740: output-match adjustment for the capacitor corners in the drawn-passive LNA with the rhigh w=0.5u bleed of #732, from the pre-#739 layout source (sim/pre739-layout/realization.json): replay, baseline, three output-network sweeps, and the selected network (Cpout 15.5 um, Csout 19 um, 900 ohm rppd shunt) on all 243 HBT/MOS x temperature x supply x resistor x capacitor cells, through klt sim on the Spot batch fleet. Record 20261230-002720-a562c366: S22 < -10 dB in 219 of 243 cells (worst -9.67 dB), gain minimum 15.48 dB, no unsolved cell.",
+      "tool_pins": {
+        "ngspice": "ngspice via klt sim (fleet runner 47)",
+        "osdi_models": true,
+        "other": "klt >= 0.10.0 (sim/pdk.json klt_drawn_passives); r3_cmc.osdi built by sim/tools/build-osdi.sh",
+        "pdk": "sim/pdk.json (IHP-Open-PDK v0.3.0, variant ihp-sg13g2)"
+      }
     }
   ],
   "excluded_bench_like_paths": {
@@ -3388,13 +3504,14 @@
     "sim/lna-bias-pvt/tests/test_mc_campaign.py": "sha256:fe240c0effbb97e4b9a8ee4c4fd601c5d2c58e58ee2a917a32f1492ccb47fee7",
     "sim/lna-bias-pvt/tests/test_reduce_biasop.py": "sha256:83118b28df19600737795c8619f30c9b9df5d5a44d018ebc693008c40bcedb39",
     "sim/lna-bias-pvt/tests/test_startup_waveform_audit.py": "sha256:931e4fbe0ee1a7c1dbd442617c8dba77a87a8f141f3433d332355383db792380",
-    "sim/lna-characterization/README.md": "sha256:d9111b4c71e240965fa2d8437cdc01a8d05db32bb4cff02dddc76fe4766acc7d",
+    "sim/lna-characterization/README.md": "sha256:3cc572fe7e65ebf35e2e06b4e726ee6561b6b8ad4151ec90912134189b5c43c4",
     "sim/lna-characterization/campaign_requests.sh": "sha256:6ee76544c60ad97d24ee23867697e7ef7a0928e75ee0fbfc057adcb11a01fe43",
     "sim/lna-characterization/drawn_bleed.py": "sha256:2f22b10de9483cea6364c35f62d5e2ab91c4265b0bdfbc848986996717f4efd3",
-    "sim/lna-characterization/drawn_passives.py": "sha256:c2e283a97fd1de0ca185fabcb6b06ac2f2bdccd4059e42707078231fb1fbd4e9",
+    "sim/lna-characterization/drawn_match.py": "sha256:3eaf946785f0ced5f26a959326690b6869031b09caefc1cfb41a8d76b3af28a0",
+    "sim/lna-characterization/drawn_passives.py": "sha256:abc89703b533d1ced05890f626dbf9d5c21e33fb09fbe409fc6c23f3787ade60",
     "sim/lna-characterization/drawn_passives_nodeset.py": "sha256:48f80941bae8755b970081d079ebb82deda3b82d5b902610d9900bc82235c0ca",
     "sim/lna-characterization/gen_spec_envelopes.py": "sha256:38d72939b4a36dd27375eb920dace8e7e006d2a8aac5af12b9f2809d5f794b72",
-    "sim/lna-characterization/lna_variant_campaign.py": "sha256:914e97c6970f0412e95f8f73d7dfb198e2cb1941c52a287de381c92e4b1c6807",
+    "sim/lna-characterization/lna_variant_campaign.py": "sha256:f7b19ea23a22e0050423e7e804aa07f943072a76e1c18c314577ddd31af4c9fb",
     "sim/lna-characterization/parse_lna_sweep.py": "sha256:1e88995b1e8ae92890aa345a64ecdcc0e7d8a15a72c31b2998e57cbad67ee303",
     "sim/lna-characterization/records/20260918-210908-4293920-iip3.csv": "sha256:9dd508231693cfa438c19c93d4dfe6ccc45b8e00ad245459410a7ddd5b1d4f8d",
     "sim/lna-characterization/records/20260918-210908-4293920-sparam.csv": "sha256:b7cb25ed8d8b405a36d3c1f6f6c738b19383fc88ce6702790aa9c99e9612a38e",
@@ -3471,6 +3588,13 @@
     "sim/lna-characterization/records/20261228-204443-283902a2-summary.csv": "sha256:7ca334075ed1c68aca026318227744ccf1d58f8e9cbc0ac14902ffac943201a5",
     "sim/lna-characterization/records/20261228-204443-283902a2.md": "sha256:3e456af8b785471c39aa17137d05a6c5e73117b6822a030b4c06c6e0b71d4048",
     "sim/lna-characterization/records/20261228-204443-283902a2.pdk-provenance.json": "sha256:cfc05055463206753923dbbf71de47879ec1c8469ec8bbfe0a8fe7a7551a5682",
+    "sim/lna-characterization/records/20261230-002720-a562c366-baseline.csv": "sha256:7e414a8ea1a1769ddaf05abee54c494989e18f88e5eeeeab30b3054b5120868a",
+    "sim/lna-characterization/records/20261230-002720-a562c366-baseline243.csv": "sha256:b76eef9ac098810010d5bde8c653c1a49c6fe0d53fddae4e5240932e820a9edf",
+    "sim/lna-characterization/records/20261230-002720-a562c366-replay.csv": "sha256:45bfd3325399d54644e74fe5f8006bf5325a1696604fd97b95437c8666c8a840",
+    "sim/lna-characterization/records/20261230-002720-a562c366-summary.csv": "sha256:2a0e79e6bc366029b5ff0b49c220a4d7c6f38e00067c3fef205a7b6ffe26db6b",
+    "sim/lna-characterization/records/20261230-002720-a562c366-sweep.csv": "sha256:b61b8c011aa3ad2a966844a011d8c65f0ad6a84d14db215d50ddff5c8336e277",
+    "sim/lna-characterization/records/20261230-002720-a562c366.md": "sha256:310c34e48c937d094cf1620739d044d8eb9563e1d0616d69d59ad487d0f529e8",
+    "sim/lna-characterization/records/20261230-002720-a562c366.pdk-provenance.json": "sha256:cfc05055463206753923dbbf71de47879ec1c8469ec8bbfe0a8fe7a7551a5682",
     "sim/lna-characterization/records/20261230-042022-29981c40-compare.csv": "sha256:3ce209bc8f7813b430e7c26779b026dc127d46320d27397bad28446f17711a9d",
     "sim/lna-characterization/records/20261230-042022-29981c40-probe.csv": "sha256:a5c5d708c01eff06cfb7d3e4c19b9ee65237b3a0f65a267c22496094365aec40",
     "sim/lna-characterization/records/20261230-042022-29981c40-summary.csv": "sha256:46ee6320543fa75c3b41df3ab338eb95ec51da58ba4b1e4baf5a48c229101ab7",
@@ -3484,6 +3608,7 @@
     "sim/lna-characterization/reduce_spec_envelopes.py": "sha256:5245764ee0a42e9a20fca6c638beb10e0451b6076e2d7eadf90a659ce1485c04",
     "sim/lna-characterization/render_results.py": "sha256:9e9c76d2f9f10f04ca3b016fe51a006405c166c534767b54e7a38c92cd754dc7",
     "sim/lna-characterization/run_lna_drawn_bleed.sh": "sha256:7568cf0edfbe5f21b46d77115a363e67e72679f3b6e7276543db49f570c7fa17",
+    "sim/lna-characterization/run_lna_drawn_match.sh": "sha256:57d59367ddddcf400cfb3380f23ad1bbc1c9af2bf9dc4d81682250f660289741",
     "sim/lna-characterization/run_lna_drawn_passives.sh": "sha256:a0906136b211548206642f72c36ddf598783133ae95792502aebb1490c6bac76",
     "sim/lna-characterization/run_lna_drawn_passives_nodeset.sh": "sha256:5bfa14e2456c0d9e791b127490400fe892d5a6eea909801b5e22cb08f5293f8b",
     "sim/lna-characterization/run_lna_iip3.sh": "sha256:5d06c3cdf897d64d12f85e2dfdc9e69a2f0cbc67049d691eec3d47585760ef2a",
@@ -3495,6 +3620,7 @@
     "sim/lna-characterization/testbench/tb_resistor_noise_temp_probe.spice": "sha256:14d069161e9155af578d027fa4cc859d6cab33dca68be6871528b94922515b54",
     "sim/lna-characterization/tests/test_campaign_runners.py": "sha256:1d44b33d2e3b3463b6c93ce604969ea8de68b9118f27eda73e3c25a0f0d187c5",
     "sim/lna-characterization/tests/test_drawn_bleed.py": "sha256:89d59879269809a29891f29b980c7fd1ef206a09b7a5b57da5e6a68db3b1e286",
+    "sim/lna-characterization/tests/test_drawn_match.py": "sha256:2a64c87ce608f97128c3cb0332727358ae6aa4b5ea0ab87162339ec8ac1926fc",
     "sim/lna-characterization/tests/test_drawn_passives.py": "sha256:c7c05f39ff844e0b4a78d718c182e9f9383021bb9cad722bf76b274db3fe3320",
     "sim/lna-characterization/tests/test_drawn_passives_nodeset.py": "sha256:9f26720353d83e466a5689fad88be0342828c3f3cc30ad6d09a9b89292c5acda",
     "sim/lna-characterization/tests/test_lna_variant_campaign.py": "sha256:155cc5b3b5e5cd4c7dcba0be929d0011988bd6311a5b495b650b200f7dbac9bd",
@@ -3651,7 +3777,7 @@
         "layout/lna_core/realization.json",
         "sim/pre739-layout/realization.json"
       ],
-      "why": "New drawn-passive runs read the live layout. The #707 baseline, #732 drawing comparison and #733 nodeset retry replay from the pre-#739 source identified by their deck hashes."
+      "why": "New drawn-passive runs read the live layout. The #707 baseline, #732 drawing comparison, #733 nodeset retry and #740 output-match study start from the pre-#739 source identified by their deck hashes."
     },
     "pdk-pin": {
       "paths": [

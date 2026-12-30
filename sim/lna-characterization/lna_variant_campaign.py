@@ -834,6 +834,10 @@ def norm_key(label, temp, vdd):
     return (label, float(temp), round(float(vdd), 4))
 
 
+def normalized_corner_key(corner):
+    return norm_key(*corner_key(corner))
+
+
 def expected_grid(grid: str = GRID_FULL):
     """Expected (label, temp, vdd) cells, derived from the generator constants
     (the same ones request() uses), in canonical order."""
@@ -889,7 +893,8 @@ def cell_status_ok(c: dict):
     return True, ""
 
 
-def validate_report_cells(corners, expected_keys, expected_measurements, emit, check_cell=None):
+def validate_report_cells(corners, expected_keys, expected_measurements, emit, check_cell=None,
+                          *, key_of=normalized_corner_key):
     """Shared two-pass `klt sim` corner-report cell validator (issue #480);
     used by this campaign's collect_reports and cmd_summarize_iip3 (issue
     #524), and by the core-envelope reducer's read_requests and the gate's
@@ -916,7 +921,7 @@ def validate_report_cells(corners, expected_keys, expected_measurements, emit, c
     cells = {}
     for idx, c in enumerate(corners):
         try:
-            key = norm_key(*corner_key(c))
+            key = key_of(c)
             # A second identifiable cell makes the key ambiguous even if its measurements are malformed.
             if key in keyset:
                 occurrences[key] += 1
