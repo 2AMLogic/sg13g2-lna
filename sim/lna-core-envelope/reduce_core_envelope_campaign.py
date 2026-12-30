@@ -216,12 +216,13 @@ def classify_bias(op: dict) -> dict:
 # =============================================================================
 
 def read_requests(snapshot_dir: Path, corners_dir: Path, client_version: str | None, *, manifest=None,
-                  verify_report_identity=False, require_batch_success=False):
+                  verify_report_identity=False, require_batch_success=False, reject_synthetic=False):
     """-> (manifest, data, issues, synthetic, jobs).
 
     Campaign reductions and resume require successful, identified batch runs
     for live reports. Diagnostic probe readers can inspect failed runs, and
     synthetic fixtures can omit batch metadata when reduced offline.
+    `reject_synthetic` (resume only) records a fixture as an issue on its stem.
     """
     man = CAMP.load_manifest(snapshot_dir) if manifest is None else manifest
     issues = []
@@ -245,6 +246,9 @@ def read_requests(snapshot_dir: Path, corners_dir: Path, client_version: str | N
                 issue("missing_report", r, detail=f"no {rep.name}")
             else:
                 issue("unreadable_report", r, detail=f"{rep.name}: {env['detail']}")
+            continue
+        if reject_synthetic and env["synthetic"]:
+            issue("synthetic_report", r, detail=f"{rep.name} is a synthetic fixture")
             continue
         live_batch = require_batch_success and not env["synthetic"]
         if verify_report_identity or live_batch:
@@ -557,12 +561,13 @@ def complete_requests(snapshot_dir: Path, corners_dir: Path, client_version: str
     fixture. Everything else is re-submitted by the runner's resume path, so an interrupted
     collection continues without re-running the requests already on disk."""
     man, data, issues, _, _ = read_requests(snapshot_dir, corners_dir, client_version,
-                                            verify_report_identity=True, require_batch_success=True)
+                                            verify_report_identity=True, require_batch_success=True,
+                                            reject_synthetic=True)
     bad = {i["stem"] for i in issues}
     out = []
     for r in man["requests"]:
         stem = r["stem"]
-        if stem in bad or CAMP.load_report_envelope(Path(corners_dir) / f"{stem}.report.json")["synthetic"]:
+        if stem in bad:
             continue
         got = data.get(stem) or {}
         if all((got.get(LVC.norm_key(*c)) or {}).get("valid") for c in r["expected_cells"]):

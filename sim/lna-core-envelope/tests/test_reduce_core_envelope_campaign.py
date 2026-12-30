@@ -596,6 +596,20 @@ class ResumeListing(Base):
         self.build()
         self.assertEqual(self.listing(), (0, []))
 
+    def test_mixed_live_and_synthetic_reports_are_each_loaded_once(self):
+        self.build()
+        order = [r["stem"] for r in R.CAMP.load_manifest(self.snap)["requests"]]
+        self.unstamp()
+        fixture, absent = order[1], order[-2]
+        self.rewrite(fixture, lambda d: d.update(synthetic_fixture=True))
+        (self.cd / f"{absent}.report.json").unlink()
+        with patch.object(R.CAMP, "load_report_envelope", wraps=R.CAMP.load_report_envelope) as load:
+            rc, stems = self.listing()
+        self.assertEqual(rc, 0)
+        self.assertEqual(stems, [s for s in order if s not in (fixture, absent)])
+        self.assertEqual([c.args[0].name for c in load.call_args_list],
+                         [f"{s}.report.json" for s in order])
+
     def test_missing_failed_foreign_and_mismatched_reports_are_not_listed(self):
         self.build()
         self.unstamp()
