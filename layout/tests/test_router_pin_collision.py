@@ -17,16 +17,19 @@ from lna_core import generate  # noqa: E402
 
 
 class _Canvas:
-    """Records draw calls so a test can assert nothing was drawn."""
+    """Count draw calls and record the layers joined at each via site."""
 
     def __init__(self):
         self.calls = 0
+        self.vias = []
 
     def box(self, *a, **k):
         self.calls += 1
 
-    def pcell(self, *a, **k):
+    def pcell(self, name, params, x, y):
         self.calls += 1
+        if name == "via_stack":
+            self.vias.append((x, y, params["b_layer"], params["t_layer"]))
 
 
 def _router(pins):
