@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """Record the input identity of an LVS report (issue #130).
 
-    python3 -I layout/lvs_identity.py <cell_dir> <request.json> <report.json>
+    python3 -I layout/lvs_identity.py <cell_dir> <request.json> <report.json> [--publish]
 
-Called by the layout LVS runners only after `klt lvs` ran successfully (exit
-0 or the recorded mismatch exit 3) and the report was published: both
-layout/run_flow.sh and layout/run_lvs_runset.sh reach it through
-layout/tools/report_publisher.sh (run_lvs). Binds the exact
-bytes of the report to the GDS, the reference netlist and the request that
-the invocation used, in <cell_dir>/lvs_inputs.json (one entry per report).
+The layout runners pass --publish after klt exits 0 or 3. Bind its staged
+report (<report.json>.tmp) and the request it actually read before replacing
+the published files. A generated <request.json>.tmp is published as
+<request.json>. The sidecar uses the final names. Without --publish,
+record the identity of the already published report and request.
 
 The reference and GDS paths are read from the request itself (resolved the
 way klt resolves them, relative to the request's directory); nothing is
@@ -30,13 +29,15 @@ def sha(p):
 
 
 def main(argv):
-    if len(argv) != 4:
+    publish = argv[4:] == ["--publish"]
+    if len(argv) != 4 and not publish:
         print(__doc__, file=sys.stderr)
         return 2
     cd = Path(argv[1]).resolve()
-    req_name, rep_name = argv[2], argv[3]
-    req = cd / req_name
-    rep = cd / rep_name
+    req = cd / argv[2]
+    req_name = argv[2].removesuffix(".tmp") if publish else argv[2]
+    rep_name = argv[3]
+    rep = cd / (rep_name + ".tmp" if publish else rep_name)
     req_bytes = req.read_bytes()
     spec = json.loads(req_bytes)
     ref = (req.parent / spec["reference"]["netlist"]).resolve()
@@ -84,6 +85,10 @@ def main(argv):
     doc["reports"][rep_name] = entry
     tmp = cd / (NAME + ".tmp")
     tmp.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
+    if publish:
+        if req != cd / req_name:
+            os.replace(req, cd / req_name)
+        os.replace(rep, cd / rep_name)
     os.replace(tmp, side)
     print(f"lvs_identity: recorded {rep_name} in {NAME}")
     return 0

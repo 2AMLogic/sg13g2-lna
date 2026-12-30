@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Derive an LVS reference in the IHP SG13G2 runset's own dialect (issue #230).
 
-    python3 -I layout/lvs_runset_reference.py layout/lna_core
+    python3 -I layout/lvs_runset_reference.py layout/lna_core [--deck-file PATH [--request-out PATH]]
 
 Writes ``<cell-dir>/<top>.lvs_runset_reference.spice``: the design netlist
 projected onto the native SPICE cards IHP's own KLayout LVS runset
@@ -48,6 +48,7 @@ It only attests what the reference is; the verdict is ``klt lvs``'s.
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import sys
@@ -244,10 +245,23 @@ def build(cell_dir: Path, repo: Path = REPO) -> Path:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 2:
-        print(__doc__.split("\n\n")[1], file=sys.stderr)
-        return 2
-    out = build(Path(argv[1]).resolve())
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("cell_dir", type=Path)
+    parser.add_argument("--deck-file", type=Path, help="record this installed PDK runset in the request")
+    parser.add_argument("--request-out", type=Path, help="write the host-specific request here")
+    args = parser.parse_args(argv[1:])
+    if args.request_out is not None and args.deck_file is None:
+        parser.error("--request-out requires --deck-file")
+    cell_dir = args.cell_dir.resolve()
+    if args.deck_file is not None:
+        if not args.deck_file.is_file():
+            parser.error(f"no runset at {args.deck_file}")
+        request = cell_dir / "lvs_runset_request.json"
+        spec = json.loads(request.read_text())
+        spec["deck_file"] = str(args.deck_file.resolve())
+        output = args.request_out or request
+        output.write_text(json.dumps(spec, indent=2) + "\n")
+    out = build(cell_dir)
     print(f"lvs_runset_reference: wrote {out.relative_to(REPO)}")
     return 0
 

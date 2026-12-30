@@ -201,6 +201,19 @@ class LvsIdentityTest(unittest.TestCase):
         self.assertNotEqual(self.run_main(str(self.cd), "req_runset.json", "rep.json")[0], 0)
         self.assertFalse((self.cd / lvs_identity.NAME).exists())
 
+    def test_binding_failure_keeps_the_published_request_report_and_sidecar(self):
+        self.assertEqual(self.run_main(str(self.cd), "req.json", "rep.json")[0], 0)
+        files = [self.cd / name for name in ("req.json", "rep.json", lvs_identity.NAME)]
+        before = [p.read_bytes() for p in files]
+        request = json.loads(before[0])
+        request["deck_file"] = "unavailable.lvs"
+        (self.cd / "req.json.tmp").write_text(json.dumps(request))
+        (self.cd / "rep.json.tmp").write_bytes(b'{"verdict": "mismatch"}\n')
+        rc, _, err = self.run_main(str(self.cd), "req.json.tmp", "rep.json", "--publish")
+        self.assertEqual(rc, 1)
+        self.assertIn("cannot hash the runset", err)
+        self.assertEqual([p.read_bytes() for p in files], before)
+
     def test_curated_request_has_no_runset_fields(self):
         self.run_main(str(self.cd), "req.json", "rep.json")
         self.assertNotIn("deck_file", self.sidecar()["reports"]["rep.json"])

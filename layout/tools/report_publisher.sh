@@ -2,17 +2,10 @@
 #
 #   source "${LAYOUT_DIR}/tools/report_publisher.sh" <runner-name>
 #
-# How a klt report becomes layout evidence, stated once for the two LVS
-# entry points: layout/run_flow.sh (the curated deck's DRC, extraction and
-# scoped and full LVS compares) and layout/run_lvs_runset.sh (the PDK's own
-# KLayout runset, issue #230). Each used to carry its own copy of the
-# sequence -- stage `klt <check> --format json` in a sibling .tmp file,
-# record exit 3 ("ran, found violations/mismatch") like exit 0, rename the
-# report into place, and for LVS bind its bytes to the inputs -- so a change
-# to when a report becomes visible, or to which exits are recorded, needed
-# the same edit in both. On any other exit the runner exits with klt's own
-# status: nothing is published, the previous report and its sidecar entry
-# stand, and the new output stays in the .tmp file.
+# run_flow.sh and the two PDK-runset runners stage klt stdout in a sibling
+# .tmp file. Exits 0 and 3 are completed checks. For LVS, bind the staged
+# bytes to the inputs before publishing the report and any generated
+# request. On a tool failure, leave its stdout in .tmp and return its status.
 #
 # The caller must have set, and runs under `set -euo pipefail`, as the
 # sourcing runners do:
@@ -29,6 +22,11 @@
 
 LAYOUT_SCRIPT_NAME="${1:?report_publisher.sh: <runner-name> is required}"
 
+# The three runners share the sidecar and the staging names. Hold the cell
+# directory lock from input generation through publication.
+exec {layout_lock_fd}<"${CELL_DIR}"
+flock "${layout_lock_fd}"
+
 # run_klt <out.json> <args...>: exit 0 and 3 are recorded runs. klt runs in
 # CELL_DIR; a relative <out> is resolved against it, and a failure names the
 # .tmp file as the caller named <out>. An LVS report is normalized while still
@@ -44,11 +42,15 @@ run_klt() {
     echo "${LAYOUT_SCRIPT_NAME}: klt $1 failed (exit ${rc}); output left in ${named}.tmp" >&2
     exit "${rc}"
   fi
-  if [[ "$1" == lvs ]] && ! drop_timing "${out}.tmp"; then
-    echo "${LAYOUT_SCRIPT_NAME}: dropping the timing block failed; ${named} not replaced" >&2
-    exit 1
+  if [[ "$1" == lvs ]]; then
+    if ! drop_timing "${out}.tmp"; then
+      echo "${LAYOUT_SCRIPT_NAME}: dropping the timing block failed; ${named} not replaced" >&2
+      exit 1
+    fi
+    python3 -I "${LAYOUT_DIR}/lvs_identity.py" "${CELL_DIR}" "$2" "${out##*/}" --publish
+  else
+    mv "${out}.tmp" "${out}"
   fi
-  mv "${out}.tmp" "${out}"
   echo "${LAYOUT_SCRIPT_NAME}: klt $1 -> $(basename "${out}") (exit ${rc})"
 }
 
@@ -75,10 +77,12 @@ if isinstance(report, dict) and report.pop("timing", None) is not None:
 ' "${out}"
 }
 
-# run_lvs <report.json> <request.json>: run_klt, then (only on a successful
-# invocation, exit 0 or recorded mismatch 3) bind the published report to the
-# GDS / reference / request bytes it was produced from (issue #130).
+# run_lvs <report.json> <request.json>: run_klt, which on a successful
+# invocation (exit 0 or recorded mismatch 3) normalizes the staged report and
+# binds it to the GDS / reference / request bytes it was produced from before
+# publishing (issue #130). A generated request uses its .tmp sibling so klt
+# resolves relative GDS and netlist paths exactly as it does when replaying
+# the published request.
 run_lvs() {
   run_klt "$1" lvs "$2"
-  python3 -I "${LAYOUT_DIR}/lvs_identity.py" "${CELL_DIR}" "$2" "$(basename "$1")"
 }

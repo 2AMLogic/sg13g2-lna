@@ -317,9 +317,9 @@
     "layout": {
       "ntap1": 2,
       "cap_cmim": 8,
-      "rppd": 8,
+      "rhigh": 2,
+      "rppd": 7,
       "ptap1": 1,
-      "rhigh": 1,
       "sg13_hv_nmos": 2,
       "sg13_hv_pmos": 7,
       "inductor": 3,
@@ -331,9 +331,9 @@
       "NPN13G2": 6,
       "INDUCTOR": 3,
       "CAP_CMIM": 8,
-      "RPPD": 8,
+      "RHIGH": 2,
+      "RPPD": 7,
       "sg13_hv_pmos": 7,
-      "RHIGH": 1,
       "sg13_hv_nmos": 2
     },
     "reference_source": {
@@ -342,8 +342,8 @@
       "NPN13G2": 6,
       "NTAP1": 2,
       "PTAP1": 2,
-      "RHIGH": 1,
-      "RPPD": 8,
+      "RHIGH": 2,
+      "RPPD": 7,
       "SG13_HV_NMOS": 2,
       "SG13_HV_PMOS": 7
     },
@@ -427,13 +427,13 @@
     "engine_version": "0.30.12",
     "klayout_binary": "klayout",
     "netgen_binary": null,
-    "layout_sha256": "79c449ee4817774270fb67c3d91f8ea11f174e87ce5c90596521de90475dd6b9",
-    "reference_sha256": "fa0d152e83b928eaa83610309fa0e0288f13293f6dc5a4df912b065fb92590d1",
+    "layout_sha256": "4dcf9ea46eb5162d2b44052f7e5c6ffe664c8da582a588017cc524dd68fec426",
+    "reference_sha256": "c8bf2ee43f9545cbf03bbe10539233021087c051b0612336cb14492cf64d88ff",
     "reference_netlist_closure": [
       {
         "path": "layout/lna_core/lna_core.lvs_runset_reference.spice",
         "scope": "repo",
-        "sha256": "fa0d152e83b928eaa83610309fa0e0288f13293f6dc5a4df912b065fb92590d1"
+        "sha256": "c8bf2ee43f9545cbf03bbe10539233021087c051b0612336cb14492cf64d88ff"
       }
     ],
     "extracted_netlist": null
@@ -450,7 +450,7 @@
       "released": null
     },
     "input": {
-      "content_hash": "sha256:79c449ee4817774270fb67c3d91f8ea11f174e87ce5c90596521de90475dd6b9",
+      "content_hash": "sha256:4dcf9ea46eb5162d2b44052f7e5c6ffe664c8da582a588017cc524dd68fec426",
       "role": "layout"
     },
     "klayout_module_version": "0.30.12",
@@ -850,12 +850,12 @@
       "pin": true
     },
     {
-      "layout": "\\$110",
+      "layout": "\\$109",
       "reference": "NW_BIAS",
       "pin": false
     },
     {
-      "layout": "\\$65",
+      "layout": "\\$64",
       "reference": "NW_MIS",
       "pin": false
     },
