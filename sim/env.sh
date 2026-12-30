@@ -13,7 +13,8 @@
 # and used to copy-paste: sim_require_pdk (the preflight and its exit-3
 # contract), sim_record_paths (mint a <record-id>, create its append-only
 # output dirs), sim_jobs / sim_pool_init / sim_pool_spawn (the ngspice job
-# pool), sim_render (deck rendering), sim_check_log (the concurrent
+# pool), sim_render (deck rendering), sim_prepare_lna_subckt (xschem
+# export -> instantiable DUT), sim_check_log (the concurrent
 # runners' per-point pass/fail gate) and sim_run_deck (the sequential
 # matching-feasibility runners' per-deck pass/fail gate, issue #300) and
 # the canonical corner-label -> PDK-section maps
@@ -389,6 +390,29 @@ sim_render() {
       -e "s|@@OSDI_DIR@@|${OSDI_DIR:-}|g" \
       "${tmpl}" > "${out}"
   fi
+}
+
+sim_prepare_lna_subckt() {
+  # sim_prepare_lna_subckt <source-netlist> <destination>
+  #
+  # Turns xschem's flat netlist of design/lna.sch into an instantiable DUT.
+  # xschem comments out the top-level markers ("**.subckt" / "**.ends")
+  # because the schematic is netlisted directly rather than instantiated.
+  # The byte-level rule, and the whole of it:
+  #   - a line-start "**.subckt" becomes ".subckt"
+  #   - a line-start "**.ends" becomes ".ends"
+  #   - a line that is exactly ".end" is deleted
+  # Every other byte is copied through, so device lines stay verbatim.
+  #
+  # Returns non-zero unless <destination> was written and holds a line
+  # starting ".subckt lna ". Silent and never exits: the diagnostic, the
+  # exit status and the lifetime of <destination> belong to the caller.
+  local src="$1" dst="$2"
+  sed -e 's|^\*\*\.subckt|.subckt|' \
+      -e 's|^\*\*\.ends|.ends|' \
+      -e '/^\.end$/d' \
+      "${src}" > "${dst}" || return
+  grep -q '^\.subckt lna ' "${dst}"
 }
 
 sim_check_log() {

@@ -78,15 +78,11 @@ DESIGN_NETLIST_SHA="$(shasum -a 256 "${DESIGN_NETLIST}" | awk '{print $1}')"
 sim_record_paths
 
 # --- DUT: the committed design netlist, inlined verbatim ----------------
-# Same uncomment-subckt convention as sim/lna-characterization's runner.
+# sim_prepare_lna_subckt (sim/env.sh) states the only bytes that change.
 # SIM_DUT_SUBCKT is what sim_render splices in at @@LNA_SUBCKT@@.
 SIM_DUT_SUBCKT="$(mktemp)"
 trap 'rm -f "${SIM_DUT_SUBCKT}"' EXIT
-sed -e 's|^\*\*\.subckt|.subckt|' \
-    -e 's|^\*\*\.ends|.ends|' \
-    -e '/^\.end$/d' \
-    "${DESIGN_NETLIST}" > "${SIM_DUT_SUBCKT}"
-grep -q '^\.subckt lna ' "${SIM_DUT_SUBCKT}" || {
+sim_prepare_lna_subckt "${DESIGN_NETLIST}" "${SIM_DUT_SUBCKT}" || {
   echo "run_biasop_sweep.sh: could not recover a '.subckt lna ...' line from ${DESIGN_NETLIST}" >&2
   exit 3
 }

@@ -210,16 +210,16 @@ case "${STATE}" in
 esac
 
 # --- Single-stage DUT: the committed design netlist, uncommented --------
-# Identical recovery step to sim/lna-characterization/run_lna_sweep.sh:
-# uncomment xschem's own `**.subckt`/`**.ends` markers and drop the
-# trailing `.end`, changing NO device line. The per-variant substitutions
+# The same sim_prepare_lna_subckt (sim/env.sh) step as
+# sim/lna-characterization/run_lna_sweep.sh, changing NO device line. The
+# per-variant substitutions
 # below are then applied to THAT text, so every variant differs from the
 # committed netlist only in the lines the variant table names.
 DUT1_BASE="${SCRATCH}/dut1_base.spice"
 DUT_RENDERED="${SCRATCH}/dut_rendered.spice"
 
-sed -e 's|^\*\*\.subckt|.subckt|' -e 's|^\*\*\.ends|.ends|' -e '/^\.end$/d' \
-    "${DESIGN_NETLIST}" > "${DUT1_BASE}"
+sim_prepare_lna_subckt "${DESIGN_NETLIST}" "${DUT1_BASE}" || {
+  echo "run_core_envelope.sh: could not recover '.subckt lna ...' from ${DESIGN_NETLIST}" >&2; exit 3; }
 DUT1_BASE_LINES="$(wc -l < "${DUT1_BASE}")"
 # Base-input precondition (issue #277): the per-variant substitutions in
 # render_dut are full-line matches against exact spellings in THIS recovered
@@ -235,8 +235,6 @@ missing_anchor() {  # <anchor-name> <expected exact line>
   echo "  checked in the recovered base text: ${DUT1_BASE} (${DUT1_BASE_LINES} lines)" >&2
   exit 3
 }
-grep -q '^\.subckt lna ' "${DUT1_BASE}" || {
-  echo "run_core_envelope.sh: could not recover '.subckt lna ...' from ${DESIGN_NETLIST}" >&2; exit 3; }
 grep -q '^XQ2 outn vb2 casc vss npn13G2 Nx=8$' "${DUT1_BASE}" \
   || missing_anchor XQ2 'XQ2 outn vb2 casc vss npn13G2 Nx=8'
 grep -q '^XQ1 casc b1 e1 vss npn13G2 Nx=8$' "${DUT1_BASE}" \
