@@ -155,6 +155,24 @@
     "passthrough_cards": 0,
     "native_cards": true
   },
+  "hints": {
+    "layout_short_nets": {
+      "nets": [
+        [
+          "vdd",
+          "nw_bias"
+        ],
+        [
+          "vdd",
+          "nw_mis"
+        ],
+        [
+          "vss",
+          "sub"
+        ]
+      ]
+    }
+  },
   "layout": {
     "path": "layout/lna_core/lna_core.gds",
     "scope": "repo"
@@ -168,7 +186,7 @@
   },
   "options": {},
   "hints_applied": null,
-  "status": "mismatch",
+  "status": "match",
   "power_connectivity": {
     "status": "unchecked",
     "reason": "no subcircuit instance in the runset's extracted netlist declares a power/ground-named pin -- the extraction carries no instance-level power connectivity to check",
@@ -197,8 +215,6 @@
       "cap_cmim",
       "inductor",
       "npn13G2",
-      "ntap1",
-      "ptap1",
       "rhigh",
       "rppd",
       "sg13_hv_nmos",
@@ -270,7 +286,15 @@
         "reason": "declared_not_recognized"
       },
       {
+        "id": "ntap1",
+        "reason": "declared_not_recognized"
+      },
+      {
         "id": "pnpMPA",
+        "reason": "declared_not_recognized"
+      },
+      {
+        "id": "ptap1",
         "reason": "declared_not_recognized"
       },
       {
@@ -407,8 +431,6 @@
         "cap_cmim",
         "inductor",
         "npn13G2",
-        "ntap1",
-        "ptap1",
         "rhigh",
         "rppd",
         "sg13_hv_nmos",
@@ -441,7 +463,9 @@
       "nmoscl_4",
       "npn13G2l",
       "npn13G2v",
+      "ntap1",
       "pnpMPA",
+      "ptap1",
       "res_metal1",
       "res_metal2",
       "res_metal3",
@@ -463,10 +487,8 @@
   },
   "device_census": {
     "layout": {
-      "ntap1": 2,
       "cap_cmim": 8,
       "rppd": 8,
-      "ptap1": 1,
       "rhigh": 1,
       "sg13_hv_nmos": 2,
       "sg13_hv_pmos": 7,
@@ -494,40 +516,32 @@
     "reference_source_subcircuits": {}
   },
   "sg13g2_passive_pairing": {
-    "status": "insufficient_evidence",
+    "status": "all_devices_paired",
     "findings": []
   },
-  "mismatch_count": 65,
-  "error_count": 43,
+  "mismatch_count": 23,
+  "error_count": 0,
   "category_counts": {
-    "device.connectivity": 20,
-    "device.property": 1,
-    "device.unmatched": 3,
-    "net.unmatched": 19,
-    "pin.unmatched": 19,
+    "hints.layout_short_nets_applied": 3,
+    "pin.unmatched": 17,
     "reference.ideal_passive_dropped": 3
   },
-  "category_error_counts": {
-    "device.connectivity": 20,
-    "device.property": 1,
-    "device.unmatched": 3,
-    "net.unmatched": 19
-  },
+  "category_error_counts": {},
   "counts": {
     "nets": {
-      "layout": 24,
+      "layout": 21,
       "reference": 21,
-      "matched": 5
+      "matched": 21
     },
     "devices": {
-      "layout": 38,
+      "layout": 35,
       "reference": 35,
-      "matched": 14
+      "matched": 35
     },
     "pins": {
       "layout": 21,
       "reference": 4,
-      "matched": 3
+      "matched": 4
     }
   },
   "warnings": [],
@@ -581,7 +595,7 @@
     "engine_version": "0.30.12",
     "klayout_binary": "klayout",
     "netgen_binary": null,
-    "layout_sha256": "79c449ee4817774270fb67c3d91f8ea11f174e87ce5c90596521de90475dd6b9",
+    "layout_sha256": "eed3bd9f490d167e427002d249d79b5038c48c2711a4de20d2b818a2cc5d5956",
     "reference_sha256": "151aec66ade8f05257795721527b580014edda14793bdafb2a0816d1a212ec64",
     "reference_netlist_closure": [
       {
@@ -604,7 +618,7 @@
       "released": null
     },
     "input": {
-      "content_hash": "sha256:79c449ee4817774270fb67c3d91f8ea11f174e87ce5c90596521de90475dd6b9",
+      "content_hash": "sha256:eed3bd9f490d167e427002d249d79b5038c48c2711a4de20d2b818a2cc5d5956",
       "role": "layout"
     },
     "klayout_module_version": "0.30.12",
@@ -618,1188 +632,11 @@
       "exit_status": 0,
       "engine_error_lines": [],
       "strict_top_port_mode": true,
-      "xref_log": [
-        {
-          "severity": "error",
-          "message": "Net $65 is not matching any net from reference netlist"
-        },
-        {
-          "severity": "error",
-          "message": "Net cb3 is not matching any net from reference netlist"
-        },
-        {
-          "severity": "error",
-          "message": "Net nce is not matching any net from reference netlist"
-        },
-        {
-          "severity": "error",
-          "message": "Net e1 is not matching any net from reference netlist"
-        },
-        {
-          "severity": "error",
-          "message": "Net xout is not matching any net from reference netlist"
-        },
-        {
-          "severity": "error",
-          "message": "Net xin is not matching any net from reference netlist"
-        },
-        {
-          "severity": "error",
-          "message": "Net vb2 is not matching any net from reference netlist"
-        },
-        {
-          "severity": "error",
-          "message": "Net es is not matching any net from reference netlist"
-        },
-        {
-          "severity": "error",
-          "message": "Net dn is not matching any net from reference netlist"
-        },
-        {
-          "severity": "error",
-          "message": "Net vbg is not matching any net from reference netlist"
-        },
-        {
-          "severity": "error",
-          "message": "Net vl is not matching any net from reference netlist"
-        },
-        {
-          "severity": "error",
-          "message": "Net ncb is not matching any net from reference netlist"
-        },
-        {
-          "severity": "error",
-          "message": "Net nca is not matching any net from reference netlist"
-        },
-        {
-          "severity": "error",
-          "message": "Net $110 is not matching any net from reference netlist"
-        },
-        {
-          "severity": "error",
-          "message": "Net bref is not matching any net from reference netlist"
-        },
-        {
-          "severity": "error",
-          "message": "Net gsvo is not matching any net from reference netlist"
-        },
-        {
-          "severity": "error",
-          "message": "Net vss is not matching any net from reference netlist"
-        },
-        {
-          "severity": "error",
-          "message": "Net vdd is not matching any net from reference netlist"
-        },
-        {
-          "severity": "error",
-          "message": "Net $1 is not matching any net from reference netlist"
-        }
-      ],
-      "comparison_mode": "foundry_runset"
+      "xref_log": [],
+      "comparison_mode": "foundry_runset_plus_overlay"
     }
   },
   "mismatches": [
-    {
-      "category": "device.connectivity",
-      "severity": "error",
-      "description": "devices '13' / 'L' were paired but their terminal connectivity differs",
-      "side": "both",
-      "net": null,
-      "device": {
-        "layout": "13",
-        "reference": "L",
-        "class": "rppd"
-      },
-      "property": null,
-      "details": {
-        "layout_parameters": {
-          "w": 1.0,
-          "l": 100.33,
-          "ps": 0.0,
-          "b": 0.0,
-          "m": 1.0
-        },
-        "reference_parameters": {
-          "w": 1.0,
-          "l": 100.33,
-          "ps": 0.0,
-          "b": 0.0,
-          "m": 1.0
-        }
-      },
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.connectivity",
-      "severity": "error",
-      "description": "devices '16' / 'XMREF' were paired but their terminal connectivity differs",
-      "side": "both",
-      "net": null,
-      "device": {
-        "layout": "16",
-        "reference": "XMREF",
-        "class": "sg13_hv_pmos"
-      },
-      "property": null,
-      "details": {
-        "layout_parameters": {
-          "L": 1.0,
-          "W": 40.0,
-          "rfmode": 0.0
-        },
-        "reference_parameters": {
-          "L": 1.0,
-          "W": 40.0,
-          "rfmode": 0.0
-        }
-      },
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.connectivity",
-      "severity": "error",
-      "description": "devices '17' / 'XMA' were paired but their terminal connectivity differs",
-      "side": "both",
-      "net": null,
-      "device": {
-        "layout": "17",
-        "reference": "XMA",
-        "class": "sg13_hv_pmos"
-      },
-      "property": null,
-      "details": {
-        "layout_parameters": {
-          "L": 1.0,
-          "W": 10.0,
-          "rfmode": 0.0
-        },
-        "reference_parameters": {
-          "L": 1.0,
-          "W": 10.0,
-          "rfmode": 0.0
-        }
-      },
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.connectivity",
-      "severity": "error",
-      "description": "devices '18' / 'XMLD' were paired but their terminal connectivity differs",
-      "side": "both",
-      "net": null,
-      "device": {
-        "layout": "18",
-        "reference": "XMLD",
-        "class": "sg13_hv_pmos"
-      },
-      "property": null,
-      "details": {
-        "layout_parameters": {
-          "L": 1.0,
-          "W": 10.0,
-          "rfmode": 0.0
-        },
-        "reference_parameters": {
-          "L": 1.0,
-          "W": 10.0,
-          "rfmode": 0.0
-        }
-      },
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.connectivity",
-      "severity": "error",
-      "description": "devices '19' / 'XMLM' were paired but their terminal connectivity differs",
-      "side": "both",
-      "net": null,
-      "device": {
-        "layout": "19",
-        "reference": "XMLM",
-        "class": "sg13_hv_pmos"
-      },
-      "property": null,
-      "details": {
-        "layout_parameters": {
-          "L": 1.0,
-          "W": 10.0,
-          "rfmode": 0.0
-        },
-        "reference_parameters": {
-          "L": 1.0,
-          "W": 10.0,
-          "rfmode": 0.0
-        }
-      },
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.connectivity",
-      "severity": "error",
-      "description": "devices '20' / 'XMV' were paired but their terminal connectivity differs",
-      "side": "both",
-      "net": null,
-      "device": {
-        "layout": "20",
-        "reference": "XMV",
-        "class": "sg13_hv_pmos"
-      },
-      "property": null,
-      "details": {
-        "layout_parameters": {
-          "L": 1.0,
-          "W": 10.0,
-          "rfmode": 0.0
-        },
-        "reference_parameters": {
-          "L": 1.0,
-          "W": 10.0,
-          "rfmode": 0.0
-        }
-      },
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.connectivity",
-      "severity": "error",
-      "description": "devices '21' / 'XMB' were paired but their terminal connectivity differs",
-      "side": "both",
-      "net": null,
-      "device": {
-        "layout": "21",
-        "reference": "XMB",
-        "class": "sg13_hv_pmos"
-      },
-      "property": null,
-      "details": {
-        "layout_parameters": {
-          "L": 1.0,
-          "W": 10.0,
-          "rfmode": 0.0
-        },
-        "reference_parameters": {
-          "L": 1.0,
-          "W": 10.0,
-          "rfmode": 0.0
-        }
-      },
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.connectivity",
-      "severity": "error",
-      "description": "devices '26' / 'XQC' were paired but their terminal connectivity differs",
-      "side": "both",
-      "net": null,
-      "device": {
-        "layout": "26",
-        "reference": "XQC",
-        "class": "npn13G2"
-      },
-      "property": null,
-      "details": {
-        "layout_parameters": {
-          "we": 0.07,
-          "le": 0.9,
-          "Nx": 1.0,
-          "m": 1.0
-        },
-        "reference_parameters": {
-          "we": 0.07,
-          "le": 0.9,
-          "Nx": 1.0,
-          "m": 1.0
-        }
-      },
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.connectivity",
-      "severity": "error",
-      "description": "devices '27' / 'XQ3' were paired but their terminal connectivity differs",
-      "side": "both",
-      "net": null,
-      "device": {
-        "layout": "27",
-        "reference": "XQ3",
-        "class": "npn13G2"
-      },
-      "property": null,
-      "details": {
-        "layout_parameters": {
-          "we": 0.07,
-          "le": 0.9,
-          "Nx": 1.0,
-          "m": 1.0
-        },
-        "reference_parameters": {
-          "we": 0.07,
-          "le": 0.9,
-          "Nx": 1.0,
-          "m": 1.0
-        }
-      },
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.connectivity",
-      "severity": "error",
-      "description": "devices '28' / 'XQA' were paired but their terminal connectivity differs",
-      "side": "both",
-      "net": null,
-      "device": {
-        "layout": "28",
-        "reference": "XQA",
-        "class": "npn13G2"
-      },
-      "property": null,
-      "details": {
-        "layout_parameters": {
-          "we": 0.07,
-          "le": 0.9,
-          "Nx": 1.0,
-          "m": 1.0
-        },
-        "reference_parameters": {
-          "we": 0.07,
-          "le": 0.9,
-          "Nx": 1.0,
-          "m": 1.0
-        }
-      },
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.connectivity",
-      "severity": "error",
-      "description": "devices '32' / 'XMIS' were paired but their terminal connectivity differs",
-      "side": "both",
-      "net": null,
-      "device": {
-        "layout": "32",
-        "reference": "XMIS",
-        "class": "sg13_hv_pmos"
-      },
-      "property": null,
-      "details": {
-        "layout_parameters": {
-          "L": 1.0,
-          "W": 512.0,
-          "rfmode": 0.0
-        },
-        "reference_parameters": {
-          "L": 1.0,
-          "W": 512.0,
-          "rfmode": 0.0
-        }
-      },
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.connectivity",
-      "severity": "error",
-      "description": "devices '35' / 'BREF' were paired but their terminal connectivity differs",
-      "side": "both",
-      "net": null,
-      "device": {
-        "layout": "35",
-        "reference": "BREF",
-        "class": "cap_cmim"
-      },
-      "property": null,
-      "details": {
-        "layout_parameters": {
-          "A": 4160.25,
-          "P": 258.0,
-          "m": 16.0
-        },
-        "reference_parameters": {
-          "A": 4160.25,
-          "P": 258.0,
-          "m": 16.0
-        }
-      },
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.connectivity",
-      "severity": "error",
-      "description": "devices '36' / 'BYP2' were paired but their terminal connectivity differs",
-      "side": "both",
-      "net": null,
-      "device": {
-        "layout": "36",
-        "reference": "BYP2",
-        "class": "cap_cmim"
-      },
-      "property": null,
-      "details": {
-        "layout_parameters": {
-          "A": 4160.25,
-          "P": 258.0,
-          "m": 16.0
-        },
-        "reference_parameters": {
-          "A": 4160.25,
-          "P": 258.0,
-          "m": 16.0
-        }
-      },
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.connectivity",
-      "severity": "error",
-      "description": "devices '37' / 'VDD' were paired but their terminal connectivity differs",
-      "side": "both",
-      "net": null,
-      "device": {
-        "layout": "37",
-        "reference": "VDD",
-        "class": "cap_cmim"
-      },
-      "property": null,
-      "details": {
-        "layout_parameters": {
-          "A": 4160.25,
-          "P": 258.0,
-          "m": 16.0
-        },
-        "reference_parameters": {
-          "A": 4160.25,
-          "P": 258.0,
-          "m": 16.0
-        }
-      },
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.connectivity",
-      "severity": "error",
-      "description": "devices '38' / 'BLEED' were paired but their terminal connectivity differs",
-      "side": "both",
-      "net": null,
-      "device": {
-        "layout": "38",
-        "reference": "BLEED",
-        "class": "rppd"
-      },
-      "property": null,
-      "details": {
-        "layout_parameters": {
-          "w": 1.0,
-          "l": 386.65000000000003,
-          "ps": 0.0,
-          "b": 0.0,
-          "m": 1.0
-        },
-        "reference_parameters": {
-          "w": 1.0,
-          "l": 386.65000000000003,
-          "ps": 0.0,
-          "b": 0.0,
-          "m": 1.0
-        }
-      },
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.connectivity",
-      "severity": "error",
-      "description": "devices '4' / 'POUT' were paired but their terminal connectivity differs",
-      "side": "both",
-      "net": null,
-      "device": {
-        "layout": "4",
-        "reference": "POUT",
-        "class": "cap_cmim"
-      },
-      "property": null,
-      "details": {
-        "layout_parameters": {
-          "A": 334.15840000000003,
-          "P": 73.12,
-          "m": 1.0
-        },
-        "reference_parameters": {
-          "A": 334.15840000000003,
-          "P": 73.12,
-          "m": 1.0
-        }
-      },
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.connectivity",
-      "severity": "error",
-      "description": "devices '5' / 'PIN' were paired but their terminal connectivity differs",
-      "side": "both",
-      "net": null,
-      "device": {
-        "layout": "5",
-        "reference": "PIN",
-        "class": "cap_cmim"
-      },
-      "property": null,
-      "details": {
-        "layout_parameters": {
-          "A": 415.140625,
-          "P": 81.5,
-          "m": 1.0
-        },
-        "reference_parameters": {
-          "A": 415.140625,
-          "P": 81.5,
-          "m": 1.0
-        }
-      },
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.connectivity",
-      "severity": "error",
-      "description": "devices '6' / 'TAIL' were paired but their terminal connectivity differs",
-      "side": "both",
-      "net": null,
-      "device": {
-        "layout": "6",
-        "reference": "TAIL",
-        "class": "rppd"
-      },
-      "property": null,
-      "details": {
-        "layout_parameters": {
-          "w": 1.0,
-          "l": 36.605000000000004,
-          "ps": 0.0,
-          "b": 0.0,
-          "m": 1.0
-        },
-        "reference_parameters": {
-          "w": 1.0,
-          "l": 36.605000000000004,
-          "ps": 0.0,
-          "b": 0.0,
-          "m": 1.0
-        }
-      },
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.connectivity",
-      "severity": "error",
-      "description": "devices '8' / 'P' were paired but their terminal connectivity differs",
-      "side": "both",
-      "net": null,
-      "device": {
-        "layout": "8",
-        "reference": "P",
-        "class": "rppd"
-      },
-      "property": null,
-      "details": {
-        "layout_parameters": {
-          "w": 1.0,
-          "l": 12.885,
-          "ps": 0.0,
-          "b": 0.0,
-          "m": 1.0
-        },
-        "reference_parameters": {
-          "w": 1.0,
-          "l": 12.885,
-          "ps": 0.0,
-          "b": 0.0,
-          "m": 1.0
-        }
-      },
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.connectivity",
-      "severity": "error",
-      "description": "devices '9' / '2B' were paired but their terminal connectivity differs",
-      "side": "both",
-      "net": null,
-      "device": {
-        "layout": "9",
-        "reference": "2B",
-        "class": "rppd"
-      },
-      "property": null,
-      "details": {
-        "layout_parameters": {
-          "w": 1.0,
-          "l": 42.29,
-          "ps": 0.0,
-          "b": 0.0,
-          "m": 1.0
-        },
-        "reference_parameters": {
-          "w": 1.0,
-          "l": 42.29,
-          "ps": 0.0,
-          "b": 0.0,
-          "m": 1.0
-        }
-      },
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.property",
-      "severity": "error",
-      "description": "devices '22' / 'E' were paired but do not compare equal",
-      "side": "both",
-      "net": null,
-      "device": {
-        "layout": "22",
-        "reference": "E",
-        "class": "inductor"
-      },
-      "property": null,
-      "details": {
-        "layout_parameters": {
-          "w": 8.22,
-          "s": 3.737,
-          "d": 123.146,
-          "nr_r": 2.0
-        },
-        "reference_parameters": {
-          "w": 8.22,
-          "s": 3.74,
-          "d": 123.12,
-          "nr_r": 2.0
-        }
-      },
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "layout device '1' (class 'ntap1') has no counterpart",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "1",
-        "reference": null,
-        "class": "ntap1"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "layout device '11' (class 'ptap1') has no counterpart",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "11",
-        "reference": null,
-        "class": "ptap1"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "layout device '2' (class 'ntap1') has no counterpart",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "2",
-        "reference": null,
-        "class": "ntap1"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "nets '$1' / 'VSS' were paired but their connectivity differs",
-      "side": "both",
-      "net": {
-        "layout": "$1",
-        "reference": "VSS"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "nets 'bref' / 'BREF' were paired but their connectivity differs",
-      "side": "both",
-      "net": {
-        "layout": "bref",
-        "reference": "BREF"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "nets 'cb3' / 'CB3' were paired but their connectivity differs",
-      "side": "both",
-      "net": {
-        "layout": "cb3",
-        "reference": "CB3"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "nets 'dn' / 'DN' were paired but their connectivity differs",
-      "side": "both",
-      "net": {
-        "layout": "dn",
-        "reference": "DN"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "nets 'e1' / 'E1' were paired but their connectivity differs",
-      "side": "both",
-      "net": {
-        "layout": "e1",
-        "reference": "E1"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "nets 'es' / 'ES' were paired but their connectivity differs",
-      "side": "both",
-      "net": {
-        "layout": "es",
-        "reference": "ES"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "nets 'gsvo' / 'GSVO' were paired but their connectivity differs",
-      "side": "both",
-      "net": {
-        "layout": "gsvo",
-        "reference": "GSVO"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "nets 'nca' / 'NC_A' were paired but their connectivity differs",
-      "side": "both",
-      "net": {
-        "layout": "nca",
-        "reference": "NC_A"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "nets 'ncb' / 'NC_B' were paired but their connectivity differs",
-      "side": "both",
-      "net": {
-        "layout": "ncb",
-        "reference": "NC_B"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "nets 'nce' / 'NC_E' were paired but their connectivity differs",
-      "side": "both",
-      "net": {
-        "layout": "nce",
-        "reference": "NC_E"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "nets 'vb2' / 'VB2' were paired but their connectivity differs",
-      "side": "both",
-      "net": {
-        "layout": "vb2",
-        "reference": "VB2"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "nets 'vbg' / 'VBG' were paired but their connectivity differs",
-      "side": "both",
-      "net": {
-        "layout": "vbg",
-        "reference": "VBG"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "nets 'vdd' / 'VDD' were paired but their connectivity differs",
-      "side": "both",
-      "net": {
-        "layout": "vdd",
-        "reference": "VDD"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "nets 'vl' / 'VL' were paired but their connectivity differs",
-      "side": "both",
-      "net": {
-        "layout": "vl",
-        "reference": "VL"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "nets 'xin' / 'XIN' were paired but their connectivity differs",
-      "side": "both",
-      "net": {
-        "layout": "xin",
-        "reference": "XIN"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "nets 'xout' / 'XOUT' were paired but their connectivity differs",
-      "side": "both",
-      "net": {
-        "layout": "xout",
-        "reference": "XOUT"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net '$110' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "$110",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net '$65' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "$65",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net 'vss' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "vss",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
     {
       "category": "pin.unmatched",
       "severity": "warning",
@@ -2088,25 +925,6 @@
     {
       "category": "pin.unmatched",
       "severity": "warning",
-      "description": "pin 'vss' of circuit 'lna_core' is present only on the layout side, but the runset's own compare graded the pin pair matched (Match)",
-      "side": "layout",
-      "net": {
-        "layout": "vss",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "warning",
       "description": "pin 'xin' of circuit 'lna_core' is present only on the layout side, but the runset's own compare graded the pin pair matched (Match)",
       "side": "layout",
       "net": {
@@ -2131,25 +949,6 @@
       "net": {
         "layout": "xout",
         "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "pin.unmatched",
-      "severity": "warning",
-      "description": "pin 'VSS' of circuit 'lna_core' is present only on the reference side, but the runset's own compare graded the pin pair matched (Match)",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "VSS"
       },
       "device": null,
       "property": null,
@@ -2232,6 +1031,75 @@
       "circuit": null,
       "instance": null,
       "subcircuit": null
+    },
+    {
+      "category": "hints.layout_short_nets_applied",
+      "severity": "warning",
+      "description": "hints.layout_short_nets asserted a drawn tie on layout circuit 'lna_core': removed 1 tap device(s) ({'ntap1': 1}) bridging 'vdd' and 'nw_bias' and joined the body net into the rail before the runset compared -- this tie was asserted by the request, not read from the layout, so a 'match' reached through it does not prove the tap is drawn (see docs/cli/lvs.md, 'hints.layout_short_nets_applied')",
+      "side": "layout",
+      "net": null,
+      "device": null,
+      "property": null,
+      "details": {
+        "circuit": "lna_core",
+        "members": [
+          "vdd",
+          "nw_bias"
+        ],
+        "taps": {
+          "ntap1": 1
+        },
+        "merged_net": "vdd"
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "hints.layout_short_nets_applied",
+      "severity": "warning",
+      "description": "hints.layout_short_nets asserted a drawn tie on layout circuit 'lna_core': removed 1 tap device(s) ({'ntap1': 1}) bridging 'vdd' and 'nw_mis' and joined the body net into the rail before the runset compared -- this tie was asserted by the request, not read from the layout, so a 'match' reached through it does not prove the tap is drawn (see docs/cli/lvs.md, 'hints.layout_short_nets_applied')",
+      "side": "layout",
+      "net": null,
+      "device": null,
+      "property": null,
+      "details": {
+        "circuit": "lna_core",
+        "members": [
+          "vdd",
+          "nw_mis"
+        ],
+        "taps": {
+          "ntap1": 1
+        },
+        "merged_net": "vdd"
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "hints.layout_short_nets_applied",
+      "severity": "warning",
+      "description": "hints.layout_short_nets asserted a drawn tie on layout circuit 'lna_core': removed 1 tap device(s) ({'ptap1': 1}) bridging 'vss' and 'sub' and joined the body net into the rail before the runset compared -- this tie was asserted by the request, not read from the layout, so a 'match' reached through it does not prove the tap is drawn (see docs/cli/lvs.md, 'hints.layout_short_nets_applied')",
+      "side": "layout",
+      "net": null,
+      "device": null,
+      "property": null,
+      "details": {
+        "circuit": "lna_core",
+        "members": [
+          "vss",
+          "sub"
+        ],
+        "taps": {
+          "ptap1": 1
+        },
+        "merged_net": "vss"
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
     }
   ],
   "net_correspondence": [
@@ -2241,13 +1109,58 @@
       "pin": true
     },
     {
+      "layout": "bref",
+      "reference": "BREF",
+      "pin": true
+    },
+    {
       "layout": "casc",
       "reference": "CASC",
       "pin": true
     },
     {
+      "layout": "cb3",
+      "reference": "CB3",
+      "pin": true
+    },
+    {
+      "layout": "dn",
+      "reference": "DN",
+      "pin": true
+    },
+    {
+      "layout": "e1",
+      "reference": "E1",
+      "pin": true
+    },
+    {
+      "layout": "es",
+      "reference": "ES",
+      "pin": true
+    },
+    {
+      "layout": "gsvo",
+      "reference": "GSVO",
+      "pin": true
+    },
+    {
       "layout": "outn",
       "reference": "LC_X",
+      "pin": true
+    },
+    {
+      "layout": "nca",
+      "reference": "NC_A",
+      "pin": true
+    },
+    {
+      "layout": "ncb",
+      "reference": "NC_B",
+      "pin": true
+    },
+    {
+      "layout": "nce",
+      "reference": "NC_E",
       "pin": true
     },
     {
@@ -2259,10 +1172,45 @@
       "layout": "rfout",
       "reference": "RFOUT",
       "pin": true
+    },
+    {
+      "layout": "vb2",
+      "reference": "VB2",
+      "pin": true
+    },
+    {
+      "layout": "vbg",
+      "reference": "VBG",
+      "pin": true
+    },
+    {
+      "layout": "vdd",
+      "reference": "VDD",
+      "pin": true
+    },
+    {
+      "layout": "vl",
+      "reference": "VL",
+      "pin": true
+    },
+    {
+      "layout": "vss",
+      "reference": "VSS",
+      "pin": true
+    },
+    {
+      "layout": "xin",
+      "reference": "XIN",
+      "pin": true
+    },
+    {
+      "layout": "xout",
+      "reference": "XOUT",
+      "pin": true
     }
   ],
   "device_correspondence": null,
   "mismatches_omitted": false,
   "net_correspondence_omitted": false,
-  "net_correspondence_count": 5
+  "net_correspondence_count": 21
 }

@@ -782,7 +782,7 @@
     "klayout_version": "0.30.12",
     "pdk": {
       "name": "ihp-sg13g2",
-      "source": "search root: ~/share/pdk",
+      "source": "PDK_ROOT environment variable",
       "version": "fetched:0.3.0"
     },
     "deck": {
@@ -796,7 +796,7 @@
       }
     },
     "input": {
-      "content_hash": "sha256:79c449ee4817774270fb67c3d91f8ea11f174e87ce5c90596521de90475dd6b9",
+      "content_hash": "sha256:eed3bd9f490d167e427002d249d79b5038c48c2711a4de20d2b818a2cc5d5956",
       "role": "layout"
     },
     "klayout_version_mismatch": false

@@ -34,7 +34,8 @@
 # reason run_lvs_runset.sh gives (the inductor2 PyCell's own LA/LB texts).
 # Strict port mode stays on; ignore_top_ports_mismatch is not set. Exit 3
 # ("ran, found mismatch") is a recorded run, not a failure; any other
-# non-zero exit is. The committed report IS a mismatch: what it names is
+# non-zero exit is. The drawn ties are asserted through
+# hints.layout_short_nets (issue #743, klayout-tools#11557); see
 # layout/README.md, "LVS via the PDK's own runset against the committed
 # netlist".
 set -euo pipefail

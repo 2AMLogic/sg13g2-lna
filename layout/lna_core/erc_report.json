@@ -231,6 +231,7 @@
     ],
     "layers_in_stream_without_declaration": [
       "27/25",
+      "31/25",
       "40/0",
       "51/0",
       "52/0",
@@ -240,9 +241,9 @@
       {
         "id": "erc.missing_tie:[\"substrate_vss\"]",
         "tap_layer": "1/0",
-        "drawn_tap_area_um2": 1212.4452,
-        "uncovered_tap_area_um2": 1081.4442,
-        "uncovered_tap_fraction": 0.891953,
+        "drawn_tap_area_um2": 1212.8052,
+        "uncovered_tap_area_um2": 1081.8042,
+        "uncovered_tap_fraction": 0.891985,
         "extent_uncovered_fraction": 0.999925
       }
     ]
@@ -260,7 +261,7 @@
       "released": true
     },
     "input": {
-      "content_hash": "sha256:79c449ee4817774270fb67c3d91f8ea11f174e87ce5c90596521de90475dd6b9",
+      "content_hash": "sha256:eed3bd9f490d167e427002d249d79b5038c48c2711a4de20d2b818a2cc5d5956",
       "role": "layout"
     },
     "spec": {
@@ -305,7 +306,7 @@
       {
         "name": "Metal1",
         "label_layer": "8/25",
-        "label_text_count": 52
+        "label_text_count": 53
       },
       {
         "name": "Metal2",

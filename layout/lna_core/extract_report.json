@@ -8,8 +8,8 @@
   "top": "lna_core",
   "dbu_um": 0.001,
   "netlist_path": "lna_core.extracted.spice",
-  "netlist_sha256": "d4fc450e4187326d2d2c37e3b64c608242023bea0862bd77ce4fe925cadf431f",
-  "netlist_normalized_sha256": "f258338da2630e3b51ad9324b490307557a53816df9a6a6fc3a6422cbaedb99b",
+  "netlist_sha256": "0e6e076e5f1b418f079b20373cd26d67b3e975aa601598f5a9015673df1f11eb",
+  "netlist_normalized_sha256": "880bda6eacbbf4ac1d2afa3ad8083350bf2380af11a9a40c8ed99556c73f31b1",
   "status": "extracted",
   "device_count": 132,
   "net_count": 18,
@@ -76,6 +76,11 @@
     {
       "layer": 31,
       "datatype": 2,
+      "shapes": 2
+    },
+    {
+      "layer": 31,
+      "datatype": 25,
       "shapes": 2
     },
     {
@@ -225,7 +230,7 @@
         "s": "es",
         "g": "vbg",
         "d": "gsvo",
-        "b": "e1|vss"
+        "b": "e1|sub|vss"
       },
       "params": {
         "l_um": 1.0,
@@ -775,8 +780,8 @@
       "class": "rppd",
       "nets": {
         "a": "xout",
-        "b": "e1|vss",
-        "w": "e1|vss"
+        "b": "e1|sub|vss",
+        "w": "e1|sub|vss"
       },
       "params": {
         "r_ohm": 99999.423459,
@@ -798,7 +803,7 @@
       "nets": {
         "a": "bref",
         "b": "b1",
-        "w": "e1|vss"
+        "w": "e1|sub|vss"
       },
       "params": {
         "r_ohm": 329.741551,
@@ -820,7 +825,7 @@
       "nets": {
         "a": "vb2",
         "b": "outn|vdd",
-        "w": "e1|vss"
+        "w": "e1|sub|vss"
       },
       "params": {
         "r_ohm": 1000.417495,
@@ -840,9 +845,9 @@
       "name": "$127",
       "class": "rppd",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "vb2",
-        "w": "e1|vss"
+        "w": "e1|sub|vss"
       },
       "params": {
         "r_ohm": 10999.821074,
@@ -862,9 +867,9 @@
       "name": "$128",
       "class": "rppd",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "nce",
-        "w": "e1|vss"
+        "w": "e1|sub|vss"
       },
       "params": {
         "r_ohm": 3400.119284,
@@ -886,7 +891,7 @@
       "nets": {
         "a": "cb3",
         "b": "vbg",
-        "w": "e1|vss"
+        "w": "e1|sub|vss"
       },
       "params": {
         "r_ohm": 18400.516899,
@@ -930,9 +935,9 @@
       "name": "$130",
       "class": "rppd",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "es",
-        "w": "e1|vss"
+        "w": "e1|sub|vss"
       },
       "params": {
         "r_ohm": 9530.536779,
@@ -952,9 +957,9 @@
       "name": "$131",
       "class": "rppd",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "vl",
-        "w": "e1|vss"
+        "w": "e1|sub|vss"
       },
       "params": {
         "r_ohm": 26000.218688,
@@ -976,7 +981,7 @@
       "nets": {
         "a": "nca",
         "b": "outn|vdd",
-        "w": "e1|vss"
+        "w": "e1|sub|vss"
       },
       "params": {
         "r_ohm": 10049005.217391,
@@ -1143,7 +1148,7 @@
         "s": "es",
         "g": "vl",
         "d": "dn",
-        "b": "e1|vss"
+        "b": "e1|sub|vss"
       },
       "params": {
         "l_um": 1.0,
@@ -1716,7 +1721,7 @@
       "name": "$41",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "rfin|xin"
       },
       "params": {
@@ -1735,7 +1740,7 @@
       "name": "$42",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "xout"
       },
       "params": {
@@ -1773,7 +1778,7 @@
       "name": "$44",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "vb2"
       },
       "params": {
@@ -1792,7 +1797,7 @@
       "name": "$45",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "vb2"
       },
       "params": {
@@ -1811,7 +1816,7 @@
       "name": "$46",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "vb2"
       },
       "params": {
@@ -1830,7 +1835,7 @@
       "name": "$47",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "vb2"
       },
       "params": {
@@ -1849,7 +1854,7 @@
       "name": "$48",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "vb2"
       },
       "params": {
@@ -1868,7 +1873,7 @@
       "name": "$49",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "vb2"
       },
       "params": {
@@ -1911,7 +1916,7 @@
       "name": "$50",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "vb2"
       },
       "params": {
@@ -1930,7 +1935,7 @@
       "name": "$51",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "vb2"
       },
       "params": {
@@ -1949,7 +1954,7 @@
       "name": "$52",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "vb2"
       },
       "params": {
@@ -1968,7 +1973,7 @@
       "name": "$53",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "vb2"
       },
       "params": {
@@ -1987,7 +1992,7 @@
       "name": "$54",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "vb2"
       },
       "params": {
@@ -2006,7 +2011,7 @@
       "name": "$55",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "vb2"
       },
       "params": {
@@ -2025,7 +2030,7 @@
       "name": "$56",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "vb2"
       },
       "params": {
@@ -2044,7 +2049,7 @@
       "name": "$57",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "vb2"
       },
       "params": {
@@ -2063,7 +2068,7 @@
       "name": "$58",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "vb2"
       },
       "params": {
@@ -2082,7 +2087,7 @@
       "name": "$59",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "vb2"
       },
       "params": {
@@ -2125,7 +2130,7 @@
       "name": "$60",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "outn|vdd"
       },
       "params": {
@@ -2144,7 +2149,7 @@
       "name": "$61",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "outn|vdd"
       },
       "params": {
@@ -2163,7 +2168,7 @@
       "name": "$62",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "outn|vdd"
       },
       "params": {
@@ -2182,7 +2187,7 @@
       "name": "$63",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "outn|vdd"
       },
       "params": {
@@ -2201,7 +2206,7 @@
       "name": "$64",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "outn|vdd"
       },
       "params": {
@@ -2220,7 +2225,7 @@
       "name": "$65",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "outn|vdd"
       },
       "params": {
@@ -2239,7 +2244,7 @@
       "name": "$66",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "outn|vdd"
       },
       "params": {
@@ -2258,7 +2263,7 @@
       "name": "$67",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "outn|vdd"
       },
       "params": {
@@ -2277,7 +2282,7 @@
       "name": "$68",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "outn|vdd"
       },
       "params": {
@@ -2296,7 +2301,7 @@
       "name": "$69",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "outn|vdd"
       },
       "params": {
@@ -2339,7 +2344,7 @@
       "name": "$70",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "outn|vdd"
       },
       "params": {
@@ -2358,7 +2363,7 @@
       "name": "$71",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "outn|vdd"
       },
       "params": {
@@ -2377,7 +2382,7 @@
       "name": "$72",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "outn|vdd"
       },
       "params": {
@@ -2396,7 +2401,7 @@
       "name": "$73",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "outn|vdd"
       },
       "params": {
@@ -2415,7 +2420,7 @@
       "name": "$74",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "outn|vdd"
       },
       "params": {
@@ -2434,7 +2439,7 @@
       "name": "$75",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "outn|vdd"
       },
       "params": {
@@ -2453,7 +2458,7 @@
       "name": "$76",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "bref"
       },
       "params": {
@@ -2472,7 +2477,7 @@
       "name": "$77",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "bref"
       },
       "params": {
@@ -2491,7 +2496,7 @@
       "name": "$78",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "bref"
       },
       "params": {
@@ -2510,7 +2515,7 @@
       "name": "$79",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "bref"
       },
       "params": {
@@ -2553,7 +2558,7 @@
       "name": "$80",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "bref"
       },
       "params": {
@@ -2572,7 +2577,7 @@
       "name": "$81",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "bref"
       },
       "params": {
@@ -2591,7 +2596,7 @@
       "name": "$82",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "bref"
       },
       "params": {
@@ -2610,7 +2615,7 @@
       "name": "$83",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "bref"
       },
       "params": {
@@ -2629,7 +2634,7 @@
       "name": "$84",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "bref"
       },
       "params": {
@@ -2648,7 +2653,7 @@
       "name": "$85",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "bref"
       },
       "params": {
@@ -2667,7 +2672,7 @@
       "name": "$86",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "bref"
       },
       "params": {
@@ -2686,7 +2691,7 @@
       "name": "$87",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "bref"
       },
       "params": {
@@ -2705,7 +2710,7 @@
       "name": "$88",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "bref"
       },
       "params": {
@@ -2724,7 +2729,7 @@
       "name": "$89",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "bref"
       },
       "params": {
@@ -2767,7 +2772,7 @@
       "name": "$90",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "bref"
       },
       "params": {
@@ -2786,7 +2791,7 @@
       "name": "$91",
       "class": "cap_cmim",
       "nets": {
-        "a": "e1|vss",
+        "a": "e1|sub|vss",
         "b": "bref"
       },
       "params": {
@@ -3056,7 +3061,7 @@
       ]
     },
     {
-      "name": "e1|vss",
+      "name": "e1|sub|vss",
       "pin": true,
       "device_count": 66,
       "net_id": 25,
@@ -3071,6 +3076,11 @@
           "text": "e1",
           "x_um": -5.5,
           "y_um": 0.0
+        },
+        {
+          "text": "sub",
+          "x_um": 0.0,
+          "y_um": 25.0
         },
         {
           "text": "vss",
@@ -3500,20 +3510,21 @@
   ],
   "warnings": [
     "6 candidate 'dantenna' regions match every other drawn-layer predicate of that device class but are missing its device-recognition marker Recog.diode (99/31) -- so this geometry extracted as no device at all rather than as a diode, and the zero device count for this class is not evidence that the layout contains none. Draw the missing layer(s), or run `klt deck devices --deck sg13g2 --class dantenna` for the class's complete marker/requires/excludes set. See docs/cli/extract.md's 'Marker-gated and predicate-gated device classes' section. Note: this geometry also matches SiGe HBT (npn13G2/npn13G2l/npn13G2v), a device family this deck does not model, so it is probably not a diode at all -- see the sg13g2.py docstring section 'SiGe HBTs -- investigated, declined (issue #1232)'.",
-    "net 'e1|vss' merges 2 distinct labels (e1, vss) onto one net -- KLayout joins multiple labels found on the same electrical net (as '|' here and in the written netlist, matching NetlistSpiceWriter's own node-name escaping); this usually means two differently-named nets were shorted together in the layout -- see docs/cli/extract.md's 'Merged net labels' section.",
+    "net 'e1|sub|vss' merges 3 distinct labels (e1, sub, vss) onto one net -- KLayout joins multiple labels found on the same electrical net (as '|' here and in the written netlist, matching NetlistSpiceWriter's own node-name escaping); this usually means two differently-named nets were shorted together in the layout -- see docs/cli/extract.md's 'Merged net labels' section.",
     "net 'outn|vdd' merges 2 distinct labels (outn, vdd) onto one net -- KLayout joins multiple labels found on the same electrical net (as '|' here and in the written netlist, matching NetlistSpiceWriter's own node-name escaping); this usually means two differently-named nets were shorted together in the layout -- see docs/cli/extract.md's 'Merged net labels' section.",
     "net 'rfin|xin' merges 2 distinct labels (rfin, xin) onto one net -- KLayout joins multiple labels found on the same electrical net (as '|' here and in the written netlist, matching NetlistSpiceWriter's own node-name escaping); this usually means two differently-named nets were shorted together in the layout -- see docs/cli/extract.md's 'Merged net labels' section.",
     "83 drawn capacitors ('cap_cmim') written as a fixed-value 'C' card (the deck's nominal area+perimeter value) -- PDK process corners (e.g. mimcap_ff/mimcap_ss) do not apply to it, so schematic-vs-extracted deltas at non-typical corners include a capacitor-corner term; pass --pdk to bind the PDK capacitor subcircuit instead. See docs/cli/extract.md's 'SPICE model binding' section.",
-    "24 layers (1/20, 1/23, 5/2, 5/23, 8/23, 9/0, 10/23, 26/0, 27/25, 30/23, 31/2, 32/0, 33/0, 40/0, 41/0, 50/23, 51/0, 52/0, 63/0, 67/23, 126/2, 126/23, 134/23, 148/0) carrying 350 shapes are outside 'sg13g2' deck's connectivity graph -- this geometry is invisible to extraction, so a net routed only through it extracts as multiple disconnected nets instead of one, which will silently mismatch a downstream `klt lvs` reference netlist -- see ignored_layers[] for the full per-layer shape counts. See docs/cli/extract.md's 'ignored_layers' field documentation."
+    "25 layers (1/20, 1/23, 5/2, 5/23, 8/23, 9/0, 10/23, 26/0, 27/25, 30/23, 31/2, 31/25, 32/0, 33/0, 40/0, 41/0, 50/23, 51/0, 52/0, 63/0, 67/23, 126/2, 126/23, 134/23, 148/0) carrying 352 shapes are outside 'sg13g2' deck's connectivity graph -- this geometry is invisible to extraction, so a net routed only through it extracts as multiple disconnected nets instead of one, which will silently mismatch a downstream `klt lvs` reference netlist -- see ignored_layers[] for the full per-layer shape counts. See docs/cli/extract.md's 'ignored_layers' field documentation."
   ],
   "black_box_regions": [],
   "abstracted_cells": [],
   "unmodelled_poly": [],
   "merged_net_labels": [
     {
-      "net": "e1|vss",
+      "net": "e1|sub|vss",
       "labels": [
         "e1",
+        "sub",
         "vss"
       ]
     },
@@ -3561,7 +3572,7 @@
       "released": true
     },
     "input": {
-      "content_hash": "sha256:79c449ee4817774270fb67c3d91f8ea11f174e87ce5c90596521de90475dd6b9",
+      "content_hash": "sha256:eed3bd9f490d167e427002d249d79b5038c48c2711a4de20d2b818a2cc5d5956",
       "role": "layout"
     }
   },
@@ -3575,14 +3586,14 @@
   },
   "timing": {
     "stages": {
-      "read_layout": 0.001,
-      "device_extraction": 0.652,
+      "read_layout": 0.003,
+      "device_extraction": 2.054,
       "diagnostics": 0.0,
-      "netlist_write": 0.001,
+      "netlist_write": 0.004,
       "netlist_hash": 0.0,
-      "netlist_normalized_hash": 0.001
+      "netlist_normalized_hash": 0.002
     },
-    "total_seconds": 0.664,
-    "unattributed_seconds": 0.009
+    "total_seconds": 2.09,
+    "unattributed_seconds": 0.027
   }
 }

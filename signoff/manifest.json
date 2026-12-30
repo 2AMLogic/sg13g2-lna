@@ -10,8 +10,8 @@
       "file": "signoff/attest/item10.envelope.json"
     },
     "4": {
-      "content_hash": "sha256:79c449ee4817774270fb67c3d91f8ea11f174e87ce5c90596521de90475dd6b9",
-      "file": "layout/lna_core/lvs_full_report.json"
+      "content_hash": "sha256:eed3bd9f490d167e427002d249d79b5038c48c2711a4de20d2b818a2cc5d5956",
+      "file": "layout/lna_core/lvs_committed_report.json"
     },
     "9": {
       "content_hash": "sha256:bcbdb3a138914c9a9269682fd3b0765f81d920eeb1387f8cc7ada1dbe5800b5d",
@@ -56,21 +56,21 @@
       "content_hash": "sha256:09ee8c266266ac685bbc481bbbf1b501362038a610fa226b39f1daf8662d3009"
     },
     "2": {
-      "content_hash": "sha256:79c449ee4817774270fb67c3d91f8ea11f174e87ce5c90596521de90475dd6b9",
+      "content_hash": "sha256:eed3bd9f490d167e427002d249d79b5038c48c2711a4de20d2b818a2cc5d5956",
       "file": "layout/lna_core/item2.envelope.json"
     },
     "3": {
-      "content_hash": "sha256:79c449ee4817774270fb67c3d91f8ea11f174e87ce5c90596521de90475dd6b9",
+      "content_hash": "sha256:eed3bd9f490d167e427002d249d79b5038c48c2711a4de20d2b818a2cc5d5956",
       "file": "layout/lna_core/drc_report.json"
     },
     "11": [
       {
         "file": "layout/lna_core/erc_report.json",
-        "content_hash": "sha256:79c449ee4817774270fb67c3d91f8ea11f174e87ce5c90596521de90475dd6b9"
+        "content_hash": "sha256:eed3bd9f490d167e427002d249d79b5038c48c2711a4de20d2b818a2cc5d5956"
       },
       {
-        "file": "layout/lna_core/lvs_full_report.json",
-        "content_hash": "sha256:79c449ee4817774270fb67c3d91f8ea11f174e87ce5c90596521de90475dd6b9"
+        "file": "layout/lna_core/lvs_committed_report.json",
+        "content_hash": "sha256:eed3bd9f490d167e427002d249d79b5038c48c2711a4de20d2b818a2cc5d5956"
       }
     ]
   },

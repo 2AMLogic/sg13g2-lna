@@ -27,9 +27,8 @@
 | `pin-evaluations/` | Per-release evaluations of a `klt` pin bump, replaying the layout and signoff flows on identical inputs against the committed baseline. [`0.9.2-to-0.10.9.md`](pin-evaluations/0.9.2-to-0.10.9.md) (#680): verdicts identical, pin held on an upstream reproducibility defect. The **layout** pin moves only with a committed evaluation that says it may; the **signoff** pin moved to 0.10.14 for `--records` alone (issue #310), which needs no layout re-run. |
 
 Today items 1 (design sources), 2 (layout, since #228), 3 (DRC clean,
-since #229), 9 (testbenches
-shipped) and 10 (repo
-hygiene) render `met` — items 1, 9 and 10 each citing an envelope that
+since #229), 4 and 11 (LVS clean and power delivery, since #743), 9
+(testbenches shipped) and 10 (repo hygiene) render `met` — items 1, 9 and 10 each citing an envelope that
 `klt signoff --attest`
 wrote (see "Attested items 1, 9 and 10" below; the older repo-side audits
 are described in the item-1 and item-10 bullets and "Item 9: the testbench
@@ -41,12 +40,10 @@ complete reproducible layout, a clean curated-deck DRC verdict on it,
 and shipped, pinned,
 documented benches only. It is
 not RF compliance and not overall T1. Every other item renders `unmet`:
-item 4 and item 5 render `check_failed` (item 5 cites the four issue-#231
+item 5 renders `check_failed` (it cites the four issue-#231
 ratified-row envelopes — three pass, and the `nf` row fails at every
 cell), item 8 renders `check_failed` from its cited characterization
 envelope whose mechanically derived status is `fail` for the same `nf` row,
-item 11 renders `lvs_did_not_pass` (its ERC supply evidence is complete
-and clean; only the LVS half is blocked on #230 — see the item-11 bullet),
 and the rest render `no_evidence`. The
 block does have committed evidence:
 the schematic and its derived netlist in `design/`, six `sim/` experiments
@@ -81,31 +78,29 @@ each record describes".
 Only some evidence kinds can be cited for each row, so the rows break
 down as follows:
 
-- **Item 4 cites failing evidence; item 3 is cited again since #229.** Both
-  evidence files come from
-  issue #63's layout bring-up, since grown to the full block by #228.
-  That layout (`layout/lna_core/`) began as the cascode core and the DR-0003
-  bias island plus #258's xout DC bleed — 7 of the netlist's then-31
-  instances — from the PDK's own PyCells.
-  Item 3 cited `layout/lna_core/drc_report.json` while it was
-  `status: "violations"` (36 `cont.width.1`, klayout-tools#2943). Since klt
-  0.8.0 that report is `clean`, so the citation was
-  withdrawn (issue #235) rather than let a partial layout render the block's
-  row `met`. **#229 re-cited it** on #228's full-block GDS (scope `full`,
+- **Item 4 is cited since #743 on the PDK's own runset; item 3 is cited
+  again since #229.** Item 3 cites `layout/lna_core/drc_report.json`. It was
+  withdrawn (issue #235) while the layout was partial (7 of the netlist's
+  instances) and **#229 re-cited it** on #228's full-block GDS (scope `full`,
   `out_of_scope` empty): the report is `clean`, pinned to the committed GDS
   and the deck content hash, and the row renders `met` with the
   claimant-enforced coverage disclosure quoted verbatim in
   `layout/README.md` → "Evidence, as recorded" — the native PDK deck has
   since run (#201: `violations`, 4 findings since #703 drew `Le` on-grid,
   94 before it; recorded under "Native DRC" there) and is not what this
-  citation rests on. Item 4
-  cites `layout/lna_core/lvs_full_report.json` (`status: "mismatch"`
-  against `design/netlist/lna.spice`). It pins the GDS hash and
-  renders `unmet`/`check_failed`. That is a statement that the evidence
-  exists and fails, not a claim. **Scope guard:** the scope guard's
-  precondition (full partition) now holds for both cited rows; a future
-  netlist change that re-opens the partition fails the guard and the rows
-  go stale, not green. See `layout/README.md` → "Signoff citations".
+  citation rests on. Item 4 cites
+  `layout/lna_core/lvs_committed_report.json`: `klt lvs`, engine
+  `klayout-runset` (the pinned IHP runset), against
+  `design/netlist/lna.spice` as committed, `match`, 35/35 devices and 21/21
+  nets. The claim carries its warnings: three request-asserted ties
+  (`hints.layout_short_nets_applied`), three dropped modeled losses, 17
+  one-sided internal pins, and `power_connectivity: unchecked` — see
+  `layout/README.md` → "LVS via the PDK's own runset against the committed
+  netlist". The curated-deck `lvs_full_report.json` still reads `mismatch`;
+  the runset route is used because the curated deck cannot recognise the
+  HBTs or inductors. **Scope guard:** the precondition (full partition)
+  holds for both rows; a future netlist change that re-opens the partition
+  fails the guard and the rows go stale, not green.
 - **Item 7 needs post-layout extraction.** Item 2 (Layout) is
   **cited since #228** on `layout/lna_core/item2.envelope.json`, the
   artifact-anchored generic envelope `layout/item2_envelope.py` writes from
@@ -125,19 +120,12 @@ down as follows:
   declarations checked, zero findings — see `layout/README.md` →
   "ERC supply evidence (issue #35)" for the spec, the assertion forms it
   uses, and the two contact-removal controls for the substrate and well taps); the LVS
-  part is item 4's own `lvs_full_report.json`, re-cited by the item-11
+  part is item 4's own `lvs_committed_report.json`, re-cited by the item-11
   entry as the grading's compound set requires. Both parts pin the same
-  GDS hash. The row renders `unmet`/`lvs_did_not_pass`, with
-  `detail.power_delivery.supply_nets: ["vdd", "vss"]` naming the supplies
-  the ERC run proved: the ERC half is complete and continuous, and only
-  the LVS half is unavailable, because the compare is still `mismatch`
-  (LVS-clean is #230's; the analog column's item-11 rules gate `met` on
-  item 4 passing, so no ERC evidence can carry this row to `met` before
-  that lands). That is the honest split the grading rules exist to make:
-  "rails proven continuous and tied; compare has disclosed, tracked
-  defects" — not "power delivery unverified". When #230 closes, re-running
-  `layout/run_flow.sh` (which regenerates the LVS reports beside the ERC
-  evidence) and re-rendering flips the row to `met` with no hand edit.
+  GDS hash. The row renders `met` since #743: the ERC half proves both
+  supplies continuous and tied, and the LVS half is a passing compare in
+  which `vdd` and `vss` are paired (a participation test, not a second
+  opinion).
 - **Item 5 accepts only a `klt sim` envelope** for this analog block, and
   no committed envelope carries the per-row pass/fail it needs. The
   current RF and DC records above are ngspice + bash + CSV/Markdown
@@ -310,8 +298,9 @@ down as follows:
   The same flow step also rewrites the item-11 ERC evidence
   (`erc_report.json` + `erc_control.json`; the spec `erc_spec.json` is an
   input — update its boxes when the taps move, the re-run fails otherwise),
-  so a GDS-moving change refreshes items 2, 3, 4 and 11 in one
-  `layout/run_flow.sh` pass.
+  so a GDS-moving change refreshes items 2 and 3 and the ERC half of item 11
+  in one `layout/run_flow.sh` pass. Item 4's report (also item 11's LVS half)
+  comes from `layout/run_lvs_committed.sh`; run it too.
 
   The old item-1 regeneration block follows; it is kept for item 1's own
   inputs:
@@ -356,7 +345,7 @@ the item just to make a row go green.
   no RTL, no partition boundary. A `mixed-signal` declaration would be
   wrong here.
 - **`evidence`** — the map from item id to evidence entry. It currently
-  holds item 4 (failing, see above), items 1 and 10, item 9 (the audited
+  holds item 4 (see above), items 1 and 10, item 9 (the audited
   testbench inventory), items 2, 3, 5 and 8 (see their bullets), and item 11's
   compound `[erc, lvs]` set (see its bullet). Cite honestly:
   - **File-backed** — `{"file": "<repo-root-relative path>", "content_hash": "sha256:<hash>"}`.
@@ -891,8 +880,7 @@ in the cited file's directory, `realization.json` and
   disagreement is a hard failure, never read as full scope.
 
 The guard allows uncited rows and failing partial evidence. Items 3 and 4
-both cite the full-block layout. Item 3 renders `met` and item 4 renders
-`unmet` because its LVS comparison reports a mismatch.
+both cite the full-block layout, and both render `met`.
 
 Remediation when it fires: either withdraw the partial citation from
 `manifest.json` and refresh the record, or complete the layout so that

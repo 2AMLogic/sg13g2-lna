@@ -27,9 +27,13 @@ file (T1 item 4: "checked against the netlist from item 1"):
   (layout/run_lvs_runset.sh) runs it; ``ignore_top_ports_mismatch`` is not
   set.
 
-The request asserts no tie (``hints.layout_short_nets``, klayout-tools#11557):
-that hint names layout nets, and the committed GDS names neither the substrate
-nor the two wells (layout/README.md records what that leaves unmatched).
+* ``hints.layout_short_nets`` (klayout-tools#11557): the ties the layout
+  draws as tap devices and the schematic states as one net -- the distinct
+  ``[tie, body]`` pairs of ``physical_only.taps``, sorted, so neither row
+  order nor a repeated strip changes the request (issue #743). klt accepts a
+  pair only where an extracted tap bridges the two named layout nets; the GDS
+  names the body nets (NWell.text in each well, one Metal1-labelled substrate
+  contact).
 
 The substrate node of every bound resistor and inductor is the rail the
 layout's ``ptap1`` ties close (``physical_only.taps``): the schematic has no
@@ -79,6 +83,18 @@ def _substrate_net(rz: dict, nodes: set[str]) -> str:
     if tie not in nodes:
         _die(f"the ptap1 tie net {tie!r} is not a schematic node")
     return tie
+
+
+def tie_pairs(rz: dict) -> list[list[str]]:
+    """The distinct ``[tie, body]`` pairs of ``physical_only.taps``, sorted."""
+    taps = rz.get("physical_only", {}).get("taps") or []
+    pairs = set()
+    for k, tap in enumerate(taps):
+        tie, body = tap.get("tie"), tap.get("body")
+        if not tie or not body or tie == body:
+            _die(f"physical_only.taps[{k}]: needs a tie and a different body, got {tie!r}, {body!r}")
+        pairs.add((tie, body))
+    return [list(p) for p in sorted(pairs)]
 
 
 def _scope(text: str) -> str:
@@ -160,6 +176,7 @@ def build(cell_dir: Path, deck_file: str, repo: Path = REPO) -> Path:
         },
         "deck_file": deck_file,
         "deck_vars": {"run_mode": "deep"},
+        "hints": {"layout_short_nets": {"nets": tie_pairs(rz)}},
     }
     out = cell_dir / REQUEST_NAME
     out.write_text(json.dumps(request, indent=2) + "\n")

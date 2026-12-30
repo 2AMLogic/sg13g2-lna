@@ -65,7 +65,7 @@ layout/
     lvs_committed_request.json  klt lvs request: the committed design netlist as the
                                 reference, bound through reference.ideal_passives (#230)
     lvs_committed_report.json   klt lvs via the PDK runset against design/netlist/lna.spice
-                                as committed: "mismatch", one finding named (#230)
+                                as committed: "match", cited for items 4 and 11 (#743)
     erc_spec.json               T1 item-11 supply spec (#35): stackup, vias, the two
                                 supplies, the two tap ties (an input, see
                                 "ERC supply evidence")
@@ -98,8 +98,9 @@ scope is `full` only when `out_of_scope` is empty.
 `out_of_scope`, so scope is `full`).** The first seven rows are the issue-#63
 core and bias island; the matching network follows in "Matching network
 (issue #347)" and the bias side in "Bias side (issue #346)" below. `full`
-scope is a statement about what is drawn, not about LVS: the LVS reports
-below are still `mismatch`.
+scope is a statement about what is drawn, not about LVS: the curated-deck
+compares below are still `mismatch`; the PDK-runset compare against the
+committed netlist reads `match` (#743).
 
 **Core and bias island:**
 
@@ -374,7 +375,9 @@ wiring, a GatPoly bus that ties XMis's 32 gate fingers, a `ptap1`
 substrate-tap rail under the `vss` rail, an `ntap1` well tap, the merged
 Metal5 bottom plate of the Cbref bank, and net labels on the `<metal>.text`
 layers (8/25, 10/25, 126/25). Those are the layers klt's sg13g2 extraction
-deck reads for net names.
+deck reads for net names. Since #743 it also names the three body nets
+("Body net names", below): NWell.text (31/25) in each well and one plain p+
+substrate contact.
 
 Running the PyCells headless needed three things the PDK install does not
 provide:
@@ -406,7 +409,8 @@ it crashes with an uncaught traceback instead
 
 **Reproducibility.** `generate.py` writes GDS with no timestamps and no
 PCell context. Two runs give byte-identical output. The committed
-`lna_core.gds` has sha256 `79c449ee…d6b9` (since #703 drew `Le` with 2 turns
+`lna_core.gds` has sha256 `eed3bd9f…5956` (since #743 named the body nets;
+before it `79c449ee…d6b9`, since #703 drew `Le` with 2 turns
 and recorded `Lc` at its drawn diameter; #698's inductor landings hashed
 `c3138ae2…b643c`, #228's assembly `c7f98160…7615`, and earlier commits
 `e2d75415…a14f` and then `4e1ef0ae…d833`), at nx=8, written with pip
@@ -450,7 +454,7 @@ released klt pin has no supported way to reach a reproducible engine) is
 ## Evidence, as recorded
 
 All four reports pin the same layout: `provenance.input.content_hash =
-sha256:79c449ee4817774270fb67c3d91f8ea11f174e87ce5c90596521de90475dd6b9`.
+sha256:eed3bd9f490d167e427002d249d79b5038c48c2711a4de20d2b818a2cc5d5956`.
 All four name the same deck: `sg13g2`,
 `sha256:cf6dfeadf75bd95bf89beb0a64e06ed43b65f6ff782df10ae200ea200a73d8e9`,
 `released: true`. `klt env-provenance lint-envelope` finds no absolute host
@@ -501,7 +505,7 @@ The coverage fields below are quoted verbatim from the envelope's `coverage`
 block, as T1 item 3 requires:
 
 - `coverage.layers_in_stream_without_rules`:
-  `["1/23", "5/2", "5/23", "8/2", "8/23", "8/25", "9/0", "10/2", "10/23", "10/25", "26/0", "27/0", "27/2", "27/25", "28/0", "30/23", "31/2", "33/0", "40/0", "41/0", "44/0", "46/21", "50/23", "51/0", "52/0", "67/23", "111/0", "126/2", "126/23", "126/25", "128/0", "129/0", "134/23", "134/25", "148/0"]`
+  `["1/23", "5/2", "5/23", "8/2", "8/23", "8/25", "9/0", "10/2", "10/23", "10/25", "26/0", "27/0", "27/2", "27/25", "28/0", "30/23", "31/2", "31/25", "33/0", "40/0", "41/0", "44/0", "46/21", "50/23", "51/0", "52/0", "67/23", "111/0", "126/2", "126/23", "126/25", "128/0", "129/0", "134/23", "134/25", "148/0"]`
 - `coverage.rules_skipped`:
   `[]`. This was not always empty: at the klt 0.9.2 bump (core + island
   only, and zero TopMetal2 in the stream) the envelope skipped twelve
@@ -519,7 +523,9 @@ The full-block assembly increased the list of layers without rules from
 32 to 35 under the same klt 0.9.2 deck. Each of the four `bondpad`
 instances contributes one shape on `9/0` and one on `41/0`. Layer
 `134/25` contains the four port labels placed by `lna_core`
-(`rfin`, `rfout`, `vdd`, `vss`).
+(`rfin`, `rfout`, `vdd`, `vss`). Since #743 the list also holds `31/25`, the
+two well names (36 layers); the status, `rule_counts` and checked rules did
+not move.
 
 The same block also carries a `voltage_domain_warnings` entry: the curated
 deck applies the LV thresholds to geometry under ThickGateOx (44/0), so
@@ -720,9 +726,14 @@ publication cannot pass silently.
   `MIM.gR` markers for 83 MIM shapes (before #703, 90 inductor markers for
   one placed spiral).
 
+**Regenerated for #743** (`loom-crew-8`, the same pinned klt, KLayout 0.30.12
+and runner argv): `violations`, the same 4 `MIM.gR` findings, marker for
+marker, on GDS `eed3bd9f…5956`. The body-net names and the substrate contact
+add no native violation.
+
 **Scope.** Since #228 the GDS is the full block (all 38 netlist instances:
 35 drawn + 3 `modeled_in_device`), and the pair pins the same hash,
-`79c449ee…d6b9`, as the curated reports, so this is a block-level run. It
+`79c449ee…d6b9`, as the curated reports then did, so this is a block-level run. It
 was regenerated for #698 on `loom-crew-4` (2026-12-24, the same binary,
 deck hash and argv as the evidence run): `violations`, the same 94
 findings, rule for rule, cell for cell and marker box for marker box, so
@@ -890,7 +901,9 @@ layout/run_lvs_runset.sh                 # reference, klt lvs, lvs_inputs.json
 cd layout/lna_core && klt lvs --check lvs_runset_report.json
 ```
 
-**The run** (2026-12-25, a `loom-worker` host, the committed GDS). Two
+**The run** (2026-12-25, a `loom-worker` host; rerun for #743 on
+`loom-crew-8` against the renamed-body GDS, same klt and runset, same verdict
+and counts apart from three more one-sided pins). Two
 fresh runs, the second under a different `PYTHONHASHSEED`, gave
 byte-identical reports.
 
@@ -899,7 +912,7 @@ byte-identical reports.
 | klt | **0.10.10**, PyPI release, commit `a798840becfa`. This report only: the other layout evidence and the signoff gate stay on 0.9.2 |
 | KLayout application | 0.30.12, `/usr/bin/klayout` — the standalone binary the runset runs in, not the pip module |
 | runset | `~/share/pdk/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs` (IHP-Open-PDK 0.3.0), `sha256:e01bcb1e…bbd7` — the digest `klt signoff --describe-grader` lists under `pinned_runsets` as `ihp-sg13g2 @ 5cccb161` |
-| layout | `lna_core.gds`, `sha256:79c449ee…d6b9` (the committed GDS) |
+| layout | `lna_core.gds`, `sha256:eed3bd9f…5956` (the committed GDS) |
 | reference | `lna_core.lvs_runset_reference.spice`, `sha256:fa0d152e…90d1` |
 | report | `lvs_runset_report.json`, exit 0 |
 
@@ -921,7 +934,10 @@ and exits 0.
 `cap_cmim` 8, `inductor` 3, `ntap1` 2, `ptap1` 1 — 38 devices, the six HBTs
 among them. All 24 nets are in `net_correspondence`, supplies included
 (`vdd`/`VDD`, `vss`/`VSS`, `rfin`/`RFIN`, `rfout`/`RFOUT`).
-`category_counts` is `{"pin.unmatched": 17}`, all warnings.
+`category_counts` is `{"pin.unmatched": 20}` (17 before #743 labelled `sub`,
+`nw_mis` and `nw_bias`), all warnings. The three body names pair with the
+reference's `SUB`, `NW_MIS` and `NW_BIAS`, which is the evidence that each
+name sits on its intended body.
 `power_connectivity.status` is `unchecked` (no subcircuit instances in the
 extraction, so the question "does not apply", not "verified").
 
@@ -1042,11 +1058,9 @@ nx=8`), the parameter the extractor sets for a multi-emitter device; the
 PDK symbol's LVS format writes `m=@Nx` instead.
 
 The [December 26 decision on #230](https://github.com/2AMLogic/sg13g2-lna/issues/230#issuecomment-8084225223)
-keeps the projected comparison as **uncited evidence**. Item 4 still cites
-`lvs_full_report.json` and remains unmet. Both klayout-tools issues have
-closed, and the comparison against the committed `design/netlist/lna.spice`
-has been run (next section): it reads `mismatch`, and every finding is a
-named klt gap, so the decision stands.
+keeps the projected comparison as **uncited evidence**. The comparison against
+the committed `design/netlist/lna.spice` (next section) is the one item 4
+cites.
 
 Graded in a scratch copy
 (2026-12-25, klt 0.9.2 and 0.10.10 alike), a manifest citing this report
@@ -1057,14 +1071,13 @@ card. It credits only *identical* parallel cards, and these strips differ in
 length (filed generically as
 [klayout-tools#11149](https://github.com/2AMLogic/klayout-tools/issues/11149)).
 
-### LVS via the PDK's own runset against the committed netlist (`lvs_committed_report.json`, #230): `status: "mismatch"`, one finding
+### LVS via the PDK's own runset against the committed netlist (`lvs_committed_report.json`, #230, #743): `status: "match"`, cited
 
 T1 item 4 is defined against item 1's netlist. The compare above reads
-`match`, but against a projection of that netlist, so it is not cited. This
-one compares the same GDS with `design/netlist/lna.spice` **exactly as
-committed** — no projected copy, no edited netlist. It reads `mismatch`: the
-schematic ties body terminals to the rails, the layout draws tap devices,
-and the GDS gives the request no net names to state the ties with.
+`match` against a projection of that netlist, so it is not cited. This one
+compares the same GDS with `design/netlist/lna.spice` **exactly as
+committed** — no projected copy, no edited netlist — and reads `match` in
+strict port mode. `signoff/manifest.json` cites it for items 4 and 11.
 `layout/run_lvs_committed.sh` regenerates the three files from one command:
 
 ```bash
@@ -1074,18 +1087,18 @@ layout/run_lvs_committed.sh                # request, klt lvs, lvs_inputs.json
 cd layout/lna_core && klt lvs --check lvs_committed_report.json
 ```
 
-**The run** (2026-12-29, `loom-crew-11`, the committed GDS). Two fresh runs,
-under different `PYTHONHASHSEED`s, gave byte-identical files.
+**The run** (2026-12-30, `loom-crew-8`). Two fresh runs, under different
+`PYTHONHASHSEED`s, gave byte-identical files.
 
 | Input | Identity |
 |---|---|
 | klt | **0.10.15**, PyPI release, commit `1b91a1d15f44` |
 | KLayout application | 0.30.12, `/usr/bin/klayout` |
 | runset | `~/share/pdk/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs` (IHP-Open-PDK 0.3.0), `sha256:e01bcb1e…bbd7` — the pinned `ihp-sg13g2 @ 5cccb161` |
-| layout | `lna_core.gds`, `sha256:79c449ee…d6b9` (the committed GDS) |
+| layout | `lna_core.gds`, `sha256:eed3bd9f…5956` |
 | reference | **`design/netlist/lna.spice`, `sha256:151aec66…ec64`** — the committed netlist; the report's `environment.reference_sha256` is this digest |
-| request | `lvs_committed_request.json`, `sha256:95a131c9…4dffd` — `run_mode: deep` |
-| report | `lvs_committed_report.json`, exit 3, `sha256:1d447a79…1d57` |
+| request | `lvs_committed_request.json`, `sha256:6c37f5cb…9c86` — `run_mode: deep` |
+| report | `lvs_committed_report.json`, exit 0, `sha256:8b77742c…4aad` |
 
 From 0.10.15 klt stamps a wall-clock `timing` block in the report. klt's own
 `--check` ignores it, and `layout/tools/report_publisher.sh` drops it before
@@ -1105,48 +1118,59 @@ publishing, so that two runs stay byte-identical.
   drawn top plate (`top`, from `mim_top`), and the five 16-unit banks state
   `m: 16` (from `count`; klayout-tools#11559). The substrate node of every
   bound resistor and inductor is `vss`, the rail the `ptap1` ties close.
-- `deck_vars: {run_mode: deep}` and nothing else.
-  `ignore_top_ports_mismatch` is not set, and
+- `hints.layout_short_nets.nets` (klayout-tools#11557): the distinct
+  `[tie, body]` pairs of `physical_only.taps` — `[vdd, nw_bias]`,
+  `[vdd, nw_mis]`, `[vss, sub]`. The schematic ties HBT `S`, nmos `B` and the
+  R/L substrates to `vss` and the pmos bulks to `vdd` with no tap card; the
+  layout draws the ties as `ptap1`/`ntap1` devices.
+- `deck_vars: {run_mode: deep}`. `ignore_top_ports_mismatch` is not set, and
   `provenance.runset.strict_top_port_mode` is `true`.
-- **No tie is asserted** (no `hints`).
 
-**What the compare says.** `status: mismatch`, `error_count: 43` (95 under
-klt 0.10.13). `category_counts` is `{"device.connectivity": 20,
-"device.property": 1, "device.unmatched": 3, "net.unmatched": 19,
-"pin.unmatched": 19, "reference.ideal_passive_dropped": 3}`. The layout
-census is 38 devices against the reference's 35.
-`power_connectivity.status` is `unchecked`.
+**What the compare says.** `status: match`, `error_count: 0`, 35 of 35
+devices, 21 of 21 nets, four of four ports; `vdd`/`VDD` and `vss`/`VSS` are
+in `net_correspondence`. Warnings, listed with the claim as item 4 asks:
 
-**The finding.** The layout draws one combined `ptap1` and two `ntap1`
-devices; the schematic has no tap card, and ties HBT `S`, nmos `B` and the
-R/L substrates to `vss` and the pmos bulks to `vdd`. The request option for
-this, `hints.layout_short_nets` (klayout-tools#11557), names layout nets.
-`realization.json` declares the three body nets as `sub`, `nw_mis` and
-`nw_bias`, but the committed GDS labels none of them: the runset extracts
-them unnamed (`$1`, `$65`, `$110`), and klt refuses both the declared names
-and the `$` forms. A well can be named by a text label; the substrate
-cannot by text alone, because the runset connects no text layer to `pwell`
-([klayout-tools#12166](https://github.com/2AMLogic/klayout-tools/issues/12166)).
-The `device.property` row is `Le` (`s` 3.737 drawn against 3.74 on the card,
-`d` 123.146 against 123.12). That is far inside the runset's 5 % tolerance on a
-spiral's `w`, `s` and `d` (`rule_decks/custom_devices.lvs`), and
-`lvs_runset_report.json` reads `match` on the same GDS with the same `Le`
-values, so it is not a geometry finding. The other rows are attributed to the
-missing ties on the strength of the classification below only; they were not
-traced one by one.
+- `hints.layout_short_nets_applied` × 3, one per pair. Each removes the one
+  extracted tap device bridging the pair (the two `vss` strips are already
+  one `ptap1` by then) and joins the body net to the rail. A tie reached this
+  way is asserted by the request; that the taps are drawn is what klt checks
+  before applying it (a pair no tap device bridges is refused).
+- `reference.ideal_passive_dropped` × 3: the modeled losses `Rle`, `Rlc`,
+  `Rlb`.
+- `pin.unmatched` × 17: labelled internal nets the runset's `simplify` makes
+  pins of the layout top circuit; its own compare graded each pair matched.
 
-**Classification, not evidence** (scratch copies, klt 0.10.15). On a copy of
-the GDS with NWell texts `nw_mis`/`nw_bias` and one plain p+ tap under
-Metal1 labelled `sub`, the same request plus the ties `[vss, sub]` and
-`[vdd, nw_mis, nw_bias]` reads `match` in strict port mode: 0 errors, 35 of
-35 devices, 21 of 21 nets. A scratch `klt signoff` grades that report item 4
-`met` under klt 0.10.14 (the signoff pin) and 0.10.15. The added tap was not
-DRC-checked. The layout change is
-[#743](https://github.com/2AMLogic/sg13g2-lna/issues/743).
+`power_connectivity.status` is `unchecked` (no subcircuit instance in the
+extraction), which the tiers doc reads as "does not apply", not "verified".
+The supplies' continuity and ties are the ERC run's claim (item 11), and the
+LVS `match` is what shows they took part in the compare.
 
-Graded the same way, the committed report reads item 4 `unmet` /
-`check_failed` under both releases. `signoff/manifest.json` still cites
-`lvs_full_report.json`, and item 4 stays `unmet`.
+**Scratch controls** (same method, not committed evidence): dropping any one
+of the three pairs from the request reads `mismatch` (15, 6 and 28 errors for
+`nw_bias`, `nw_mis` and `sub`).
+
+#### Body net names (#743)
+
+`hints.layout_short_nets` names layout nets, so the GDS has to name the body
+nets `physical_only` declares:
+
+- **Wells**: one NWell.text (31/25) inside each NWell, `nw_mis` (XMis) and
+  `nw_bias` (the six bias pmos). The runset attaches that layer to the well.
+- **Substrate**: the runset attaches no text layer to `pwell`
+  ([klayout-tools#12166](https://github.com/2AMLogic/klayout-tools/issues/12166)),
+  so `generate.py` draws one plain p+ contact at (0, 25) µm — Activ, pSD, one
+  Cont and a Metal1 square labelled `sub`. It has no `ptap1` marker
+  (Substrate 40/0), so it extracts as a connection, not a device, and its
+  Metal1 touches nothing else. The generator refuses the site if anything on
+  any layer lies within 3 µm of its pSD.
+
+`generate.check_body_labels` refuses a GDS whose well names are missing,
+repeated or in the wrong NWell, or whose substrate name is not one Metal1
+text outside every well. The curated deck reads no well text; it sees the
+contact's Metal1 as substrate, which it already ties to `vss` through the
+`ptap1` strips, so the only change there is the merged group's name,
+`e1|vss` → `e1|sub|vss` (same devices, same net count, extracted netlist
+otherwise identical).
 
 `lvs_inputs.json` binds the report's bytes to the GDS, the committed
 netlist, the request and the runset file; the freshness gate regenerates
@@ -1210,10 +1234,12 @@ cut (6/0). Each tie also declares how ERC identifies its well and tap.
 lists five pcell-internal drawing layers this spec does not model — 27/25
 (inductor terminal texts), 40/0 (ptap1/pmosHV internal), 51/0
 (MOS/HBT internal), 52/0 (rhigh/rppd internal), 63/0 (device internal) —
-identified by their owning cells; none routes a supply. The
-`well_assertion_coverage` disclosure reads `uncovered_tap_area_um2: 1081.4
-of 1212.4`: the uncovered Activ is device diffusion (MOS source/drains,
-HBT bodies), and the design draws exactly two substrate taps — both
+identified by their owning cells; none routes a supply (31/25, the #743 well
+names, is the sixth). The
+`well_assertion_coverage` disclosure reads `uncovered_tap_area_um2: 1081.8
+of 1212.8`: the uncovered Activ is device diffusion (MOS source/drains,
+HBT bodies) and, since #743, the 0.36 µm² substrate naming contact (not a tie
+and not asserted as one), and the design draws exactly two substrate taps — both
 asserted (verified against `generate.py`, which instantiates `ptap1` twice
 and `ntap1` twice).
 
@@ -1265,13 +1291,10 @@ is the committed spec's.
     coverage disclosure above; the curated verdict is not a native-deck
     pass, and the native report's own coverage is unmeasured
     (`coverage.known: false`).
-  - LVS match as signoff evidence. Both cited-route (curated deck) compares
-    are `mismatch` — so item 11's LVS half (the supplies *participating in a
-    passing compare*) is unavailable, and the row renders `lvs_did_not_pass`
-    rather than `met` until #230 closes. The PDK-runset compare reads
-    `match` against a projected reference and is not cited; against the
-    committed netlist it reads `mismatch` (`lvs_committed_report.json`): the
-    ties cannot be asserted until the GDS names the body nets (#743).
+  - A curated-deck LVS match: both curated compares are still `mismatch`.
+    The cited match is the PDK runset against the committed netlist
+    (`lvs_committed_report.json`), with its three request-asserted ties and
+    `power_connectivity: unchecked`.
   - Any statement about the HBTs' or R3b's connectivity from the curated
     deck, which cannot see those devices. The PDK's own runset does
     (#230, "LVS via the PDK's own runset"): its compare pairs all 38
@@ -1291,15 +1314,11 @@ is the committed spec's.
 
 ## Signoff citations
 
-`signoff/manifest.json` cites `lvs_full_report.json` for **item 4**, pinned
-to the GDS hash above. It renders `unmet` / `check_failed`, which records
-that the evidence exists and fails. It is not a claim. The PDK-runset
-compare (#230, `lvs_runset_report.json`) reads `match` with every device
-recognised and every net paired. It remains uncited because its reference
-is a projection. The same runset against the committed netlist (#230,
-`lvs_committed_report.json`) reads `mismatch` — the unasserted tap ties,
-"LVS via the PDK's own runset against the committed netlist", #743 — and is
-likewise uncited. **Item 3 is cited
+`signoff/manifest.json` cites `lvs_committed_report.json` for **item 4** (#743),
+pinned to the GDS hash above: the PDK runset against the committed netlist,
+`match`, rendered `met` by the signoff pin (klt 0.10.14). The curated-deck
+`lvs_full_report.json` (`mismatch`) and the projected
+`lvs_runset_report.json` (`match`) stay committed and uncited. **Item 3 is cited
 since #229** (first withdrawn at klt 0.8.0, issue #235, while the cell was
 partial; re-cited on #228's full-block GDS): `drc_report.json` is `clean`,
 pinned to the same GDS hash and the deck content hash, and the row renders
@@ -1316,12 +1335,9 @@ only while the GDS still re-hashes to it. The scope guard's precondition
 partition fails `item2_envelope.py` and the row goes stale, not green.
 **Item 11 is cited since #35** on its compound set: the ERC part is
 `erc_report.json` (clean, both ties checked — see "ERC supply evidence"),
-the LVS part is `lvs_full_report.json` itself; both parts pin the GDS
-hash. The row renders `unmet`/`lvs_did_not_pass` with
-`detail.power_delivery.supply_nets: ["vdd", "vss"]` — the grading's split
-for "ERC half complete and continuous, LVS half blocked on the mismatch"
-(#230 owns the compare; when it closes, re-running `run_flow.sh` and
-re-rendering flips the row with no hand edit).
+the LVS part is item 4's `lvs_committed_report.json`; both parts pin the GDS
+hash. The row renders `met`. A GDS change therefore needs
+`run_lvs_committed.sh` as well as `run_flow.sh` before re-rendering.
 
 CI enforces this: `.github/scripts/check-signoff-scope.py` (run by
 `check-signoff.sh`) fails a `met` item 2/3/4 row backed by a partial
@@ -1403,7 +1419,7 @@ evidence (the partial-scope guard above still applies);
 7. the inductor instances, geometry or inductances in `inductance_report.json`
    disagree with the realization or reference netlist;
 8. `lna_core/extract_report.json` records a split net or a set of merged nets
-   other than the three expected spiral groups (`e1|vss`, `outn|vdd`,
+   other than the three expected spiral groups (`e1|sub|vss`, `outn|vdd`,
    `rfin|xin`);
 9. the ERC supply evidence (issue #35): `erc_report.json` is bound to the
    committed GDS by `provenance.input` (item 3's list) *and* to the
