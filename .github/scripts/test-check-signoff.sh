@@ -256,7 +256,7 @@ exec(code)
 # the scope guard on a met DRC row.
 CITE_DRC='m = rd(t + "/signoff/manifest.json"); m["evidence"]["3"] = {"file": "layout/lna_core/drc_report.json", "content_hash": m["evidence"]["4"]["content_hash"]}; wr(t + "/signoff/manifest.json", m)'
 PASS_DRC="$CITE_DRC"'; d = rd(L + "/drc_report.json"); d.update(status="clean", violation_count=0, rule_counts={}, metrics={"drc__error__count": 0}, violations=[]); wr(L + "/drc_report.json", d)'
-PASS_LVS='d = rd(L + "/lvs_full_report.json"); d["status"] = "match"; wr(L + "/lvs_full_report.json", d)'
+PASS_LVS='d = rd(L + "/lvs_committed_report.json"); d["status"] = "match"; wr(L + "/lvs_committed_report.json", d)'
 
 # --- T1 met-regression gate helpers (issue #446; cases 12-24)
 # Regression fixtures need committed baselines: gt runs git in the scratch
@@ -522,7 +522,7 @@ run_base "older entry cannot excuse a later loss" 1 \
 #     self-authorisation for a stale record either.
 t="$(fresh_tree)"
 commit_tree "$t" baseline
-sed -i.bak 's/"t1_met_count": 5/"t1_met_count": 99/' "$t/signoff/t1-report.json"
+sed -i.bak 's/"t1_met_count": [0-9]*/"t1_met_count": 99/' "$t/signoff/t1-report.json"
 rm -f "$t/signoff/t1-report.json.bak"
 ack "$t" "- T1 item 9 (Testbenches shipped): fixture-acknowledged loss (self-test)."
 run_base "acknowledgement does not bypass drift" 1 \
@@ -587,13 +587,13 @@ run_scope_bad "scope guard: array manifest.json fails cleanly" "$t"; rm -rf "$t"
 t="$(fresh_tree)"; printf '{"evidence": []}\n' > "$t/signoff/manifest.json"
 run_scope_bad "scope guard: array manifest.evidence fails cleanly" "$t"; rm -rf "$t"
 
-t="$(fresh_tree)"; printf '[]\n' > "$t/layout/lna_core/lvs_full_report.json"
+t="$(fresh_tree)"; printf '[]\n' > "$t/layout/lna_core/lvs_committed_report.json"
 run_scope_bad "scope guard: array cited report fails cleanly" "$t"; rm -rf "$t"
 
-t="$(fresh_tree)"; printf '{"provenance": [1]}\n' > "$t/layout/lna_core/lvs_full_report.json"
+t="$(fresh_tree)"; printf '{"provenance": [1]}\n' > "$t/layout/lna_core/lvs_committed_report.json"
 run_scope_bad "scope guard: non-object report.provenance fails cleanly" "$t"; rm -rf "$t"
 
-t="$(fresh_tree)"; printf '{"provenance": {"input": [1]}}\n' > "$t/layout/lna_core/lvs_full_report.json"
+t="$(fresh_tree)"; printf '{"provenance": {"input": [1]}}\n' > "$t/layout/lna_core/lvs_committed_report.json"
 run_scope_bad "scope guard: non-object report.provenance.input fails cleanly" "$t"; rm -rf "$t"
 
 t="$(fresh_tree)"; printf '[]\n' > "$t/layout/lna_core/realization.json"
