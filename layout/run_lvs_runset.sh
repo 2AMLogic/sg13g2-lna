@@ -11,12 +11,10 @@
 #   1. layout/lvs_runset_reference.py     lna_core.lvs_runset_reference.spice
 #                                         (the design netlist in the runset's
 #                                         own card dialect; issue #230)
-#   2. klt lvs lvs_runset_request.json    lvs_runset_report.json
-#      after 2: layout/lvs_identity.py records the report in lvs_inputs.json,
-#      binding its bytes to the GDS, the reference, the request and the
-#      runset file (issue #130). Both halves of step 2 -- the recorded run,
-#      the publication and the binding -- are layout/tools/report_publisher.sh
-#      (run_lvs), the path run_flow.sh's curated compares take (#719).
+#   2. klt lvs lvs_runset_request.json.tmp    lvs_runset_report.json
+#      The request uses this host's runset path. After exit 0 or 3 the
+#      publisher binds the staged report to the GDS, reference, request and
+#      runset, then publishes the request, report and lvs_inputs.json (#130).
 #
 # Kept separate from run_flow.sh because its prerequisites differ (the
 # native DRC runner's reason, issue #185): the runset runs in the standalone
@@ -51,5 +49,6 @@ REPORT="lvs_runset_report.json"
 source "${LAYOUT_DIR}/tools/report_publisher.sh" run_lvs_runset
 
 DECK_FILE="${LVS_RUNSET_DECK:-${PDK_ROOT:-$HOME/share/pdk}/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs}"
-python3 -I "${LAYOUT_DIR}/lvs_runset_reference.py" "${CELL_DIR}" --deck-file "${DECK_FILE}"
-run_lvs "${REPORT}" "${REQUEST}"
+python3 -I "${LAYOUT_DIR}/lvs_runset_reference.py" "${CELL_DIR}" --deck-file "${DECK_FILE}" \
+  --request-out "${CELL_DIR}/${REQUEST}.tmp"
+run_lvs "${REPORT}" "${REQUEST}.tmp"

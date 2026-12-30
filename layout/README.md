@@ -37,9 +37,8 @@ layout/
                                 envelope pinning the GDS by hash (issue #228; called by
                                 run_flow.sh, derives its pass, never hand-set)
   tools/fetch-pcell-deps.sh     fetches the two PyCell submodule shims (pinned, sha256-checked)
-  tools/report_publisher.sh    sourced by both LVS runners (run_flow.sh, run_lvs_runset.sh):
-                               stages a klt report in a .tmp file, records exits 0 and 3,
-                               publishes it, and binds the LVS report to its inputs (#719)
+  tools/report_publisher.sh     stages klt output for all three LVS runners, binds each LVS report
+                                to its inputs and publishes completed comparisons (exits 0 and 3)
   build/                        fetched shims + ERC control scratch (gitignored, generated)
   lna_core/
     realization.json            scope: which netlist instances are drawn, and as which PDK device
@@ -775,6 +774,13 @@ In that run `single_terminal_nets`, `dead_metal` and `merged_net_labels` were em
 The full-block extraction now finds 18 nets, 38 `pfet`, 2 `nfet`, 83 `cap_cmim`,
 7 `rppd` and 2 `rhigh`. The three spiral net merges are listed under “Top-level assembly”.
 
+In the current `lna_core.extracted.spice`, `X$124` is the `rppd` for
+`R3b` and `X$131` is the straight `rhigh` for the redrawn `Rbleed`.
+Both resistors were originally drawn as `rppd`. Klt 0.7.0 missed them
+because the curated deck took the body from GatPoly ∩ PolyRes and the
+PDK's `rppd` PyCell has no GatPoly under it.
+[klayout-tools#2679](https://github.com/2AMLogic/klayout-tools/issues/2679)
+
 **Not recognised, and therefore absent from the extracted netlist:**
 
 - The three `npn13G2` HBTs. SiGe HBT recognition is not in the curated
@@ -782,14 +788,6 @@ The full-block extraction now finds 18 nets, 38 `pfet`, 2 `nfet`, 83 `cap_cmim`,
   [#2864](https://github.com/2AMLogic/klayout-tools/issues/2864), with
   per-gap issues #2860-#2863). Their terminals extract as plain nets:
   `casc`, `b1`, `e1`, `outn`, `vb2` and the `bref` diode tie.
-- `R3b` and `Rbleed` (`rppd`) were not recognised under klt 0.7.0 (the
-  curated deck took
-  the body from GatPoly ∩ PolyRes, while the PDK's `rppd` PyCell has no
-  GatPoly under it;
-  [klayout-tools#2679](https://github.com/2AMLogic/klayout-tools/issues/2679)).
-  Klt 0.9.2 extracts both as devices (the `X$49`/`X$50 … rppd` cards in
-  `lna_core.extracted.spice`). Whether they pair with the schematic's R
-  cards is the LVS question below.
 
 ### LVS against `design/netlist/lna.spice` (`lvs_full_report.json`): `status: "mismatch"`
 
@@ -1375,8 +1373,7 @@ python3 stdlib: no klayout, klt or PDK. It fails, naming the relationship, if:
 scoped-LVS reports to the same GDS; it does not make them block signoff
 evidence (the partial-scope guard above still applies);
 4. `lna_core/lvs_inputs.json` (written by `layout/lvs_identity.py`, called
-   through `layout/tools/report_publisher.sh` — the publication path both
-   `run_flow.sh` and `run_lvs_runset.sh` source (#719) — only after a
+   through the shared `layout/tools/report_publisher.sh` (#719) after a
    successful `klt lvs` invocation, exit 0 or the recorded mismatch exit 3)
    is missing/malformed, or the current bytes of an
    LVS report, its committed request, its reference netlist (path taken from

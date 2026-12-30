@@ -11,17 +11,16 @@
 # the request is the only thing between the schematic and the runset.
 #
 # Steps:
-#   1. layout/lvs_committed_request.py   lvs_committed_request.json
+#   1. layout/lvs_committed_request.py   lvs_committed_request.json.tmp
 #                                       (reference = the committed netlist,
 #                                       form subckt-call; every value-only
 #                                       R/C/L bound or dropped through
 #                                       reference.ideal_passives, derived
 #                                       from realization.json)
-#   2. klt lvs lvs_committed_request.json
-#      -> lvs_committed_report.json, then layout/lvs_identity.py binds its
-#      bytes to the GDS, the committed netlist, the request and the runset
-#      file. Both halves of step 2 are layout/tools/report_publisher.sh
-#      (run_lvs), the path run_flow.sh and run_lvs_runset.sh take (#719).
+#   2. klt lvs lvs_committed_request.json.tmp    lvs_committed_report.json
+#      On exit 0 or 3, bind the staged report to the GDS, committed netlist,
+#      request and runset file, then publish it with the request and
+#      lvs_inputs.json through the shared report publisher (#719).
 #
 # Kept beside run_lvs_runset.sh, not inside it, because the two reports pin
 # different klt releases: this one needs reference.ideal_passives drops
@@ -57,5 +56,6 @@ REPORT="lvs_committed_report.json"
 # shellcheck source=tools/report_publisher.sh
 source "${LAYOUT_DIR}/tools/report_publisher.sh" run_lvs_committed
 
-python3 -I "${LAYOUT_DIR}/lvs_committed_request.py" "${CELL_DIR}" --deck-file "${DECK_FILE}"
-run_lvs "${REPORT}" "${REQUEST}"
+python3 -I "${LAYOUT_DIR}/lvs_committed_request.py" "${CELL_DIR}" --deck-file "${DECK_FILE}" \
+  --request-out "${CELL_DIR}/${REQUEST}.tmp"
+run_lvs "${REPORT}" "${REQUEST}.tmp"
