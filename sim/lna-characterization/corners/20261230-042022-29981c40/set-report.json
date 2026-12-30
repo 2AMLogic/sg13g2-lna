@@ -1,0 +1,241 @@
+{
+  "schema_version": 1,
+  "status": "error",
+  "request_count": 9,
+  "max_in_flight": 7,
+  "submitted": 9,
+  "refused": 4,
+  "refused_codes": [],
+  "requests": [
+    {
+      "index": 0,
+      "request": "/dev/shm/lna-739/wt/sim/lna-characterization/netlist-snapshots/20261230-042022-29981c40/control_noise.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-fbf8833ea3a2",
+      "job_ids": [
+        "klt-sim-fbf8833ea3a2"
+      ],
+      "report": "/dev/shm/lna-739/wt/sim/lna-characterization/corners/20261230-042022-29981c40/set/control_noise/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-cde7f2a68ef7",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-fbf8833ea3a2",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ],
+      "capacity_retries": 1
+    },
+    {
+      "index": 1,
+      "request": "/dev/shm/lna-739/wt/sim/lna-characterization/netlist-snapshots/20261230-042022-29981c40/control_op.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-24aa942bf9f1",
+      "job_ids": [
+        "klt-sim-24aa942bf9f1"
+      ],
+      "report": "/dev/shm/lna-739/wt/sim/lna-characterization/corners/20261230-042022-29981c40/set/control_op/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-ce7c9463a3cd",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-24aa942bf9f1",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ],
+      "capacity_retries": 1
+    },
+    {
+      "index": 2,
+      "request": "/dev/shm/lna-739/wt/sim/lna-characterization/netlist-snapshots/20261230-042022-29981c40/control_sp_band.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-554b0a9b7171",
+      "job_ids": [
+        "klt-sim-554b0a9b7171"
+      ],
+      "report": "/dev/shm/lna-739/wt/sim/lna-characterization/corners/20261230-042022-29981c40/set/control_sp_band/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-66c563c8d3de",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-554b0a9b7171",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ],
+      "capacity_retries": 1
+    },
+    {
+      "index": 3,
+      "request": "/dev/shm/lna-739/wt/sim/lna-characterization/netlist-snapshots/20261230-042022-29981c40/control_sp_stab.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-4fb125da30c0",
+      "job_ids": [
+        "klt-sim-4fb125da30c0"
+      ],
+      "report": "/dev/shm/lna-739/wt/sim/lna-characterization/corners/20261230-042022-29981c40/set/control_sp_stab/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-ff5b3c74af88",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-4fb125da30c0",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ],
+      "capacity_retries": 1
+    },
+    {
+      "index": 4,
+      "request": "/dev/shm/lna-739/wt/sim/lna-characterization/netlist-snapshots/20261230-042022-29981c40/drawn_noise.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-346ad0340ec2",
+      "job_ids": [
+        "klt-sim-346ad0340ec2"
+      ],
+      "report": "/dev/shm/lna-739/wt/sim/lna-characterization/corners/20261230-042022-29981c40/set/drawn_noise/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-2312f69b1c48",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-346ad0340ec2",
+          "last_state": "failed",
+          "interrupted_observations": 0
+        }
+      ],
+      "capacity_retries": 1
+    },
+    {
+      "index": 5,
+      "request": "/dev/shm/lna-739/wt/sim/lna-characterization/netlist-snapshots/20261230-042022-29981c40/drawn_op.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-5bd9e011cd8a",
+      "job_ids": [
+        "klt-sim-5bd9e011cd8a"
+      ],
+      "report": "/dev/shm/lna-739/wt/sim/lna-characterization/corners/20261230-042022-29981c40/set/drawn_op/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-786e2c99717f",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-5bd9e011cd8a",
+          "last_state": "failed",
+          "interrupted_observations": 0
+        }
+      ],
+      "capacity_retries": 1
+    },
+    {
+      "index": 6,
+      "request": "/dev/shm/lna-739/wt/sim/lna-characterization/netlist-snapshots/20261230-042022-29981c40/drawn_sp_band.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-6125bdde869c",
+      "job_ids": [
+        "klt-sim-6125bdde869c"
+      ],
+      "report": "/dev/shm/lna-739/wt/sim/lna-characterization/corners/20261230-042022-29981c40/set/drawn_sp_band/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-3f2fad73c1de",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-6125bdde869c",
+          "last_state": "failed",
+          "interrupted_observations": 0
+        }
+      ],
+      "capacity_retries": 1
+    },
+    {
+      "index": 7,
+      "request": "/dev/shm/lna-739/wt/sim/lna-characterization/netlist-snapshots/20261230-042022-29981c40/drawn_sp_stab.request.json",
+      "status": "error",
+      "exit_code": 4,
+      "job_id": "klt-sim-c14ea73fcef2",
+      "job_ids": [
+        "klt-sim-c14ea73fcef2"
+      ],
+      "report": "/dev/shm/lna-739/wt/sim/lna-characterization/corners/20261230-042022-29981c40/set/drawn_sp_stab/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-0201f3b1b93e",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-f6c59537f6a4",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-c14ea73fcef2",
+          "last_state": "failed",
+          "interrupted_observations": 0
+        }
+      ],
+      "capacity_retries": 2
+    },
+    {
+      "index": 8,
+      "request": "/dev/shm/lna-739/wt/sim/lna-characterization/netlist-snapshots/20261230-042022-29981c40/probe.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-7d1e75811d1f",
+      "job_ids": [
+        "klt-sim-7d1e75811d1f"
+      ],
+      "report": "/dev/shm/lna-739/wt/sim/lna-characterization/corners/20261230-042022-29981c40/set/probe/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-94c608196cf4",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-7d1e75811d1f",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ],
+      "capacity_retries": 1
+    }
+  ]
+}

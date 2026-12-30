@@ -18,7 +18,8 @@ drawn. What this script draws by hand is only the interconnect: Metal1 /
 Metal2 / TopMetal1 wiring, a GatPoly bus tying XMis's 32 gate fingers, one
 substrate-tap rail, one n-well tap, the shared Metal5 bottom plate of the
 Cbref bank, net labels on the ``<metal>.text`` layers klt's sg13g2
-extraction deck reads for net names, and (issue #228) the top-level
+extraction deck reads for net names, the two wells' names on NWell.text and
+one plain p+ substrate contact that names the substrate (issue #743), and (issue #228) the top-level
 assembly: one TopMetal2 spine per terminal down to one TopMetal1 trunk per
 net in the empty channel south of the blocks, and one PDK bondpad PyCell
 per realization.json port. An inductor terminal reaches its spine over a
@@ -96,6 +97,8 @@ METAL2_TEXT = (10, 25)
 METAL3 = (30, 0)
 NWELL = (31, 0)
 METAL5 = (67, 0)
+NWELL_TEXT = (31, 25)
+PSD = (14, 0)
 TOPMETAL1 = (126, 0)
 TOPMETAL1_TEXT = (126, 25)
 TOPMETAL2 = (134, 0)
@@ -115,6 +118,12 @@ _INDUCTOR_GRID = 0.005
 #: the pitch the low-frequency model shares (``GRID`` in
 #: .github/scripts/inductance_lowfreq.py).
 INDUCTOR_TURN_GRID = 0.01
+
+#: The substrate naming contact (issue #743): centre (um), in open substrate
+#: north of the cascode pair and between the Le and Lc spirals, and the clear
+#: margin around its pSD that must hold no other geometry on any layer.
+SUB_CONTACT_AT = (0.0, 25.0)
+SUB_CONTACT_CLEAR = 3.0
 
 
 def _snap(v: float) -> int:
@@ -198,6 +207,8 @@ class Canvas:
         self._layers: dict[tuple[int, int], int] = {}
         self.taps: list[dict] = []
         self.cap_tops: dict[str, str] = {}
+        #: each tap's (cell, transformation) by the body name it ties, issue #743
+        self.tap_insts: dict[str, list] = {}
 
     def layer(self, ld: tuple[int, int]) -> int:
         if ld not in self._layers:
@@ -232,7 +243,74 @@ class Canvas:
         self.top.insert(pya.CellInstArray(cell.cell_index(), trans))
         if row is not None:
             self.taps.append(row)
+            self.tap_insts.setdefault(body, []).append((cell, trans))
         return cell
+
+
+def named_well(cv: Canvas, name: str, x0, y0, x1, y1) -> None:
+    """One NWell box carrying its net name on NWell.text (31/25), which IHP's
+    LVS runset attaches to the well (issue #743), so ``hints.layout_short_nets``
+    has a layout net to name. ``name`` is the ``body`` of the well's ntap1."""
+    cv.box(NWELL, x0, y0, x1, y1)
+    cv.label(NWELL_TEXT, name, (x0 + x1) / 2, (y0 + y1) / 2)
+
+
+def substrate_contact(cv: Canvas, name: str) -> None:
+    """A plain p+ substrate contact under Metal1 labelled ``name`` (issue
+    #743). The runset attaches no text layer to pwell, so the substrate takes
+    its name from a contacted p+ diffusion. It carries no ptap1 marker
+    (Substrate 40/0), so it extracts as a connection and not as a device, and
+    its Metal1 touches nothing else. Refuses a site that is not empty on every
+    layer."""
+    pya = cv.pya
+    x, y = SUB_CONTACT_AT
+    half = 0.5 + SUB_CONTACT_CLEAR
+    window = pya.Region(pya.Box(_snap(x - half), _snap(y - half), _snap(x + half), _snap(y + half)))
+    for li in cv.ly.layer_indexes():
+        if not pya.Region(cv.top.begin_shapes_rec(li)).interacting(window).is_empty():
+            raise SystemExit(f"generate: substrate contact site ({x:g},{y:g}) is not clear on "
+                             f"{cv.ly.get_info(li)}; move SUB_CONTACT_AT")
+    cv.box(ACTIV, x - 0.3, y - 0.3, x + 0.3, y + 0.3)
+    cv.box(PSD, x - 0.5, y - 0.5, x + 0.5, y + 0.5)
+    cv.box(CONT, x - 0.08, y - 0.08, x + 0.08, y + 0.08)
+    cv.box(METAL1, x - 0.3, y - 0.3, x + 0.3, y + 0.3)
+    cv.label(METAL1_TEXT, name, x, y)
+
+
+def check_body_labels(cv: Canvas, physical: dict) -> None:
+    """Issue #743: each well name in ``physical_only.wells`` is exactly one
+    NWell.text inside exactly the merged NWell that holds that body's ntap1
+    taps (and no other well name or tap), and ``substrate_net`` is exactly one
+    Metal1.text, outside every NWell."""
+    pya = cv.pya
+    wells = list(pya.Region(cv.top.begin_shapes_rec(cv.layer(NWELL))).merged().each())
+
+    def texts(ld) -> list:
+        it = cv.top.begin_shapes_rec(cv.layer(ld))
+        found = []
+        while not it.at_end():
+            if it.shape().is_text():
+                pos = it.shape().text.transformed(it.trans())
+                found.append((pos.string, pya.Point(pos.x, pos.y)))
+            it.next()
+        return found
+
+    well_texts = texts(NWELL_TEXT)
+    names = sorted(physical["wells"])
+    if sorted(t for t, _ in well_texts) != names:
+        raise SystemExit(f"generate: NWell.text {sorted(t for t, _ in well_texts)} != wells {names}")
+    for name, at in well_texts:
+        holding = [w for w in wells if w.inside(at)]
+        if len(holding) != 1:
+            raise SystemExit(f"generate: well name {name} lies in {len(holding)} NWells, expected 1")
+        inside = sorted(body for body, insts in cv.tap_insts.items() for cell, trans in insts
+                        if holding[0].inside(cell.bbox().transformed(trans).center()))
+        if inside != [name] * len(cv.tap_insts.get(name, [])) or not inside:
+            raise SystemExit(f"generate: the NWell named {name} holds the taps of {inside}")
+    sub = physical["substrate_net"]
+    found = [at for t, at in texts(METAL1_TEXT) if t == sub]
+    if len(found) != 1 or any(w.inside(found[0]) for w in wells):
+        raise SystemExit(f"generate: substrate name {sub} must label Metal1 once, outside every NWell")
 
 
 def via_stack(cv: Canvas, x, y, top: str, cols=1, rows=1, tcols=1, trows=1, b: str = "Metal1"):
@@ -607,7 +685,7 @@ def draw_bias(cv: Canvas, rz: dict, cards: dict) -> tuple[dict, dict[str, float]
         cv.box(METAL1, x + 0.07, YR + h, x + 0.23, YR + hmax + 1.0)  # source -> vdd rail
     xa, xb = X0, X0 + 6.0 * (len(pm) - 1) + 1.68
     cv.pcell("ntap1", {"w": f"{xb - xa:.2f}u", "l": "0.78u"}, xa, YR + hmax + 2.0, tie="vdd", body="nw_bias")
-    cv.box(NWELL, xa - 0.62, YR - 0.62, xb + 0.62, YR + hmax + 3.20)
+    named_well(cv, "nw_bias", xa - 0.62, YR - 0.62, xb + 0.62, YR + hmax + 3.20)
     cv.box(METAL1, xa - 3.0, YR + hmax + 0.80, xb - 0.07, YR + hmax + 2.69)
     cv.label(METAL1_TEXT, "vdd", xa + 2.0, YR + hmax + 1.2)
     rt.pin("vdd", xa - 2.8, YR + hmax + 1.75)
@@ -983,7 +1061,7 @@ def draw(pya, nx: int, realization: dict) -> Canvas:
     cv.label(METAL2_TEXT, "gsvo", gx + 3.5, my - 0.39)
     # n-well tap above the sources, inside one NWell with the device.
     cv.pcell("ntap1", {"w": f"{act_w:.2f}u", "l": "0.78u"}, mx, my + 18.0, tie="vdd", body="nw_mis")
-    cv.box(NWELL, mx - 0.62, my - 0.62, mx + act_w + 0.62, my + 19.20)
+    named_well(cv, "nw_mis", mx - 0.62, my - 0.62, mx + act_w + 0.62, my + 19.20)
     cv.box(METAL1, mx + 0.07, my + 16.80, mx + act_w - 0.07, my + 18.69)  # vdd bus
     cv.label(METAL1_TEXT, "vdd", mx + 2.0, my + 17.2)
 
@@ -1040,7 +1118,10 @@ def draw(pya, nx: int, realization: dict) -> Canvas:
     if list(rz_ports) != ports:
         raise SystemExit(f"generate: realization.json ports {rz_ports} != netlist .subckt ports {ports}")
     draw_assembly(cv, terms, ports)
+    # after every other drawing step, so its clear-site guard sees the block
+    substrate_contact(cv, realization["physical_only"]["substrate_net"])
     check_inductor_markers(cv)
+    check_body_labels(cv, realization["physical_only"])
     # Last, so every tie and plate any drawing step records is compared, whatever the call order.
     check_physical_realization(realization, cv.taps, cv.cap_tops)
     return cv

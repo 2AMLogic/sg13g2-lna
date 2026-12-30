@@ -116,7 +116,7 @@ class Request(Base):
         self.assertEqual(req["deck_file"], DECK)
         self.assertEqual(req["deck_vars"], {"run_mode": "deep"})
         self.assertNotIn("ignore_top_ports_mismatch", json.dumps(req))
-        self.assertEqual(sorted(req), ["deck_file", "deck_vars", "engine", "layout", "reference", "schema"])
+        self.assertEqual(sorted(req), ["deck_file", "deck_vars", "engine", "hints", "layout", "reference", "schema"])
         self.assertEqual(sorted(ref), ["form", "ideal_passives", "netlist", "top"])
 
     def test_bindings_follow_the_drawn_geometry_in_netlist_order(self):
@@ -170,6 +170,31 @@ class Request(Base):
     def test_relative_deck_path_refused(self):
         with self.assertRaises(SystemExit):
             self.build(self.rz(), deck="sg13g2.lvs")
+
+
+class Ties(Base):
+    PAIRS = [["vdd", "nw_a"], ["vss", "sub"]]
+
+    def pairs(self, physical):
+        return self.request(self.rz(physical=physical))["hints"]["layout_short_nets"]["nets"]
+
+    def test_one_pair_per_distinct_tie_and_body(self):
+        self.assertEqual(self.pairs(PHYSICAL), self.PAIRS)
+
+    def test_row_order_and_a_repeated_row_do_not_change_the_pairs(self):
+        phys = json.loads(json.dumps(PHYSICAL))
+        phys["taps"] = list(reversed(phys["taps"])) + [phys["taps"][0], phys["taps"][2]]
+        self.assertEqual(self.pairs(phys), self.PAIRS)
+
+    def test_removing_a_pair_removes_its_assertion(self):
+        phys = json.loads(json.dumps(PHYSICAL))
+        phys["taps"] = [t for t in phys["taps"] if t["body"] != "nw_a"]
+        self.assertEqual(self.pairs(phys), [["vss", "sub"]])
+
+    def test_a_row_without_a_body_is_refused(self):
+        phys = json.loads(json.dumps(PHYSICAL))
+        del phys["taps"][2]["body"]
+        self.assertDies(self.rz(physical=phys), "needs a tie and a different body")
 
 
 class Refusals(Base):
@@ -228,7 +253,8 @@ class Committed(unittest.TestCase):
         self.assertEqual(req["reference"]["form"], "subckt-call")
         self.assertEqual(req["reference"]["netlist"], "../../design/netlist/lna.spice")
         self.assertTrue(Path(req["deck_file"]).is_absolute())
-        self.assertNotIn("hints", req)
+        self.assertEqual(req["hints"], {"layout_short_nets": {"nets": [
+            ["vdd", "nw_bias"], ["vdd", "nw_mis"], ["vss", "sub"]]}})
 
 
 if __name__ == "__main__":
