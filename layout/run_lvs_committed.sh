@@ -45,7 +45,7 @@ KLT_RELEASE="0.10.13"
 KLAYOUT_PIN="0.30.12"
 # The PDK's own runset: a host install, so the fleet's path is the default
 # and the environment names any other.
-DECK_FILE="${LVS_RUNSET_DECK:-$HOME/share/pdk/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs}"
+DECK_FILE="${LVS_RUNSET_DECK:-${PDK_ROOT:-$HOME/share/pdk}/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs}"
 # shellcheck disable=SC2034  # read by the sourced tools/report_publisher.sh
 read -r -a KLT_CMD <<< "${KLT:-uvx --isolated --from klayout-tools==${KLT_RELEASE} --with klayout==${KLAYOUT_PIN} klt}"
 REQUEST="lvs_committed_request.json"

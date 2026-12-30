@@ -70,10 +70,12 @@
           "l": "15.145u"
         },
         "Rbleed": {
-          "model": "rppd",
+          "model": "rhigh",
           "substrate": "vss",
-          "w": "1u",
-          "l": "386.650u"
+          "w": "0.5u",
+          "l": "33.715u",
+          "ps": "0u",
+          "b": "0"
         },
         "Cbyp2": {
           "model": "cap_cmim",
@@ -143,7 +145,7 @@
       }
     }
   },
-  "deck_file": "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs",
+  "deck_file": "/workspace/cache/pdks/ihp-open-pdk-0.3.0/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs",
   "deck_vars": {
     "run_mode": "deep"
   }

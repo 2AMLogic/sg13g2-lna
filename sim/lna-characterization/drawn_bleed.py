@@ -3,7 +3,7 @@
 
 Every variant is the drawn-passive LNA of issue #707 (drawn_passives.py) at
 typical resistor and capacitor corners, with ONLY the `Rbleed` drawing
-changed. The present drawing, read from layout/lna_core/realization.json, is
+changed. The pre-#739 drawing, archived in realization.pre739.json, is
 the control and must reproduce the typ/typ drawn values of record
 20261225-192446-5e07824a. Nothing under layout/ or design/ is changed.
 
@@ -101,11 +101,11 @@ def probe_inputs(real: dict) -> tuple[str, list[dict]]:
 
 
 def campaign_inputs():
-    real = json.loads(D.REALIZATION.read_text())
+    real = json.loads(D.PRE739_REALIZATION.read_text())
     for drawing in DRAWINGS:
         for an in ANALYSES:
             stem = f"drawn_{drawing}-{an}"
-            title, rest = D.drawn_netlist(an, variant(real, drawing)).split("\n", 1)
+            title, rest = D.drawn_netlist(an, variant(real, drawing), D.PRE739_REALIZATION).split("\n", 1)
             deck = f"{title}\n* Issue #732: {NAME} drawing {drawing}, overriding realization.json.\n{rest}"
             req = D.drawn_request(f"{stem}.spice", an, [CORNER], D.GRADED)
             req["measurements"] = measurements(an)
@@ -168,7 +168,7 @@ def cmd_reduce(a):
              for p in [snapshots / f"{stem}.spice"] if not p.is_file() or p.read_text() != deck]
     if stale:
         raise SystemExit(f"reduce: snapshot decks differ from the current sources: {[p.name for p in stale]}")
-    real = json.loads(D.REALIZATION.read_text())
+    real = json.loads(D.PRE739_REALIZATION.read_text())
     keys = {(D.proc_name(k[0], *CORNER),) + k[1:]: k for k in D.GRADED}
     issues, raw, cells, unsolved = [], {}, {}, {}
     for drawing in DRAWINGS:
@@ -241,7 +241,7 @@ def cmd_reduce(a):
           "**Derived variants of the matched LNA, not the committed netlist.** No figure here is evidence",
           "for `design/netlist/lna.spice`. Issue #732. No limit, spec row, layout or design value changes.", "",
           f"- **DUT source**: `design/netlist/lna.spice` sha256 `{V.sha256(V.LIVE_NETLIST)}` and",
-          f"  `layout/lna_core/realization.json` sha256 `{V.sha256(D.REALIZATION)}`, expanded as in record",
+          f"  `layout/lna_core/realization.json` sha256 `{V.sha256(D.PRE739_REALIZATION)}`, expanded as in record",
           f"  `{CONTROL_RECORD}` (`drawn_passives.py`); only the `{NAME}` device line differs between drawings.",
           "- **Passive corners**: typical (`res_typ`, `cap_typ`) only for the circuit; `res_bcs/typ/wcs` for the probe.",
           "- **Grid**: the 27 graded corners (typ/bcs/wcs HBT+MOS x -40/27/125 C x 1.62/1.80/1.98 V).",

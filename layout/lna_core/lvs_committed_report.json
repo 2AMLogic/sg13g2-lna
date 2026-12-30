@@ -66,10 +66,12 @@
           "l": "15.145u"
         },
         "Rbleed": {
-          "model": "rppd",
+          "model": "rhigh",
           "substrate": "vss",
-          "w": "1u",
-          "l": "386.650u"
+          "w": "0.5u",
+          "l": "33.715u",
+          "ps": "0u",
+          "b": "0"
         },
         "Cbyp2": {
           "model": "cap_cmim",
@@ -452,9 +454,9 @@
     "layout": {
       "ntap1": 2,
       "cap_cmim": 8,
-      "rppd": 8,
+      "rhigh": 2,
+      "rppd": 7,
       "ptap1": 1,
-      "rhigh": 1,
       "sg13_hv_nmos": 2,
       "sg13_hv_pmos": 7,
       "inductor": 3,
@@ -464,17 +466,17 @@
       "NPN13G2": 6,
       "INDUCTOR": 3,
       "CAP_CMIM": 8,
-      "RPPD": 8,
+      "RHIGH": 2,
+      "RPPD": 7,
       "sg13_hv_pmos": 7,
-      "RHIGH": 1,
       "sg13_hv_nmos": 2
     },
     "reference_source": {
       "CAP_CMIM": 8,
       "INDUCTOR": 3,
       "NPN13G2": 6,
-      "RHIGH": 1,
-      "RPPD": 8,
+      "RHIGH": 2,
+      "RPPD": 7,
       "SG13_HV_NMOS": 2,
       "SG13_HV_PMOS": 7
     },
@@ -566,7 +568,7 @@
     "engine_version": "0.30.12",
     "klayout_binary": "klayout",
     "netgen_binary": null,
-    "layout_sha256": "79c449ee4817774270fb67c3d91f8ea11f174e87ce5c90596521de90475dd6b9",
+    "layout_sha256": "4dcf9ea46eb5162d2b44052f7e5c6ffe664c8da582a588017cc524dd68fec426",
     "reference_sha256": "151aec66ade8f05257795721527b580014edda14793bdafb2a0816d1a212ec64",
     "reference_netlist_closure": [
       {
@@ -589,7 +591,7 @@
       "released": null
     },
     "input": {
-      "content_hash": "sha256:79c449ee4817774270fb67c3d91f8ea11f174e87ce5c90596521de90475dd6b9",
+      "content_hash": "sha256:4dcf9ea46eb5162d2b44052f7e5c6ffe664c8da582a588017cc524dd68fec426",
       "role": "layout"
     },
     "klayout_module_version": "0.30.12",
@@ -610,7 +612,7 @@
         },
         {
           "severity": "error",
-          "message": "Net $65 is not matching any net from reference netlist"
+          "message": "Net $64 is not matching any net from reference netlist"
         },
         {
           "severity": "error",
@@ -674,7 +676,7 @@
         },
         {
           "severity": "error",
-          "message": "Net $110 is not matching any net from reference netlist"
+          "message": "Net $109 is not matching any net from reference netlist"
         },
         {
           "severity": "error",
@@ -704,11 +706,11 @@
     {
       "category": "device.connectivity",
       "severity": "error",
-      "description": "devices '14' / 'XMNP2' were paired but their terminal connectivity differs",
+      "description": "devices '15' / 'XMNP2' were paired but their terminal connectivity differs",
       "side": "both",
       "net": null,
       "device": {
-        "layout": "14",
+        "layout": "15",
         "reference": "XMNP2",
         "class": "sg13_hv_nmos"
       },
@@ -735,11 +737,11 @@
     {
       "category": "device.connectivity",
       "severity": "error",
-      "description": "devices '15' / 'XMNP1' were paired but their terminal connectivity differs",
+      "description": "devices '16' / 'XMNP1' were paired but their terminal connectivity differs",
       "side": "both",
       "net": null,
       "device": {
-        "layout": "15",
+        "layout": "16",
         "reference": "XMNP1",
         "class": "sg13_hv_nmos"
       },
@@ -766,11 +768,11 @@
     {
       "category": "device.connectivity",
       "severity": "error",
-      "description": "devices '16' / 'XMREF' were paired but their terminal connectivity differs",
+      "description": "devices '17' / 'XMREF' were paired but their terminal connectivity differs",
       "side": "both",
       "net": null,
       "device": {
-        "layout": "16",
+        "layout": "17",
         "reference": "XMREF",
         "class": "sg13_hv_pmos"
       },
@@ -797,104 +799,11 @@
     {
       "category": "device.connectivity",
       "severity": "error",
-      "description": "devices '17' / 'XMA' were paired but their terminal connectivity differs",
-      "side": "both",
-      "net": null,
-      "device": {
-        "layout": "17",
-        "reference": "XMA",
-        "class": "sg13_hv_pmos"
-      },
-      "property": null,
-      "details": {
-        "layout_parameters": {
-          "L": 1.0,
-          "W": 10.0,
-          "rfmode": 0.0
-        },
-        "reference_parameters": {
-          "L": 1.0,
-          "W": 10.0,
-          "rfmode": 0.0
-        }
-      },
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.connectivity",
-      "severity": "error",
-      "description": "devices '18' / 'XMLM' were paired but their terminal connectivity differs",
+      "description": "devices '18' / 'XMV' were paired but their terminal connectivity differs",
       "side": "both",
       "net": null,
       "device": {
         "layout": "18",
-        "reference": "XMLM",
-        "class": "sg13_hv_pmos"
-      },
-      "property": null,
-      "details": {
-        "layout_parameters": {
-          "L": 1.0,
-          "W": 10.0,
-          "rfmode": 0.0
-        },
-        "reference_parameters": {
-          "L": 1.0,
-          "W": 10.0,
-          "rfmode": 0.0
-        }
-      },
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.connectivity",
-      "severity": "error",
-      "description": "devices '19' / 'XMLD' were paired but their terminal connectivity differs",
-      "side": "both",
-      "net": null,
-      "device": {
-        "layout": "19",
-        "reference": "XMLD",
-        "class": "sg13_hv_pmos"
-      },
-      "property": null,
-      "details": {
-        "layout_parameters": {
-          "L": 1.0,
-          "W": 10.0,
-          "rfmode": 0.0
-        },
-        "reference_parameters": {
-          "L": 1.0,
-          "W": 10.0,
-          "rfmode": 0.0
-        }
-      },
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.connectivity",
-      "severity": "error",
-      "description": "devices '20' / 'XMV' were paired but their terminal connectivity differs",
-      "side": "both",
-      "net": null,
-      "device": {
-        "layout": "20",
         "reference": "XMV",
         "class": "sg13_hv_pmos"
       },
@@ -921,11 +830,104 @@
     {
       "category": "device.connectivity",
       "severity": "error",
-      "description": "devices '21' / 'XMB' were paired but their terminal connectivity differs",
+      "description": "devices '19' / 'XMA' were paired but their terminal connectivity differs",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "19",
+        "reference": "XMA",
+        "class": "sg13_hv_pmos"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 1.0,
+          "W": 10.0,
+          "rfmode": 0.0
+        },
+        "reference_parameters": {
+          "L": 1.0,
+          "W": 10.0,
+          "rfmode": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "lna_core",
+        "reference": "LNA_CORE"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.connectivity",
+      "severity": "error",
+      "description": "devices '20' / 'XMLM' were paired but their terminal connectivity differs",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "20",
+        "reference": "XMLM",
+        "class": "sg13_hv_pmos"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 1.0,
+          "W": 10.0,
+          "rfmode": 0.0
+        },
+        "reference_parameters": {
+          "L": 1.0,
+          "W": 10.0,
+          "rfmode": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "lna_core",
+        "reference": "LNA_CORE"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.connectivity",
+      "severity": "error",
+      "description": "devices '21' / 'XMLD' were paired but their terminal connectivity differs",
       "side": "both",
       "net": null,
       "device": {
         "layout": "21",
+        "reference": "XMLD",
+        "class": "sg13_hv_pmos"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "L": 1.0,
+          "W": 10.0,
+          "rfmode": 0.0
+        },
+        "reference_parameters": {
+          "L": 1.0,
+          "W": 10.0,
+          "rfmode": 0.0
+        }
+      },
+      "circuit": {
+        "layout": "lna_core",
+        "reference": "LNA_CORE"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.connectivity",
+      "severity": "error",
+      "description": "devices '22' / 'XMB' were paired but their terminal connectivity differs",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "22",
         "reference": "XMB",
         "class": "sg13_hv_pmos"
       },
@@ -952,77 +954,11 @@
     {
       "category": "device.connectivity",
       "severity": "error",
-      "description": "devices '26' / 'XQC' were paired but their terminal connectivity differs",
-      "side": "both",
-      "net": null,
-      "device": {
-        "layout": "26",
-        "reference": "XQC",
-        "class": "npn13G2"
-      },
-      "property": null,
-      "details": {
-        "layout_parameters": {
-          "we": 0.07,
-          "le": 0.9,
-          "Nx": 1.0,
-          "m": 1.0
-        },
-        "reference_parameters": {
-          "we": 0.07,
-          "le": 0.9,
-          "Nx": 1.0,
-          "m": 1.0
-        }
-      },
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.connectivity",
-      "severity": "error",
-      "description": "devices '27' / 'XQ3' were paired but their terminal connectivity differs",
+      "description": "devices '27' / 'XQA' were paired but their terminal connectivity differs",
       "side": "both",
       "net": null,
       "device": {
         "layout": "27",
-        "reference": "XQ3",
-        "class": "npn13G2"
-      },
-      "property": null,
-      "details": {
-        "layout_parameters": {
-          "we": 0.07,
-          "le": 0.9,
-          "Nx": 1.0,
-          "m": 1.0
-        },
-        "reference_parameters": {
-          "we": 0.07,
-          "le": 0.9,
-          "Nx": 1.0,
-          "m": 1.0
-        }
-      },
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.connectivity",
-      "severity": "error",
-      "description": "devices '28' / 'XQA' were paired but their terminal connectivity differs",
-      "side": "both",
-      "net": null,
-      "device": {
-        "layout": "28",
         "reference": "XQA",
         "class": "npn13G2"
       },
@@ -1051,11 +987,77 @@
     {
       "category": "device.connectivity",
       "severity": "error",
-      "description": "devices '32' / 'XMIS' were paired but their terminal connectivity differs",
+      "description": "devices '28' / 'XQC' were paired but their terminal connectivity differs",
       "side": "both",
       "net": null,
       "device": {
-        "layout": "32",
+        "layout": "28",
+        "reference": "XQC",
+        "class": "npn13G2"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "we": 0.07,
+          "le": 0.9,
+          "Nx": 1.0,
+          "m": 1.0
+        },
+        "reference_parameters": {
+          "we": 0.07,
+          "le": 0.9,
+          "Nx": 1.0,
+          "m": 1.0
+        }
+      },
+      "circuit": {
+        "layout": "lna_core",
+        "reference": "LNA_CORE"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.connectivity",
+      "severity": "error",
+      "description": "devices '29' / 'XQ3' were paired but their terminal connectivity differs",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "29",
+        "reference": "XQ3",
+        "class": "npn13G2"
+      },
+      "property": null,
+      "details": {
+        "layout_parameters": {
+          "we": 0.07,
+          "le": 0.9,
+          "Nx": 1.0,
+          "m": 1.0
+        },
+        "reference_parameters": {
+          "we": 0.07,
+          "le": 0.9,
+          "Nx": 1.0,
+          "m": 1.0
+        }
+      },
+      "circuit": {
+        "layout": "lna_core",
+        "reference": "LNA_CORE"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.connectivity",
+      "severity": "error",
+      "description": "devices '33' / 'XMIS' were paired but their terminal connectivity differs",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": "33",
         "reference": "XMIS",
         "class": "sg13_hv_pmos"
       },
@@ -1122,11 +1124,31 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "layout device '11' (class 'ptap1') has no counterpart",
+      "description": "layout device '11' (class 'rppd') has no counterpart",
       "side": "layout",
       "net": null,
       "device": {
         "layout": "11",
+        "reference": null,
+        "class": "rppd"
+      },
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "lna_core",
+        "reference": "LNA_CORE"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "layout device '12' (class 'ptap1') has no counterpart",
+      "side": "layout",
+      "net": null,
+      "device": {
+        "layout": "12",
         "reference": null,
         "class": "ptap1"
       },
@@ -1142,11 +1164,11 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "layout device '12' (class 'rhigh') has no counterpart",
+      "description": "layout device '13' (class 'rhigh') has no counterpart",
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "12",
+        "layout": "13",
         "reference": null,
         "class": "rhigh"
       },
@@ -1162,11 +1184,11 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "layout device '13' (class 'rppd') has no counterpart",
+      "description": "layout device '14' (class 'rppd') has no counterpart",
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "13",
+        "layout": "14",
         "reference": null,
         "class": "rppd"
       },
@@ -1202,11 +1224,11 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "layout device '22' (class 'inductor') has no counterpart",
+      "description": "layout device '23' (class 'inductor') has no counterpart",
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "22",
+        "layout": "23",
         "reference": null,
         "class": "inductor"
       },
@@ -1222,33 +1244,13 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "layout device '24' (class 'inductor') has no counterpart",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "24",
-        "reference": null,
-        "class": "inductor"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "lna_core",
-        "reference": "LNA_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "layout device '25' (class 'rppd') has no counterpart",
+      "description": "layout device '25' (class 'inductor') has no counterpart",
       "side": "layout",
       "net": null,
       "device": {
         "layout": "25",
         "reference": null,
-        "class": "rppd"
+        "class": "inductor"
       },
       "property": null,
       "details": null,
@@ -1262,13 +1264,13 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "layout device '29' (class 'npn13G2') has no counterpart",
+      "description": "layout device '26' (class 'rppd') has no counterpart",
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "29",
+        "layout": "26",
         "reference": null,
-        "class": "npn13G2"
+        "class": "rppd"
       },
       "property": null,
       "details": null,
@@ -1342,13 +1344,13 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "layout device '33' (class 'cap_cmim') has no counterpart",
+      "description": "layout device '32' (class 'npn13G2') has no counterpart",
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "33",
+        "layout": "32",
         "reference": null,
-        "class": "cap_cmim"
+        "class": "npn13G2"
       },
       "property": null,
       "details": null,
@@ -1442,13 +1444,13 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "layout device '38' (class 'rppd') has no counterpart",
+      "description": "layout device '38' (class 'cap_cmim') has no counterpart",
       "side": "layout",
       "net": null,
       "device": {
         "layout": "38",
         "reference": null,
-        "class": "rppd"
+        "class": "cap_cmim"
       },
       "property": null,
       "details": null,
@@ -1462,13 +1464,13 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "layout device '4' (class 'cap_cmim') has no counterpart",
+      "description": "layout device '4' (class 'rhigh') has no counterpart",
       "side": "layout",
       "net": null,
       "device": {
         "layout": "4",
         "reference": null,
-        "class": "cap_cmim"
+        "class": "rhigh"
       },
       "property": null,
       "details": null,
@@ -1502,13 +1504,13 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "layout device '6' (class 'rppd') has no counterpart",
+      "description": "layout device '6' (class 'cap_cmim') has no counterpart",
       "side": "layout",
       "net": null,
       "device": {
         "layout": "6",
         "reference": null,
-        "class": "rppd"
+        "class": "cap_cmim"
       },
       "property": null,
       "details": null,
@@ -1522,11 +1524,11 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "layout device '8' (class 'rppd') has no counterpart",
+      "description": "layout device '7' (class 'rppd') has no counterpart",
       "side": "layout",
       "net": null,
       "device": {
-        "layout": "8",
+        "layout": "7",
         "reference": null,
         "class": "rppd"
       },
@@ -1622,13 +1624,13 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "reference device 'BLEED' (class 'RPPD') has no counterpart",
+      "description": "reference device 'BLEED' (class 'RHIGH') has no counterpart",
       "side": "reference",
       "net": null,
       "device": {
         "layout": null,
         "reference": "BLEED",
-        "class": "RPPD"
+        "class": "RHIGH"
       },
       "property": null,
       "details": null,
@@ -2077,10 +2079,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$110' has no counterpart",
+      "description": "layout net '$109' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$110",
+        "layout": "$109",
         "reference": null
       },
       "device": null,
@@ -2096,10 +2098,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$65' has no counterpart",
+      "description": "layout net '$64' has no counterpart",
       "side": "layout",
       "net": {
-        "layout": "$65",
+        "layout": "$64",
         "reference": null
       },
       "device": null,

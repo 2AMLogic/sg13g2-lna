@@ -11,7 +11,7 @@ CCout outn xout 100P cap_cmim
 CCpin xin vss 0.625995P cap_cmim
 CCpout xout vss 0.504268P cap_cmim
 CCsout rfout xout 0.346489P cap_cmim
-RRbleed xout vss 100k rppd L=386.650U W=1U
+RRbleed xout vss 100k rhigh L=33.715U W=0.5U
 CCbyp2 vb2 vss 100P cap_cmim
 CCvdd vdd vss 100P cap_cmim
 RR2a vdd vb2 1k rppd L=3.6U W=1U

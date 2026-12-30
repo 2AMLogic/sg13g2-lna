@@ -166,16 +166,20 @@ def equivalence_cells() -> list:
     return sorted([(rc, cell_key(*k)) for rc, k in EQUIVALENCE], key=str)
 
 
+def baseline_deck(analysis):
+    source = D.PRE739_REALIZATION
+    return D.drawn_netlist(analysis, json.loads(source.read_text()), source)
+
+
 def nodes_inputs():
     """-> (deck, request): the baseline drawn op, unseeded, also printing the
     DUT nodes of the EQUIVALENCE cells."""
-    real = json.loads(D.REALIZATION.read_text())
     selected = equivalence_cells()
     req = retry_request("op", selected, {c: {n: 0.0 for n in nodes()} for c in selected}, NODES_STEM)
     del req["options"]["nodeset"]
     req["measurements"] = req["measurements"] + [
         {"name": NODE_PREFIX + n, "expr": f"v({INSTANCE['op']}.{n})", "unit": "V"} for n in nodes()]
-    return D.drawn_netlist("op", real), req
+    return baseline_deck("op"), req
 
 
 def tight_deck(deck: str) -> str:
@@ -197,9 +201,8 @@ def read_nodes(report_path: Path, issues: list, raw: dict) -> tuple[dict, dict]:
 
 def polish_requests(ideal_hints: dict, unseeded_volts: dict):
     """-> {stem: (deck, request)} of the eight tight-tolerance solves."""
-    real = json.loads(D.REALIZATION.read_text())
     hints = {"unseeded": unseeded_volts, "ideal": ideal_hints}
-    return {f"tight_{s}_{an}": (tight_deck(D.drawn_netlist(an, real)),
+    return {f"tight_{s}_{an}": (tight_deck(baseline_deck(an)),
                                 retry_request(an, equivalence_cells(), hints[s], f"tight_{s}_{an}"))
             for s in STARTS for an in D.ANALYSES}
 
@@ -258,9 +261,8 @@ def cmd_gen_retry(a):
         raise SystemExit("gen-retry: ideal operating point incomplete:\n" + "\n".join(issues[:20]))
     baseline_snap = HERE / "netlist-snapshots" / BASELINE_ID
     selected = retry_cells(HERE / "corners" / BASELINE_ID)
-    real = json.loads(D.REALIZATION.read_text())
     for an, cells in selected.items():
-        deck = D.drawn_netlist(an, real)
+        deck = baseline_deck(an)
         if deck != (baseline_snap / f"drawn_{an}.spice").read_text():
             raise SystemExit(f"gen-retry: drawn_{an} deck differs from the baseline's; evidence cannot be combined")
         (out / f"retry_{an}.spice").write_text(deck)
@@ -351,7 +353,7 @@ def cmd_reduce(a):
     rid = a.record_id
     cdir, snap = Path(a.corners_dir), Path(a.snapshots_dir)
     base_c, base_s = HERE / "corners" / BASELINE_ID, HERE / "netlist-snapshots" / BASELINE_ID
-    issues: list[str] = D.check_sources(base_s)
+    issues: list[str] = D.check_sources(base_s, D.PRE739_REALIZATION)
     raw: dict = {}
     hints, hint_cells = read_hints(cdir / f"{HINT_STEM}.report.json", issues, raw)
     selected = retry_cells(base_c)

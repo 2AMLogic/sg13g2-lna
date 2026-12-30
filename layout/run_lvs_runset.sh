@@ -50,5 +50,6 @@ REPORT="lvs_runset_report.json"
 # shellcheck source=tools/report_publisher.sh
 source "${LAYOUT_DIR}/tools/report_publisher.sh" run_lvs_runset
 
-python3 -I "${LAYOUT_DIR}/lvs_runset_reference.py" "${CELL_DIR}"
+DECK_FILE="${LVS_RUNSET_DECK:-${PDK_ROOT:-$HOME/share/pdk}/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs}"
+python3 -I "${LAYOUT_DIR}/lvs_runset_reference.py" "${CELL_DIR}" --deck-file "${DECK_FILE}"
 run_lvs "${REPORT}" "${REQUEST}"
