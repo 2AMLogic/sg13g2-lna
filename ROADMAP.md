@@ -8,7 +8,8 @@ open-tool evidence chain for noise figure and S-parameters. The target is all
 against the ratified rows of [`spec/target-spec.md`](spec/target-spec.md),
 with no ratified row relaxed to get there.
 
-Status as of 2026-12-21, `main` @ `5e5c4f12`; tracker state as read that day.
+Status as of 2026-12-31, verified against `origin/main` @ `26d83a71`; tracker
+state as read that day.
 This file orders the work and holds no results: numbers live in the `sim/`
 records, the per-row disclosures in `spec/target-spec.md`, and the verdict in
 `signoff/t1-report.json`.
@@ -26,7 +27,7 @@ The tracker is [#4](https://github.com/2AMLogic/sg13g2-lna/issues/4).
 | 4 LVS clean | met | `layout/lna_core/lvs_committed_report.json`: the PDK's own runset against the committed netlist, `match` in strict port mode, drawn ties asserted by the request (#743, klt 0.10.15) |
 | 5 Corner verification | unmet, check failed | four `klt sim` envelopes on the matched DUT (#231), graded at the 27 typ/bcs/wcs corners: power, gain, S11, S22 and stability (`mu`, `negres`) grade met, the `nf` row fails at all 27. The grade is narrower than the ratified rows: see "The machine grade" below |
 | 6 Monte Carlo | unmet, no evidence | no `klt yield` envelope; the committed DC mismatch campaign `20261105-080636-5383b49` is an ngspice summary on the pre-match DUT (`signoff/README.md`); no open issue |
-| 7 Post-layout | unmet, no evidence | needs a `klt pex` report on an LVS-matched layout; #232 |
+| 7 Post-layout | unmet, no evidence | needs a `klt pex` report on an LVS-matched layout; #232, blocked on #762 |
 | 8 Characterization report | unmet, check failed | `signoff/characterization.envelope.json` (#233) derives `fail` from the same `nf` row |
 | 9 Testbenches shipped | met | `signoff/attest/item9.envelope.json` |
 | 10 Repo hygiene | met | `signoff/attest/item10.envelope.json` |
@@ -42,12 +43,16 @@ from it (#228, parts #346 and #347).
 row that fails the item 5 grade, but `spec/target-spec.md` keeps more than
 that open on the matched DUT:
 
-- **Stability stays FAILING-SPEC in the spec.** The ratified row requires
-  `|Δ|` reported beside μ and k over the 10 MHz to 30 GHz sweep at every one
-  of the 45 cells. The grade covers `mu` and `negres` at 27 corners, and every
-  broadband report omits `|Δ|`. The spec holds the matching open on it: no
-  match is final until the row is met across the whole sweep at every
-  ratified cell.
+- **The Stability verdict is with the operator; no pass is claimed.** The spec
+  row was FAILING-SPEC for its unreported `|Δ|`. That is now reported over the
+  10 MHz to 30 GHz sweep at all 45 cells (#679, record
+  `20261221-193859-cbf1fdf6`,
+  [evidence](sim/lna-characterization/records/issue-679-matched-dut-determinant.md)),
+  and the spec row refers the verdict to the operator. The remaining gap: the
+  item 5 `matched_sp_stab` envelope (record `20261117-054141-bdebb4d`, 27
+  corners) still carries the eleven-measurement request without `|Δ|`. The
+  spec still gates the matching on this row: no match is final until the row
+  is met across the whole sweep at every ratified cell.
 - **S11 and S22 are graded at the 27 typ/bcs/wcs corners only.** The spec
   calls each a graded partial pass, not a full-row verdict.
 
@@ -66,37 +71,49 @@ split as an NF lever. The operator ruled on 2026-12-22 to accept it as
 written (#678). It names the next lever: a base-resistance-optimised emitter
 layout.
 
-**Statistical coverage prose disagrees with itself.** `spec/target-spec.md`
-§"Statistical coverage" says no Monte Carlo campaign has run;
-`signoff/README.md` cites the committed DC mismatch campaign above. #68 was
-closed by operator ruling as delivered by #89 and #90.
+**Statistical coverage.** `spec/target-spec.md` §"Statistical coverage" and
+`signoff/README.md` now agree: one DC mismatch campaign is committed, on the
+pre-match DUT, and it is no qualifying evidence for item 6
+([decision record 0006](spec/decision-records/0006-statistical-coverage-names-the-pre-match-dc-campaign.md),
+status `proposed`).
 
 ## Now
 
 The two work fronts are each waiting on something named under "Next",
 "Blocked and waiting" or "Open direction questions":
 
-1. **Post-layout, item 7 (#232).** Items 4 and 11 are met (#743), so
-   extraction now has an LVS-matched layout to start from.
-2. **The NF row, items 5 and 8.** Waits on an issue for the next lever; none
-   is filed. The ruling on decision record 0005 is recorded (#678,
-   2026-12-22). NF is the only row failing the machine grade, not the only
-   ratified requirement still open: the Stability row's `|Δ|` coverage at all
-   45 cells is outstanding as well.
+1. **Post-layout, item 7 (#232): blocked on #762** (operator), which routes two
+   merged-PEX extraction defects to klayout-tools. Items 4 and 11 are met
+   (#743), so the LVS-matched layout that extraction starts from exists.
+2. **The NF row, items 5 and 8.** The first step of the next lever, the
+   bench-only `rbm`/`rbi` bracket, is filed as #693 and is not complete: it is
+   blocked, partial hot runs are merged (#742, #754), and no bracket record is
+   published. #755 (operator) covers placing a collector. The second step, the
+   drawn and extracted RF cascode pair, has no open issue. NF is the only row
+   failing the machine grade; the Stability row also awaits the operator's
+   ruling.
 
 ## Next
 
-- **Item 7, `klt pex` delta report on the full block (#232).** Item 4 is met:
-  extraction is trusted only on an LVS-matched layout. Done when the report is
-  committed with `body_bias` stated and every delta row explained, it is
-  cited for item 7 in `signoff/manifest.json`, and the re-rendered
-  `signoff/t1-report.json` reads item 7 `met`. A committed report that is not
-  cited and rendered leaves item 7 at `no_evidence`.
+- **Item 7, `klt pex` delta report on the full block (#232).** The operator
+  closes [#762](https://github.com/2AMLogic/sg13g2-lna/issues/762) after each
+  extraction defect has an open klayout-tools issue linked as a blocker on
+  #232. Resume the campaign only when a four-port rerun on the LVS-matched
+  layout shows the measured lead resistance in the RF matching-network signal
+  paths and retains the resistance and capacitance of the internal cascode
+  wire (`casc`).
+  [Four-port probe and rerun criteria](https://github.com/2AMLogic/sg13g2-lna/issues/232#issuecomment-8230832870).
+  To complete item 7, commit the report with `body_bias` stated and every
+  delta row explained, cite it in `signoff/manifest.json`, and regenerate
+  `signoff/t1-report.json` with item 7 graded `met`.
 - **The next NF lever under decision record 0004, Option C.** Record 0005
-  describes two steps: a bench-only bracket of the `npn13G2` `rbm`/`rbi`
-  parameters, which sizes the headroom but cannot support adoption, and a drawn,
-  extracted RF cascode pair re-run on the `lna-core-envelope` bench at the same
-  45 cells. Not filed; see the open questions.
+  describes two steps:
+  - A bench-only bracket of the `npn13G2` base-resistance parameters, which
+    sizes the headroom but cannot support adoption. Filed as #693, not
+    complete. Record 0005 names the parameters `rbm`/`rbi`; #693 notes that the
+    pinned model uses `rbx`/`rbi`.
+  - A drawn, extracted RF cascode pair re-run on the `lna-core-envelope` bench
+    at the same 45 cells. Not filed; see the open questions.
 
 ## Later
 
@@ -107,11 +124,11 @@ The two work fronts are each waiting on something named under "Next",
 - **Items 5 and 8 turn `met` only when the `nf` row passes.** Both are already
   cited and regenerate mechanically; no separate work is planned for the
   grade itself.
-- **The ratified Stability row needs more than that grade.** A `met` item 5
-  would still leave the row FAILING-SPEC in `spec/target-spec.md` until `|Δ|`
-  is reported across the 10 MHz to 30 GHz sweep at all 45 cells, and the
-  matching is not final before then. The S11 and S22 grades likewise cover
-  the 27 typ/bcs/wcs corners only. No issue is filed for the `|Δ|` reports.
+- **The ratified rows need more than that grade.** A `met` item 5 would not by
+  itself settle the Stability row: its `|Δ|` evidence is on file at all 45
+  cells (#679), but the verdict is the operator's, and the item 5
+  `matched_sp_stab` envelope still omits `|Δ|`. The S11 and S22 grades
+  likewise cover the 27 typ/bcs/wcs corners only.
 - **IIP3 numeric target.** Stays DRAFT until its own decision record; the
   measurement protocol is ratified (`spec/target-spec.md`, IIP3 row).
 - **Re-evaluate the `klt` layout pin when a release includes the LVS ordering
@@ -119,7 +136,8 @@ The two work fronts are each waiting on something named under "Next",
   [klayout-tools#10261](https://github.com/2AMLogic/klayout-tools/pull/10261).
   0.10.9 was evaluated on the full-block layout (#680,
   [`signoff/pin-evaluations/0.9.2-to-0.10.9.md`](signoff/pin-evaluations/0.9.2-to-0.10.9.md)):
-  every T1 verdict and reason is identical (5/11 met), DRC stays clean with a
+  every T1 verdict and reason was identical to the 0.9.2 baseline (5/11 met at
+  the 2026-12-21 evaluation), DRC stays clean with a
   fuller coverage disclosure, and the sg13g2 deck now extracts the three
   spirals as `inductor` devices so the `e1|vss` / `outn|vdd` / `rfin|xin`
   merge groups — and the supply-to-signal short they wrote into the extracted
@@ -141,14 +159,8 @@ The two work fronts are each waiting on something named under "Next",
 
 ## Blocked and waiting
 
-- **#201** (native PDK DRC) has its evidence run (2026-12-25, regenerated
-  for #703): the native report and its input binding are committed under
-  `layout/lna_core/`, and the verdict is `violations` with 4 findings, all
-  for the block's MIM total; the 90 findings inside the `inductor2` PyCell
-  at `Le`'s clamped geometry left with #703 (`layout/README.md`, "Native
-  DRC"). The run cites nothing: T1 item 3 still rests on the curated deck,
-  and whether the native finding bears on that row is the signoff owner's
-  call.
+- **#232** (item 7) waits on #762, and **#693** (the base-resistance bracket)
+  is blocked, with #755 (operator) covering its collector; see "Now".
 - **#227** (live `klt artifact verify`) is ruled as well. The operator
   assigned the live check to the first real campaign on a broker-equipped
   fleet worker (rulings of 2026-10-24 and 2026-10-29), tracked by
@@ -156,6 +168,12 @@ The two work fronts are each waiting on something named under "Next",
   not Builder work on a shared dispatch host.
 - **#4** is the standing T1 tracker and **#1** a standing digest; neither is
   drawable work.
+
+Native PDK DRC (#201, closed) is on file and is not waiting: the verdict is
+`violations` with 4 findings, all for the block's MIM total
+(`layout/README.md`, "Native DRC"). The run cites nothing: T1 item 3 still
+rests on the curated deck, and whether the native finding bears on that row is
+the signoff owner's call.
 
 ## Not planned
 
@@ -170,9 +188,8 @@ The two work fronts are each waiting on something named under "Next",
 
 ## Open direction questions
 
-1. Should the next NF lever be filed now, and in which order: the bench-only
-   `rbm`/`rbi` bracket first, or straight to a drawn and extracted RF cascode
-   pair?
+1. The bench-only bracket is filed, so it goes first (#693, not complete).
+   Still open: when to file the drawn and extracted RF cascode pair.
 2. Settled 2026-12-24: #230 needed only the standalone KLayout capability,
    and its runset compare ran on a crew host with #201's native DRC verdict
    beside it, not as its input.
