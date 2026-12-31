@@ -1,7 +1,7 @@
 # Work Plan
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-30T13:43:40Z (snapshot; compare against live labels)_
+_Generated: 2026-12-31T17:31:20Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -18,7 +18,7 @@ _None._
 
 `loom:important`; taken before unlabelled work.
 
-- **#693**: Measure how much hot-corner noise figure the HBT base resistance costs, with a model-parameter bracket
+- **#693**: Measure how much hot-corner noise figure the HBT base resistance costs, with a model-parameter bracket *(held)*
 
 ## Ready
 
@@ -36,7 +36,7 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-- **#693**: Measure how much hot-corner noise figure the HBT base resistance costs, with a model-parameter bracket
+_None._
 
 ## PRs Awaiting Review
 
@@ -57,16 +57,16 @@ Issues carrying `loom:curated`.
 - **#4**: Gap-to-T1 tracker: artifact-presence checklist (schematic through repo hygiene) *(curated)* *(held)*
 - **#227**: Live verification: klt artifact verify against the real broker with SIM_ARTIFACT_STORE=1 (follow-up to PR #223) *(curated)* *(held)*
 - **#232**: T1 item 7 (post-layout): klt pex delta report on the full-block layout *(curated)* *(held)*
-- **#693**: Measure how much hot-corner noise figure the HBT base resistance costs, with a model-parameter bracket *(curated)*
+- **#693**: Measure how much hot-corner noise figure the HBT base resistance costs, with a model-parameter bracket *(curated)* *(held)*
+- **#755**: Assign a host-native collector for the December 30 HBT bracket snapshot *(curated)* *(held)*
+- **#762**: Forward two reproducible SG13G2 merged PEX defects to klayout-tools *(curated)* *(held)*
 
 ## Proposed (Architect / Hermit)
 
-- **#713**: Retire the test-only Q-study boundary synthesis helper *(hermit)* *(held)*
 - **#714**: Share the per-cell measurement merge across the core-envelope reducers *(hermit)* *(held)*
-- **#715**: Derive layout router vias from the channel metal pair *(hermit)* *(held)*
-- **#745**: Reuse the reducer’s reference precision rules in drift attribution *(hermit)*
-- **#750**: Share xschem subcircuit preparation across the local LNA runners *(hermit)*
-- **#751**: Read each core-envelope resume report once *(hermit)*
+- **#753**: Retire the superseded output-match missing subcommand *(hermit)* *(held)*
+- **#761**: Reuse the shared runner harness for control-tight probe tests *(hermit)*
+- **#765**: Hash and expand each campaign request from the same read *(hermit)*
 
 ## Epics
 
@@ -80,11 +80,11 @@ _None._
 | Very important | 1 |
 | Important | 1 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 1 |
+| In Progress (`loom:building`) | 0 |
 | Held, no other bucket | 1 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 0 |
-| Curated | 4 |
-| Architect / Hermit proposals | 6 |
+| Curated | 6 |
+| Architect / Hermit proposals | 4 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->

@@ -2,6 +2,21 @@
 
 Sections moved byte-for-byte from [WORK_LOG.md](../WORK_LOG.md) by `loom-daemon work-docs archive`.
 
+### 2026-10-29
+
+- **Issue #238** (closed): T1 grading: attest items 1, 9, 10 with klt signoff --attest and re-grade against the current tiers doc
+- **PR #240**: feat: attest T1 items 1, 9, 10 with klt signoff --attest
+
+### 2026-10-28
+
+- **Issue #241** (closed): test flake: sim-record-paths concurrency case fails intermittently (wins=1 losses=7)
+- **PR #242**: test: report which term fails in sim_record_paths concurrency case
+
+### 2026-10-27
+
+- **Issue #235** (closed): Bump klayout-tools pin 0.7.0 → 0.8.0
+- **PR #236**: chore: bump pinned klayout-tools to 0.8.0 and regenerate layout evidence
+
 ### 2026-10-24
 
 - **Issue #222** (closed): Adopt the common artifact store for sim evidence (manifests in git, bytes via klt artifact)
