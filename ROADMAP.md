@@ -95,12 +95,17 @@ The two work fronts are each waiting on something named under "Next",
 
 ## Next
 
-- **Item 7, `klt pex` delta report on the full block (#232), once #762 is
-  cleared.** Extraction is trusted only on an LVS-matched layout. Done when the
-  report is committed with `body_bias` stated and every delta row explained, it
-  is cited for item 7 in `signoff/manifest.json`, and the re-rendered
-  `signoff/t1-report.json` reads item 7 `met`. A committed report that is not
-  cited and rendered leaves item 7 at `no_evidence`.
+- **Item 7, `klt pex` delta report on the full block (#232).** The operator
+  closes [#762](https://github.com/2AMLogic/sg13g2-lna/issues/762) after each
+  extraction defect has an open klayout-tools issue linked as a blocker on
+  #232. Resume the campaign only when a four-port rerun on the LVS-matched
+  layout shows the measured lead resistance in the RF matching-network signal
+  paths and retains the resistance and capacitance of the internal cascode
+  wire (`casc`).
+  [Four-port probe and rerun criteria](https://github.com/2AMLogic/sg13g2-lna/issues/232#issuecomment-8230832870).
+  To complete item 7, commit the report with `body_bias` stated and every
+  delta row explained, cite it in `signoff/manifest.json`, and regenerate
+  `signoff/t1-report.json` with item 7 graded `met`.
 - **The next NF lever under decision record 0004, Option C.** Record 0005
   describes two steps:
   - A bench-only bracket of the `npn13G2` base-resistance parameters, which
