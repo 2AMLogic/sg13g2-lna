@@ -7,8 +7,24 @@
 
 ## Entries
 
+### 2026-12-31
+
+- **PR #764**: docs: bring ROADMAP.md up to date with the |Δ| record, DR-0006 and the filed rb bracket
+- **Issue #763** (closed): Bring ROADMAP.md up to date with the |Δ| record, decision record 0006 and the filed rb bracket
+
 ### 2026-12-30
 
+- **PR #760**: Retire the test-only Q-study synthesis helper
+- **PR #759**: refactor: derive routing layers from the stub and trunk metals
+- **PR #758**: sim: share xschem subcircuit preparation across the local LNA runners
+- **PR #757**: sim: read each core-envelope resume report once
+- **PR #756**: Reuse reducer precision rules in control drift attribution
+- **PR #754**: sim: partial rb bracket on the klt 0.10.9 runner, 22 of 72 hot reports (#693)
+- **Issue #713** (closed): Retire the test-only Q-study boundary synthesis helper
+- **Issue #715** (closed): Derive layout router vias from the channel metal pair
+- **Issue #750** (closed): Share xschem subcircuit preparation across the local LNA runners
+- **Issue #751** (closed): Read each core-envelope resume report once
+- **Issue #745** (closed): Reuse the reducer’s reference precision rules in drift attribution
 - **PR #742**: sim: record two partial hot runs for the base-resistance bracket
 - **Issue #740** (closed): Find a matching adjustment that recovers S22 at the capacitor corners
 - **PR #749**: sim: output-match adjustment study at the capacitor corners (#740)
@@ -516,19 +532,4 @@
 
 - **PR #249**: feat(sim): add matched-DUT variant to the LNA PVT variant campaign
 - **PR #247**: feat(design): add lp_noise matching network to the LNA (nominal-cell, not final)
-
-### 2026-10-29
-
-- **Issue #238** (closed): T1 grading: attest items 1, 9, 10 with klt signoff --attest and re-grade against the current tiers doc
-- **PR #240**: feat: attest T1 items 1, 9, 10 with klt signoff --attest
-
-### 2026-10-28
-
-- **Issue #241** (closed): test flake: sim-record-paths concurrency case fails intermittently (wins=1 losses=7)
-- **PR #242**: test: report which term fails in sim_record_paths concurrency case
-
-### 2026-10-27
-
-- **Issue #235** (closed): Bump klayout-tools pin 0.7.0 → 0.8.0
-- **PR #236**: chore: bump pinned klayout-tools to 0.8.0 and regenerate layout evidence
 
