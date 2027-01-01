@@ -1,100 +1,42 @@
-"""Offline test of the control-tight mode of run_core_envelope_campaign.sh with a
-stub `klt` (no fleet, no simulator). Each request receives its retained probe
-report and exit status unless a test substitutes a bad response."""
+"""Offline test of the control-tight mode of run_core_envelope_campaign.sh on the
+runner_mirror harness: a stub `klt` (no fleet, no simulator). Each request
+receives its retained probe report and exit status unless a test substitutes a
+bad response."""
 import json
 import shutil
 import subprocess
-import tempfile
 import unittest
-from pathlib import Path
 
 import runner_mirror as rm
 
-HERE = Path(__file__).resolve().parent
-EXP = HERE.parent
-SIM = EXP.parent
-
-
-def committed(pattern):
-    return sorted(EXP.glob(pattern))[0]
-
-
-STUB = """#!/usr/bin/env bash
-if [[ "$1" == "--version" ]]; then echo "klt 0.9.0"; exit 0; fi
-[[ "$1" == sim ]] || exit 2
-echo "$2" >> "${STUB_LOG}"
-request="${2##*/}"
-stem="${request%.request.json}"
-cat "${STUB_REPORTS}/${stem}.report.json"
-exit "$(cat "${STUB_REPORTS}/${stem}.rc")"
-"""
+RECORD_ID = "probe-test"
 
 
 class ProbeRunner(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.tmp.cleanup)
-        root = Path(self.tmp.name)
-        repo = EXP.parent.parent
-        # A mirror of the repository: code is copied (so a module's own location
-        # is the mirror), everything else is linked, and the output directories
-        # of this directory are the mirror's own.
-        for e in repo.iterdir():
-            if e.name not in ("sim", ".git", ".loom"):
-                (root / e.name).symlink_to(e)
-        (root / "sim").mkdir()
-        for e in SIM.iterdir():
-            if e.name not in ("lna-core-envelope", "lna-characterization", "tools"):
-                (root / "sim" / e.name).symlink_to(e)
-
-        def mirror(src, dst, own=()):
-            dst.mkdir()
-            for e in src.iterdir():
-                if e.name in own or e.name == "__pycache__":
-                    continue
-                if e.is_file() and e.suffix in (".py", ".sh"):
-                    shutil.copy(e, dst / e.name)
-                else:
-                    (dst / e.name).symlink_to(e)
-
-        mirror(SIM / "lna-characterization", root / "sim" / "lna-characterization")
-        mirror(SIM / "tools", root / "sim" / "tools")
-        dst = root / "sim" / "lna-core-envelope"
-        mirror(EXP, dst, own=("corners", "netlist-snapshots", "records", "tests"))
-        self.dst = dst
-        # TMPDIR can be mounted noexec. Only the stub needs an executable
-        # filesystem. Give the runner a private PATH with no other klt.
-        exec_dir = tempfile.TemporaryDirectory(dir=HERE)
-        self.addCleanup(exec_dir.cleanup)
-        bindir = Path(exec_dir.name)
-        for name in ("bash", "basename", "cat", "date", "dirname", "git", "grep", "head", "mkdir",
-                     "mv", "python3", "rm"):
-            (bindir / name).symlink_to(shutil.which(name))
-        (bindir / "klt").write_text(STUB)
-        (bindir / "klt").chmod(0o755)
-        self.verdict = committed("corners/gate-20261207-065843-*/gate-verdict.json")
-        self.reports = root / "stub-reports"
-        self.reports.mkdir()
-        fresh = rm.generator(dst).generate("stub-src", "control-tight", root / "fresh")
-        for src in sorted(committed("corners/control-tight-*").glob("*.report.json")):
+        self.m = rm.Mirror()
+        self.addCleanup(self.m.close)
+        self.reports = self.m.reports
+        fresh = rm.generator(self.m.exp).generate("stub-src", "control-tight", self.m.root / "fresh")
+        retained = rm.committed("corners/control-tight-*")[0]
+        for src in sorted(retained.glob("*.report.json")):
             shutil.copyfile(src, self.reports / src.name)
             deck = src.name.replace(".report.json", ".spice")
-            rm.restamp(self.reports / src.name, EXP / "netlist-snapshots" / src.parent.name / deck, fresh / deck)
+            rm.restamp(self.reports / src.name, rm.EXP / "netlist-snapshots" / retained.name / deck, fresh / deck)
             rc = 0 if json.loads(src.read_text())["status"] == "pass" else 4
             (self.reports / src.name.replace(".report.json", ".rc")).write_text(str(rc))
+        # The stub exits 0 for a request with no .rc file, so every request of
+        # the set must have its retained exit status written above.
+        requests = {p.name.replace(".request.json", "") for p in fresh.glob("*.request.json")}
+        self.assertEqual({p.stem for p in self.reports.glob("*.rc")}, requests)
         self.report = next(self.reports.glob("*klu_r1e-6__op.report.json"))  # first request submitted
-        self.log = root / "stub.log"
-        self.bindir = bindir
 
     def run_probe(self):
-        env = dict(KLT_SIM_BACKEND="batch", CORE_ENV_GATE_VERDICT=str(self.verdict),
-                   CORE_ENV_RECORD_ID="probe-test", PATH=str(self.bindir),
-                   STUB_LOG=str(self.log), STUB_REPORTS=str(self.reports))
-        subprocess.run([self.bindir / "klt", "--version"], env=env, check=True, capture_output=True)
-        r = subprocess.run(["bash", str(self.dst / "run_core_envelope_campaign.sh"), "control-tight"],
-                           env=env, capture_output=True, text=True, timeout=300)
-        calls = self.log.read_text().splitlines() if self.log.exists() else []
-        return r, calls, self.dst / "corners" / "probe-test"
+        # Execute the stub directly first: one that cannot run must fail here,
+        # before the runner creates corners/.
+        subprocess.run([self.m.bindir / "klt", "--version"], env=self.m.env(), check=True, capture_output=True)
+        r, calls = self.m.run("control-tight", record_id=RECORD_ID)
+        return r, calls, self.m.corners(RECORD_ID)
 
     def test_a_solver_convergence_failure_is_the_probe_finding(self):
         r, calls, corners = self.run_probe()
@@ -171,10 +113,10 @@ class ProbeRunner(unittest.TestCase):
         self.assertTrue((corners / "STOPPED").is_file())
 
     def test_unexecutable_stub_fails_before_starting_the_runner(self):
-        (self.bindir / "klt").chmod(0o644)
+        (self.m.bindir / "klt").chmod(0o644)
         with self.assertRaises(PermissionError):
             self.run_probe()
-        self.assertFalse((self.dst / "corners").exists())
+        self.assertFalse((self.m.exp / "corners").exists())
 
     def test_nonzero_exit_with_every_corner_passing_stops_the_run(self):
         doc = json.loads(self.report.read_text())
