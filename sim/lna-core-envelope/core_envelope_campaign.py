@@ -75,6 +75,7 @@ Base-resistance bracket (issue #693), sets prefixed `rb-`:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib.util
 import json
 import math
@@ -738,15 +739,22 @@ def verify_snapshot(snapshot_dir: Path) -> list[str]:
     m = load_manifest(snapshot_dir)
     problems = []
     for r in m["requests"]:
-        for key, fname in (("request_sha256", r["request"]), ("netlist_sha256", r["netlist"])):
+        request_bytes = None
+        for kind in ("request", "netlist"):
+            fname = r[kind]
             p = snapshot_dir / fname
             if not p.is_file():
                 problems.append(f"missing {fname}")
-            elif sha256_file(p) != r[key]:
+                continue
+            if kind == "request":
+                request_bytes = p.read_bytes()
+                digest = hashlib.sha256(request_bytes).hexdigest()
+            else:
+                digest = sha256_file(p)
+            if digest != r[f"{kind}_sha256"]:
                 problems.append(f"{fname} sha256 differs from the manifest (edited after generation)")
-        p = snapshot_dir / r["request"]
-        if p.is_file():
-            got = sorted(expand_request_cells(json.loads(p.read_text())))
+        if request_bytes is not None:
+            got = sorted(expand_request_cells(json.loads(request_bytes.decode("utf-8"))))
             want = sorted(LVC.norm_key(*c) for c in r["expected_cells"])
             if got != want:
                 problems.append(f"{r['request']} expands to {len(got)} cells != manifest {len(want)}")

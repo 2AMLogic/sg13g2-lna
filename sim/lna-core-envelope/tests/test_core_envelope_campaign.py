@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 EXP = HERE.parent
@@ -185,12 +186,28 @@ class Requests(unittest.TestCase):
         self.assertEqual(C.verify_snapshot(self.camp), [])
         with self.assertRaises(SystemExit):
             C.generate("t-camp", "campaign", self.root)  # append-only
-        # tamper detection
+        # A changed request can fail both checks, even when its netlist also drifted.
         with tempfile.TemporaryDirectory() as d:
             g = C.generate("tamper", "gate", Path(d))
-            p = g / "gate__s_fixi_a80__ideal__op.spice"
-            p.write_text(p.read_text() + "* edited\n")
-            self.assertTrue(any("differs from the manifest" in x for x in C.verify_snapshot(g)))
+            netlist = g / f"{STEM}.spice"
+            netlist.write_text(netlist.read_text() + "* edited\n")
+            request = g / f"{STEM}.request.json"
+            data = json.loads(request.read_text())
+            data["corners"]["temperature_c"].append(125)
+            request.write_text(json.dumps(data))
+
+            # Trace both open() in the file digest helper and pathlib's io.open().
+            opens = mock.Mock(wraps=open)
+            with mock.patch("builtins.open", opens), mock.patch("io.open", opens):
+                problems = C.verify_snapshot(g)
+            self.assertEqual(problems, [
+                f"{request.name} sha256 differs from the manifest (edited after generation)",
+                f"{netlist.name} sha256 differs from the manifest (edited after generation)",
+                f"{request.name} expands to 2 cells != manifest 1",
+            ])
+            reads = [Path(call.args[0]) for call in opens.call_args_list]
+            self.assertCountEqual([p for p in reads if p.name.endswith(".request.json")],
+                                  g.glob("*.request.json"))
 
     def test_gate_is_one_nominal_cell_per_analysis(self):
         gm = C.load_manifest(self.gate)
