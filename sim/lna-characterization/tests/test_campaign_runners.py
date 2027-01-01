@@ -89,7 +89,7 @@ class CampaignRunners(unittest.TestCase):
         campaign to resume) and may return environment for it."""
         tmp = tempfile.TemporaryDirectory(prefix="campaign runner ")
         self.addCleanup(tmp.cleanup)
-        root = Path(tmp.name)
+        root = Path(tmp.name).resolve()
         sim = root / "sim"
         bench = sim / LNA.name
         bench.mkdir(parents=True)

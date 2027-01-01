@@ -45,7 +45,9 @@ SRC="$(cd "$HERE/../.." && pwd)"
 while [ $# -gt 0 ]; do
   case "$1" in --root) SRC="$2"; shift 2 ;; *) echo "usage: $0 [--root DIR]" >&2; exit 2 ;; esac
 done
-TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
+scratch="$(mktemp -d)" || exit 1
+trap 'rm -rf -- "${scratch:?}"' EXIT
+TMP="$(cd -- "$scratch" && pwd -P)" || exit 1
 pass=0; fail=0
 C=layout/lna_core
 

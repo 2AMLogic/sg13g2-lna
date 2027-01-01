@@ -79,7 +79,8 @@ def restamp(report, committed_deck, fresh_deck):
 class Mirror:
     def __init__(self):
         self.tmp = tempfile.TemporaryDirectory()
-        root = Path(self.tmp.name)
+        # Match the runner's physical paths when computing relative model includes.
+        root = Path(self.tmp.name).resolve()
         self.root = root
         # Top level is linked, except sim/ (rebuilt below) and the VCS/loom dirs.
         for e in REPO.iterdir():
