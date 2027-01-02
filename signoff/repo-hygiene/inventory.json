@@ -59,9 +59,9 @@
       "sha256": "sha256:177b68d199330928db78b608e794bbf74bb06282afb1138de5cbef39d4c4e6c4"
     },
     ".github/scripts/test-characterization-report.sh": {
-      "bytes": 21812,
+      "bytes": 21846,
       "role": "script of a declared CI command",
-      "sha256": "sha256:0b7d258840b72ffbe93f3db88f9e3b17504a3907dbf8d7fd5806739dc744a1f7"
+      "sha256": "sha256:c2c0f77cdf19de50c3a6569f59f9ea3905f90f4330814e06bff173af111ed792"
     },
     ".github/scripts/test-check-artifact-manifests.sh": {
       "bytes": 4186,
@@ -79,9 +79,9 @@
       "sha256": "sha256:d252556f86c54a3cf5970f39eaba78789015c78ecc00aee890f8730c680a46f3"
     },
     ".github/scripts/test-check-layout-freshness.sh": {
-      "bytes": 49995,
+      "bytes": 50280,
       "role": "script of a declared CI command",
-      "sha256": "sha256:c0c319ad278e677d6df40dd55af01b62c80fe41312a111fefa64403855399b87"
+      "sha256": "sha256:0c74298ab97cfa1c72f607cbdbd3f1c0821bf1403a9725724cbbe66ebc5bb8ed"
     },
     ".github/scripts/test-check-model-sources.sh": {
       "bytes": 2891,

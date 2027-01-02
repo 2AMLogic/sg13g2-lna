@@ -45,7 +45,13 @@ SRC="$(cd "$HERE/../.." && pwd)"
 while [ $# -gt 0 ]; do
   case "$1" in --root) SRC="$2"; shift 2 ;; *) echo "usage: $0 [--root DIR]" >&2; exit 2 ;; esac
 done
-TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
+scratch="$(mktemp -d)" || exit 1
+trap 'rm -rf -- "${scratch:?}"' EXIT
+# Exercise a symlink with a quote in its target even when TMPDIR is plain.
+target='real"dir/fixtures'
+mkdir -p "$scratch/$target" || exit 1
+ln -s "$target" "$scratch/link" || exit 1
+TMP="$(cd -- "$scratch/link" && pwd -P)" || exit 1
 pass=0; fail=0
 C=layout/lna_core
 
@@ -192,8 +198,8 @@ PY
 run id-repath 1 "request repointed at another reference"
 
 # --- issue #176: extraction output vs netlist_sha256 ---
-exmut() { # exmut <case> <python statement on d>
-  python3 -I - "$TMP/$1/$C/extract_report.json" "$2" <<'PY'
+exmut() { # exmut <case> <python statement on d> [arguments ...]
+  python3 -I - "$TMP/$1/$C/extract_report.json" "${@:2}" <<'PY'
 import json, sys
 p = sys.argv[1]; d = json.load(open(p)); exec(sys.argv[2])
 json.dump(d, open(p, "w"))
@@ -217,7 +223,7 @@ run ex-badhash 1 "malformed netlist_sha256"; named ex-badhash "netlist_sha256 mi
 mk ex-esc; cp "$TMP/ex-esc/$C/lna_core.extracted.spice" "$TMP/outside.spice"
 exmut ex-esc 'd["netlist_path"] = "../../../outside.spice"'
 run ex-esc 1 "netlist_path escaping the repository"; named ex-esc "escapes the repository"
-mk ex-abs; exmut ex-abs 'd["netlist_path"] = "'"$TMP"'/outside.spice"'
+mk ex-abs; exmut ex-abs 'd["netlist_path"] = sys.argv[3]' "$TMP/outside.spice"
 run ex-abs 1 "absolute netlist_path"; named ex-abs "absolute"
 # a repo-local output in a subdirectory of the report dir resolves relative to it
 mk ex-sub; mkdir "$TMP/ex-sub/$C/sub"; mv "$TMP/ex-sub/$C/lna_core.extracted.spice" "$TMP/ex-sub/$C/sub/"

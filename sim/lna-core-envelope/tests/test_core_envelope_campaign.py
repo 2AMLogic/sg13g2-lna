@@ -99,7 +99,7 @@ class Requests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
-        cls.root = Path(cls.tmp.name)
+        cls.root = Path(cls.tmp.name).resolve()
         cls.camp = C.generate("t-camp", "campaign", cls.root)
         cls.gate = C.generate("t-gate", "gate", cls.root)
         cls.man = C.load_manifest(cls.camp)
@@ -240,7 +240,7 @@ class ControlAndProbe(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
-        cls.root = Path(cls.tmp.name)
+        cls.root = Path(cls.tmp.name).resolve()
         cls.camp = C.generate("p-camp", "campaign", cls.root)
         cls.ctl = C.generate("p-ctl", "control", cls.root)
         cls.tight = C.generate("p-tight", "control-tight", cls.root)

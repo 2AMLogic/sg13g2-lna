@@ -33,8 +33,6 @@ ROOT="$(cd "$HERE/../.." && pwd)"
 
 pass=0
 fail=0
-BASE=""
-trap '[ -n "$BASE" ] && rm -rf "$BASE"' EXIT
 
 ok()  { echo "PASS: $1"; pass=$((pass + 1)); }
 bad() { echo "FAIL: $1" >&2; fail=$((fail + 1)); }
@@ -213,7 +211,9 @@ new_case() { # independent copy of the pristine nf-fail fixture
   echo "$c"
 }
 
-BASE="$(mktemp -d)" || exit 1
+scratch="$(mktemp -d)" || exit 1
+trap 'rm -rf -- "${scratch:?}"' EXIT
+BASE="$(cd -- "$scratch" && pwd -P)" || exit 1
 build_fixture "$BASE/fail" fail || exit 1
 
 # --- case 1: all-pass fixture; mechanical derivation, byte identity

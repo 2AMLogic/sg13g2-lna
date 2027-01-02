@@ -86,7 +86,7 @@ def report(n, mismatch=True, seed=1, job="klt-sim-x", state="done", mutate=None)
 
 class Base(unittest.TestCase):
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp())
+        self.tmp = Path(tempfile.mkdtemp()).resolve()
         self.addCleanup(shutil.rmtree, self.tmp, True)
         self.snap = mc.generate("t", self.tmp / "snap")
         # Stand-in for `validate` output: digest of the fixture's 1000+i seed sequence.
